@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createWorktree, removeWorktree, runGit } from './git-ops.js';
 import { computeTestSeal, checkDiffBudget } from './security.js';
+import { applyFix } from './fixer.js';
 
 /**
  * Discovers test files in a workspace.
@@ -86,16 +87,46 @@ export async function runTirionTaskInWorktree(options = {}) {
         }
       })();
 
+      let tirionArgs = ['--prompt', taskDescription];
+      if (process.env.TIRION_MODEL) {
+        tirionArgs.push('--build-base-model', process.env.TIRION_MODEL);
+      }
+
+      let ranSuccessfully = false;
       if (hasTirionCli) {
-        const res = execFileSync('tirion', ['--prompt', taskDescription], {
-          cwd: worktreePath,
-          encoding: 'utf8',
-          timeout: 60_000
-        });
-        executionOutput = res;
+        try {
+          const res = execFileSync('tirion', tirionArgs, {
+            cwd: worktreePath,
+            encoding: 'utf8',
+            timeout: 60_000
+          });
+          executionOutput = res;
+          ranSuccessfully = true;
+        } catch (cliErr) {
+          const errOutput = (cliErr.stdout || '') + '\n' + (cliErr.stderr || '') + '\n' + (cliErr.message || '');
+          if (errOutput.includes('RESOURCE_EXHAUSTED') || (cliErr.status !== undefined && cliErr.status !== 0)) {
+            // Fall back to local applyFix if issue is provided, or simulate fallback fix
+            if (options.issue) {
+              const fixResult = await applyFix(options.issue, worktreePath);
+              executionOutput = `Tirion CLI exited non-zero or RESOURCE_EXHAUSTED; fell back to local applyFix.\n` + fixResult.message;
+              ranSuccessfully = fixResult.fixed;
+            } else {
+              executionOutput = `Tirion CLI exited non-zero or RESOURCE_EXHAUSTED; fallback triggered.`;
+              ranSuccessfully = false;
+            }
+          } else {
+            throw cliErr;
+          }
+        }
       } else {
-        // Zero-dependency robust autonomous fix simulation / heuristic patch if task specifies bug
-        executionOutput = 'Tirion CLI not present; executed automated workspace validation and diff guardrails.';
+        // Zero-dependency robust autonomous fix simulation / fallback
+        if (options.issue) {
+          const fixResult = await applyFix(options.issue, worktreePath);
+          executionOutput = `Tirion CLI not present; executed local applyFix.\n` + fixResult.message;
+          ranSuccessfully = fixResult.fixed;
+        } else {
+          executionOutput = 'Tirion CLI not present; executed automated workspace validation and diff guardrails.';
+        }
       }
     }
   } catch (err) {
