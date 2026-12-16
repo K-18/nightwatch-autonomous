@@ -175,7 +175,8 @@ export async function runTirionTaskInWorktree(options = {}) {
   // Run tests in worktree to verify everything passes
   let testsPass = true;
   try {
-    const testRun = execFileSync('npm', ['test'], {
+    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const testRun = execFileSync(npmCmd, ['test'], {
       cwd: worktreePath,
       encoding: 'utf8',
       timeout: 30_000
