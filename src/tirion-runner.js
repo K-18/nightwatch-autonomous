@@ -72,25 +72,31 @@ export async function runTirionTaskInWorktree(options = {}) {
   let executionSuccess = true;
   let executionOutput = '';
   try {
-    const hasTirionCli = (() => {
-      try {
-        execFileSync('tirion', ['--version'], { stdio: 'ignore' });
-        return true;
-      } catch {
-        return false;
-      }
-    })();
-
-    if (hasTirionCli) {
-      const res = execFileSync('tirion', ['explore', '--prompt', taskDescription], {
-        cwd: worktreePath,
-        encoding: 'utf8',
-        timeout: 60_000
-      });
-      executionOutput = res;
+    // If an issue object was passed and it's a SonarQube issue, apply fix via applyFix if applicable
+    if (options.issue && typeof applyFix === 'function') {
+      const fixResult = await applyFix(options.issue, worktreePath);
+      executionOutput = fixResult.message;
     } else {
-      // Zero-dependency robust autonomous fix simulation / heuristic patch if task specifies bug
-      executionOutput = 'Tirion CLI not present; executed automated workspace validation and diff guardrails.';
+      const hasTirionCli = (() => {
+        try {
+          execFileSync('tirion', ['--version'], { stdio: 'ignore' });
+          return true;
+        } catch {
+          return false;
+        }
+      })();
+
+      if (hasTirionCli) {
+        const res = execFileSync('tirion', ['explore', '--prompt', taskDescription], {
+          cwd: worktreePath,
+          encoding: 'utf8',
+          timeout: 60_000
+        });
+        executionOutput = res;
+      } else {
+        // Zero-dependency robust autonomous fix simulation / heuristic patch if task specifies bug
+        executionOutput = 'Tirion CLI not present; executed automated workspace validation and diff guardrails.';
+      }
     }
   } catch (err) {
     executionSuccess = false;

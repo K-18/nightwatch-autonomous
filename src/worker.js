@@ -14,6 +14,7 @@ import { assertSafePath, computeTestSeal } from './security.js';
 import { testNightlyIntegration } from './git-ops.js';
 import { fetchSonarIssues } from './sonarqube.js';
 import { runTirionTaskInWorktree } from './tirion-runner.js';
+import { applyFix } from './fixer.js';
 import { publishPullRequest, isBranchOrPROpen } from './pr-publisher.js';
 
 /**
@@ -134,7 +135,8 @@ export async function runWorkerCycle(stateDir, targetRepo) {
     appendWal(stateDir, 'TIRION_TASK_START', { taskType: task.taskType, description: task.description });
     const result = await runTirionTaskInWorktree({
       repoPath: targetRepo,
-      taskDescription: task.description
+      taskDescription: task.description,
+      issue: task.taskType === 'SONAR_ISSUE' ? task.details : null
     });
     appendWal(stateDir, 'TIRION_TASK_COMPLETE', { taskType: task.taskType, result });
 
