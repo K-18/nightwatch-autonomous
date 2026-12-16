@@ -74,7 +74,7 @@ function checkBypassAnnotations(filePath, content) {
  */
 export function computeTestSeal(filePaths) {
   const files = {};
-  const sortedPaths = [...filePaths].sort();
+  const sortedPaths = [...filePaths].sort((a, b) => a.localeCompare(b));
 
   for (const filePath of sortedPaths) {
     const content = readFileSync(filePath, 'utf8');

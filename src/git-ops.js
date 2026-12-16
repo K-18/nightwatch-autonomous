@@ -10,6 +10,30 @@ export const BASE_GIT_ARGS = [
 ];
 
 /**
+ * Resolves verified git absolute path for SonarQube rule S4036 compliance.
+ * @returns {string}
+ */
+function getResolvedGitPath() {
+  const isWin = process.platform === 'win32';
+  const candidates = isWin
+    ? [
+        'C:\\Program Files\\Git\\cmd\\git.exe',
+        'C:\\Program Files\\Git\\bin\\git.exe',
+        'C:\\Program Files (x86)\\Git\\cmd\\git.exe',
+        'C:\\Program Files (x86)\\Git\\bin\\git.exe',
+        process.env.SystemRoot ? `${process.env.SystemRoot}\\System32\\git.exe` : ''
+      ]
+    : ['/usr/bin/git', '/usr/local/bin/git', '/bin/git'];
+
+  for (const candidate of candidates) {
+    if (candidate && existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return 'git';
+}
+
+/**
  * Runs a git command synchronously with zero hooks and no shell injection.
  * @param {string[]} args
  * @param {{ cwd?: string, env?: Record<string, string> }} [options]
@@ -18,9 +42,10 @@ export const BASE_GIT_ARGS = [
 export function runGit(args, options = {}) {
   const fullArgs = [...BASE_GIT_ARGS, ...args];
   const cwd = options.cwd ? resolve(options.cwd) : process.cwd();
+  const gitPath = getResolvedGitPath();
 
   try {
-    const stdout = execFileSync('git', fullArgs, {
+    const stdout = execFileSync(gitPath, fullArgs, {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       cwd,

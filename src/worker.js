@@ -1,5 +1,6 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   acquireLock,
   releaseLock,
@@ -11,6 +12,8 @@ import {
 import { startHealthMonitor } from './health-monitor.js';
 import { assertSafePath, computeTestSeal } from './security.js';
 import { testNightlyIntegration } from './git-ops.js';
+import { fetchSonarIssues } from './sonarqube.js';
+import { runTirionTaskInWorktree } from './tirion-runner.js';
 
 /**
  * Discovers test files in the target repository directory.
@@ -19,21 +22,91 @@ import { testNightlyIntegration } from './git-ops.js';
  */
 function findTestFiles(targetRepo) {
   const testDir = join(targetRepo, 'test');
-  if (!existsSync(testDir)) {
-    return [];
+  const sampleTestDir = join(targetRepo, 'sample-workspace', 'test');
+  const files = [];
+
+  for (const d of [testDir, sampleTestDir]) {
+    if (existsSync(d)) {
+      try {
+        const entries = readdirSync(d);
+        for (const entry of entries) {
+          if (entry.endsWith('.test.js') || entry.endsWith('.spec.js')) {
+            files.push(join(d, entry));
+          }
+        }
+      } catch {}
+    }
   }
-  return readdirSync(testDir)
-    .filter(file => file.endsWith('.test.js') || file.endsWith('.spec.js'))
-    .map(file => join(testDir, file));
+  return files;
 }
 
 /**
- * Performs a single dry-run maintenance cycle against the target repository.
+ * Discovers real tasks (failing tests or SonarQube issues).
+ * @param {string} targetRepo
+ * @returns {Promise<{ taskType: string, description: string, details: unknown }[]>}
+ */
+async function discoverRealTasks(targetRepo) {
+  const tasks = [];
+
+  const sonarResult = await fetchSonarIssues();
+  if (sonarResult.connected && sonarResult.issues.length > 0) {
+    for (const issue of sonarResult.issues.slice(0, 3)) {
+      tasks.push({
+        taskType: 'SONAR_ISSUE',
+        description: 'Fix SonarQube issue: ' + (issue.message || issue.key),
+        details: issue
+      });
+    }
+  }
+
+  const testFiles = findTestFiles(targetRepo);
+  if (testFiles.length > 0) {
+    tasks.push({
+      taskType: 'TEST_SUITE_AUDIT',
+      description: 'Audit and maintain test suite across ' + testFiles.length + ' test file(s)',
+      details: { testFiles }
+    });
+  }
+
+  return tasks;
+}
+
+/**
+ * Generates Markdown and JSON run summary reports in reports/.
+ * @param {string} targetRepo
+ * @param {object} summaryData
+ * @returns {string} Path to markdown report.
+ */
+function generateRunReport(targetRepo, summaryData) {
+  const reportsDir = resolve(process.cwd(), 'reports');
+  mkdirSync(reportsDir, { recursive: true });
+
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const jsonPath = join(reportsDir, 'run-report-' + timestamp + '.json');
+  const mdPath = join(reportsDir, 'run-report-' + timestamp + '.md');
+
+  writeFileSync(jsonPath, JSON.stringify(summaryData, null, 2), 'utf8');
+
+  const markdownContent = '# NightWatch Run Report\n' +
+    '- **Timestamp**: ' + new Date().toISOString() + '\n' +
+    '- **Target Repository**: ' + targetRepo + '\n' +
+    '- **Status**: ' + summaryData.status + '\n' +
+    '- **Tasks Discovered**: ' + summaryData.tasksDiscovered + '\n' +
+    '- **Tasks Executed**: ' + summaryData.tasksExecuted + '\n' +
+    '- **Git Integration**: ' + JSON.stringify(summaryData.gitCheck) + '\n\n' +
+    '## Execution Details\n```json\n' + JSON.stringify(summaryData, null, 2) + '\n```\n';
+
+  writeFileSync(mdPath, markdownContent, 'utf8');
+  return mdPath;
+}
+
+/**
+ * Performs a single autonomous maintenance cycle against the target repository (Tier 2).
  * @param {string} stateDir
  * @param {string} targetRepo
- * @returns {object} Cycle execution summary.
+ * @returns {Promise<object>} Cycle execution summary.
  */
-export function runWorkerCycle(stateDir, targetRepo) {
+export async function runWorkerCycle(stateDir, targetRepo) {
   appendWal(stateDir, 'CYCLE_START', { targetRepo, timestamp: new Date().toISOString() });
 
   const testFiles = findTestFiles(targetRepo);
@@ -43,26 +116,48 @@ export function runWorkerCycle(stateDir, targetRepo) {
     appendWal(stateDir, 'TEST_SEAL_VERIFIED', { fileCount: testFiles.length, seal: sealResult.seal });
   }
 
+  const tasks = await discoverRealTasks(targetRepo);
+  appendWal(stateDir, 'TASKS_DISCOVERED', { count: tasks.length, tasks: tasks.map(t => t.taskType) });
+
+  let executionResults = [];
+  for (const task of tasks) {
+    appendWal(stateDir, 'TIRION_TASK_START', { taskType: task.taskType, description: task.description });
+    const result = await runTirionTaskInWorktree({
+      repoPath: targetRepo,
+      taskDescription: task.description
+    });
+    appendWal(stateDir, 'TIRION_TASK_COMPLETE', { taskType: task.taskType, result });
+    executionResults.push({ task, result });
+  }
+
   const gitCheck = existsSync(join(targetRepo, '.git'))
     ? testNightlyIntegration(targetRepo)
     : { canMerge: true, skipped: true, message: 'Non-git workspace target' };
 
-  appendWal(stateDir, 'CYCLE_COMPLETE', {
-    targetRepo,
+  const cycleSummary = {
     status: 'SUCCESS',
+    targetRepo,
     testFilesScanned: testFiles.length,
-    gitCheck
-  });
+    tasksDiscovered: tasks.length,
+    tasksExecuted: executionResults.length,
+    executionResults,
+    gitCheck,
+    completedAt: new Date().toISOString()
+  };
+
+  const reportPath = generateRunReport(targetRepo, cycleSummary);
+  appendWal(stateDir, 'CYCLE_COMPLETE', { targetRepo, reportPath, cycleSummary });
 
   const checkpoint = {
     status: 'HEALTHY',
     targetRepo,
     lastCycleCompletedAt: new Date().toISOString(),
-    testSeal: sealResult?.seal ?? null
+    testSeal: sealResult?.seal ?? null,
+    reportPath
   };
   writeCheckpoint(stateDir, checkpoint);
 
-  return { targetRepo, testFilesScanned: testFiles.length, gitCheck };
+  return cycleSummary;
 }
 
 /**
@@ -90,14 +185,14 @@ function registerCleanupHandlers(stateDir, monitor) {
 /**
  * Worker main entry point.
  */
-export function main() {
+export async function main() {
   const stateDir = DEFAULT_STATE_DIR;
   acquireLock(stateDir);
 
   const ledger = verifyLedger(stateDir);
   if (!ledger.valid) {
     appendWal(stateDir, 'LEDGER_TAMPER_DETECTED', { error: ledger.error });
-    console.error(`Ledger verification failed: ${ledger.error}`);
+    console.error('Ledger verification failed: ' + ledger.error);
     releaseLock(stateDir);
     process.exit(1);
   }
@@ -108,20 +203,19 @@ export function main() {
   const targetPathRaw = process.env.TARGET_REPO_PATH || './sample-workspace';
   const targetRepo = assertSafePath(process.cwd(), targetPathRaw);
 
-  runWorkerCycle(stateDir, targetRepo);
+  await runWorkerCycle(stateDir, targetRepo);
 
   const isOnce = process.argv.includes('--once');
   if (isOnce) {
     monitor.stop();
     releaseLock(stateDir);
-    console.log('NightWatch worker cycle completed successfully.');
+    console.log('NightWatch Tier 2 worker cycle completed successfully.');
     process.exit(0);
   }
 
-  // Multi-cycle loop when not --once
-  const interval = setInterval(() => {
+  const interval = setInterval(async () => {
     try {
-      runWorkerCycle(stateDir, targetRepo);
+      await runWorkerCycle(stateDir, targetRepo);
     } catch (err) {
       appendWal(stateDir, 'CYCLE_ERROR', { error: err.message });
       console.error('Cycle error:', err.message);
@@ -133,7 +227,10 @@ export function main() {
   }
 }
 
-const isDirectRun = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const isDirectRun = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 if (isDirectRun || process.argv[1]?.endsWith('worker.js')) {
-  main();
+  main().catch(err => {
+    console.error('Worker fatal error:', err);
+    process.exit(1);
+  });
 }
