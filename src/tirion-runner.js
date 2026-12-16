@@ -87,7 +87,7 @@ export async function runTirionTaskInWorktree(options = {}) {
       })();
 
       if (hasTirionCli) {
-        const res = execFileSync('tirion', ['explore', '--prompt', taskDescription], {
+        const res = execFileSync('tirion', ['--prompt', taskDescription], {
           cwd: worktreePath,
           encoding: 'utf8',
           timeout: 60_000
