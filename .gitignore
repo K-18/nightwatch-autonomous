@@ -1,0 +1,7 @@
+node_modules/
+.env
+runs/
+reports/
+.nightwatch-state/
+.nightwatch-worktrees/
+*.tmp

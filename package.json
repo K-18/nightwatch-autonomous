@@ -1,0 +1,18 @@
+{
+  "name": "nightwatch-autonomous",
+  "version": "0.1.0",
+  "description": "NightWatch autonomous maintenance and reliability worker",
+  "type": "module",
+  "scripts": {
+    "start": "node src/supervisor.js",
+    "worker:once": "node src/worker.js --once",
+    "doctor": "node src/doctor.js",
+    "test": "node --test",
+    "verify-ledger": "node src/wal.js --verify"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "author": "",
+  "license": "MIT"
+}
