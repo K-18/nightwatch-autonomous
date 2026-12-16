@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/supervisor.js",
     "worker:once": "node src/worker.js --once",
+    "supervise": "node src/supervisor.js",
     "doctor": "node src/doctor.js",
     "test": "node --test",
     "verify-ledger": "node src/wal.js --verify"

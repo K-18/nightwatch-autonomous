@@ -14,6 +14,7 @@ import { assertSafePath, computeTestSeal } from './security.js';
 import { testNightlyIntegration } from './git-ops.js';
 import { fetchSonarIssues } from './sonarqube.js';
 import { runTirionTaskInWorktree } from './tirion-runner.js';
+import { publishPullRequest, isBranchOrPROpen } from './pr-publisher.js';
 
 /**
  * Discovers test files in the target repository directory.
@@ -120,14 +121,38 @@ export async function runWorkerCycle(stateDir, targetRepo) {
   appendWal(stateDir, 'TASKS_DISCOVERED', { count: tasks.length, tasks: tasks.map(t => t.taskType) });
 
   let executionResults = [];
+  let publishedPrs = [];
+  
   for (const task of tasks) {
+    const branchName = `nightwatch/fix-${task.taskType.toLowerCase()}-${Date.now()}`;
+    if (isBranchOrPROpen(targetRepo, branchName)) {
+      appendWal(stateDir, 'PR_DEDUPLICATED', { taskType: task.taskType, branchName });
+      executionResults.push({ task, result: { success: true, status: 'ALREADY_EXISTS', branchName } });
+      continue;
+    }
+
     appendWal(stateDir, 'TIRION_TASK_START', { taskType: task.taskType, description: task.description });
     const result = await runTirionTaskInWorktree({
       repoPath: targetRepo,
       taskDescription: task.description
     });
     appendWal(stateDir, 'TIRION_TASK_COMPLETE', { taskType: task.taskType, result });
-    executionResults.push({ task, result });
+
+    let publishResult = null;
+    if (result.success) {
+      publishResult = await publishPullRequest({
+        repoPath: targetRepo,
+        taskId: `${task.taskType.toLowerCase()}-${Date.now()}`,
+        branchName,
+        commitMessage: `fix(nightwatch): automated resolution for ${task.description}`,
+        rootCause: task.description
+      });
+      if (publishResult.success) {
+        publishedPrs.push(publishResult);
+      }
+    }
+
+    executionResults.push({ task, result, publishResult });
   }
 
   const gitCheck = existsSync(join(targetRepo, '.git'))
@@ -140,6 +165,8 @@ export async function runWorkerCycle(stateDir, targetRepo) {
     testFilesScanned: testFiles.length,
     tasksDiscovered: tasks.length,
     tasksExecuted: executionResults.length,
+    publishedPrsCount: publishedPrs.length,
+    publishedPrs,
     executionResults,
     gitCheck,
     completedAt: new Date().toISOString()
@@ -228,7 +255,7 @@ export async function main() {
 }
 
 const isDirectRun = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
-if (isDirectRun || process.argv[1]?.endsWith('worker.js')) {
+if (isDirectRun) {
   main().catch(err => {
     console.error('Worker fatal error:', err);
     process.exit(1);
