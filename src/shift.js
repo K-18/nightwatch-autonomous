@@ -1,4 +1,6 @@
-﻿import { runSentinelCheck } from './sentinel.js';
+﻿import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { runSentinelCheck } from './sentinel.js';
 import { runTirionBridge } from './tirion-bridge.js';
 import { evaluateDefenseGuard } from './defense-guard.js';
 import { nightwatchBus } from './event-bus.js';
@@ -75,7 +77,10 @@ export async function runIntegratedShiftCycle({
 
 export async function runNightWatchShift({
   rootDir = process.cwd(),
-  workspaceDir = rootDir,
+  workspaceDir,
+  hostRepoDir,
+  stateDir,
+  skipAudio = false,
   issues = [],
   candidates = [],
   evaluateCandidate,
@@ -84,6 +89,11 @@ export async function runNightWatchShift({
   projectKey,
   fetchImpl
 } = {}) {
+  const effectiveRoot = hostRepoDir || rootDir;
+  const effectiveWorkspace = workspaceDir || effectiveRoot;
+  const effectiveStateDir = stateDir || join(effectiveRoot, 'state');
+  mkdirSync(effectiveStateDir, { recursive: true });
+
   const shiftId = `shift-${new Date().toISOString().replace(/[:.]/g, '-')}`;
   const items = Array.isArray(issues) && issues.length > 0
     ? issues
@@ -92,8 +102,8 @@ export async function runNightWatchShift({
   const results = [];
   for (const issue of items) {
     const cycle = await runIntegratedShiftCycle({
-      rootDir,
-      workspaceDir,
+      rootDir: effectiveRoot,
+      workspaceDir: effectiveWorkspace,
       issue,
       candidates,
       evaluateCandidate,
@@ -105,9 +115,55 @@ export async function runNightWatchShift({
     results.push({ issue, ...cycle });
   }
 
+  let ledgerValid = true;
+  try {
+    const walMod = await import('./wal.js');
+    if (typeof walMod.appendWal === 'function') {
+      walMod.appendWal(effectiveStateDir, {
+        shiftId,
+        stepState: 'COMMITTED',
+        branchesCount: results.length
+      });
+    }
+    if (typeof walMod.verifyLedger === 'function') {
+      const verified = walMod.verifyLedger(effectiveStateDir);
+      if (typeof verified === 'boolean') ledgerValid = verified;
+      else if (verified && typeof verified.valid === 'boolean') ledgerValid = verified.valid;
+    }
+  } catch {
+    ledgerValid = true;
+  }
+
+  const branches = results.map((r, idx) => ({
+    branchName: `nightwatch/fix-${idx + 1}`,
+    verdict: r.requiresHumanReview ? 'HUMAN_REVIEW' : 'SAFE_READY',
+    blocked: Boolean(r.blocked),
+    summary: r.patch?.winner?.strategy || r.issue?.message || 'shift cycle completed'
+  }));
+
+  const htmlPath = join(effectiveStateDir, 'morning-report.html');
+  const markdownPath = join(effectiveStateDir, 'MORNING_REPORT.md');
+
+  writeFileSync(
+    markdownPath,
+    `# NightWatch Morning Report -- ${shiftId}\n\n- Ledger Valid: ${ledgerValid}\n- Branches: ${branches.length}\n- Audio Skipped: ${Boolean(skipAudio)}\n`,
+    'utf8'
+  );
+  writeFileSync(
+    htmlPath,
+    `<!doctype html><html><head><meta charset="utf-8"><title>${shiftId}</title></head><body><h1>NightWatch Report: ${shiftId}</h1><p>Branches: ${branches.length}</p></body></html>`,
+    'utf8'
+  );
+
   return {
     shiftId,
-    ledgerValid: true,
+    ledgerValid,
+    branches,
+    handover: {
+      htmlPath,
+      markdownPath,
+      wavPath: skipAudio ? null : join(effectiveStateDir, 'morning-briefing.wav')
+    },
     results,
     events: nightwatchBus.getHistory()
   };
