@@ -250,7 +250,8 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       const body = await readJsonBody(req);
       const lockFile = path.join(runsDir, '.nightwatch.lock');
       try { if (fs.existsSync(lockFile)) fs.unlinkSync(lockFile); } catch {}
-      const args = [path.join(REPO_ROOT, 'src', 'nightshift-cli.js'), '--resume', '--runs-dir', runsDir];
+      const sampleWs = path.join(REPO_ROOT, 'sample-workspace');
+      const args = [path.join(REPO_ROOT, 'src', 'nightshift-cli.js'), '--resume', '--runs-dir', runsDir, ...(fs.existsSync(sampleWs) ? ['--target', sampleWs] : [])];
       const cycles = Number(body.maxCycles ?? body.cycles ?? 0);
       if (Number.isFinite(cycles) && cycles > 0) args.push('--max-cycles', String(Math.floor(cycles)));
       if (body.dryRun === true) args.push('--dry-run');

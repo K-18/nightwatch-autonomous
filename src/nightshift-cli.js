@@ -42,7 +42,8 @@ export function parseHandoffArgs(argv = process.argv.slice(2)) {
     if (arg === '--resume') opts.resume = true;
     else if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--json') opts.json = true;
-    else if (arg === '--target' && argv[i + 1]) opts.targetDir = argv[++i];
+    else if ((arg === '--target' || arg === '--target-dir') && argv[i + 1]) opts.targetDir = argv[++i];
+    else if (arg === '--max-cycles' && argv[i + 1]) opts.maxCycles = Number(argv[++i]);
     else if (arg === '--runs-dir' && argv[i + 1]) opts.runsDir = argv[++i];
     else if (arg === '--shift-id' && argv[i + 1]) opts.shiftId = argv[++i];
     else if (arg === '--rule' && argv[i + 1]) opts.rule = argv[++i];
