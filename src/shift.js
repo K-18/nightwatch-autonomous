@@ -4,6 +4,9 @@ import { runSentinelCheck } from './sentinel.js';
 import { runTirionBridge } from './tirion-bridge.js';
 import { evaluateDefenseGuard } from './defense-guard.js';
 import { nightwatchBus } from './event-bus.js';
+import { computeHotspotRadar } from './hotspot-radar.js';
+import { prefetchWarmWorktrees } from './prefetch-worktree.js';
+import { computeAdaptivePacing } from './quota-pacer.js';
 
 export async function runIntegratedShiftCycle({
   rootDir = process.cwd(),
@@ -85,6 +88,10 @@ export async function runNightWatchShift({
   candidates = [],
   evaluateCandidate,
   quotaBreaker = null,
+  remainingQuotaRatio = 1,
+  windowElapsedRatio = 0,
+  enablePrefetch = false,
+  preparePrefetchFn,
   sonarToken,
   projectKey,
   fetchImpl
@@ -99,20 +106,37 @@ export async function runNightWatchShift({
     ? issues
     : [{ component: 'src/strings.js', rule: 'javascript:S2871', message: 'Normalize input' }];
 
-  const results = [];
-  for (const issue of items) {
-    const cycle = await runIntegratedShiftCycle({
-      rootDir: effectiveRoot,
-      workspaceDir: effectiveWorkspace,
-      issue,
-      candidates,
-      evaluateCandidate,
-      quotaBreaker,
-      sonarToken,
-      projectKey,
-      fetchImpl
+  const hotspots = computeHotspotRadar(effectiveRoot, { limit: 5 });
+  const pacing = computeAdaptivePacing({
+    remainingQuotaRatio,
+    windowElapsedRatio,
+    remainingTasks: items.length
+  });
+
+  let prefetchSummary = { totalRequested: 0, warmedCount: 0, failedCount: 0, warmByKey: {}, failures: [] };
+  if (enablePrefetch && typeof preparePrefetchFn === 'function') {
+    prefetchSummary = await prefetchWarmWorktrees(items, {
+      maxConcurrency: Math.max(1, pacing.recommendedConcurrency || 1),
+      prepareItemFn: preparePrefetchFn
     });
-    results.push({ issue, ...cycle });
+  }
+
+  const results = [];
+  if (pacing.allowExecution) {
+    for (const issue of items) {
+      const cycle = await runIntegratedShiftCycle({
+        rootDir: effectiveRoot,
+        workspaceDir: effectiveWorkspace,
+        issue,
+        candidates,
+        evaluateCandidate,
+        quotaBreaker,
+        sonarToken,
+        projectKey,
+        fetchImpl
+      });
+      results.push({ issue, ...cycle });
+    }
   }
 
   let ledgerValid = true;
@@ -122,7 +146,8 @@ export async function runNightWatchShift({
       walMod.appendWal(effectiveStateDir, {
         shiftId,
         stepState: 'COMMITTED',
-        branchesCount: results.length
+        branchesCount: results.length,
+        pacingMode: pacing.mode
       });
     }
     if (typeof walMod.verifyLedger === 'function') {
@@ -146,18 +171,21 @@ export async function runNightWatchShift({
 
   writeFileSync(
     markdownPath,
-    `# NightWatch Morning Report -- ${shiftId}\n\n- Ledger Valid: ${ledgerValid}\n- Branches: ${branches.length}\n- Audio Skipped: ${Boolean(skipAudio)}\n`,
+    `# NightWatch Morning Report -- ${shiftId}\n\n- Ledger Valid: ${ledgerValid}\n- Branches: ${branches.length}\n- Pacing Mode: ${pacing.mode}\n- Top Hotspot: ${hotspots[0]?.file || 'none'} (${hotspots[0]?.fragilityScore ?? 0})\n- Prefetched Warm Items: ${prefetchSummary.warmedCount}/${prefetchSummary.totalRequested}\n- Audio Skipped: ${Boolean(skipAudio)}\n`,
     'utf8'
   );
   writeFileSync(
     htmlPath,
-    `<!doctype html><html><head><meta charset="utf-8"><title>${shiftId}</title></head><body><h1>NightWatch Report: ${shiftId}</h1><p>Branches: ${branches.length}</p></body></html>`,
+    `<!doctype html><html><head><meta charset="utf-8"><title>${shiftId}</title></head><body><h1>NightWatch Report: ${shiftId}</h1><p>Branches: ${branches.length} | Pacing: ${pacing.mode}</p></body></html>`,
     'utf8'
   );
 
   return {
     shiftId,
     ledgerValid,
+    pacing,
+    hotspots,
+    prefetch: prefetchSummary,
     branches,
     handover: {
       htmlPath,
