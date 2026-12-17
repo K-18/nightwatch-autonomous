@@ -72,6 +72,32 @@
   .badge-danger { border:1px solid rgba(248,113,113,.75); background:rgba(127,29,29,.35); color:#fecaca; clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
   @media (max-width:768px) { .controls, .kpi-grid, .pipeline { grid-template-columns:1fr !important; flex-direction:column !important; } }
 </style>
+
+<style id="stardance-v4-theme">
+  :root {
+    --bg: #09090b; --surface: #111113; --surface-2: #18181b;
+    --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16);
+    --text: #fafafa; --muted: #a1a1aa; --accent: #34d399;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  html, body { background: var(--bg) !important; color: var(--text) !important; font-family: Inter, system-ui, sans-serif !important; }
+  header, .card, .panel, .controls, .kpi-card, .pipeline-step { background: rgba(17,17,19,.88) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+  #reviewNoteBar { left: 16px !important; right: auto !important; bottom: 14px !important; transform: none !important; z-index: 50 !important; }
+  #sdToastStack { top: 56px !important; right: 16px !important; z-index: 130 !important; }
+</style>
+<style id="stardance-v4-fx">
+  #sdUtilityDock { position: fixed; top: 14px; right: 16px; z-index: 60; display: flex; gap: 8px; font-family: var(--mono); font-size: 11px; }
+  .sd-chip { padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border-strong); background: rgba(17,17,19,.92); color: #e4e4e7; cursor: pointer; }
+  #sdCmdOverlay { position: fixed; inset: 0; z-index: 120; display: none; align-items: flex-start; justify-content: center; padding-top: 14vh; background: rgba(0,0,0,.65); }
+  #sdCmdOverlay.open { display: flex; }
+  #sdCmdBox { width: min(500px, calc(100vw - 32px)); border-radius: 12px; border: 1px solid var(--border-strong); background: #111113; overflow: hidden; }
+  #sdCmdInput { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: #fff; outline: none; }
+  .sd-cmd-item { padding: 9px 12px; color: #e4e4e7; cursor: pointer; font-size: 12.5px; }
+  .sd-cmd-item:hover { background: rgba(255,255,255,.08); }
+  #sdDrawer { position: fixed; left: 16px; right: 16px; bottom: 64px; height: 170px; z-index: 55; display: none; flex-direction: column; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(9,9,11,.96); }
+  #sdDrawer.open { display: flex; }
+  #sdDrawerLog { flex: 1; overflow: auto; margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 11.5px; color: #d4d4d8; }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -559,6 +585,46 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
   });
   document.getElementById('reviewNoteInput').value = '';
 });
+</script>
+
+<div id="sdUtilityDock">
+  <span id="sdLiveClock" class="sd-chip">--:--:-- IST</span>
+  <button id="sdDrawerBtn" class="sd-chip" type="button">Log ~</button>
+  <button id="sdCmdBtn" class="sd-chip" type="button">Ctrl+K</button>
+</div>
+<div id="sdDrawer"><pre id="sdDrawerLog">[ready] Observatory v4 dock active.</pre></div>
+<div id="sdCmdOverlay"><div id="sdCmdBox"><input id="sdCmdInput" placeholder="Start, Stop, Resume, Rain, Handover..." /><div id="sdCmdList"></div></div></div>
+<script>
+(() => {
+  const clk = document.getElementById('sdLiveClock');
+  const tick = () => { if (clk) clk.textContent = new Date().toLocaleTimeString('en-IN', { hour12: false }) + ' IST'; };
+  tick(); setInterval(tick, 1000);
+  const drawer = document.getElementById('sdDrawer');
+  const overlay = document.getElementById('sdCmdOverlay');
+  const input = document.getElementById('sdCmdInput');
+  const list = document.getElementById('sdCmdList');
+  const actions = ['Start Shift', 'Stop Shift', 'Resume', 'Rain:', 'Handover', 'Audio Briefing'];
+  const openCmd = () => {
+    overlay.classList.add('open'); input.value = ''; list.innerHTML = '';
+    actions.forEach(label => {
+      const d = document.createElement('div'); d.className = 'sd-cmd-item'; d.textContent = label;
+      d.onclick = () => {
+        overlay.classList.remove('open');
+        const btn = [...document.querySelectorAll('button')].find(b => b.textContent.toLowerCase().includes(label.toLowerCase()));
+        btn?.click();
+      };
+      list.appendChild(d);
+    });
+    setTimeout(() => input.focus(), 20);
+  };
+  document.getElementById('sdCmdBtn')?.addEventListener('click', openCmd);
+  document.getElementById('sdDrawerBtn')?.addEventListener('click', () => drawer.classList.toggle('open'));
+  overlay?.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+    if (e.key === 'Escape') overlay.classList.remove('open');
+  });
+})();
 </script>
 </body>
 </html>
