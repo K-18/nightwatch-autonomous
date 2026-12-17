@@ -91,6 +91,12 @@ export function createWorktree(repoPath, branchName, worktreePath) {
  * @param {string} worktreePath
  * @returns {boolean}
  */
+function sleepSync(ms) {
+  const buf = new SharedArrayBuffer(4);
+  const view = new Int32Array(buf);
+  Atomics.wait(view, 0, 0, ms);
+}
+
 export function removeWorktree(repoPath, worktreePath) {
   const resolvedRepo = resolve(repoPath);
   const resolvedWorktree = resolve(worktreePath);
@@ -99,7 +105,20 @@ export function removeWorktree(repoPath, worktreePath) {
   runGit(['worktree', 'prune'], { cwd: resolvedRepo });
 
   if (existsSync(resolvedWorktree)) {
-    rmSync(resolvedWorktree, { recursive: true, force: true });
+    const maxAttempts = 6;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        rmSync(resolvedWorktree, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+        break;
+      } catch (err) {
+        const retryable = err && (err.code === 'EPERM' || err.code === 'EBUSY');
+        if (!retryable || attempt === maxAttempts) {
+          throw err;
+        }
+        sleepSync(150 * attempt);
+      }
+    }
+    runGit(['worktree', 'prune'], { cwd: resolvedRepo });
   }
 
   return true;
