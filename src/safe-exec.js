@@ -57,7 +57,7 @@ export function runSafeBin(name, args = [], opts = {}) {
  */
 export function runSafeShell(command, opts = {}) {
   if (process.platform === 'win32') {
-    return execFileSync(FIXED_WIN_BINS['cmd.exe'], ['/d', '/s', '/c', command], opts);
+    return execFileSync(FIXED_WIN_BINS['cmd.exe'], ['/d', '/s', '/c', `"${command}"`], { ...opts, windowsVerbatimArguments: true });
   }
   return execFileSync('/bin/sh', ['-c', command], opts);
 }
