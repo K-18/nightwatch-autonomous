@@ -1,9 +1,11 @@
+import { runSafeBin } from '../src/safe-exec.js';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyFix, registerHandler } from '../src/fixer.js';
 import { runTirionTaskInWorktree } from '../src/tirion-runner.js';
-import { existsSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync, rmSync, readFileSync, cpSync, mkdtempSync } from 'node:fs';
+import { resolve, join, basename } from 'node:path';
 
 test('Tier 4 - applyFix resolves SonarQube issue (S2871) correctly', async () => {
   const tmpRepo = resolve('./.nightwatch-test-repo');
@@ -31,8 +33,16 @@ test('Tier 4 - applyFix resolves SonarQube issue (S2871) correctly', async () =>
   rmSync(tmpRepo, { recursive: true, force: true });
 });
 
+function mkTmpFixture() {
+  const root = mkdtempSync(join(tmpdir(), 'nw-tier4-'));
+  cpSync(resolve('./sample-workspace'), join(root, 'sample-workspace'), { recursive: true, filter: (p) => basename(p) !== '.git' });
+  for (const args of [['init','-b','main'],['config','user.name','NW'],['config','user.email','nw@local'],['add','-A'],['commit','--allow-empty','-m','init']]) runSafeBin('git', args, { cwd: root, stdio: 'ignore' });
+  return { root, cleanup: () => { try { rmSync(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 }); } catch (e) { if (e?.code !== 'EBUSY' && e?.code !== 'EPERM') throw e; } } };
+}
 test('Tier 4 - runTirionTaskInWorktree integrates applyFix, diff budget, and test-seal check', async () => {
-  const targetRepo = resolve('./sample-workspace');
+  const fx = mkTmpFixture();
+  try {
+  const targetRepo = fx.root;
   const res = await runTirionTaskInWorktree({
     repoPath: targetRepo,
     taskDescription: 'Fix SonarQube S2871 issue',
@@ -44,4 +54,5 @@ test('Tier 4 - runTirionTaskInWorktree integrates applyFix, diff budget, and tes
 
   assert.ok(res);
   assert.equal(typeof res.success, 'boolean');
+  } finally { fx.cleanup(); }
 });

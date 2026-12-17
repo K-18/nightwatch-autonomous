@@ -153,6 +153,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
     let consecutiveFailures = 0;
     let stopReason = 'COMPLETED_SHIFT';
     let lastGate = { branch: 'main', qualityGate: opts.dryRun ? 'OK' : 'UNCONFIGURED', rulesWeakened: false };
+    let cooledDownCycle = 0;
 
     const result = await runResumableShift({
       runsDir: opts.runsDir,
@@ -256,6 +257,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
               reason: wrapped.result?.reason || 'No patch applied'
             });
             if (opts.cooldownMs > 0) {
+              cooledDownCycle = step.cycle;
               appendShiftLog(logPath, `COOLDOWN_WAIT ms=${opts.cooldownMs} reason=patch_not_applied`);
               await sleep(opts.cooldownMs);
             }
@@ -304,6 +306,14 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
                 token: sonarToken,
                 branch: 'main'
               });
+          if (opts.cooldownMs > 0 && cooledDownCycle !== step.cycle) {
+            const waitMs = Math.min(opts.cooldownMs, opts.durationMs - (Date.now() - startedMs));
+            if (waitMs > 0) {
+              const reason = step.cycle < opts.maxCycles ? 'cycle_pacing' : 'final_cycle_pacing';
+              appendShiftLog(logPath, `COOLDOWN_WAIT ms=${waitMs} reason=${reason} cycle=${step.cycle}`);
+              await sleep(waitMs);
+            }
+          }
           return lastGate;
         }
 
