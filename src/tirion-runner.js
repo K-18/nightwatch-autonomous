@@ -179,7 +179,8 @@ export async function runTirionTaskInWorktree(options = {}) {
     const testRun = execFileSync(npmCmd, ['test'], {
       cwd: worktreePath,
       encoding: 'utf8',
-      timeout: 30_000
+      timeout: 30_000,
+      shell: process.platform === 'win32'
     });
     executionOutput += '\nTest run passed:\n' + testRun;
   } catch (testErr) {
