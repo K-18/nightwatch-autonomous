@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createWorktree, removeWorktree, runGit } from './git-ops.js';
@@ -175,12 +175,10 @@ export async function runTirionTaskInWorktree(options = {}) {
   // Run tests in worktree to verify everything passes
   let testsPass = true;
   try {
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const testRun = execFileSync(npmCmd, ['test'], {
+    const testRun = execSync('npm test', {
       cwd: worktreePath,
       encoding: 'utf8',
-      timeout: 30_000,
-      shell: process.platform === 'win32'
+      timeout: 30_000
     });
     executionOutput += '\nTest run passed:\n' + testRun;
   } catch (testErr) {
