@@ -1,3 +1,4 @@
+import { runSafeBin, runSafeShell } from './safe-exec.js';
 ﻿import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,7 +9,7 @@ import { dirname, join } from 'node:path';
  */
 export function checkDirtyTree(targetDir) {
   try {
-    const out = execFileSync('git', ['status', '--porcelain'], {
+    const out = runSafeBin('git', ['status', '--porcelain'], {
       cwd: targetDir,
       encoding: 'utf8',
       timeout: 15000,
@@ -27,7 +28,7 @@ export function checkDirtyTree(targetDir) {
 export function runPostPatchTestGate(targetDir, testCmd = 'npm test', timeoutMs = 120000) {
   if (!testCmd) return { passed: true, skipped: true, output: 'No test command configured' };
   try {
-    const output = execSync(testCmd, {
+    const output = runSafeShell(testCmd, {
       cwd: targetDir,
       encoding: 'utf8',
       timeout: timeoutMs,

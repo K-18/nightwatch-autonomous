@@ -1,6 +1,6 @@
+import { runSafeBin } from './safe-exec.js';
 ﻿import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
 import {
   classifyFailureKind,
   computeRiskAssessment,
@@ -41,7 +41,7 @@ export function buildProvenanceCard({
 
 export function isGitRepository(repoDir) {
   try {
-    const out = execFileSync('git', ['rev-parse', '--is-inside-work-tree'], {
+    const out = runSafeBin('git', ['rev-parse', '--is-inside-work-tree'], {
       cwd: repoDir,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore']
@@ -96,7 +96,7 @@ export async function runCompetitionShift({
 
   if (isGit) {
     try {
-      headSha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      headSha = runSafeBin('git', ['rev-parse', '--short', 'HEAD'], {
         cwd: absWorkspace,
         encoding: 'utf8'
       }).trim() || 'HEAD';
@@ -110,7 +110,7 @@ export async function runCompetitionShift({
     branchName = `nightwatch/fix-${safeSlug}-${Date.now().toString(36)}`;
     const tBranch = Date.now();
     try {
-      execFileSync('git', ['checkout', '-b', branchName], { cwd: absWorkspace, encoding: 'utf8' });
+      runSafeBin('git', ['checkout', '-b', branchName], { cwd: absWorkspace, encoding: 'utf8' });
       recordToolCall(manifest, {
         tool: 'git',
         command: `git checkout -b ${branchName}`,

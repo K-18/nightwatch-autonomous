@@ -1,3 +1,4 @@
+import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -232,7 +233,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
           const wrapped = await executeWithProviderFallback(triage, {
             primaryFn: async () => {
               const prompt = `Fix ${triage.rule} in ${triage.targetFile}: ${triage.message}`;
-              const stdout = execFileSync('tirion', ['--prompt', prompt], {
+              const stdout = runSafeBin('tirion', ['--prompt', prompt], {
                 cwd: opts.targetDir,
                 encoding: 'utf8',
                 timeout: 120000,

@@ -1,3 +1,4 @@
+import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,7 +8,7 @@ function killProcessHard(pid) {
   if (!pid) return;
   try {
     if (process.platform === 'win32') {
-      execFileSync('taskkill', ['/F', '/PID', String(pid), '/T'], { stdio: 'ignore' });
+      runSafeBin('taskkill', ['/F', '/PID', String(pid), '/T'], { stdio: 'ignore' });
     } else {
       process.kill(pid, 'SIGKILL');
     }

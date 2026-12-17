@@ -1,3 +1,4 @@
+import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -36,7 +37,7 @@ export function runPreflightChecks({
   let gitOk = false;
   let gitDetail = 'git not detected';
   try {
-    const out = execFileSync('git', ['rev-parse', '--is-inside-work-tree'], {
+    const out = runSafeBin('git', ['rev-parse', '--is-inside-work-tree'], {
       cwd: absTarget,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore']

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { runSafeBin } from './safe-exec.js';
 import { existsSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -45,7 +45,7 @@ export function runGit(args, options = {}) {
   const gitPath = getResolvedGitPath();
 
   try {
-    const stdout = execFileSync(gitPath, fullArgs, {
+    const stdout = runSafeBin(gitPath, fullArgs, {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       cwd,
@@ -99,11 +99,11 @@ function sleepSync(ms) {
 
 function forceDeleteDirWin32(targetPath) {
   try {
-    execFileSync('attrib', ['-r', '/s', '/d', `${targetPath}\\*.*`], { stdio: 'ignore' });
+    runSafeBin('attrib', ['-r', '/s', '/d', `${targetPath}\\*.*`], { stdio: 'ignore' });
   } catch {
     // Ignore attrib failures on missing or special entries
   }
-  execFileSync('cmd.exe', ['/d', '/s', '/c', `rmdir /s /q "${targetPath}"`], { stdio: 'ignore' });
+  runSafeBin('cmd.exe', ['/d', '/s', '/c', `rmdir /s /q "${targetPath}"`], { stdio: 'ignore' });
 }
 
 export function removeWorktree(repoPath, worktreePath) {

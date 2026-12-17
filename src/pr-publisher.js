@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { runSafeBin } from './safe-exec.js';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { runGit } from './git-ops.js';
@@ -72,7 +72,7 @@ export async function publishPullRequest(options = {}) {
   let prUrl = null;
   const hasGhCli = (() => {
     try {
-      execFileSync('gh', ['--version'], { stdio: 'ignore' });
+      runSafeBin('gh', ['--version'], { stdio: 'ignore' });
       return true;
     } catch {
       return false;
@@ -81,7 +81,7 @@ export async function publishPullRequest(options = {}) {
 
   if (hasGhCli && pushRes.success) {
     try {
-      const prCreateRes = execFileSync('gh', [
+      const prCreateRes = runSafeBin('gh', [
         'pr', 'create',
         '--title', commitMessage,
         '--body', `### NightWatch Automated PR\n\n- **Root Cause**: ${rootCause}\n- **WAL Reference Hash**: \`${walHash}\`\n\n\`\`\`diff\n${diffSummary}\n\`\`\``,

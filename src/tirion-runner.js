@@ -1,4 +1,4 @@
-import { execFileSync, execSync } from 'node:child_process';
+import { runSafeBin, runSafeShell } from './safe-exec.js';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createWorktree, removeWorktree, runGit } from './git-ops.js';
@@ -74,7 +74,7 @@ export async function runTirionTaskInWorktree(options = {}) {
     } else {
       const hasTirionCli = (() => {
         try {
-          execFileSync('tirion', ['--version'], { stdio: 'ignore' });
+          runSafeBin('tirion', ['--version'], { stdio: 'ignore' });
           return true;
         } catch {
           return false;
@@ -101,7 +101,7 @@ export async function runTirionTaskInWorktree(options = {}) {
             ? { ...process.env, GEMINI_API_KEY: activeKey }
             : process.env;
           try {
-            const res = execFileSync('tirion', tirionArgs, {
+            const res = runSafeBin('tirion', tirionArgs, {
               cwd: worktreePath,
               encoding: 'utf8',
               timeout: 60_000,
@@ -205,7 +205,7 @@ export async function runTirionTaskInWorktree(options = {}) {
       const testEnv = { ...process.env };
       delete testEnv.NODE_TEST_CONTEXT;
       testEnv.NIGHTWATCH_SKIP_WORKTREE_TEST = '1';
-      const testRun = execSync('npm test', {
+      const testRun = runSafeShell('npm test', {
         cwd: worktreePath,
         env: testEnv,
         encoding: 'utf8',
