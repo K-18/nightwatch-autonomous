@@ -23,12 +23,6 @@ function findTestFilesInRepo(repoPath) {
     }
   }
 
-  // Use glob/readdir safely
-  const scanDir = (dir) => {
-    if (!existsSync(dir)) return;
-    const items = readFileSync(dir, 'utf8') ? [] : []; // placeholder
-  };
-
   return [];
 }
 
