@@ -26,6 +26,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@future-agi/omega-memory": "^1.4.2"
+    "@future-agi/omega-core": "^1.4.2",
+    "@future-agi/omega-memory": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2"
   }
 }

@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { appendShiftLog, runResumableShift } from './pull-the-plug.js';
 import { executeWithProviderFallback } from './provider-fallback.js';
 import { acquireShiftLock, applyPatchWithRollback } from './loophole-hardening.js';
+import { recordOmegaMemoryLesson, runOmegaTriageStep } from './omega-runtime.js';
 import {
   checkDirtyTree,
   hasFailedLesson,
@@ -174,7 +175,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
         if (step.agent === 'omega-triage') {
           await sleep(opts.stepDelayMs);
           if (opts.dryRun) {
-            return { ...fallbackIssue, mode: 'dry-run', source: 'dry_run', handoffTo: 'tirion-patch' };
+            return await runOmegaTriageStep({ issue: fallbackIssue, env, dryRun: true });
           }
           const live = await fetchLiveSonarIssues({
             hostUrl: sonarHost,
@@ -184,7 +185,8 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             fallbackIssue
           });
           const picked = live.issues[(step.cycle - 1) % live.issues.length] || fallbackIssue;
-          return { ...picked, mode: 'live', source: live.source, handoffTo: 'tirion-patch' };
+          const omegaBrief = await runOmegaTriageStep({ issue: picked, env, dryRun: false });
+          return { ...omegaBrief, mode: 'live', source: live.source };
         }
 
         if (step.agent === 'tirion-patch') {
@@ -264,7 +266,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             if (!gate.passed) {
               snap.revert();
               consecutiveFailures += 1;
-              recordLesson(memoryPath, {
+              recordOmegaMemoryLesson(memoryPath, {
                 targetFile: triage.targetFile,
                 rule: triage.rule,
                 outcome: 'REVERTED',
