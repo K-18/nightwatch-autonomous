@@ -1,0 +1,9 @@
+{
+  "updatedAt": "2026-12-17T11:41:42.664Z",
+  "shiftId": "six-hour-2026-12-17T11-41-42-294Z",
+  "status": "FINISHED",
+  "stopReason": "COMPLETED_QUEUE",
+  "completedCount": 3,
+  "skippedCount": 0,
+  "manifestDigest": "94f7a8d9e6642424ed4f83cc987782e5a15b0ed424ce4ab4fa00b1eee346f598"
+}
