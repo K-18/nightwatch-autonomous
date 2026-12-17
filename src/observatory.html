@@ -341,6 +341,13 @@
     #nwViewToggle { display: none; }
   }
 </style>
+<style id="nw-reintegrate-fix">
+  body { padding-top: 52px !important; }
+  #nwViewToggle { top: 10px !important; left: 16px !important; }
+  #sdUtilityDock { top: 10px !important; right: 16px !important; }
+  #sdDrawer { bottom: 64px !important; }
+  #reviewNoteBar { left: 16px !important; right: auto !important; bottom: 14px !important; transform: none !important; z-index: 60 !important; }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1075,5 +1082,37 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
 })();
 </script>
 <!-- nw-v4-all-end -->
+<script id="nw-reintegrate-js">
+(() => {
+  // Ensure Resume (Pull-the-Plug) sends explicit cycles & dryRun mode from the UI
+  const hookResume = () => {
+    const btn = [...document.querySelectorAll('button')].find(b => b.textContent.toLowerCase().includes('resume'));
+    if (!btn || btn.dataset.nwHooked === '1') return;
+    btn.dataset.nwHooked = '1';
+    btn.addEventListener('click', async (e) => {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      const cyclesInput = [...document.querySelectorAll('input[type="number"], input')].find(i => (i.previousElementSibling?.textContent || '').toLowerCase().includes('cycle') || i.id?.toLowerCase().includes('cycle'));
+      const modeSelect = [...document.querySelectorAll('select')].find(s => [...s.options].some(o => /dry|live/i.test(o.text)));
+      const cycles = Number(cyclesInput?.value || 24);
+      const dryRun = modeSelect ? /dry/i.test(modeSelect.value || modeSelect.options[modeSelect.selectedIndex]?.text || '') : false;
+      try {
+        const res = await fetch('/api/control/resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cycles, maxCycles: cycles, dryRun })
+        });
+        const data = await res.json();
+        if (!res.ok) alert('Resume failed: ' + (data.error || res.status));
+        else console.log('[NightWatch] Resumed shift:', data);
+      } catch (err) {
+        alert('Resume request error: ' + err.message);
+      }
+    }, true);
+  };
+  hookResume();
+  setTimeout(hookResume, 500);
+})();
+</script>
 </body>
 </html>

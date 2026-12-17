@@ -248,12 +248,16 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       const lock = readLock(runsDir);
       if (lock.active || activeChild) return json(res, 409, { ok: false, error: 'A shift is already running.' });
       const body = await readJsonBody(req);
+      const lockFile = path.join(runsDir, '.nightwatch.lock');
+      try { if (fs.existsSync(lockFile)) fs.unlinkSync(lockFile); } catch {}
       const args = [path.join(REPO_ROOT, 'src', 'nightshift-cli.js'), '--resume', '--runs-dir', runsDir];
-      if (body.dryRun !== false) args.push('--dry-run');
-      activeChild = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: 'ignore' });
+      const cycles = Number(body.maxCycles ?? body.cycles ?? 0);
+      if (Number.isFinite(cycles) && cycles > 0) args.push('--max-cycles', String(Math.floor(cycles)));
+      if (body.dryRun === true) args.push('--dry-run');
+      activeChild = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: 'ignore', env: { ...process.env } });
       const pid = activeChild.pid;
       activeChild.on('exit', () => { activeChild = null; });
-      return json(res, 200, { ok: true, pid, resumed: true });
+      return json(res, 200, { ok: true, pid, resumed: true, cycles: cycles || null, dryRun: body.dryRun === true });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/control/stop') {
