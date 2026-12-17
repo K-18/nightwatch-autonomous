@@ -1,3 +1,4 @@
+import { countOpenNightwatchBranches } from './nightwatch-v4.js';
 import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
