@@ -1,28 +1,15 @@
 ﻿import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawn, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HTML_PATH = path.join(__dirname, 'observatory.html');
-
-function listShifts(runsDir) {
-  if (!fs.existsSync(runsDir)) return [];
-  return fs.readdirSync(runsDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && d.name.startsWith('shift-'))
-    .map((d) => {
-      const dir = path.join(runsDir, d.name);
-      const logPath = path.join(dir, 'shift.log');
-      const mtime = fs.existsSync(logPath) ? fs.statSync(logPath).mtimeMs : fs.statSync(dir).mtimeMs;
-      return {
-        id: d.name,
-        mtime,
-        hasReport: fs.existsSync(path.join(dir, 'morning-report.html')),
-        hasHandover: fs.existsSync(path.join(dir, 'MORNING_HANDOVER.md'))
-      };
-    })
-    .sort((a, b) => b.mtime - a.mtime);
-}
+const REPO_ROOT = path.resolve(__dirname, '..');
 
 function readLock(runsDir) {
   const lockPath = path.join(runsDir, '.nightwatch.lock');
@@ -41,60 +28,229 @@ function readLogLines(runsDir, shiftId) {
   return fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
 }
 
+function listShifts(runsDir) {
+  if (!fs.existsSync(runsDir)) return [];
+  const lock = readLock(runsDir);
+  const dirs = fs.readdirSync(runsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name.startsWith('shift-'))
+    .map((d) => {
+      const dir = path.join(runsDir, d.name);
+      const logPath = path.join(dir, 'shift.log');
+      const mtime = fs.existsSync(logPath) ? fs.statSync(logPath).mtimeMs : fs.statSync(dir).mtimeMs;
+      const lines = readLogLines(runsDir, d.name);
+      const finished = lines.some((l) => l.includes('FINISHED '));
+      const hasReport = fs.existsSync(path.join(dir, 'morning-report.html'));
+      const hasHandover = fs.existsSync(path.join(dir, 'MORNING_HANDOVER.md'));
+      return { id: d.name, mtime, finished, hasReport, hasHandover, lineCount: lines.length };
+    })
+    .sort((a, b) => b.mtime - a.mtime);
+
+  return dirs.map((s, idx) => ({
+    ...s,
+    status: s.finished || s.hasReport ? 'COMPLETED' : (lock.active && idx === 0 ? 'RUNNING' : 'STOPPED')
+  }));
+}
+
+async function readJsonBody(req) {
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  if (!chunks.length) return {};
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return {}; }
+}
+
+async function verifyWal() {
+  const walScript = path.join(REPO_ROOT, 'src', 'wal.js');
+  if (!fs.existsSync(walScript)) return { ok: false, output: 'src/wal.js not found' };
+  try {
+    const { stdout, stderr } = await execFileAsync(process.execPath, [walScript, '--verify'], { cwd: REPO_ROOT, timeout: 8000 });
+    return { ok: true, output: (stdout || stderr || 'WAL hash-chain verified').trim() };
+  } catch (err) {
+    return { ok: false, output: (err.stdout || err.stderr || err.message || 'WAL check failed').trim() };
+  }
+}
+
+async function runLiveSandboxProof() {
+  const t0 = Date.now();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-sandbox-'));
+  try {
+    await execFileAsync('git', ['init'], { cwd: tmp });
+    await execFileAsync('git', ['config', 'user.email', 'nightwatch@local'], { cwd: tmp });
+    await execFileAsync('git', ['config', 'user.name', 'NightWatch Bot'], { cwd: tmp });
+
+    const bugFile = path.join(tmp, 'normalize.js');
+    const testFile = path.join(tmp, 'normalize.test.js');
+    fs.writeFileSync(bugFile, 'export function normalizeTag(s) {\n  return s.trim();\n}\n', 'utf8');
+    fs.writeFileSync(testFile,
+      "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { normalizeTag } from './normalize.js';\n" +
+      "test('normalizes whitespace and case', () => {\n  assert.equal(normalizeTag('  NightWatch  '), 'nightwatch');\n});\n", 'utf8');
+    fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ name: 'nw-sandbox', type: 'module' }), 'utf8');
+
+    await execFileAsync('git', ['add', '.'], { cwd: tmp });
+    await execFileAsync('git', ['commit', '-m', 'seed failing bug'], { cwd: tmp });
+
+    let beforeTest = 'FAILED (expected)';
+    try { await execFileAsync(process.execPath, ['--test'], { cwd: tmp }); beforeTest = 'PASSED'; }
+    catch (e) { beforeTest = (e.stdout || e.stderr || 'Test failed as expected').trim().slice(0, 400); }
+
+    fs.writeFileSync(bugFile, 'export function normalizeTag(s) {\n  return String(s).trim().toLowerCase();\n}\n', 'utf8');
+    const { stdout: diffOut } = await execFileAsync('git', ['--no-pager', 'diff'], { cwd: tmp });
+    const { stdout: afterOut } = await execFileAsync(process.execPath, ['--test'], { cwd: tmp });
+
+    return { ok: true, durationMs: Date.now() - t0, beforeTest, afterTest: afterOut.trim().slice(0, 400), diff: diffOut.trim() };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+async function listFixBranches() {
+  try {
+    const { stdout } = await execFileAsync('git', ['--no-pager', 'branch', '--list', 'nightwatch-fix-*'], { cwd: REPO_ROOT });
+    return stdout.split(/\r?\n/).map((b) => b.replace(/^\*?\s*/, '').trim()).filter(Boolean);
+  } catch { return []; }
+}
+
+async function sendNotification({ message, webhookUrl }) {
+  const results = { toast: false, webhook: false };
+  if (process.platform === 'win32') {
+    try {
+      const safeMsg = String(message || 'NightWatch shift complete').replace(/'/g, '');
+      const ps = `Add-Type -AssemblyName System.Windows.Forms; $n=New-Object System.Windows.Forms.NotifyIcon; $n.Icon=[System.Drawing.SystemIcons]::Information; $n.Visible=$true; $n.ShowBalloonTip(5000,'NightWatch Autonomous','${safeMsg}',[System.Windows.Forms.ToolTipIcon]::Info); Start-Sleep -Milliseconds 500; $n.Dispose()`;
+      await execFileAsync('powershell', ['-NoProfile', '-Command', ps], { timeout: 5000 });
+      results.toast = true;
+    } catch {}
+  }
+  if (webhookUrl && /^https?:\/\//i.test(webhookUrl)) {
+    try {
+      const r = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: message, text: message })
+      });
+      results.webhook = r.ok;
+    } catch {}
+  }
+  return results;
+}
+
 export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4173 } = {}) {
-  const server = http.createServer((req, res) => {
+  let activeChild = null;
+
+  const json = (res, code, data) => {
+    res.writeHead(code, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+  };
+
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://localhost:${port}`);
 
-    if (url.pathname === '/' || url.pathname === '/index.html') {
+    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(fs.readFileSync(HTML_PATH, 'utf8'));
       return;
     }
 
-    if (url.pathname === '/api/shifts') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ shifts: listShifts(runsDir), lock: readLock(runsDir) }));
-      return;
+    if (req.method === 'GET' && url.pathname === '/api/shifts') {
+      return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });
     }
 
-    if (url.pathname.startsWith('/api/shift/')) {
+    if (req.method === 'GET' && url.pathname.startsWith('/api/shift/')) {
       const id = path.basename(url.pathname.slice('/api/shift/'.length));
       const shifts = listShifts(runsDir);
-      const meta = shifts.find((s) => s.id === id) || { id, hasReport: false, hasHandover: false };
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ...meta, lock: readLock(runsDir), lines: readLogLines(runsDir, id) }));
-      return;
+      const meta = shifts.find((s) => s.id === id) || { id, status: 'STOPPED', hasReport: false, hasHandover: false };
+      const mdPath = path.join(runsDir, id, 'MORNING_HANDOVER.md');
+      const handover = fs.existsSync(mdPath) ? fs.readFileSync(mdPath, 'utf8') : '';
+      return json(res, 200, { ...meta, lock: readLock(runsDir), lines: readLogLines(runsDir, id), handover });
     }
 
-    if (url.pathname.startsWith('/report/')) {
+    if (req.method === 'GET' && url.pathname.startsWith('/report/')) {
       const id = path.basename(url.pathname.slice('/report/'.length));
       const reportPath = path.join(runsDir, id, 'morning-report.html');
-      if (!fs.existsSync(reportPath)) {
-        res.writeHead(404, { 'Content-Type': 'text/plain' });
-        res.end('Report not generated yet.');
-        return;
-      }
+      if (!fs.existsSync(reportPath)) { res.writeHead(404); res.end('Report not generated yet.'); return; }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(fs.readFileSync(reportPath, 'utf8'));
       return;
     }
 
-    if (url.pathname === '/api/stream') {
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        Connection: 'keep-alive'
+    if (req.method === 'GET' && url.pathname === '/api/wal') {
+      return json(res, 200, await verifyWal());
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/sandbox') {
+      try { return json(res, 200, await runLiveSandboxProof()); }
+      catch (err) { return json(res, 500, { ok: false, error: err.message }); }
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/control/start') {
+      const lock = readLock(runsDir);
+      if (lock.active || activeChild) return json(res, 409, { ok: false, error: 'A shift is already running.' });
+      const body = await readJsonBody(req);
+      const args = [path.join(REPO_ROOT, 'src', 'nightshift-cli.js'), '--runs-dir', runsDir];
+      if (body.dryRun !== false) args.push('--dry-run');
+      const maxCycles = Math.max(1, Math.min(48, Number(body.maxCycles) || 24));
+      const cooldownMs = Math.max(0, Number(body.cooldownMs ?? 900000));
+      const durationMs = Math.max(10000, Number(body.durationMs) || 21600000);
+      args.push('--max-cycles', String(maxCycles), '--cooldown-ms', String(cooldownMs), '--duration-ms', String(durationMs), '--max-failures', String(maxCycles));
+
+      activeChild = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: 'ignore' });
+      const pid = activeChild.pid;
+      activeChild.on('exit', () => {
+        activeChild = null;
+        if (body.webhookUrl || body.notifyToast) {
+          sendNotification({ message: `NightWatch shift finished (PID ${pid}). Morning handover ready.`, webhookUrl: body.webhookUrl });
+        }
       });
-      const requested = url.searchParams.get('shift');
+      return json(res, 200, { ok: true, pid, args });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/control/stop') {
+      if (activeChild) {
+        activeChild.kill('SIGTERM');
+        return json(res, 200, { ok: true, stopped: 'child' });
+      }
+      const lock = readLock(runsDir);
+      const m = lock.holder?.match(/pid-(\d+)/);
+      if (m) {
+        try { process.kill(Number(m[1]), 'SIGTERM'); return json(res, 200, { ok: true, stopped: Number(m[1]) }); }
+        catch (err) { return json(res, 500, { ok: false, error: err.message }); }
+      }
+      return json(res, 404, { ok: false, error: 'No active shift process found.' });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/triage') {
+      const { branch, action } = await readJsonBody(req);
+      if (!branch || !/^nightwatch-fix-[a-zA-Z0-9._-]+$/.test(branch)) {
+        return json(res, 400, { ok: false, error: 'Invalid nightwatch-fix-* branch name.' });
+      }
+      try {
+        if (action === 'merge') await execFileAsync('git', ['merge', '--no-ff', branch], { cwd: REPO_ROOT });
+        else if (action === 'drop') await execFileAsync('git', ['branch', '-D', branch], { cwd: REPO_ROOT });
+        else return json(res, 400, { ok: false, error: 'Unknown action' });
+        return json(res, 200, { ok: true, branch, action, branches: await listFixBranches() });
+      } catch (err) {
+        return json(res, 500, { ok: false, error: err.stderr || err.message });
+      }
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/notify') {
+      const body = await readJsonBody(req);
+      return json(res, 200, await sendNotification(body));
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/stream') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+      let currentId = url.searchParams.get('shift') || null;
+      const autoFollow = url.searchParams.get('follow') === '1' || !currentId;
       let sent = 0;
       const push = () => {
         const shifts = listShifts(runsDir);
-        const target = requested ? shifts.find((s) => s.id === requested) : shifts[0];
         const lock = readLock(runsDir);
-        if (!target) {
-          res.write(`data: ${JSON.stringify({ type: 'status', lock, shift: null })}\n\n`);
-          return;
+        if (autoFollow && shifts[0] && shifts[0].id !== currentId) {
+          currentId = shifts[0].id;
+          sent = 0;
+          res.write(`data: ${JSON.stringify({ type: 'switch', shift: shifts[0], lock })}\n\n`);
         }
+        const target = currentId ? shifts.find((s) => s.id === currentId) : shifts[0];
+        if (!target) { res.write(`data: ${JSON.stringify({ type: 'status', lock, shift: null })}\n\n`); return; }
         const lines = readLogLines(runsDir, target.id);
         if (lines.length > sent) {
           const batch = lines.slice(sent);
@@ -121,7 +277,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number.parseInt(process.env.PORT || '4173', 10);
   const runsDir = path.resolve(process.env.NIGHTWATCH_RUNS_DIR || 'runs');
   const server = createDashboardServer({ runsDir, port });
-  server.listen(port, () => {
-    console.log(`NightWatch Observatory live at http://localhost:${port}`);
-  });
+  server.listen(port, () => console.log(`NightWatch Observatory v2 live at http://localhost:${port}`));
 }
