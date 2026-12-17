@@ -4,5 +4,5 @@ export function normalizeLabel(input) {
 }
 
 export function sortScores(scores) {
-  return [...scores].sort();
+  return [...scores].sort((a, b) => String(a).localeCompare(String(b)));
 }
