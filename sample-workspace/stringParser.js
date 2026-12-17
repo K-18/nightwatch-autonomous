@@ -18,10 +18,11 @@ export const stringParser = {
 
   slugify(str) {
     if (!str) return '';
-    return str
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/[\s_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+    const out = str.toLowerCase().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-');
+    let start = 0;
+    let end = out.length;
+    while (start < end && out[start] === '-') start += 1;
+    while (end > start && out[end - 1] === '-') end -= 1;
+    return out.slice(start, end);
   }
 };

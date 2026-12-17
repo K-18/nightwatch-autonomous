@@ -1,7 +1,7 @@
 ﻿import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 
-const IMPORT_RE = /(?:import\s+(?:[^'"]+\s+from\s+)?|require\()\s*['"]([^'"]+)['"]/g;
+const IMPORT_RE = /(?:from\s+|import\s+|require\(\s*)['"]([^'"]+)['"]/g;
 
 function collectJsFiles(rootDir, acc = []) {
   for (const entry of readdirSync(rootDir)) {
