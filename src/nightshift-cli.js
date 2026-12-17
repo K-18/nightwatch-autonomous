@@ -1,4 +1,5 @@
 function acquireFileLock() { return { ok: true, release() {} }; }
+function releaseFileLock() {}
 import { countOpenNightwatchBranches } from './nightwatch-v4.js';
 import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync } from 'node:child_process';
@@ -252,6 +253,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
                 if (openBranches >= maxOpenBranches) {
                   return { ok: false, applied: false, reason: `open_branch_cap_reached_${openBranches}_of_${maxOpenBranches}` };
                 }
+                const shiftDir = opts.runsDir;
                 const lock = acquireFileLock(shiftDir, triage.targetFile, 'tirion-patch');
                 if (!lock.ok) {
                   return { ok: false, applied: false, reason: lock.reason };
