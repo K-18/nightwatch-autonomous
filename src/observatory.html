@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>NightWatch Observatory v2</title>
+<title>NightWatch Observatory v3</title>
 <style>
   :root { --bg:#0b1120; --card:#111a2e; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --blue:#38bdf8; --purple:#a78bfa; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text); padding:18px; }
-  .wrap { max-width:1160px; margin:0 auto; display:grid; gap:14px; }
+  .wrap { max-width:1180px; margin:0 auto; display:grid; gap:14px; animation:fadeIn .45s ease; }
   .top, .row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-  h1 { margin:0; font-size:1.45rem; }
+  h1 { margin:0; font-size:1.45rem; letter-spacing:.2px; }
   .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  select, input, button, a.btn { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-size:.86rem; cursor:pointer; text-decoration:none; }
+  select, input, button, a.btn { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-size:.86rem; cursor:pointer; text-decoration:none; transition:transform .16s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  button:hover, a.btn:hover { transform:translateY(-1px); border-color:#38bdf8; }
+  button:active { transform:translateY(0); }
   input { cursor:text; width:82px; }
   input.wide { width:220px; }
   button.primary { background:#1d4ed8; border-color:#2563eb; font-weight:600; }
   button.replay { background:#5b21b6; border-color:#7c3aed; font-weight:600; }
   button.good { background:#15803d; border-color:#16a34a; font-weight:600; }
   button.danger { background:#991b1b; border-color:#dc2626; font-weight:600; }
-  .badge { padding:4px 10px; border-radius:999px; font-size:.78rem; font-weight:600; background:#1e293b; color:var(--muted); }
+  button.active-toggle { background:#0369a1; border-color:#38bdf8; box-shadow:0 0 12px rgba(56,189,248,.3); }
+  .badge { padding:4px 10px; border-radius:999px; font-size:.78rem; font-weight:600; background:#1e293b; color:var(--muted); transition:all .25s ease; }
   .badge.ok { background:rgba(34,197,94,.15); color:var(--green); border:1px solid rgba(34,197,94,.4); }
   .badge.warn { background:rgba(245,158,11,.15); color:var(--amber); border:1px solid rgba(245,158,11,.4); }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; }
-  .scene { width:100%; height:180px; border-radius:12px; background:linear-gradient(180deg,#060b18 0%,#0f1c36 72%,#172540 100%); display:block; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; transition:border-color .25s ease, transform .2s ease, box-shadow .25s ease; }
+  .card:hover { border-color:#2c3e59; }
+  .scene { width:100%; height:185px; border-radius:12px; display:block; }
   .grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
   .stat { border-left:4px solid var(--blue); }
   .stat.g { border-left-color:var(--green); }
@@ -31,37 +35,57 @@
   .stat.p { border-left-color:var(--purple); }
   .stat .lbl { font-size:.8rem; color:var(--muted); }
   .stat .val { font-size:1.6rem; font-weight:700; margin-top:4px; }
+  .heatmap { display:grid; grid-template-columns:repeat(24,1fr); gap:5px; margin-top:8px; }
+  .cell { height:24px; border-radius:6px; background:#0d1526; border:1px solid var(--border); font-size:.68rem; color:var(--muted); display:flex; align-items:center; justify-content:center; transition:all .3s ease; }
+  .cell.active { background:rgba(56,189,248,.22); border-color:var(--blue); color:#fff; box-shadow:0 0 10px rgba(56,189,248,.35); animation:pulse 1.5s infinite; }
+  .cell.cool { background:rgba(245,158,11,.22); border-color:var(--amber); color:#fef08a; }
+  .cell.done { background:rgba(34,197,94,.22); border-color:var(--green); color:#bbf7d0; }
   .pipe { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
-  .node { flex:1; min-width:140px; padding:11px; border-radius:10px; border:1px solid var(--border); background:#0d1526; text-align:center; transition:.25s; }
-  .node.active { border-color:var(--blue); box-shadow:0 0 18px rgba(56,189,248,.28); }
+  .node { flex:1; min-width:140px; padding:11px; border-radius:10px; border:1px solid var(--border); background:#0d1526; text-align:center; transition:all .3s ease; }
+  .node.active { border-color:var(--blue); box-shadow:0 0 18px rgba(56,189,248,.3); transform:translateY(-2px); }
   .ring-wrap { display:flex; align-items:center; gap:12px; }
-  .log, pre.code { max-height:220px; overflow:auto; font-family:ui-monospace,Consolas,monospace; font-size:.78rem; line-height:1.45; background:#070c17; border-radius:10px; padding:10px; margin:0; white-space:pre-wrap; }
-  .log div { border-bottom:1px solid #111a2e; padding:2px 0; }
-  .drawer { display:none; border-color:#38bdf8; }
-  .drawer.open { display:grid; gap:12px; }
+  #coolRing { transition:stroke-dashoffset .8s linear; }
+  .log, .code { max-height:240px; overflow:auto; font-family:ui-monospace,Consolas,monospace; font-size:.78rem; line-height:1.45; background:#070c17; border-radius:10px; padding:10px; margin:0; white-space:pre-wrap; }
+  .log div { border-bottom:1px solid #111a2e; padding:2px 4px; border-radius:4px; }
+  .l-run { color:#7dd3fc; } .l-done { color:#86efac; } .l-cool { color:#fcd34d; } .l-fin { color:#d8b4fe; font-weight:600; }
+  .diff-add { display:block; background:rgba(34,197,94,.16); color:#86efac; padding:0 4px; }
+  .diff-del { display:block; background:rgba(239,68,68,.16); color:#fca5a5; padding:0 4px; }
+  .diff-hdr { display:block; color:#38bdf8; font-weight:600; }
+  .drawer { display:none; border-color:#38bdf8; opacity:0; transform:translateY(-6px); transition:opacity .25s ease, transform .25s ease; }
+  .drawer.open { display:grid; gap:12px; opacity:1; transform:translateY(0); }
+  .toast-box { position:fixed; right:18px; bottom:18px; display:grid; gap:8px; z-index:99; max-width:340px; }
+  .toast { background:rgba(15,23,42,.92); backdrop-filter:blur(10px); border:1px solid #38bdf8; color:var(--text); padding:10px 14px; border-radius:10px; font-size:.85rem; box-shadow:0 10px 28px rgba(0,0,0,.45); animation:slideUp .25s ease; }
+  .toast.err { border-color:var(--red); }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  @keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
   @keyframes twinkle { 0%,100%{opacity:.25} 50%{opacity:1} }
   .star { animation:twinkle 3s infinite ease-in-out; }
   @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 96%{transform:scaleY(.1)} }
   .owl-eye { transform-origin:center; animation:blink 5s infinite; }
+  @keyframes steam { 0%{transform:translateY(0);opacity:0} 40%{opacity:.65} 100%{transform:translateY(-18px);opacity:0} }
+  .steam { animation:steam 2.6s infinite ease-out; }
+  @keyframes shoot { 0%{transform:translate(0,0);opacity:1} 100%{transform:translate(180px,55px);opacity:0} }
+  .shooting { animation:shoot .9s ease-out forwards; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>NightWatch Observatory v2</h1>
+      <h1>NightWatch Observatory v3</h1>
       <div id="sub" style="color:var(--muted);font-size:.85rem;margin-top:2px;">Connecting...</div>
     </div>
     <div class="controls">
       <span id="walBadge" class="badge">WAL: Checking...</span>
       <span id="quotaBadge" class="badge ok">Quota: 0 / 20</span>
       <span id="lockBadge" class="badge">Lock: Idle</span>
-      <button id="audioBtn">Play Audio Briefing</button>
+      <button id="rainBtn">Rain: Off</button>
+      <button id="audioBtn">Audio Briefing</button>
       <button id="drawerBtn">Handover &amp; Diffs</button>
     </div>
   </div>
 
-  <!-- Control Plane -->
   <div class="card row">
     <div class="controls">
       <select id="shiftSelect"></select>
@@ -75,50 +99,64 @@
       <label style="font-size:.8rem;color:var(--muted)">Cool(s) <input id="coolIn" type="number" value="900" min="0"/></label>
       <button id="startBtn" class="good">Start Shift</button>
       <button id="stopBtn" class="danger">Stop Shift</button>
+      <button id="resumeBtn" class="replay">Resume (Pull-the-Plug)</button>
       <button id="sandboxBtn" class="primary">Live Sandbox Proof</button>
     </div>
   </div>
 
-  <!-- Overnight Scene -->
   <div class="card" style="padding:10px;">
-    <svg class="scene" viewBox="0 0 1000 180">
+    <svg class="scene" viewBox="0 0 1000 185">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop id="skyTop" offset="0%" stop-color="#060b18"/>
+          <stop id="skyMid" offset="72%" stop-color="#0f1c36"/>
+          <stop id="skyBot" offset="100%" stop-color="#172540"/>
+        </linearGradient>
+      </defs>
+      <rect width="1000" height="185" rx="12" fill="url(#skyGrad)"/>
       <g fill="#e2e8f0">
         <circle class="star" cx="90" cy="30" r="1.8"/><circle class="star" cx="220" cy="48" r="1.4" style="animation-delay:.8s"/>
         <circle class="star" cx="380" cy="22" r="2" style="animation-delay:1.4s"/><circle class="star" cx="560" cy="36" r="1.5" style="animation-delay:.4s"/>
         <circle class="star" cx="720" cy="24" r="2.1" style="animation-delay:1.9s"/><circle class="star" cx="890" cy="42" r="1.6" style="animation-delay:1.1s"/>
       </g>
+      <g id="shootLayer"></g>
       <path d="M 80 132 Q 500 5 920 132" fill="none" stroke="#1e293b" stroke-dasharray="5 6" stroke-width="2"/>
-      <g id="moon" transform="translate(80,132)">
-        <circle r="17" fill="#fde68a" opacity=".2"/><circle r="11" fill="#fef08a"/><circle cx="5" cy="-3" r="9" fill="#091124"/>
+      <g id="moon" transform="translate(80,132)" style="transition:transform .5s ease;">
+        <circle r="17" fill="#fde68a" opacity=".22"/><circle r="11" fill="#fef08a"/><circle cx="5" cy="-3" r="9" fill="#091124"/>
       </g>
-      <rect x="60" y="140" width="880" height="40" rx="6" fill="#0f172a"/>
-      <g transform="translate(120,90)">
+      <rect x="60" y="142" width="880" height="40" rx="6" fill="#0f172a"/>
+      <g transform="translate(120,92)">
         <rect x="0" y="0" width="76" height="46" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
         <rect x="6" y="6" width="64" height="34" rx="3" fill="#082f49"/>
         <rect x="12" y="14" width="38" height="4" rx="2" fill="#38bdf8"/><rect x="12" y="23" width="50" height="4" rx="2" fill="#22c55e"/>
         <rect x="12" y="32" width="28" height="4" rx="2" fill="#a78bfa"/><rect x="30" y="46" width="16" height="6" fill="#334155"/>
       </g>
-      <g transform="translate(230,96)">
+      <g transform="translate(230,98)">
         <ellipse cx="22" cy="26" rx="18" ry="20" fill="#64748b"/><ellipse cx="22" cy="30" rx="11" ry="12" fill="#cbd5e1"/>
         <polygon points="8,12 14,4 18,14" fill="#64748b"/><polygon points="36,12 30,4 26,14" fill="#64748b"/>
         <circle class="owl-eye" cx="15" cy="20" r="5" fill="#fef08a"/><circle cx="15" cy="20" r="2.2" fill="#0f172a"/>
         <circle class="owl-eye" cx="29" cy="20" r="5" fill="#fef08a"/><circle cx="29" cy="20" r="2.2" fill="#0f172a"/>
         <polygon points="20,24 24,24 22,28" fill="#f59e0b"/>
       </g>
-      <g transform="translate(820,88)">
+      <g transform="translate(820,90)">
+        <g id="steamGrp" opacity="0">
+          <path class="steam" d="M12 6 Q16 -2 12 -10" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+          <path class="steam" d="M26 6 Q30 -2 26 -10" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" style="animation-delay:1.1s"/>
+        </g>
         <rect x="0" y="10" width="42" height="42" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
         <path d="M42 18 Q56 18 56 30 Q56 42 42 42" fill="none" stroke="#94a3b8" stroke-width="3"/>
         <clipPath id="mugClip"><rect x="3" y="13" width="36" height="36" rx="4"/></clipPath>
-        <rect id="coffeeFill" x="3" y="49" width="36" height="0" fill="#b45309" clip-path="url(#mugClip)"/>
+        <rect id="coffeeFill" x="3" y="49" width="36" height="0" fill="#b45309" clip-path="url(#mugClip)" style="transition:all .4s ease;"/>
         <text id="pctText" x="21" y="66" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">0%</text>
       </g>
-      <text id="sceneStatus" x="500" y="164" text-anchor="middle" fill="#cbd5e1" font-size="13">Waiting for shift events...</text>
+      <text id="sceneStatus" x="500" y="167" text-anchor="middle" fill="#cbd5e1" font-size="13">Waiting for shift events...</text>
     </svg>
+    <div id="heatmap" class="heatmap" title="24-Cycle Overnight Progress Strip"></div>
   </div>
 
   <div class="grid4">
     <div class="card stat"><div class="lbl">Progress</div><div class="val" id="stepVal">0 / 0</div></div>
-    <div class="card stat g"><div class="lbl">Elapsed / ETA</div><div class="val" id="timeVal" style="font-size:1.15rem;">00:00:00</div></div>
+    <div class="card stat g"><div class="lbl">Elapsed Time</div><div class="val" id="timeVal" style="font-size:1.2rem;">00:00:00</div></div>
     <div class="card stat a"><div class="lbl">Paced Cooldowns</div><div class="val" id="coolVal">0</div></div>
     <div class="card stat p"><div class="lbl">Shift Status</div><div class="val" id="statusVal" style="font-size:1.2rem;">IDLE</div></div>
   </div>
@@ -136,39 +174,88 @@
     </div>
   </div>
 
-  <!-- Inline Handover, Diff, Sandbox & Triage Drawer -->
   <div id="drawer" class="card drawer">
     <div class="row">
       <strong>Handover, Live Diff &amp; Morning Triage</strong>
       <div class="controls">
+        <button id="copyMdBtn">Copy Handover</button>
+        <button id="dlMdBtn">Download .md</button>
         <input id="webhookIn" class="wide" placeholder="Discord/Webhook URL (optional)" />
         <button id="toastBtn">Test Toast / Webhook</button>
         <button id="closeDrawerBtn">Close</button>
       </div>
     </div>
     <div id="branchList" class="controls"></div>
-    <pre id="diffOut" class="code">Click "Live Sandbox Proof" to run a real bug-fix + git diff + node --test proof, or open a completed shift to view MORNING_HANDOVER.md.</pre>
+    <div id="diffOut" class="code">Click "Live Sandbox Proof" for a real colorized git diff + node --test proof, or open a completed shift to inspect MORNING_HANDOVER.md.</div>
   </div>
 
   <div class="card">
-    <div style="font-weight:600;margin-bottom:8px;">Live Shift Log</div>
+    <div class="row" style="margin-bottom:8px;">
+      <strong>Live Shift Log</strong>
+      <input id="logFilter" class="wide" placeholder="Filter logs (e.g. COOLDOWN, cycle-12)..." />
+    </div>
     <div id="logBox" class="log"></div>
   </div>
 </div>
+<div id="toastBox" class="toast-box"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-let es = null, replayTimer = null, speaking = false;
-let state = { id: '', total: 73, done: 0, checkpoints: 0, cooldowns: 0, status: 'IDLE', startMs: null, coolStartMs: null, coolDurMs: 0, lockActive: false, handover: '' };
+let es = null, replayTimer = null, speaking = false, rainCtx = null, rainNode = null;
+let state = { id: '', total: 73, done: 0, checkpoints: 0, cooldowns: 0, status: 'IDLE', startMs: null, coolStartMs: null, coolDurMs: 0, lockActive: false, handover: '', cycles: {} };
 
 const fmtDur = (ms) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return [Math.floor(s/3600), Math.floor((s%3600)/60), s%60].map((v) => String(v).padStart(2,'0')).join(':');
 };
 
+function notify(msg, isErr = false) {
+  const d = document.createElement('div');
+  d.className = 'toast' + (isErr ? ' err' : '');
+  d.textContent = msg;
+  $('toastBox').appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 3600);
+}
+
+function buildHeatmap(count = 24) {
+  const hm = $('heatmap');
+  hm.innerHTML = '';
+  for (let i = 1; i <= count; i++) {
+    const c = document.createElement('div');
+    c.className = 'cell'; c.id = `cyc-${i}`; c.textContent = i; c.title = `Cycle ${i}`;
+    hm.appendChild(c);
+  }
+}
+
+function fireShootingStar() {
+  const g = $('shootLayer');
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  const x = 120 + Math.random() * 520, y = 12 + Math.random() * 45;
+  line.setAttribute('x1', x); line.setAttribute('y1', y); line.setAttribute('x2', x - 35); line.setAttribute('y2', y - 10);
+  line.setAttribute('stroke', '#fef08a'); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-linecap', 'round');
+  line.setAttribute('class', 'shooting');
+  g.appendChild(line);
+  setTimeout(() => line.remove(), 950);
+}
+
+function renderDiff(text) {
+  const box = $('diffOut');
+  box.innerHTML = '';
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const span = document.createElement('span');
+    if (line.startsWith('+') && !line.startsWith('+++')) span.className = 'diff-add';
+    else if (line.startsWith('-') && !line.startsWith('---')) span.className = 'diff-del';
+    else if (line.startsWith('@@') || line.startsWith('--- ')) span.className = 'diff-hdr';
+    else span.style.display = 'block';
+    span.textContent = line || ' ';
+    box.appendChild(span);
+  }
+}
+
 function resetState(id = '') {
-  state = { id, total: 73, done: 0, checkpoints: 0, cooldowns: 0, status: 'STOPPED', startMs: null, coolStartMs: null, coolDurMs: 0, lockActive: state.lockActive, handover: '' };
+  state = { id, total: 73, done: 0, checkpoints: 0, cooldowns: 0, status: 'STOPPED', startMs: null, coolStartMs: null, coolDurMs: 0, lockActive: state.lockActive, handover: '', cycles: {} };
   $('logBox').innerHTML = '';
+  buildHeatmap(24);
   render();
 }
 
@@ -179,28 +266,46 @@ function setNode(agent) {
   if (agent === 'sonarqube-gate') $('n-sonar').classList.add('active');
 }
 
+function setCycleCell(num, cls) {
+  const el = $(`cyc-${num}`);
+  if (el) el.className = `cell ${cls}`;
+}
+
 function applyLine(line) {
   const tsM = line.match(/^\[([^\]]+)\]/);
   const tsMs = tsM ? Date.parse(tsM[1]) : Date.now();
   const startM = line.match(/STARTED shift=(\S+) totalSteps=(\d+)/);
   if (startM) { state.total = Number(startM[2]); state.startMs = tsMs; state.status = state.lockActive ? 'RUNNING' : 'STOPPED'; }
   const runM = line.match(/RUNNING step=(\S+) \((\d+)\/(\d+)\) agent=(\S+)/);
-  if (runM) { state.total = Number(runM[3]); setNode(runM[4]); $('sceneStatus').textContent = `Running ${runM[1]} (${runM[2]}/${runM[3]})`; }
+  if (runM) {
+    state.total = Number(runM[3]); setNode(runM[4]);
+    $('sceneStatus').textContent = `Running ${runM[1]} (${runM[2]}/${runM[3]})`;
+    const cm = runM[1].match(/^cycle-(\d+)-/); if (cm) setCycleCell(Number(cm[1]), 'active');
+  }
   const compM = line.match(/COMPLETED step=(\S+) \((\d+)\/(\d+)\)/);
-  if (compM) { state.done = Number(compM[2]); state.total = Number(compM[3]); state.checkpoints++; state.coolStartMs = null; }
-  const coolM = line.match(/COOLDOWN_WAIT ms=(\d+) reason=(\S+)/);
+  if (compM) {
+    state.done = Number(compM[2]); state.total = Number(compM[3]); state.checkpoints++; state.coolStartMs = null;
+    const cm = compM[1].match(/^cycle-(\d+)-sonarqube-gate$/);
+    if (cm) { setCycleCell(Number(cm[1]), 'done'); fireShootingStar(); }
+  }
+  const coolM = line.match(/COOLDOWN_WAIT ms=(\d+) reason=(\S+) cycle=(\d+)/);
   if (coolM) {
-    state.cooldowns++;
-    state.coolStartMs = tsMs;
-    state.coolDurMs = Number(coolM[1]);
+    state.cooldowns++; state.coolStartMs = tsMs; state.coolDurMs = Number(coolM[1]);
+    setCycleCell(Number(coolM[3]), 'cool');
     $('sceneStatus').textContent = `Pacing cooldown (${Math.round(state.coolDurMs/1000)}s) — resting safely...`;
   }
   if (line.includes('FINISHED ')) {
-    state.status = 'COMPLETED'; state.coolStartMs = null; setNode('');
+    state.status = 'COMPLETED'; state.coolStartMs = null; setNode(''); fireShootingStar();
     $('sceneStatus').textContent = 'Shift complete! Morning coffee handover is ready.';
   }
   const div = document.createElement('div');
   div.textContent = line;
+  if (line.includes('RUNNING ')) div.className = 'l-run';
+  else if (line.includes('COMPLETED ')) div.className = 'l-done';
+  else if (line.includes('COOLDOWN_WAIT')) div.className = 'l-cool';
+  else if (line.includes('FINISHED ')) div.className = 'l-fin';
+  const q = $('logFilter').value.trim().toLowerCase();
+  if (q && !line.toLowerCase().includes(q)) div.style.display = 'none';
   $('logBox').appendChild(div);
   $('logBox').scrollTop = $('logBox').scrollHeight;
   render();
@@ -217,14 +322,15 @@ function render() {
   const fillH = Math.round(pct * 36);
   $('coffeeFill').setAttribute('y', String(49 - fillH));
   $('coffeeFill').setAttribute('height', String(fillH));
+  $('steamGrp').setAttribute('opacity', pct > 0.25 ? '1' : '0');
   $('pctText').textContent = `${Math.round(pct * 100)}%`;
+  // Subtle midnight -> pre-dawn twilight sky transition
+  $('skyTop').setAttribute('stop-color', pct > 0.8 ? '#131d3b' : '#060b18');
+  $('skyBot').setAttribute('stop-color', pct > 0.8 ? '#3b2847' : '#172540');
 }
 
-// 1-second live ticker for cooldown countdown & elapsed time
 setInterval(() => {
-  if (state.startMs && state.status === 'RUNNING') {
-    $('timeVal').textContent = fmtDur(Date.now() - state.startMs);
-  }
+  if (state.startMs && state.status === 'RUNNING') $('timeVal').textContent = fmtDur(Date.now() - state.startMs);
   if (state.coolStartMs && state.coolDurMs > 0 && state.status === 'RUNNING') {
     const rem = Math.max(0, state.coolDurMs - (Date.now() - state.coolStartMs));
     $('coolTxt').textContent = fmtDur(rem).slice(3);
@@ -253,7 +359,8 @@ function updateMeta(lock, shift, branches) {
 
 async function triage(branch, action) {
   const res = await fetch('/api/triage', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ branch, action }) }).then((r) => r.json());
-  $('diffOut').textContent = JSON.stringify(res, null, 2);
+  renderDiff(JSON.stringify(res, null, 2));
+  notify(res.ok ? `Branch ${branch}: ${action} succeeded` : res.error, !res.ok);
   loadShifts();
 }
 
@@ -272,8 +379,7 @@ async function loadShifts() {
   sel.innerHTML = '';
   for (const s of res.shifts) {
     const opt = document.createElement('option');
-    opt.value = s.id;
-    opt.textContent = `${s.id} (${s.status})`;
+    opt.value = s.id; opt.textContent = `${s.id} (${s.status})`;
     sel.appendChild(opt);
   }
   if (prev && res.shifts.some((s) => s.id === prev)) sel.value = prev;
@@ -303,22 +409,41 @@ async function startReplay() {
   const data = await fetch(`/api/shift/${encodeURIComponent(id)}`).then((r) => r.json());
   updateMeta(data.lock, data);
   state.handover = data.handover || '';
-  if (state.handover) $('diffOut').textContent = state.handover;
+  if (state.handover) renderDiff(state.handover);
   $('sub').textContent = `100x Demo Replay: ${id} (${data.lines.length} events)`;
   let i = 0;
   replayTimer = setInterval(() => {
     if (i >= data.lines.length) { clearInterval(replayTimer); replayTimer = null; return; }
     applyLine(data.lines[i++]);
-  }, 80);
+  }, 65);
 }
 
+$('rainBtn').onclick = () => {
+  if (rainCtx) {
+    rainCtx.close(); rainCtx = null; rainNode = null;
+    $('rainBtn').textContent = 'Rain: Off'; $('rainBtn').classList.remove('active-toggle');
+    return;
+  }
+  rainCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = rainCtx.createBuffer(1, rainCtx.sampleRate * 2, rainCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i++) { const w = Math.random() * 2 - 1; data[i] = (last + 0.02 * w) / 1.02; last = data[i]; data[i] *= 1.4; }
+  const src = rainCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const filter = rainCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 680;
+  const gain = rainCtx.createGain(); gain.gain.value = 0.08;
+  src.connect(filter); filter.connect(gain); gain.connect(rainCtx.destination); src.start();
+  rainNode = src;
+  $('rainBtn').textContent = 'Rain: On'; $('rainBtn').classList.add('active-toggle');
+  notify('Ambient night rain enabled');
+};
+
 $('audioBtn').onclick = () => {
-  if (!('speechSynthesis' in window)) return alert('SpeechSynthesis not supported in this browser.');
-  if (speaking) { window.speechSynthesis.cancel(); speaking = false; $('audioBtn').textContent = 'Play Audio Briefing'; return; }
+  if (!('speechSynthesis' in window)) return notify('SpeechSynthesis not supported', true);
+  if (speaking) { window.speechSynthesis.cancel(); speaking = false; $('audioBtn').textContent = 'Audio Briefing'; return; }
   const text = `NightWatch Morning Briefing. Shift ${state.id || 'active'} is ${state.status}. Completed ${state.done} of ${state.total} steps with ${state.checkpoints} saved checkpoints and ${state.cooldowns} paced cooldowns. All safety gates checked.`;
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.05;
-  u.onend = () => { speaking = false; $('audioBtn').textContent = 'Play Audio Briefing'; };
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.05;
+  u.onend = () => { speaking = false; $('audioBtn').textContent = 'Audio Briefing'; };
   speaking = true; $('audioBtn').textContent = 'Stop Briefing';
   window.speechSynthesis.speak(u);
 };
@@ -326,23 +451,32 @@ $('audioBtn').onclick = () => {
 $('startBtn').onclick = async () => {
   const body = { dryRun: $('modeSel').value === 'dry', maxCycles: Number($('cycIn').value), cooldownMs: Number($('coolIn').value) * 1000, webhookUrl: $('webhookIn').value.trim(), notifyToast: true };
   const r = await fetch('/api/control/start', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) }).then((x) => x.json());
-  if (!r.ok) return alert(r.error);
+  if (!r.ok) return notify(r.error, true);
+  notify(`Shift started (PID ${r.pid})`);
+  connectLive('', true);
+};
+
+$('resumeBtn').onclick = async () => {
+  const r = await fetch('/api/control/resume', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ dryRun: $('modeSel').value === 'dry' }) }).then((x) => x.json());
+  if (!r.ok) return notify(r.error, true);
+  notify(`Resumed from last checkpoint (PID ${r.pid})`);
   connectLive('', true);
 };
 
 $('stopBtn').onclick = async () => {
   const r = await fetch('/api/control/stop', { method: 'POST' }).then((x) => x.json());
-  alert(r.ok ? 'Sent graceful SIGTERM to active shift.' : r.error);
+  notify(r.ok ? 'Shift stopped & lock cleaned.' : r.error, !r.ok);
   loadShifts();
 };
 
 $('sandboxBtn').onclick = async () => {
   $('drawer').classList.add('open');
-  $('diffOut').textContent = 'Running isolated Live Sandbox Proof (temp git repo + failing test + patch + node --test)...';
+  renderDiff('Running isolated Live Sandbox Proof (temp git repo + failing test + patch + node --test)...');
   const r = await fetch('/api/sandbox', { method: 'POST' }).then((x) => x.json());
-  $('diffOut').textContent = r.ok
+  renderDiff(r.ok
     ? `LIVE SANDBOX PROOF PASSED in ${r.durationMs}ms\n\n--- REAL GIT DIFF ---\n${r.diff}\n\n--- AFTER PATCH (node --test) ---\n${r.afterTest}`
-    : `Sandbox error: ${r.error}`;
+    : `Sandbox error: ${r.error}`);
+  notify(r.ok ? `Sandbox proof passed in ${r.durationMs}ms` : r.error, !r.ok);
 };
 
 $('drawerBtn').onclick = async () => {
@@ -350,18 +484,36 @@ $('drawerBtn').onclick = async () => {
   const id = $('shiftSelect').value;
   if ($('drawer').classList.contains('open') && id) {
     const data = await fetch(`/api/shift/${encodeURIComponent(id)}`).then((r) => r.json());
-    if (data.handover) $('diffOut').textContent = data.handover;
+    state.handover = data.handover || '';
+    if (state.handover) renderDiff(state.handover);
   }
+};
+$('copyMdBtn').onclick = async () => {
+  if (!state.handover) return notify('No MORNING_HANDOVER.md loaded for this shift', true);
+  await navigator.clipboard.writeText(state.handover);
+  notify('Copied MORNING_HANDOVER.md to clipboard');
+};
+$('dlMdBtn').onclick = () => {
+  if (!state.handover) return notify('No MORNING_HANDOVER.md loaded for this shift', true);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([state.handover], { type: 'text/markdown' }));
+  a.download = `${state.id || 'nightwatch'}-MORNING_HANDOVER.md`;
+  a.click();
 };
 $('closeDrawerBtn').onclick = () => $('drawer').classList.remove('open');
 $('toastBtn').onclick = async () => {
   const r = await fetch('/api/notify', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ message: 'NightWatch Observatory test alert!', webhookUrl: $('webhookIn').value.trim() }) }).then((x) => x.json());
-  alert(`Toast: ${r.toast} | Webhook: ${r.webhook}`);
+  notify(`Windows Toast: ${r.toast} | Webhook: ${r.webhook}`);
+};
+$('logFilter').oninput = () => {
+  const q = $('logFilter').value.trim().toLowerCase();
+  for (const div of $('logBox').children) div.style.display = !q || div.textContent.toLowerCase().includes(q) ? '' : 'none';
 };
 $('replayBtn').onclick = startReplay;
 $('liveBtn').onclick = () => connectLive($('shiftSelect').value || '', true);
 $('shiftSelect').onchange = () => connectLive($('shiftSelect').value, false);
 
+buildHeatmap(24);
 checkWal();
 loadShifts();
 </script>

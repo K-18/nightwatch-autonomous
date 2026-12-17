@@ -166,8 +166,22 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       const id = path.basename(url.pathname.slice('/report/'.length));
       const reportPath = path.join(runsDir, id, 'morning-report.html');
       if (!fs.existsSync(reportPath)) { res.writeHead(404); res.end('Report not generated yet.'); return; }
+      let html = fs.readFileSync(reportPath, 'utf8');
+      const toolbar = `<div id="nw-bar" style="position:sticky;top:0;z-index:99;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:rgba(11,17,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1e293b;padding:10px 16px;margin-bottom:16px;font-family:system-ui,sans-serif;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a href="/" style="color:#38bdf8;text-decoration:none;font-weight:600;">&larr; Observatory</a>
+          <input id="nw-q" placeholder="Filter timeline..." style="background:#111a2e;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:5px 9px;font-size:.82rem;"/>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="const t=document.body.innerText.slice(0,450);window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(t));" style="background:#5b21b6;color:#fff;border:0;border-radius:6px;padding:6px 11px;cursor:pointer;font-weight:600;">Speak Summary</button>
+          <button onclick="window.print()" style="background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:6px 11px;cursor:pointer;font-weight:600;">Print / Save PDF</button>
+        </div>
+      </div>
+      <style>@media print{#nw-bar{display:none!important;}}</style>
+      <script>document.getElementById('nw-q')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('li').forEach(li=>li.style.display=!q||li.textContent.toLowerCase().includes(q)?'':'none');});</script>`;
+      html = html.includes('<body>') ? html.replace('<body>', '<body>' + toolbar) : html;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(fs.readFileSync(reportPath, 'utf8'));
+      res.end(html);
       return;
     }
 
@@ -200,6 +214,18 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
         }
       });
       return json(res, 200, { ok: true, pid, args });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/control/resume') {
+      const lock = readLock(runsDir);
+      if (lock.active || activeChild) return json(res, 409, { ok: false, error: 'A shift is already running.' });
+      const body = await readJsonBody(req);
+      const args = [path.join(REPO_ROOT, 'src', 'nightshift-cli.js'), '--resume', '--runs-dir', runsDir];
+      if (body.dryRun !== false) args.push('--dry-run');
+      activeChild = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: 'ignore' });
+      const pid = activeChild.pid;
+      activeChild.on('exit', () => { activeChild = null; });
+      return json(res, 200, { ok: true, pid, resumed: true });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/control/stop') {
