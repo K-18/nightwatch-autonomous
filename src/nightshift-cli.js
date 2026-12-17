@@ -244,25 +244,31 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             primaryFn: async () => {
               const prompt = `Fix ${triage.rule} in ${triage.targetFile}: ${triage.message}`;
               if (process.env.OLLAMA_MODEL) {
-                const baseUrl = (process.env.OLLAMA_BASE_URL || 'http://localhost:11434/v1').replace(/\/$/, '');
-                const model = process.env.OLLAMA_MODEL;
-                const resp = await fetch(`${baseUrl}/chat/completions`, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    model,
-                    messages: [
-                      { role: 'system', content: 'You are Tirion, an autonomous code repair agent. Respond with a concise root-cause fix and unified diff.' },
-                      { role: 'user', content: prompt }
-                    ],
-                    temperature: 0.1
-                  }),
-                  signal: AbortSignal.timeout(120000)
-                });
-                if (!resp.ok) throw new Error(`Ollama HTTP ${resp.status}`);
-                const data = await resp.json();
-                const content = data?.choices?.[0]?.message?.content || '';
-                return { ok: true, applied: true, providerUsed: `ollama:${model}`, output: content.slice(0, 400) };
+                const maxOpenBranches = Number(process.env.NIGHTWATCH_MAX_OPEN_BRANCHES || 3);
+                const openBranches = countOpenNightwatchBranches(opts.targetDir);
+                if (openBranches >= maxOpenBranches) {
+                  return { ok: false, applied: false, reason: `open_branch_cap_reached_${openBranches}_of_${maxOpenBranches}` };
+                }
+                const lock = acquireFileLock(shiftDir, triage.targetFile, 'tirion-patch');
+                if (!lock.ok) {
+                  return { ok: false, applied: false, reason: lock.reason };
+                }
+                try {
+                  const patched = await applyOllamaRealPatch({
+                    targetDir: opts.targetDir,
+                    targetFile: triage.targetFile,
+                    rule: triage.rule,
+                    message: triage.message,
+                    model: process.env.OLLAMA_MODEL,
+                    baseUrl: process.env.OLLAMA_BASE_URL || 'http://localhost:11434/v1'
+                  });
+                  if (!patched.applied && !patched.noOp) {
+                    snapshotFile(targetPath) && fs.writeFileSync(targetPath, snap.content, 'utf8');
+                  }
+                  return patched;
+                } finally {
+                  releaseFileLock(shiftDir, triage.targetFile);
+                }
               }
               const stdout = runSafeBin('tirion', ['--prompt', prompt], {
                 cwd: opts.targetDir,

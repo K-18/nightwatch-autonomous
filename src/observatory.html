@@ -69,6 +69,8 @@
   .shooting { animation:shoot .9s ease-out forwards; }
   @keyframes rainFall { 0%{transform:translate(0,-190px);opacity:0} 15%{opacity:.55} 85%{opacity:.55} 100%{transform:translate(-26px,210px);opacity:0} }
   .rain-drop { stroke:#93c5fd; stroke-width:1.4; stroke-linecap:round; opacity:.45; animation:rainFall .75s linear infinite; }
+  .badge-danger { border:1px solid rgba(248,113,113,.75); background:rgba(127,29,29,.35); color:#fecaca; clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+  @media (max-width:768px) { .controls, .kpi-grid, .pipeline { grid-template-columns:1fr !important; flex-direction:column !important; } }
 </style>
 </head>
 <body>
@@ -539,6 +541,24 @@ $('shiftSelect').onchange = () => connectLive($('shiftSelect').value, false);
 buildHeatmap(24);
 checkWal();
 loadShifts();
+</script>
+<div id="reviewNoteBar" style="position:fixed;right:16px;bottom:56px;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.35);padding:10px 12px;border-radius:10px;display:flex;gap:8px;align-items:center;z-index:40;">
+  <span class="badge-danger" style="padding:3px 8px;font-size:11px;">GUARDED</span>
+  <input id="reviewNoteInput" placeholder="Line note for next cycle..." style="background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:5px 8px;font-size:12px;width:210px;" />
+  <button id="saveReviewNoteBtn" style="padding:5px 10px;border-radius:6px;border:0;background:#2563eb;color:#fff;font-size:12px;cursor:pointer;">Queue Note</button>
+</div>
+<script>
+document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async () => {
+  const note = document.getElementById('reviewNoteInput')?.value?.trim();
+  const shiftId = document.querySelector('select')?.value || '';
+  if (!note) return;
+  await fetch('/api/control/note', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ shiftId, note, at: new Date().toISOString() })
+  });
+  document.getElementById('reviewNoteInput').value = '';
+});
 </script>
 </body>
 </html>
