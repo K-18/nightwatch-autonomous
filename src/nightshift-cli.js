@@ -285,6 +285,9 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             }
           });
 
+          if (wrapped.providerUsed !== 'primary_llm') {
+            appendShiftLog(logPath, `PROVIDER_FALLBACK used=${wrapped.providerUsed} attempts=${JSON.stringify(wrapped.attempts)}`);
+          }
           if (!wrapped.result?.applied) {
             consecutiveFailures += 1;
             coffeeItems.push({
