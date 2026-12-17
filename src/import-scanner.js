@@ -1,7 +1,4 @@
-﻿/**
- * Extracts static and dynamic ESM/CJS module specifiers from JavaScript source.
- */
-export function extractModuleImports(sourceText = '') {
+﻿export function extractModuleImports(sourceText = '') {
   const src = String(sourceText);
   const specifiers = new Set();
 
