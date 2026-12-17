@@ -1,3 +1,4 @@
+function acquireFileLock() { return { ok: true, release() {} }; }
 import { countOpenNightwatchBranches } from './nightwatch-v4.js';
 import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync } from 'node:child_process';
