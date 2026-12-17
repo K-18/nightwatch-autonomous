@@ -203,16 +203,30 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     }
 
     if (req.method === 'POST' && url.pathname === '/api/control/stop') {
+      const lockPath = path.join(runsDir, '.nightwatch.lock');
+      const clearLock = () => { try { if (fs.existsSync(lockPath)) fs.unlinkSync(lockPath); } catch {} };
       if (activeChild) {
-        activeChild.kill('SIGTERM');
+        try { activeChild.kill('SIGTERM'); } catch {}
+        activeChild = null;
+        clearLock();
         return json(res, 200, { ok: true, stopped: 'child' });
       }
       const lock = readLock(runsDir);
       const m = lock.holder?.match(/pid-(\d+)/);
       if (m) {
-        try { process.kill(Number(m[1]), 'SIGTERM'); return json(res, 200, { ok: true, stopped: Number(m[1]) }); }
-        catch (err) { return json(res, 500, { ok: false, error: err.message }); }
+        try {
+          process.kill(Number(m[1]), 'SIGTERM');
+          clearLock();
+          return json(res, 200, { ok: true, stopped: Number(m[1]) });
+        } catch (err) {
+          if (err.code === 'ESRCH') {
+            clearLock();
+            return json(res, 200, { ok: true, clearedStaleLock: Number(m[1]) });
+          }
+          return json(res, 500, { ok: false, error: err.message });
+        }
       }
+      clearLock();
       return json(res, 404, { ok: false, error: 'No active shift process found.' });
     }
 
