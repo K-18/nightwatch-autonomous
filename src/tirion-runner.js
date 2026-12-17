@@ -175,8 +175,11 @@ export async function runTirionTaskInWorktree(options = {}) {
   // Run tests in worktree to verify everything passes
   let testsPass = true;
   try {
+    const testEnv = { ...process.env };
+    delete testEnv.NODE_TEST_CONTEXT;
     const testRun = execSync('npm test', {
       cwd: worktreePath,
+      env: testEnv,
       encoding: 'utf8',
       timeout: 30_000
     });
