@@ -6,3 +6,4 @@ reports/
 .nightwatch-worktrees/
 *.tmp
 state/
+memory/

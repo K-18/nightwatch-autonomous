@@ -1,10 +1,21 @@
 ﻿import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { runTwoAgentNightShiftHandoff } from './agent-handoff.js';
+import { appendShiftLog, runResumableShift } from './pull-the-plug.js';
 import { executeWithProviderFallback } from './provider-fallback.js';
-import { applyPatchWithRollback } from './loophole-hardening.js';
+import { acquireShiftLock, applyPatchWithRollback } from './loophole-hardening.js';
+import {
+  checkDirtyTree,
+  hasFailedLesson,
+  parseShiftTimeline,
+  recordLesson,
+  renderCoffeeHandover,
+  runPostPatchTestGate,
+  snapshotFile
+} from './shift-safety.js';
+
+export const SIX_HOUR_MS = 6 * 60 * 60 * 1000;
 
 export function parseHandoffArgs(argv = process.argv.slice(2)) {
   const opts = {
@@ -15,7 +26,12 @@ export function parseHandoffArgs(argv = process.argv.slice(2)) {
     dryRun: false,
     rule: 'javascript:S2871',
     targetFile: 'src/strings.js',
+    durationMs: SIX_HOUR_MS,
+    maxCycles: 1,
+    cooldownMs: 0,
     stepDelayMs: 0,
+    testCmd: '',
+    maxConsecutiveFailures: 3,
     json: false
   };
 
@@ -29,7 +45,12 @@ export function parseHandoffArgs(argv = process.argv.slice(2)) {
     else if (arg === '--shift-id' && argv[i + 1]) opts.shiftId = argv[++i];
     else if (arg === '--rule' && argv[i + 1]) opts.rule = argv[++i];
     else if (arg === '--file' && argv[i + 1]) opts.targetFile = argv[++i];
-    else if (arg === '--step-delay-ms' && argv[i + 1]) opts.stepDelayMs = Number(argv[++i]) || 0;
+    else if (arg === '--duration-ms' && argv[i + 1]) opts.durationMs = Number(argv[++i]) || SIX_HOUR_MS;
+    else if (arg === '--max-cycles' && argv[i + 1]) opts.maxCycles = Math.max(1, Number(argv[++i]) || 1);
+    else if (arg === '--cooldown-ms' && argv[i + 1]) opts.cooldownMs = Math.max(0, Number(argv[++i]) || 0);
+    else if (arg === '--step-delay-ms' && argv[i + 1]) opts.stepDelayMs = Math.max(0, Number(argv[++i]) || 0);
+    else if (arg === '--test-cmd' && argv[i + 1]) opts.testCmd = argv[++i];
+    else if (arg === '--max-failures' && argv[i + 1]) opts.maxConsecutiveFailures = Math.max(1, Number(argv[++i]) || 3);
   }
 
   opts.targetDir = resolve(opts.targetDir);
@@ -39,28 +60,26 @@ export function parseHandoffArgs(argv = process.argv.slice(2)) {
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
-async function fetchLiveSonarIssue({ hostUrl, projectKey, token, fallbackIssue }) {
-  if (!projectKey) return { source: 'local_fallback', issue: fallbackIssue };
-  const url = `${hostUrl.replace(/\/$/, '')}/api/issues/search?componentKeys=${encodeURIComponent(projectKey)}&resolved=false&ps=1`;
+async function fetchLiveSonarIssues({ hostUrl, projectKey, token, limit = 5, fallbackIssue }) {
+  if (!projectKey) return { source: 'local_fallback', issues: [fallbackIssue] };
+  const url = `${hostUrl.replace(/\/$/, '')}/api/issues/search?componentKeys=${encodeURIComponent(projectKey)}&resolved=false&ps=${limit}`;
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   try {
     const res = await fetch(url, { headers });
-    if (!res.ok) return { source: `sonar_http_${res.status}`, issue: fallbackIssue };
+    if (!res.ok) return { source: `sonar_http_${res.status}`, issues: [fallbackIssue] };
     const data = await res.json();
-    const top = data?.issues?.[0];
-    if (!top) return { source: 'sonar_clean', issue: fallbackIssue };
-    const filePart = String(top.component || '').split(':').pop() || fallbackIssue.targetFile;
+    const list = (data?.issues || []).map((top) => ({
+      rule: top.rule || fallbackIssue.rule,
+      targetFile: String(top.component || '').split(':').pop() || fallbackIssue.targetFile,
+      severity: top.severity || 'MAJOR',
+      message: top.message || fallbackIssue.message
+    }));
     return {
-      source: 'sonarqube_live',
-      issue: {
-        rule: top.rule || fallbackIssue.rule,
-        targetFile: filePart,
-        severity: top.severity || 'MAJOR',
-        message: top.message || fallbackIssue.message
-      }
+      source: list.length > 0 ? 'sonarqube_live' : 'sonar_clean',
+      issues: list.length > 0 ? list : [fallbackIssue]
     };
   } catch (err) {
-    return { source: `sonar_error:${err?.message || 'fetch_failed'}`, issue: fallbackIssue };
+    return { source: `sonar_error:${err?.message || 'fetch_failed'}`, issues: [fallbackIssue] };
   }
 }
 
@@ -81,11 +100,10 @@ async function fetchLiveSonarGate({ hostUrl, projectKey, token, branch = 'main' 
       return { agent: 'sonarqube-gate', branch, qualityGate: 'ERROR', rulesWeakened: false, httpStatus: res.status };
     }
     const data = await res.json();
-    const status = data?.projectStatus?.status || 'ERROR';
     return {
       agent: 'sonarqube-gate',
       branch,
-      qualityGate: status,
+      qualityGate: data?.projectStatus?.status || 'ERROR',
       rulesWeakened: false,
       source: 'sonarqube_live'
     };
@@ -102,126 +120,224 @@ async function fetchLiveSonarGate({ hostUrl, projectKey, token, branch = 'main' 
 
 export async function runNightShiftCli(argv = process.argv.slice(2), env = process.env) {
   const opts = parseHandoffArgs(argv);
-  const sonarHost = env.SONAR_HOST_URL || 'https://sonarcloud.io';
-  const sonarProject = env.SONAR_PROJECT_KEY || '';
-  const sonarToken = env.SONAR_TOKEN || '';
-
-  const fallbackIssue = {
-    rule: opts.rule,
-    targetFile: opts.targetFile,
-    severity: 'HIGH',
-    message: `Overnight check on ${opts.targetFile} (${opts.rule})`
-  };
-
-  const result = await runTwoAgentNightShiftHandoff({
-    runsDir: opts.runsDir,
-    shiftId: opts.shiftId || undefined,
-    autoResume: opts.resume,
-    issue: fallbackIssue,
-    omegaTriageFn: async (issue) => {
-      await sleep(opts.stepDelayMs);
-      if (opts.dryRun) {
-        return {
-          agent: 'omega-triage',
-          mode: 'dry-run',
-          rule: issue.rule,
-          targetFile: issue.targetFile,
-          severity: issue.severity,
-          summary: issue.message,
-          handoffTo: 'tirion-patch'
-        };
-      }
-      const live = await fetchLiveSonarIssue({
-        hostUrl: sonarHost,
-        projectKey: sonarProject,
-        token: sonarToken,
-        fallbackIssue: issue
-      });
-      return {
-        agent: 'omega-triage',
-        mode: 'live',
-        source: live.source,
-        rule: live.issue.rule,
-        targetFile: live.issue.targetFile,
-        severity: live.issue.severity,
-        summary: live.issue.message,
-        handoffTo: 'tirion-patch'
-      };
-    },
-    tirionPatchFn: async (triageBrief) => {
-      await sleep(opts.stepDelayMs);
-      const branchName = `nightwatch/fix-${String(triageBrief.rule || 'issue').replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-      if (opts.dryRun) {
-        return {
-          agent: 'tirion-patch',
-          mode: 'dry-run',
-          applied: true,
-          targetFile: triageBrief.targetFile,
-          rule: triageBrief.rule,
-          branchName,
-          note: `Dry-run patch simulated for ${triageBrief.targetFile}.`
-        };
-      }
-
-      const targetPath = join(opts.targetDir, triageBrief.targetFile || opts.targetFile);
-      const wrapped = await executeWithProviderFallback(triageBrief, {
-        primaryFn: async () => {
-          const prompt = `Fix ${triageBrief.rule} in ${triageBrief.targetFile}: ${triageBrief.summary}`;
-          const stdout = execFileSync('tirion', ['--prompt', prompt], {
-            cwd: opts.targetDir,
-            encoding: 'utf8',
-            timeout: 120000,
-            stdio: ['ignore', 'pipe', 'pipe']
-          });
-          return { ok: true, applied: true, output: stdout.slice(0, 400) };
-        },
-        deterministicFn: async () => {
-          const res = applyPatchWithRollback(targetPath);
-          return { ok: true, applied: res.ok, rolledBack: res.rolledBack, reason: res.reason || 'applied' };
-        }
-      });
-
-      return {
-        agent: 'tirion-patch',
-        mode: 'live',
-        providerUsed: wrapped.providerUsed,
-        applied: Boolean(wrapped.result?.applied),
-        targetFile: triageBrief.targetFile,
-        rule: triageBrief.rule,
-        branchName,
-        note: `Executed via ${wrapped.providerUsed || 'none'}`
-      };
-    },
-    sonarGateFn: async () => {
-      await sleep(opts.stepDelayMs);
-      if (opts.dryRun) {
-        return {
-          agent: 'sonarqube-gate',
-          mode: 'dry-run',
-          branch: 'main',
-          qualityGate: 'OK',
-          rulesWeakened: false
-        };
-      }
-      return await fetchLiveSonarGate({
-        hostUrl: sonarHost,
-        projectKey: sonarProject,
-        token: sonarToken,
-        branch: 'main'
-      });
-    }
-  });
-
-  if (opts.json) {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    console.log(`Shift: ${result.shiftId} | Mode: ${opts.dryRun ? 'dry-run' : 'live'} | Status: ${result.status} | Resumed: ${result.resumed} (restarts: ${result.restartsCount})`);
-    console.log(`Steps executed this run: ${result.executedThisRun.join(', ') || 'none'}`);
-    console.log(`Log: ${result.logPath}`);
-    console.log(`Checkpoint: ${result.checkpointPath}`);
+  const lock = acquireShiftLock(opts.runsDir, opts.shiftId || `pid-${process.pid}`);
+  if (!lock.acquired) {
+    throw new Error(`Another NightShift run holds lock in ${opts.runsDir} (${lock.holder})`);
   }
 
-  return result;
+  try {
+    const sonarHost = env.SONAR_HOST_URL || 'https://sonarcloud.io';
+    const sonarProject = env.SONAR_PROJECT_KEY || '';
+    const sonarToken = env.SONAR_TOKEN || '';
+    const memoryPath = join(opts.targetDir, 'memory', 'lessons.json');
+    const startedMs = Date.now();
+
+    const fallbackIssue = {
+      rule: opts.rule,
+      targetFile: opts.targetFile,
+      severity: 'HIGH',
+      message: `Overnight check on ${opts.targetFile} (${opts.rule})`
+    };
+
+    const steps = [];
+    for (let c = 1; c <= opts.maxCycles; c += 1) {
+      steps.push({ id: `cycle-${c}-omega-triage`, agent: 'omega-triage', cycle: c });
+      steps.push({ id: `cycle-${c}-tirion-patch`, agent: 'tirion-patch', cycle: c });
+      steps.push({ id: `cycle-${c}-sonarqube-gate`, agent: 'sonarqube-gate', cycle: c });
+    }
+    steps.push({ id: 'morning-handover', agent: 'morning-handover', cycle: opts.maxCycles });
+
+    const coffeeItems = [];
+    let consecutiveFailures = 0;
+    let stopReason = 'COMPLETED_SHIFT';
+    let lastGate = { branch: 'main', qualityGate: opts.dryRun ? 'OK' : 'UNCONFIGURED', rulesWeakened: false };
+
+    const result = await runResumableShift({
+      runsDir: opts.runsDir,
+      shiftId: opts.shiftId || undefined,
+      steps,
+      autoResume: opts.resume,
+      executeStepFn: async (step, _index, state) => {
+        const logPath = join(opts.runsDir, state.shiftId, 'shift.log');
+
+        if (step.id !== 'morning-handover') {
+          if (Date.now() - startedMs >= opts.durationMs) {
+            stopReason = 'TIME_BUDGET_REACHED';
+            return { skipped: true, reason: stopReason };
+          }
+          if (consecutiveFailures >= opts.maxConsecutiveFailures) {
+            stopReason = 'CIRCUIT_BREAKER_TRIPPED';
+            return { skipped: true, reason: stopReason };
+          }
+        }
+
+        if (step.agent === 'omega-triage') {
+          await sleep(opts.stepDelayMs);
+          if (opts.dryRun) {
+            return { ...fallbackIssue, mode: 'dry-run', source: 'dry_run', handoffTo: 'tirion-patch' };
+          }
+          const live = await fetchLiveSonarIssues({
+            hostUrl: sonarHost,
+            projectKey: sonarProject,
+            token: sonarToken,
+            limit: opts.maxCycles,
+            fallbackIssue
+          });
+          const picked = live.issues[(step.cycle - 1) % live.issues.length] || fallbackIssue;
+          return { ...picked, mode: 'live', source: live.source, handoffTo: 'tirion-patch' };
+        }
+
+        if (step.agent === 'tirion-patch') {
+          await sleep(opts.stepDelayMs);
+          const triage = state.results[`cycle-${step.cycle}-omega-triage`] || fallbackIssue;
+          const branchName = `nightwatch/fix-${String(triage.rule || 'issue').replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
+          if (hasFailedLesson(memoryPath, triage.targetFile, triage.rule)) {
+            coffeeItems.push({
+              bucket: 'YELLOW',
+              targetFile: triage.targetFile,
+              rule: triage.rule,
+              reason: 'Skipped because memory/lessons.json recorded a prior test-failing revert on this file/rule'
+            });
+            return { applied: false, skippedByMemory: true, branchName };
+          }
+
+          const dirty = checkDirtyTree(opts.targetDir);
+          if (!opts.dryRun && dirty.isGitRepo && !dirty.clean) {
+            coffeeItems.push({
+              bucket: 'YELLOW',
+              targetFile: triage.targetFile,
+              rule: triage.rule,
+              reason: `Skipped because git working tree is dirty (${dirty.dirtyFiles.length} file(s))`
+            });
+            return { applied: false, skippedDirtyTree: true, branchName };
+          }
+
+          if (opts.dryRun) {
+            coffeeItems.push({
+              bucket: 'GREEN',
+              targetFile: triage.targetFile,
+              rule: triage.rule,
+              providerUsed: 'dry_run',
+              branchName
+            });
+            return { applied: true, providerUsed: 'dry_run', branchName };
+          }
+
+          const targetPath = join(opts.targetDir, triage.targetFile);
+          const snap = snapshotFile(targetPath);
+
+          const wrapped = await executeWithProviderFallback(triage, {
+            primaryFn: async () => {
+              const prompt = `Fix ${triage.rule} in ${triage.targetFile}: ${triage.message}`;
+              const stdout = execFileSync('tirion', ['--prompt', prompt], {
+                cwd: opts.targetDir,
+                encoding: 'utf8',
+                timeout: 120000,
+                stdio: ['ignore', 'pipe', 'pipe']
+              });
+              return { ok: true, applied: true, output: stdout.slice(0, 400) };
+            },
+            deterministicFn: async () => {
+              const res = applyPatchWithRollback(targetPath);
+              return { ok: true, applied: res.ok, rolledBack: res.rolledBack, reason: res.reason || 'applied' };
+            }
+          });
+
+          if (!wrapped.result?.applied) {
+            consecutiveFailures += 1;
+            coffeeItems.push({
+              bucket: 'YELLOW',
+              targetFile: triage.targetFile,
+              rule: triage.rule,
+              reason: wrapped.result?.reason || 'No patch applied'
+            });
+            if (opts.cooldownMs > 0) {
+              appendShiftLog(logPath, `COOLDOWN_WAIT ms=${opts.cooldownMs} reason=patch_not_applied`);
+              await sleep(opts.cooldownMs);
+            }
+            return { applied: false, providerUsed: wrapped.providerUsed, branchName };
+          }
+
+          if (opts.testCmd) {
+            const gate = runPostPatchTestGate(opts.targetDir, opts.testCmd);
+            if (!gate.passed) {
+              snap.revert();
+              consecutiveFailures += 1;
+              recordLesson(memoryPath, {
+                targetFile: triage.targetFile,
+                rule: triage.rule,
+                outcome: 'REVERTED',
+                reason: gate.reason || 'TEST_FAILED'
+              });
+              coffeeItems.push({
+                bucket: 'RED',
+                targetFile: triage.targetFile,
+                rule: triage.rule,
+                reason: gate.reason || 'TEST_FAILED'
+              });
+              return { applied: false, reverted: true, reason: gate.reason, branchName };
+            }
+          }
+
+          consecutiveFailures = 0;
+          coffeeItems.push({
+            bucket: 'GREEN',
+            targetFile: triage.targetFile,
+            rule: triage.rule,
+            providerUsed: wrapped.providerUsed,
+            branchName
+          });
+          return { applied: true, providerUsed: wrapped.providerUsed, branchName };
+        }
+
+        if (step.agent === 'sonarqube-gate') {
+          await sleep(opts.stepDelayMs);
+          lastGate = opts.dryRun
+            ? { agent: 'sonarqube-gate', branch: 'main', qualityGate: 'OK', rulesWeakened: false }
+            : await fetchLiveSonarGate({
+                hostUrl: sonarHost,
+                projectKey: sonarProject,
+                token: sonarToken,
+                branch: 'main'
+              });
+          return lastGate;
+        }
+
+        if (step.agent === 'morning-handover') {
+          const shiftDir = join(opts.runsDir, state.shiftId);
+          mkdirSync(shiftDir, { recursive: true });
+          const timeline = parseShiftTimeline(logPath);
+          const { markdown, html } = renderCoffeeHandover({
+            shiftId: state.shiftId,
+            mode: opts.dryRun ? 'dry-run' : 'live',
+            stopReason,
+            sonarGate: lastGate,
+            items: coffeeItems,
+            timeline
+          });
+          const mdPath = join(shiftDir, 'MORNING_HANDOVER.md');
+          const htmlPath = join(shiftDir, 'morning-report.html');
+          writeFileSync(mdPath, markdown, 'utf8');
+          writeFileSync(htmlPath, html, 'utf8');
+          return { ok: true, mdPath, htmlPath, stopReason, qualityGate: lastGate.qualityGate };
+        }
+
+        return { ok: true };
+      }
+    });
+
+    const summary = { ...result, stopReason, qualityGate: lastGate.qualityGate };
+    if (opts.json) {
+      console.log(JSON.stringify(summary, null, 2));
+    } else {
+      console.log(`Shift: ${summary.shiftId} | Mode: ${opts.dryRun ? 'dry-run' : 'live'} | Gate: ${summary.qualityGate} | Stop: ${summary.stopReason}`);
+      console.log(`Log: ${summary.logPath}`);
+    }
+    return summary;
+  } finally {
+    lock.release();
+  }
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href) {

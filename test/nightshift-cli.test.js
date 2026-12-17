@@ -1,47 +1,66 @@
 ﻿import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runNightShiftCli } from '../src/nightshift-cli.js';
+import { hasFailedLesson } from '../src/shift-safety.js';
 
-describe('NightShift CLI (--resume, --dry-run, and honest live mode)', () => {
-  it('runs a full handoff in --dry-run mode and writes shift.log + MORNING_HANDOVER.md', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'nw-cli-dry-'));
+describe('Unified NightShift CLI (6h loop, failure prevention, memory, 60-Second Coffee)', () => {
+  it('runs multi-cycle --dry-run shift and writes 60-Second Coffee MD + HTML + timeline', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nw-coffee-'));
     try {
       const res = await runNightShiftCli([
         '--target', dir,
-        '--shift-id', 'cli-demo-1',
-        '--file', 'src/strings.js',
-        '--rule', 'javascript:S2871',
+        '--shift-id', 'coffee-demo-1',
+        '--max-cycles', '2',
         '--dry-run',
         '--json'
       ]);
 
       assert.equal(res.status, 'COMPLETED');
-      assert.equal(res.shiftId, 'cli-demo-1');
-      assert.equal(existsSync(res.logPath), true);
-      assert.equal(existsSync(join(dir, 'runs', 'cli-demo-1', 'MORNING_HANDOVER.md')), true);
+      const mdPath = join(dir, 'runs', 'coffee-demo-1', 'MORNING_HANDOVER.md');
+      const htmlPath = join(dir, 'runs', 'coffee-demo-1', 'morning-report.html');
+      assert.equal(existsSync(mdPath), true);
+      assert.equal(existsSync(htmlPath), true);
 
-      const log = readFileSync(res.logPath, 'utf8');
-      assert.ok(log.includes('FINISHED shift=cli-demo-1 status=COMPLETED'));
+      const md = readFileSync(mdPath, 'utf8');
+      assert.ok(md.includes('60-Second Coffee Morning Handover'));
+      assert.ok(md.includes('Green — Ready to Merge (2)'));
+      assert.ok(md.includes('Pull-the-Plug Resilience Timeline'));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  it('honestly flags UNCONFIGURED SonarQube gate in live mode when SONAR_TOKEN is absent', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'nw-cli-live-'));
+  it('auto-reverts on failing post-patch test, records memory/lessons.json, and reports UNCONFIGURED gate honestly', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nw-revert-'));
     try {
+      mkdirSync(join(dir, 'src'), { recursive: true });
+      const file = join(dir, 'src', 'strings.js');
+      const original = 'export const s = (arr) => [...arr].sort();\n';
+      writeFileSync(file, original, 'utf8');
+
       const res = await runNightShiftCli(
-        ['--target', dir, '--shift-id', 'cli-live-1', '--json'],
+        [
+          '--target', dir,
+          '--shift-id', 'revert-demo-1',
+          '--file', 'src/strings.js',
+          '--rule', 'javascript:S2871',
+          '--test-cmd', 'node -e "process.exit(1)"',
+          '--json'
+        ],
         { PATH: process.env.PATH || '' }
       );
 
       assert.equal(res.status, 'COMPLETED');
-      const handover = readFileSync(join(dir, 'runs', 'cli-live-1', 'MORNING_HANDOVER.md'), 'utf8');
-      assert.ok(handover.includes('`UNCONFIGURED`'));
-      assert.ok(handover.includes('YES — inspect checkpoint'));
+      assert.equal(res.qualityGate, 'UNCONFIGURED');
+      assert.equal(readFileSync(file, 'utf8'), original);
+      assert.equal(hasFailedLesson(join(dir, 'memory', 'lessons.json'), 'src/strings.js', 'javascript:S2871'), true);
+
+      const md = readFileSync(join(dir, 'runs', 'revert-demo-1', 'MORNING_HANDOVER.md'), 'utf8');
+      assert.ok(md.includes('Red — Auto-Reverted Safely (1)'));
+      assert.ok(md.includes('`UNCONFIGURED`'));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
