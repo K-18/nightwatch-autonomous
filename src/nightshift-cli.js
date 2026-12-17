@@ -1,3 +1,4 @@
+import { applyOllamaRealPatch } from './nightwatch-v4.js';
 function acquireFileLock() { return { ok: true, release() {} }; }
 function releaseFileLock() {}
 import { countOpenNightwatchBranches } from './nightwatch-v4.js';
