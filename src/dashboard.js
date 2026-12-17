@@ -216,7 +216,35 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       return json(res, 200, { ok: true, pid, args });
     }
 
-    if (req.method === 'POST' && url.pathname === '/api/control/resume') {
+    
+  if (req.method === 'POST' && req.url === '/api/control/note') {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    try {
+      const payload = JSON.parse(body || '{}');
+      const shiftId = String(payload.shiftId || 'general').replace(/[^a-zA-Z0-9._-]/g, '');
+      const note = String(payload.note || '').trim();
+      if (!note) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ ok: false, error: 'empty_note' }));
+      }
+      const notesDir = path.join(process.cwd(), 'runs', shiftId);
+      fs.mkdirSync(notesDir, { recursive: true });
+      const notesFile = path.join(notesDir, 'review-notes.json');
+      let notes = [];
+      try { notes = JSON.parse(fs.readFileSync(notesFile, 'utf8')); } catch {}
+      const entry = { note, at: payload.at || new Date().toISOString(), status: 'queued' };
+      notes.push(entry);
+      fs.writeFileSync(notesFile, JSON.stringify(notes, null, 2), 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ ok: true, count: notes.length, entry }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/control/resume') {
       const lock = readLock(runsDir);
       if (lock.active || activeChild) return json(res, 409, { ok: false, error: 'A shift is already running.' });
       const body = await readJsonBody(req);
