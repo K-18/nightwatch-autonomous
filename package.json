@@ -15,7 +15,8 @@
     "test:chaos": "node scripts/run-chaos.js",
     "shift": "node scripts/run-shift.js",
     "shift:6h": "node src/run-nightwatch.js --max-tasks 10",
-    "demo:live": "node -e \"const fs=require('fs'),os=require('os'),path=require('path');(async()=>{const {seedLiveDemoFixture,applyDeterministicNormalizeFix}=await import('./src/live-demo-patch.js');const {runPreflightChecks,writeLiveHeartbeat}=await import('./src/preflight.js');const d=fs.mkdtempSync(path.join(os.tmpdir(),'nw-demo-'));const pre=runPreflightChecks({targetDir:d});const f=seedLiveDemoFixture(d);const res=applyDeterministicNormalizeFix(f);writeLiveHeartbeat(d,{shiftId:'live-demo',phase:'COMPLETED',currentTask:'src/strings.js',completed:1});console.log({preflightOk:pre.ok,applied:res.applied,rule:res.ruleApplied,changedLines:res.changedLines,fixture:f});fs.rmSync(d,{recursive:true,force:true});})()\""
+    "demo:live": "node -e \"const fs=require('fs'),os=require('os'),path=require('path');(async()=>{const {seedLiveDemoFixture,applyDeterministicNormalizeFix}=await import('./src/live-demo-patch.js');const {runPreflightChecks,writeLiveHeartbeat}=await import('./src/preflight.js');const d=fs.mkdtempSync(path.join(os.tmpdir(),'nw-demo-'));const pre=runPreflightChecks({targetDir:d});const f=seedLiveDemoFixture(d);const res=applyDeterministicNormalizeFix(f);writeLiveHeartbeat(d,{shiftId:'live-demo',phase:'COMPLETED',currentTask:'src/strings.js',completed:1});console.log({preflightOk:pre.ok,applied:res.applied,rule:res.ruleApplied,changedLines:res.changedLines,fixture:f});fs.rmSync(d,{recursive:true,force:true});})()\"",
+    "test:quiet": "node --test 2>&1 | Select-String -NotMatch \"RESOURCE_EXHAUSTED|Quota exceeded|For more information on this error|To monitor your current usage|description: Generate content|next: wait for Google\""
   },
   "engines": {
     "node": ">=20.0.0"
