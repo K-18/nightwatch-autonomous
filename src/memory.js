@@ -1,7 +1,7 @@
 ﻿import { createHash } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { FileMemoryStore, createMemoryRecord } from '@future-agi/omega-memory';
+import { InMemoryMemoryStore, createMemoryRecord } from '@future-agi/omega-memory';
 import { redactSecrets } from './security.js';
 
 export const MEMORY_TYPES = Object.freeze({
@@ -44,14 +44,53 @@ export class NightWatchMemory {
     this.workspaceId = options.workspaceId || DEFAULT_WORKSPACE_ID;
     this.shiftStartedAt = options.shiftStartedAt || new Date().toISOString();
     this.reusedIds = new Set();
+    this._loaded = false;
 
     mkdirSync(dirname(this.memoryFile), { recursive: true });
-    this.store = new FileMemoryStore(this.memoryFile, {
+    this.store = new InMemoryMemoryStore({
       sourceTimeEnvelope: true
     });
   }
 
+  async _ensureLoaded() {
+    if (this._loaded) return;
+    this._loaded = true;
+    if (!existsSync(this.memoryFile)) return;
+
+    try {
+      const raw = JSON.parse(readFileSync(this.memoryFile, 'utf8'));
+      if (raw?.snapshot && typeof this.store.restoreSnapshot === 'function') {
+        await this.store.restoreSnapshot(raw.snapshot);
+      } else if (Array.isArray(raw?.records)) {
+        for (const rec of raw.records) {
+          await this.store.put(rec);
+        }
+      }
+    } catch {
+      // Ignore corrupted/partial file; next atomic flush will rewrite cleanly
+    }
+  }
+
+  async _persistAtomically() {
+    const records = extractRecords(await this.store.list());
+    const snapshot = typeof this.store.exportSnapshot === 'function'
+      ? await this.store.exportSnapshot()
+      : null;
+
+    const payload = JSON.stringify({
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      snapshot,
+      records
+    }, null, 2);
+
+    const tmpPath = `${this.memoryFile}.tmp.${process.pid}.${Date.now()}`;
+    writeFileSync(tmpPath, payload, 'utf8');
+    renameSync(tmpPath, this.memoryFile);
+  }
+
   async _putChannelRecord(type, content, tags, importance, metadata) {
+    await this._ensureLoaded();
     const safeContent = sanitizeText(content);
     const nowIso = new Date().toISOString();
     const fullMetadata = {
@@ -75,27 +114,22 @@ export class NightWatchMemory {
     }
 
     const saved = await this.store.put(record);
-    if (typeof this.store.flush === 'function') {
-      await this.store.flush();
-    }
+    await this._persistAtomically();
     return saved;
   }
 
   async listAll(type = null) {
+    await this._ensureLoaded();
     const raw = await this.store.list();
-    const records = extractRecords(raw).filter((r) => {
+    return extractRecords(raw).filter((r) => {
       if (!r || (r.workspaceId && r.workspaceId !== this.workspaceId)) return false;
       if (!type) return true;
       const metaType = r.metadata?.nightwatchType;
       const hasTag = Array.isArray(r.tags) && r.tags.includes(type);
       return metaType === type || hasTag;
     });
-    return records;
   }
 
-  /**
-   * Channel 1: Failure Signatures (type: "patch_failure")
-   */
   async recordPatchFailure({ file, ruleId, failedApproach, reason, errorMessage = '' }) {
     const safeFile = sanitizeText(file);
     const safeRule = sanitizeText(ruleId);
@@ -109,13 +143,7 @@ export class NightWatchMemory {
       content,
       [`file:${safeFile}`, `rule:${safeRule}`, `err:${errorHash}`],
       0.9,
-      {
-        file: safeFile,
-        ruleId: safeRule,
-        errorHash,
-        failedApproach: safeApproach,
-        reason: safeReason
-      }
+      { file: safeFile, ruleId: safeRule, errorHash, failedApproach: safeApproach, reason: safeReason }
     );
 
     return { record: saved, errorHash };
@@ -151,9 +179,6 @@ export class NightWatchMemory {
     return `Episodic failure memory from @future-agi/omega-memory:\n${lines.join('\n')}`;
   }
 
-  /**
-   * Channel 2: Repo Conventions (type: "codebase_pattern")
-   */
   async recordCodebasePattern({ pattern, category = 'convention', sourceFile = '' }) {
     const safePattern = sanitizeText(pattern);
     const existing = await this.listAll(MEMORY_TYPES.CODEBASE_PATTERN);
@@ -168,11 +193,7 @@ export class NightWatchMemory {
       safePattern,
       [`category:${category}`],
       0.8,
-      {
-        pattern: safePattern,
-        category: sanitizeText(category),
-        sourceFile: sanitizeText(sourceFile)
-      }
+      { pattern: safePattern, category: sanitizeText(category), sourceFile: sanitizeText(sourceFile) }
     );
 
     return { record: saved, deduplicated: false };
@@ -190,16 +211,13 @@ export class NightWatchMemory {
     return `Repository conventions from @future-agi/omega-memory:\n${lines.join('\n')}`;
   }
 
-  /**
-   * Channel 3: Human Preference Weights (type: "human_feedback")
-   */
   async recordHumanFeedback({ branch, decision, filesChanged = 1, diffLines = 0, note = '' }) {
     const normalizedDecision = decision === 'merged' ? 'merged' : 'rejected';
     const safeBranch = sanitizeText(branch);
     const safeNote = sanitizeText(note);
     const content = `Human ${normalizedDecision} branch ${safeBranch} (${filesChanged} files, ${diffLines} lines). ${safeNote}`.trim();
 
-    const saved = await this._putChannelRecord(
+    return this._putChannelRecord(
       MEMORY_TYPES.HUMAN_FEEDBACK,
       content,
       [`decision:${normalizedDecision}`, `branch:${safeBranch}`],
@@ -212,8 +230,6 @@ export class NightWatchMemory {
         note: safeNote
       }
     );
-
-    return saved;
   }
 
   async getRiskThresholds() {
@@ -241,9 +257,6 @@ export class NightWatchMemory {
     };
   }
 
-  /**
-   * Morning Report Visibility: "Lessons Learned Tonight" panel
-   */
   async getShiftLessonsSummary() {
     const all = await this.listAll();
     const failures = all.filter((r) => r.metadata?.nightwatchType === MEMORY_TYPES.PATCH_FAILURE);

@@ -9,7 +9,11 @@
     "supervise": "node src/supervisor.js",
     "doctor": "node src/doctor.js",
     "test": "node --test",
-    "verify-ledger": "node src/wal.js --verify"
+    "verify-ledger": "node src/wal.js --verify",
+    "sync-feedback": "node scripts/sync-feedback.js",
+    "demo": "node scripts/demo.js",
+    "test:chaos": "node scripts/run-chaos.js",
+    "shift": "node scripts/run-shift.js"
   },
   "engines": {
     "node": ">=20.0.0"
