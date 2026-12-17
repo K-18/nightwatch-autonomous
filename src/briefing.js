@@ -25,7 +25,7 @@ export function buildMorningMarkdown({
   const lessons = lessonsSummary?.lessons || [];
 
   const lines = [
-    `# NightWatch Morning Report — ${shiftId}`,
+    `# NightWatch Morning Report -- ${shiftId}`,
     '',
     `- **Ledger Integrity:** ${ledgerVerified ? 'VERIFIED (SHA-256 chain intact)' : 'UNVERIFIED'}`,
     `- **Total WAL Events:** ${entries.length}`,
@@ -38,7 +38,7 @@ export function buildMorningMarkdown({
     lines.push('- No patch branches staged during this shift.');
   } else {
     for (const b of branches) {
-      lines.push(`- \`${b.branchName || 'nightwatch/fix'}\` — **${b.verdict || 'HUMAN_REVIEW'}**: ${b.summary || 'Patch evaluated'}`);
+      lines.push(`- \`${b.branchName || 'nightwatch/fix'}\` -- **${b.verdict || 'HUMAN_REVIEW'}**: ${b.summary || 'Patch evaluated'}`);
     }
   }
   lines.push('');
@@ -125,7 +125,7 @@ export function buildMorningHtml({
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NightWatch Morning Report — ${escapeHtml(shiftId)}</title>
+<title>NightWatch Morning Report -- ${escapeHtml(shiftId)}</title>
 <style>
   :root { --bg:#070b14; --panel:#0e1626; --neon:#00f5d4; --pink:#ff2a85; --amber:#ffb703; --text:#e6edf7; --muted:#8ea0b8; }
   * { box-sizing:border-box; }
@@ -156,7 +156,7 @@ export function buildMorningHtml({
 <body>
   <div class="header">
     <div>
-      <h1>NightWatch Morning Handover — ${escapeHtml(shiftId)}</h1>
+      <h1>NightWatch Morning Handover -- ${escapeHtml(shiftId)}</h1>
       <audio controls src="${escapeHtml(audioRelativePath)}"></audio>
     </div>
     <span class="badge ${ledgerBadgeClass}">${ledgerBadgeText}</span>

@@ -1,11 +1,11 @@
-# NightWatch Morning Report — shift-2026-12-17-10-38-05
+# NightWatch Morning Report -- shift-2026-12-17-10-53-08
 
 - **Ledger Integrity:** VERIFIED (SHA-256 chain intact)
 - **Total WAL Events:** 1
 - **SAFE_READY Patches:** 1 | **HUMAN_REVIEW Items:** 0
 
 ## Completed & Staged Branches
-- `nightwatch/fix-javascript-s2871` — **SAFE_READY**: modular-refactor: helper decomposition
+- `nightwatch/fix-javascript-s2871` -- **SAFE_READY**: modular-refactor: helper decomposition
 
 ## Lessons Learned Tonight (`@future-agi/omega-memory`)
 - No episodic memory entries recorded yet.
