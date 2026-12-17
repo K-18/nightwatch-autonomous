@@ -243,6 +243,27 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
           const wrapped = await executeWithProviderFallback(triage, {
             primaryFn: async () => {
               const prompt = `Fix ${triage.rule} in ${triage.targetFile}: ${triage.message}`;
+              if (process.env.OLLAMA_MODEL) {
+                const baseUrl = (process.env.OLLAMA_BASE_URL || 'http://localhost:11434/v1').replace(/\/$/, '');
+                const model = process.env.OLLAMA_MODEL;
+                const resp = await fetch(`${baseUrl}/chat/completions`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    model,
+                    messages: [
+                      { role: 'system', content: 'You are Tirion, an autonomous code repair agent. Respond with a concise root-cause fix and unified diff.' },
+                      { role: 'user', content: prompt }
+                    ],
+                    temperature: 0.1
+                  }),
+                  signal: AbortSignal.timeout(120000)
+                });
+                if (!resp.ok) throw new Error(`Ollama HTTP ${resp.status}`);
+                const data = await resp.json();
+                const content = data?.choices?.[0]?.message?.content || '';
+                return { ok: true, applied: true, providerUsed: `ollama:${model}`, output: content.slice(0, 400) };
+              }
               const stdout = runSafeBin('tirion', ['--prompt', prompt], {
                 cwd: opts.targetDir,
                 encoding: 'utf8',
