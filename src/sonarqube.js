@@ -11,7 +11,7 @@ function resolveConfig(firstArg, secondArg) {
     token: options.token ?? process.env.SONAR_TOKEN ?? '',
     projectKey: options.projectKey ?? process.env.SONAR_PROJECT_KEY ?? '',
     branch: options.branch ?? '',
-    serverUrl: (options.serverUrl || process.env.SONAR_HOST_URL || DEFAULT_SERVER_URL).replace(/\/+$/, ''),
+    serverUrl: stripTrailingSlashes(options.serverUrl || process.env.SONAR_HOST_URL || DEFAULT_SERVER_URL),
     timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
     pollIntervalMs: options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS,
     fetchImpl: options.fetchImpl || globalThis.fetch
@@ -182,4 +182,11 @@ export async function verifyQualityGateForMerge(options = {}) {
       ? 'Merge allowed: SonarQube Quality Gate passed (OK).'
       : `Merge blocked: ${gateResult.message}`
   };
+}
+
+function stripTrailingSlashes(value) {
+  const text = String(value || '');
+  let end = text.length;
+  while (end > 0 && text[end - 1] === '/') end -= 1;
+  return text.slice(0, end);
 }

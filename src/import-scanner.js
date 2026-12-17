@@ -2,7 +2,7 @@
   const src = String(sourceText);
   const specifiers = new Set();
 
-  const staticImportRe = /\bimport\s+(?:[^'"]+?\s+from\s+)?['"]([^'"]+)['"]/g;
+  const staticImportRe = /\b(?:from\s+|import\s+)['"]([^'"]+)['"]/g;
   const dynamicImportRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
   const requireRe = /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 

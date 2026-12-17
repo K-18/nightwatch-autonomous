@@ -2,7 +2,17 @@
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const RISKY_SCRIPT_RE = /\b(curl\s+.*\|\s*(sh|bash)|rm\s+-rf\s+\/|Invoke-Expression|iex\b)/i;
+const RISKY_SCRIPT_RE = /\b(?:rm\s+-rf\s+\/|Invoke-Expression|iex\b)/i;
+function isRiskyScript(value) {
+  const text = String(value || '');
+  if (RISKY_SCRIPT_RE.test(text)) return true;
+  return text.split(/\r?\n/).some((line) => {
+    const curlIdx = line.search(/\bcurl\s/i);
+    if (curlIdx === -1) return false;
+    const pipeIdx = line.indexOf('|', curlIdx);
+    return pipeIdx !== -1 && /\|\s*(?:sh|bash)\b/i.test(line.slice(pipeIdx));
+  });
+}
 
 export function auditRepoTrustBoundaries(repoDir) {
   const findings = [];
@@ -14,7 +24,7 @@ export function auditRepoTrustBoundaries(repoDir) {
       const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
       const scripts = pkg.scripts && typeof pkg.scripts === 'object' ? pkg.scripts : {};
       for (const [name, cmd] of Object.entries(scripts)) {
-        if (typeof cmd === 'string' && RISKY_SCRIPT_RE.test(cmd)) {
+        if (typeof cmd === 'string' && isRiskyScript(cmd)) {
           findings.push(`Risky command pattern in package.json script "${name}"`);
         }
       }
