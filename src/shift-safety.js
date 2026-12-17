@@ -111,7 +111,11 @@ export function parseShiftTimeline(logPath) {
   let restarts = 0;
 
   for (const line of lines) {
-    const match = line.match(/^\[([^\]]+)\]\s+(.*)$/);
+    const closeIdx = line.startsWith('[') ? line.indexOf(']') : -1;
+const afterBracket = closeIdx > 1 ? line.slice(closeIdx + 1) : '';
+const match = closeIdx > 1 && afterBracket.length > 0 && /\s/.test(afterBracket[0])
+  ? [line, line.slice(1, closeIdx), afterBracket.trimStart()]
+  : null;
     if (!match) continue;
     const [, ts, message] = match;
     if (message.startsWith('RESUMED ')) restarts += 1;
