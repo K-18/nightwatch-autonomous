@@ -172,7 +172,7 @@ export function buildMorningHtml({
 
   <section class="scrubber-box">
     <h2>Shift Timeline Scrubber</h2>
-    <input id="scrubRange" type="range" min="0" max="${Math.max(0, timelineItems.length - 1)}" value="0" />
+    <div class="row" style="margin-bottom:8px;"><input id="scrubRange" type="range" min="0" max="${Math.max(0, timelineItems.length - 1)}" value="0" /><button type="button" id="autoPlayBtn">Auto-Play Replay</button></div>
     <div id="scrubReadout">${timelineItems.length > 0 ? `[${timelineItems[0].time}] ${timelineItems[0].state}: ${timelineItems[0].detail}` : 'No timeline events recorded.'}</div>
   </section>
 
@@ -203,6 +203,30 @@ export function buildMorningHtml({
 const timeline = ${JSON.stringify(timelineItems)};
 const range = document.getElementById('scrubRange');
 const readout = document.getElementById('scrubReadout');
+const autoPlayBtn = document.getElementById('autoPlayBtn');
+let playTimer = null;
+if (autoPlayBtn && range) {
+  autoPlayBtn.addEventListener('click', () => {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+      autoPlayBtn.textContent = 'Auto-Play Replay';
+      return;
+    }
+    autoPlayBtn.textContent = 'Pause Replay';
+    playTimer = setInterval(() => {
+      const next = Number(range.value) + 1;
+      if (next >= timeline.length) {
+        clearInterval(playTimer);
+        playTimer = null;
+        autoPlayBtn.textContent = 'Auto-Play Replay';
+        return;
+      }
+      range.value = String(next);
+      range.dispatchEvent(new Event('input'));
+    }, 700);
+  });
+}
 if (range && readout && timeline.length > 0) {
   range.addEventListener('input', () => {
     const item = timeline[Number(range.value)] || timeline[0];
