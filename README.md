@@ -2,7 +2,7 @@
 
 NightWatch is a robust, autonomous maintenance and reliability worker designed for continuous repository health monitoring, SonarQube Cloud issue ingestion, isolated worktree execution, hash-chained cryptographic ledger auditing, and automated pull request publishing.
 
-## 1. Three-Tier Autonomous Architecture
+## 1. Four-Tier Autonomous Architecture
 
 NightWatch operates across a layered, resilient architecture:
 

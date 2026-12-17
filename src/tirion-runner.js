@@ -94,18 +94,44 @@ export async function runTirionTaskInWorktree(options = {}) {
 
       let ranSuccessfully = false;
       if (hasTirionCli) {
-        try {
-          const res = execFileSync('tirion', tirionArgs, {
-            cwd: worktreePath,
-            encoding: 'utf8',
-            timeout: 60_000
-          });
-          executionOutput = res;
-          ranSuccessfully = true;
-        } catch (cliErr) {
-          const errOutput = (cliErr.stdout || '') + '\n' + (cliErr.stderr || '') + '\n' + (cliErr.message || '');
-          if (errOutput.includes('RESOURCE_EXHAUSTED') || (cliErr.status !== undefined && cliErr.status !== 0)) {
-            // Fall back to local applyFix if issue is provided, or simulate fallback fix
+        const apiKeys = (process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || '')
+          .split(',')
+          .map(k => k.trim())
+          .filter(Boolean);
+        const attempts = apiKeys.length > 0 ? apiKeys : [null];
+        let lastCliErr = null;
+
+        for (let i = 0; i < attempts.length; i++) {
+          const activeKey = attempts[i];
+          const childEnv = activeKey
+            ? { ...process.env, GEMINI_API_KEY: activeKey }
+            : process.env;
+          try {
+            const res = execFileSync('tirion', tirionArgs, {
+              cwd: worktreePath,
+              encoding: 'utf8',
+              timeout: 60_000,
+              env: childEnv
+            });
+            executionOutput = res;
+            ranSuccessfully = true;
+            lastCliErr = null;
+            break;
+          } catch (cliErr) {
+            lastCliErr = cliErr;
+            const errOutput = (cliErr.stdout || '') + '\n' + (cliErr.stderr || '') + '\n' + (cliErr.message || '');
+            const isQuotaError = /RESOURCE_EXHAUSTED|429|quota|rate limit/i.test(errOutput);
+            if (isQuotaError && i < attempts.length - 1) {
+              console.warn(`[NightWatch] Tirion quota/rate limit on key #${i + 1}; rotating to key #${i + 2}...`);
+              continue;
+            }
+            break;
+          }
+        }
+
+        if (!ranSuccessfully && lastCliErr) {
+          const errOutput = (lastCliErr.stdout || '') + '\n' + (lastCliErr.stderr || '') + '\n' + (lastCliErr.message || '');
+          if (errOutput.includes('RESOURCE_EXHAUSTED') || (lastCliErr.status !== undefined && lastCliErr.status !== 0)) {
             if (options.issue) {
               const fixResult = await applyFix(options.issue, worktreePath);
               executionOutput = `Tirion CLI exited non-zero or RESOURCE_EXHAUSTED; fell back to local applyFix.\n` + fixResult.message;
@@ -115,7 +141,7 @@ export async function runTirionTaskInWorktree(options = {}) {
               ranSuccessfully = false;
             }
           } else {
-            throw cliErr;
+            throw lastCliErr;
           }
         }
       } else {
