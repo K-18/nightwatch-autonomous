@@ -97,6 +97,15 @@ function sleepSync(ms) {
   Atomics.wait(view, 0, 0, ms);
 }
 
+function forceDeleteDirWin32(targetPath) {
+  try {
+    execFileSync('attrib', ['-r', '/s', '/d', `${targetPath}\\*.*`], { stdio: 'ignore' });
+  } catch {
+    // Ignore attrib failures on missing or special entries
+  }
+  execFileSync('cmd.exe', ['/d', '/s', '/c', `rmdir /s /q "${targetPath}"`], { stdio: 'ignore' });
+}
+
 export function removeWorktree(repoPath, worktreePath) {
   const resolvedRepo = resolve(repoPath);
   const resolvedWorktree = resolve(worktreePath);
@@ -112,7 +121,20 @@ export function removeWorktree(repoPath, worktreePath) {
         break;
       } catch (err) {
         const retryable = err && (err.code === 'EPERM' || err.code === 'EBUSY');
-        if (!retryable || attempt === maxAttempts) {
+        if (!retryable) {
+          throw err;
+        }
+        if (process.platform === 'win32' && attempt >= 3) {
+          try {
+            forceDeleteDirWin32(resolvedWorktree);
+            if (!existsSync(resolvedWorktree)) {
+              break;
+            }
+          } catch {
+            // Fall through to sleep and retry
+          }
+        }
+        if (attempt === maxAttempts) {
           throw err;
         }
         sleepSync(150 * attempt);
