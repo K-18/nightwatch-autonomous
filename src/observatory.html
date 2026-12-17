@@ -1,0 +1,257 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NightWatch Observatory</title>
+<style>
+  :root { --bg:#0b1120; --card:#111a2e; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --green:#22c55e; --amber:#f59e0b; --blue:#38bdf8; --purple:#a78bfa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+  .wrap { max-width:1100px; margin:0 auto; display:grid; gap:16px; }
+  .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  h1 { margin:0; font-size:1.5rem; letter-spacing:.2px; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  select, button, a.btn { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:.9rem; cursor:pointer; text-decoration:none; }
+  button.primary { background:#1d4ed8; border-color:#2563eb; font-weight:600; }
+  button.replay { background:#5b21b6; border-color:#7c3aed; font-weight:600; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .badge { padding:4px 10px; border-radius:999px; font-size:.8rem; font-weight:600; background:#1e293b; color:var(--muted); }
+  .badge.live { background:rgba(34,197,94,.15); color:var(--green); border:1px solid rgba(34,197,94,.4); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  .scene { width:100%; height:190px; border-radius:12px; background:linear-gradient(180deg,#060b18 0%,#0f1c36 72%,#172540 100%); display:block; }
+  .grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .stat { border-left:4px solid var(--blue); }
+  .stat.g { border-left-color:var(--green); }
+  .stat.a { border-left-color:var(--amber); }
+  .stat.p { border-left-color:var(--purple); }
+  .stat .lbl { font-size:.82rem; color:var(--muted); }
+  .stat .val { font-size:1.8rem; font-weight:700; margin-top:4px; }
+  .pipe { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .node { flex:1; min-width:150px; padding:12px; border-radius:10px; border:1px solid var(--border); background:#0d1526; text-align:center; transition:.25s; }
+  .node.active { border-color:var(--blue); box-shadow:0 0 18px rgba(56,189,248,.28); }
+  .node.done { border-color:var(--green); }
+  .ring-wrap { display:flex; align-items:center; gap:12px; }
+  .log { max-height:240px; overflow:auto; font-family:ui-monospace,Consolas,monospace; font-size:.8rem; line-height:1.5; background:#070c17; border-radius:10px; padding:12px; }
+  .log div { white-space:pre-wrap; border-bottom:1px solid #111a2e; padding:2px 0; }
+  @keyframes twinkle { 0%,100%{opacity:.25} 50%{opacity:1} }
+  .star { animation:twinkle 3s infinite ease-in-out; }
+  @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 96%{transform:scaleY(.1)} }
+  .owl-eye { transform-origin:center; animation:blink 5s infinite; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>NightWatch Observatory</h1>
+      <div id="sub" style="color:var(--muted);font-size:.88rem;margin-top:2px;">Connecting to shift stream...</div>
+    </div>
+    <div class="controls">
+      <span id="lockBadge" class="badge">Lock: Idle</span>
+      <select id="shiftSelect"></select>
+      <button id="replayBtn" class="replay">Replay 100x</button>
+      <button id="liveBtn" class="primary">Live Stream</button>
+      <a id="reportBtn" class="btn" href="#" target="_blank" style="display:none;">Open Morning Report</a>
+    </div>
+  </div>
+
+  <div class="card" style="padding:10px;">
+    <svg class="scene" viewBox="0 0 1000 190" aria-label="Overnight progress scene">
+      <g fill="#e2e8f0">
+        <circle class="star" cx="90" cy="34" r="1.8" style="animation-delay:0s"/>
+        <circle class="star" cx="210" cy="52" r="1.4" style="animation-delay:.8s"/>
+        <circle class="star" cx="350" cy="24" r="2" style="animation-delay:1.4s"/>
+        <circle class="star" cx="520" cy="40" r="1.5" style="animation-delay:.4s"/>
+        <circle class="star" cx="690" cy="28" r="2.1" style="animation-delay:1.9s"/>
+        <circle class="star" cx="840" cy="48" r="1.6" style="animation-delay:1.1s"/>
+        <circle class="star" cx="930" cy="26" r="1.8" style="animation-delay:2.2s"/>
+      </g>
+      <path d="M 80 140 Q 500 5 920 140" fill="none" stroke="#1e293b" stroke-dasharray="5 6" stroke-width="2"/>
+      <g id="moon" transform="translate(80,140)">
+        <circle r="18" fill="#fde68a" opacity=".2"/>
+        <circle r="12" fill="#fef08a"/>
+        <circle cx="5" cy="-3" r="10" fill="#091124"/>
+      </g>
+      <!-- Cozy Desk + Glowing Monitor + Owl -->
+      <rect x="60" y="148" width="880" height="42" rx="6" fill="#0f172a"/>
+      <g transform="translate(120,98)">
+        <rect x="0" y="0" width="76" height="46" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="6" y="6" width="64" height="34" rx="3" fill="#082f49"/>
+        <rect x="12" y="14" width="38" height="4" rx="2" fill="#38bdf8"/>
+        <rect x="12" y="23" width="50" height="4" rx="2" fill="#22c55e"/>
+        <rect x="12" y="32" width="28" height="4" rx="2" fill="#a78bfa"/>
+        <rect x="30" y="46" width="16" height="6" fill="#334155"/>
+      </g>
+      <!-- Little Owl -->
+      <g transform="translate(230,104)">
+        <ellipse cx="22" cy="26" rx="18" ry="20" fill="#64748b"/>
+        <ellipse cx="22" cy="30" rx="11" ry="12" fill="#cbd5e1"/>
+        <polygon points="8,12 14,4 18,14" fill="#64748b"/>
+        <polygon points="36,12 30,4 26,14" fill="#64748b"/>
+        <circle class="owl-eye" cx="15" cy="20" r="5" fill="#fef08a"/><circle cx="15" cy="20" r="2.2" fill="#0f172a"/>
+        <circle class="owl-eye" cx="29" cy="20" r="5" fill="#fef08a"/><circle cx="29" cy="20" r="2.2" fill="#0f172a"/>
+        <polygon points="20,24 24,24 22,28" fill="#f59e0b"/>
+      </g>
+      <!-- Coffee Mug that fills with progress -->
+      <g transform="translate(820,96)">
+        <rect x="0" y="10" width="42" height="42" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+        <path d="M42 18 Q56 18 56 30 Q56 42 42 42" fill="none" stroke="#94a3b8" stroke-width="3"/>
+        <clipPath id="mugClip"><rect x="3" y="13" width="36" height="36" rx="4"/></clipPath>
+        <rect id="coffeeFill" x="3" y="49" width="36" height="0" fill="#b45309" clip-path="url(#mugClip)"/>
+        <text id="pctText" x="21" y="66" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">0%</text>
+      </g>
+      <text id="sceneStatus" x="500" y="173" text-anchor="middle" fill="#cbd5e1" font-size="13">Waiting for shift events...</text>
+    </svg>
+  </div>
+
+  <div class="grid4">
+    <div class="card stat"><div class="lbl">Progress</div><div class="val" id="stepVal">0 / 0</div></div>
+    <div class="card stat g"><div class="lbl">Checkpoints Saved</div><div class="val" id="chkVal">0</div></div>
+    <div class="card stat a"><div class="lbl">Paced Cooldowns</div><div class="val" id="coolVal">0</div></div>
+    <div class="card stat p"><div class="lbl">Shift Status</div><div class="val" id="statusVal" style="font-size:1.25rem;">IDLE</div></div>
+  </div>
+
+  <div class="card pipe">
+    <div class="node" id="n-omega"><strong>1. Omega Triage</strong><div style="font-size:.8rem;color:var(--muted)">Scan &amp; pick issue</div></div>
+    <div class="node" id="n-tirion"><strong>2. Tirion Patch</strong><div style="font-size:.8rem;color:var(--muted)">Worktree fix &amp; test</div></div>
+    <div class="node" id="n-sonar"><strong>3. SonarQube Gate</strong><div style="font-size:.8rem;color:var(--muted)">Verify quality gate</div></div>
+    <div class="ring-wrap">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#1e293b" stroke-width="6"/>
+        <circle id="coolRing" cx="32" cy="32" r="26" fill="none" stroke="#f59e0b" stroke-width="6" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)"/>
+      </svg>
+      <div><div style="font-size:.8rem;color:var(--muted)">Cooldown Pacing</div><div id="coolTxt" style="font-weight:700;">Ready</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:8px;">Live Shift Log</div>
+    <div id="logBox" class="log"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let es = null, replayTimer = null;
+let state = { total: 73, done: 0, checkpoints: 0, cooldowns: 0, status: 'IDLE', active: '' };
+
+function resetState() {
+  state = { total: 73, done: 0, checkpoints: 0, cooldowns: 0, status: 'RUNNING', active: '' };
+  $('logBox').innerHTML = '';
+  render();
+}
+
+function setNode(agent) {
+  ['n-omega','n-tirion','n-sonar'].forEach((id) => $(id).classList.remove('active'));
+  if (agent === 'omega-triage') $('n-omega').classList.add('active');
+  if (agent === 'tirion-patch') $('n-tirion').classList.add('active');
+  if (agent === 'sonarqube-gate') $('n-sonar').classList.add('active');
+}
+
+function applyLine(line) {
+  const startM = line.match(/STARTED shift=(\S+) totalSteps=(\d+)/);
+  if (startM) { state.total = Number(startM[2]); state.status = 'RUNNING'; }
+  const runM = line.match(/RUNNING step=(\S+) \((\d+)\/(\d+)\) agent=(\S+)/);
+  if (runM) { state.total = Number(runM[3]); state.active = runM[4]; setNode(runM[4]); $('sceneStatus').textContent = `Running ${runM[1]} (${runM[2]}/${runM[3]})`; }
+  const compM = line.match(/COMPLETED step=(\S+) \((\d+)\/(\d+)\)/);
+  if (compM) { state.done = Number(compM[2]); state.total = Number(compM[3]); state.checkpoints++; }
+  const coolM = line.match(/COOLDOWN_WAIT ms=(\d+) reason=(\S+)/);
+  if (coolM) {
+    state.cooldowns++;
+    const sec = Math.round(Number(coolM[1]) / 1000);
+    $('coolTxt').textContent = `${sec}s (${coolM[2]})`;
+    $('coolRing').style.strokeDashoffset = '40';
+    $('sceneStatus').textContent = `Pacing cooldown (${sec}s) — resting safely...`;
+  } else if (compM) {
+    $('coolRing').style.strokeDashoffset = '163.36';
+    $('coolTxt').textContent = 'Active';
+  }
+  if (line.includes('FINISHED ')) {
+    state.status = 'COMPLETED';
+    setNode('');
+    $('coolTxt').textContent = 'Done';
+    $('coolRing').style.strokeDashoffset = '0';
+    $('sceneStatus').textContent = 'Shift complete! Morning coffee handover is ready.';
+  }
+  const div = document.createElement('div');
+  div.textContent = line;
+  $('logBox').appendChild(div);
+  $('logBox').scrollTop = $('logBox').scrollHeight;
+  render();
+}
+
+function render() {
+  const pct = state.total ? Math.min(1, state.done / state.total) : 0;
+  $('stepVal').textContent = `${state.done} / ${state.total}`;
+  $('chkVal').textContent = state.checkpoints;
+  $('coolVal').textContent = state.cooldowns;
+  $('statusVal').textContent = state.status;
+  // Moon quadratic arc from (80,140) -> (500,5) -> (920,140)
+  const t = pct, x = (1-t)*(1-t)*80 + 2*(1-t)*t*500 + t*t*920, y = (1-t)*(1-t)*140 + 2*(1-t)*t*5 + t*t*140;
+  $('moon').setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  const fillH = Math.round(pct * 36);
+  $('coffeeFill').setAttribute('y', String(49 - fillH));
+  $('coffeeFill').setAttribute('height', String(fillH));
+  $('pctText').textContent = `${Math.round(pct * 100)}%`;
+}
+
+function updateLock(lock, shift) {
+  const b = $('lockBadge');
+  b.textContent = lock?.active ? `Lock: ${lock.holder}` : 'Lock: Idle';
+  b.className = lock?.active ? 'badge live' : 'badge';
+  const r = $('reportBtn');
+  if (shift?.hasReport) { r.style.display = 'inline-block'; r.href = `/report/${encodeURIComponent(shift.id)}`; }
+  else { r.style.display = 'none'; }
+}
+
+async function loadShifts() {
+  const res = await fetch('/api/shifts').then((r) => r.json());
+  const sel = $('shiftSelect');
+  sel.innerHTML = '';
+  for (const s of res.shifts) {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.id + (s.hasReport ? ' (Report Ready)' : ' (In Progress)');
+    sel.appendChild(opt);
+  }
+  updateLock(res.lock, res.shifts[0]);
+  if (res.shifts[0]) connectLive(res.shifts[0].id);
+}
+
+function connectLive(shiftId) {
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+  if (es) es.close();
+  resetState();
+  $('sub').textContent = `Live stream: ${shiftId}`;
+  es = new EventSource(`/api/stream?shift=${encodeURIComponent(shiftId)}`);
+  es.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    updateLock(msg.lock, msg.shift);
+    if (msg.type === 'lines') msg.lines.forEach(applyLine);
+  };
+}
+
+async function startReplay() {
+  const id = $('shiftSelect').value;
+  if (!id) return;
+  if (es) { es.close(); es = null; }
+  if (replayTimer) clearInterval(replayTimer);
+  resetState();
+  const data = await fetch(`/api/shift/${encodeURIComponent(id)}`).then((r) => r.json());
+  updateLock(data.lock, data);
+  $('sub').textContent = `100x Demo Replay: ${id} (${data.lines.length} events)`;
+  let i = 0;
+  replayTimer = setInterval(() => {
+    if (i >= data.lines.length) { clearInterval(replayTimer); replayTimer = null; return; }
+    applyLine(data.lines[i++]);
+  }, 85);
+}
+
+$('replayBtn').onclick = startReplay;
+$('liveBtn').onclick = () => { if ($('shiftSelect').value) connectLive($('shiftSelect').value); };
+$('shiftSelect').onchange = () => connectLive($('shiftSelect').value);
+loadShifts();
+</script>
+</body>
+</html>

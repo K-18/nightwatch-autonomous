@@ -127,6 +127,15 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
     throw new Error(`Another NightShift run holds lock in ${opts.runsDir} (${lock.holder})`);
   }
 
+  const onSignal = (sig) => {
+    try { lock.release(); } catch {}
+    if (!opts.json) console.log(`\n[NightWatch] Received ${sig}, released lock cleanly.`);
+    process.exit(sig === 'SIGINT' ? 130 : 143);
+  };
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
+  if (!opts.json) console.log(`[NightWatch] Shift started | Mode: ${opts.dryRun ? 'dry-run' : 'live'} | Max cycles: ${opts.maxCycles} | Cooldown: ${opts.cooldownMs}ms`);
+
   try {
     const sonarHost = env.SONAR_HOST_URL || 'https://sonarcloud.io';
     const sonarProject = env.SONAR_PROJECT_KEY || '';
@@ -311,6 +320,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             if (waitMs > 0) {
               const reason = step.cycle < opts.maxCycles ? 'cycle_pacing' : 'final_cycle_pacing';
               appendShiftLog(logPath, `COOLDOWN_WAIT ms=${waitMs} reason=${reason} cycle=${step.cycle}`);
+              if (!opts.json) console.log(`[NightWatch] Cycle ${step.cycle}/${opts.maxCycles} done -> pacing ${Math.round(waitMs / 1000)}s (${reason})`);
               await sleep(waitMs);
             }
           }
@@ -349,6 +359,8 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
     }
     return summary;
   } finally {
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
     lock.release();
   }
 }
