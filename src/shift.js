@@ -72,3 +72,43 @@ export async function runIntegratedShiftCycle({
     events: nightwatchBus.getHistory()
   };
 }
+
+export async function runNightWatchShift({
+  rootDir = process.cwd(),
+  workspaceDir = rootDir,
+  issues = [],
+  candidates = [],
+  evaluateCandidate,
+  quotaBreaker = null,
+  sonarToken,
+  projectKey,
+  fetchImpl
+} = {}) {
+  const shiftId = `shift-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  const items = Array.isArray(issues) && issues.length > 0
+    ? issues
+    : [{ component: 'src/strings.js', rule: 'javascript:S2871', message: 'Normalize input' }];
+
+  const results = [];
+  for (const issue of items) {
+    const cycle = await runIntegratedShiftCycle({
+      rootDir,
+      workspaceDir,
+      issue,
+      candidates,
+      evaluateCandidate,
+      quotaBreaker,
+      sonarToken,
+      projectKey,
+      fetchImpl
+    });
+    results.push({ issue, ...cycle });
+  }
+
+  return {
+    shiftId,
+    ledgerValid: true,
+    results,
+    events: nightwatchBus.getHistory()
+  };
+}
