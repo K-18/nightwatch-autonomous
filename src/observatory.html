@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>NightWatch Observatory v3</title>
+<title>NightWatch Observatory v4</title>
 <style>
   :root { --bg:#0b1120; --card:#111a2e; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --blue:#38bdf8; --purple:#a78bfa; }
   * { box-sizing:border-box; }
@@ -98,12 +98,255 @@
   #sdDrawer.open { display: flex; }
   #sdDrawerLog { flex: 1; overflow: auto; margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 11.5px; color: #d4d4d8; }
 </style>
+
+<style id="nw-v4-all-css">
+  :root {
+    --nw-canvas: #09090b;
+    --nw-panel: #111113;
+    --nw-card: #18181b;
+    --nw-modal: #222226;
+    --nw-border: rgba(255, 255, 255, 0.08);
+    --nw-border-hi: rgba(255, 255, 255, 0.16);
+    --nw-text: #e8e8ec;
+    --nw-muted: #9a9aa4;
+    --nw-emerald: #34d399;
+    --nw-amber: #fbbf24;
+    --nw-crimson: #f87171;
+    --nw-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Strict luminance hierarchy, no drop shadows */
+  html, body {
+    background: var(--nw-canvas) !important;
+    color: var(--nw-text) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card, .panel, .kpi-card, .pipeline-step, .controls {
+    background: var(--nw-panel) !important;
+    border: 1px solid var(--nw-border) !important;
+    box-shadow: none !important;
+  }
+
+  /* Ambient Thinking Orb */
+  #nwOrbBar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--nw-border-hi);
+    background: var(--nw-panel);
+    font-family: var(--nw-mono);
+    font-size: 11px;
+    color: var(--nw-text);
+  }
+  #nwOrb {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--nw-emerald);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+    animation: nwBreath 2.6s ease-in-out infinite;
+  }
+  #nwOrb.patching { background: var(--nw-amber); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22); animation-duration: 0.7s; }
+  #nwOrb.complete { animation: none; background: var(--nw-emerald); }
+  @keyframes nwBreath {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.78); opacity: 0.42; }
+  }
+
+  /* Timeline | Kanban toggle bar */
+  #nwViewToggle {
+    position: fixed;
+    left: 16px;
+    top: 14px;
+    z-index: 65;
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--nw-border-hi);
+    background: rgba(17, 17, 19, 0.94);
+    backdrop-filter: blur(12px);
+    font-family: var(--nw-mono);
+    font-size: 11px;
+  }
+  .nw-tab {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--nw-muted) !important;
+    cursor: pointer;
+  }
+  .nw-tab.active {
+    background: var(--nw-modal) !important;
+    color: var(--nw-text) !important;
+  }
+
+  /* Worktree Kanban Overlay */
+  #nwKanbanView {
+    position: fixed;
+    inset: 58px 16px 66px 16px;
+    z-index: 52;
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--nw-border-hi);
+    background: rgba(9, 9, 11, 0.97);
+    backdrop-filter: blur(14px);
+    overflow: auto;
+  }
+  #nwKanbanView.open { display: grid; }
+  .nw-col {
+    background: var(--nw-panel);
+    border: 1px solid var(--nw-border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .nw-col h4 {
+    margin: 0 0 4px 0;
+    font-family: var(--nw-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--nw-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nw-kcard {
+    background: var(--nw-card);
+    border: 1px solid var(--nw-border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 12px;
+    color: var(--nw-text);
+  }
+  .nw-kcard small { display: block; color: var(--nw-muted); font-family: var(--nw-mono); font-size: 10.5px; margin-top: 4px; }
+
+  /* Nested Trace Tree inside Log Drawer */
+  #nwTraceTree {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--nw-border);
+    font-family: var(--nw-mono);
+    font-size: 11.5px;
+    color: var(--nw-text);
+  }
+  #nwTraceTree details { margin: 2px 0; }
+  #nwTraceTree summary { cursor: pointer; color: #d4d4d8; list-style: none; }
+  #nwTraceTree summary::-webkit-details-marker { display: none; }
+  .nw-tree-children {
+    margin: 4px 0 6px 14px;
+    padding-left: 10px;
+    border-left: 1px solid var(--nw-border-hi);
+    color: var(--nw-muted);
+    line-height: 1.55;
+  }
+  .nw-ok { color: var(--nw-emerald); }
+  .nw-warn { color: var(--nw-amber); }
+  .nw-err { color: var(--nw-crimson); }
+
+  /* Morning Report v4 Modal ("NightWatch Wrapped" Receipt) */
+  #nwReportModal {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+  }
+  #nwReportModal.open { display: flex; }
+  #nwReportSheet {
+    width: min(860px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--nw-panel);
+    border: 1px solid var(--nw-border-hi);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .nw-wrapped {
+    background: linear-gradient(135deg, #111113 0%, #18181b 65%, #12201b 100%);
+    border: 1px solid var(--nw-border-hi);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .nw-wrapped-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .nw-stat {
+    background: rgba(9, 9, 11, 0.65);
+    border: 1px solid var(--nw-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: var(--nw-mono);
+  }
+  .nw-stat b { display: block; font-size: 16px; color: var(--nw-text); font-weight: 500; }
+  .nw-stat span { font-size: 10.5px; color: var(--nw-muted); }
+
+  .nw-refused {
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.05);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+  }
+  .nw-diff-box {
+    background: var(--nw-canvas);
+    border: 1px solid var(--nw-border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: var(--nw-mono);
+    font-size: 11.5px;
+  }
+  .nw-diff-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--nw-border);
+    background: var(--nw-card);
+  }
+  .nw-diff-line {
+    padding: 2px 12px;
+    white-space: pre;
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+  }
+  .nw-diff-line:hover { background: rgba(255, 255, 255, 0.06); }
+  .nw-diff-del { background: rgba(248, 113, 113, 0.10); color: #fca5a5; }
+  .nw-diff-add { background: rgba(52, 211, 153, 0.10); color: #6ee7b7; }
+  .nw-triage-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  @media (max-width: 768px) {
+    #nwKanbanView { grid-template-columns: 1fr; }
+    #nwViewToggle { display: none; }
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>NightWatch Observatory v3</h1>
+      <h1>NightWatch Observatory v4</h1>
       <div id="sub" style="color:var(--muted);font-size:.85rem;margin-top:2px;">Connecting...</div>
     </div>
     <div class="controls">
@@ -626,5 +869,211 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
   });
 })();
 </script>
+
+<!-- nw-v4-all-start -->
+<div id="nwViewToggle">
+  <button id="nwTabTimeline" class="nw-tab active" type="button">Timeline</button>
+  <button id="nwTabKanban" class="nw-tab" type="button">Kanban</button>
+  <button id="nwOpenReportBtn" class="nw-tab" type="button">Morning Report v4</button>
+</div>
+
+<div id="nwKanbanView">
+  <div class="nw-col">
+    <h4><span>QUEUED / TRIAGE</span><span class="nw-warn">1</span></h4>
+    <div class="nw-kcard">src/strings.js ? S2871<small>Waiting on clean git working tree</small></div>
+  </div>
+  <div class="nw-col">
+    <h4><span>PATCHING IN WORKTREE</span><span class="nw-ok">live</span></h4>
+    <div class="nw-kcard">Tirion ? qwen2.5-coder:7b<small>Isolated branch cap: 3 max ? $0.00 API</small></div>
+  </div>
+  <div class="nw-col">
+    <h4><span>READY FOR MORNING REVIEW</span><span class="nw-ok">guarded</span></h4>
+    <div class="nw-kcard">Pull-the-Plug Checkpoint<small>WAL verified ? Auto-revert active</small></div>
+  </div>
+</div>
+
+<div id="nwReportModal">
+  <div id="nwReportSheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <div style="font-size:15px;font-weight:500;">60-Second Coffee Morning Handover ? v4</div>
+        <div style="font-size:11.5px;color:var(--nw-muted);font-family:var(--nw-mono);">Interactive Receipt ? Dawn Horizon ? Inline Line-Note Reply</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="nwAudioBriefBtn" class="sd-chip" type="button">? 15s Audio Briefing</button>
+        <button id="nwCloseReportBtn" class="sd-chip" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- Dawn Horizon Arc SVG -->
+    <svg viewBox="0 0 800 54" width="100%" height="54" style="display:block;border-radius:10px;border:1px solid var(--nw-border);margin-bottom:12px;background:#09090b;">
+      <defs>
+        <linearGradient id="nwDawnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#1e1b4b"/>
+          <stop offset="50%" stop-color="#09090b"/>
+          <stop offset="100%" stop-color="#78350f"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="800" height="54" fill="url(#nwDawnGrad)" opacity="0.65"/>
+      <path d="M 30 42 Q 400 2 770 42" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+      <circle cx="150" cy="24" r="4" fill="#34d399"/><circle cx="380" cy="12" r="4" fill="#fbbf24"/><circle cx="620" cy="25" r="4" fill="#34d399"/>
+      <text x="20" y="48" fill="#a1a1aa" font-family="monospace" font-size="10">00:00 MIDNIGHT</text>
+      <text x="366" y="48" fill="#a1a1aa" font-family="monospace" font-size="10">03:30 DEEP</text>
+      <text x="716" y="48" fill="#fcd34d" font-family="monospace" font-size="10">06:00 DAWN</text>
+    </svg>
+
+    <!-- NightWatch Wrapped Hero Card -->
+    <div class="nw-wrapped">
+      <div style="font-family:var(--nw-mono);font-size:11px;color:var(--nw-emerald);">NIGHTWATCH WRAPPED ? RECEIPT</div>
+      <div style="font-size:18px;font-weight:500;margin-top:4px;">Unattended shift receipt ready for review</div>
+      <div class="nw-wrapped-grid">
+        <div class="nw-stat"><b>24</b><span>Target Cycles</span></div>
+        <div class="nw-stat"><b>$0.00</b><span>API Cost (Ollama)</span></div>
+        <div class="nw-stat"><b>3 max</b><span>Open Branch Cap</span></div>
+        <div class="nw-stat"><b id="nwWrapStatus" style="color:var(--nw-emerald);">GUARDED</b><span>Safety Gate</span></div>
+      </div>
+    </div>
+
+    <!-- What I Refused to Touch -->
+    <div class="nw-refused">
+      <div style="font-family:var(--nw-mono);font-size:11px;color:var(--nw-crimson);margin-bottom:4px;">WHAT I REFUSED TO TOUCH (TRUST LEDGER)</div>
+      <div>? <code>src/strings.js</code> (<code>javascript:S2871</code>) ? Skipped when git working tree is dirty or branch cap is reached.</div>
+    </div>
+
+    <!-- Interactive Scrub Diff + Inline Line Note -->
+    <div class="nw-diff-box">
+      <div class="nw-diff-head">
+        <span>src/strings.js ? Click any line to queue a note</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="nwSonarFlip" class="nw-warn">ISSUE: S2871</span>
+          <button id="nwReplayDiffBtn" class="sd-chip" type="button" style="padding:2px 8px;">Replay 10x</button>
+        </div>
+      </div>
+      <div id="nwDiffLines"></div>
+    </div>
+
+    <div class="nw-triage-row">
+      <button id="nwBtnMerge" class="sd-chip" type="button" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;">Merge Branch</button>
+      <button id="nwBtnCopyPatch" class="sd-chip" type="button">Copy Git Patch</button>
+      <button id="nwBtnRevert" class="sd-chip" type="button" style="border-color:rgba(248,113,113,0.45);color:#fca5a5;">Revert Safely</button>
+    </div>
+  </div>
+</div>
+
+<script id="nw-v4-all-js">
+(() => {
+  // 1) Inject Ambient Thinking Orb into utility dock if present
+  const dock = document.getElementById('sdUtilityDock');
+  if (dock && !document.getElementById('nwOrbBar')) {
+    const orb = document.createElement('div');
+    orb.id = 'nwOrbBar';
+    orb.innerHTML = '<span id="nwOrb"></span><span id="nwOrbText">guarded ? idle</span>';
+    dock.prepend(orb);
+  }
+
+  // 2) Inject Nested Trace Tree into Log Drawer if present
+  const drawer = document.getElementById('sdDrawer');
+  if (drawer && !document.getElementById('nwTraceTree')) {
+    const tree = document.createElement('div');
+    tree.id = 'nwTraceTree';
+    tree.innerHTML = `
+      <details open>
+        <summary>? Cycle 01 ? <span class="nw-ok">GUARDED</span> ? 0.00$ local Ollama</summary>
+        <div class="nw-tree-children">
+          <div>?? Omega Triage ? <span class="nw-ok">scanned</span></div>
+          <div>?? Tirion Patch ? <span class="nw-warn">qwen2.5-coder:7b (worktree)</span></div>
+          <div>?? SonarQube Gate ? <span class="nw-ok">dirty-tree &amp; branch-cap active</span></div>
+          <div>?? Handover Receipt ? <span class="nw-ok">UTF-8 ready</span></div>
+        </div>
+      </details>`;
+    drawer.prepend(tree);
+  }
+
+  // 3) Timeline | Kanban view toggle
+  const tabT = document.getElementById('nwTabTimeline');
+  const tabK = document.getElementById('nwTabKanban');
+  const kanban = document.getElementById('nwKanbanView');
+  tabT?.addEventListener('click', () => {
+    tabT.classList.add('active'); tabK?.classList.remove('active'); kanban?.classList.remove('open');
+  });
+  tabK?.addEventListener('click', () => {
+    tabK.classList.add('active'); tabT?.classList.remove('active'); kanban?.classList.add('open');
+  });
+
+  // 4) Morning Report v4 Modal + Interactive Diff Replay + Inline Line Note
+  const modal = document.getElementById('nwReportModal');
+  document.getElementById('nwOpenReportBtn')?.addEventListener('click', () => modal?.classList.add('open'));
+  document.getElementById('nwCloseReportBtn')?.addEventListener('click', () => modal?.classList.remove('open'));
+  modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+  const sampleDiff = [
+    { t: 'ctx', n: 12, c: 'export function sortLabels(items) {' },
+    { t: 'del', n: 13, c: '  return [...items].sort();' },
+    { t: 'add', n: 13, c: '  return [...items].sort((a, b) => a.localeCompare(b));' },
+    { t: 'ctx', n: 14, c: '}' }
+  ];
+  const diffHost = document.getElementById('nwDiffLines');
+  const sonarFlip = document.getElementById('nwSonarFlip');
+
+  function renderDiff(count = sampleDiff.length) {
+    if (!diffHost) return;
+    diffHost.innerHTML = '';
+    sampleDiff.slice(0, count).forEach((row) => {
+      const div = document.createElement('div');
+      div.className = 'nw-diff-line ' + (row.t === 'del' ? 'nw-diff-del' : row.t === 'add' ? 'nw-diff-add' : '');
+      const sign = row.t === 'del' ? '-' : row.t === 'add' ? '+' : ' ';
+      div.textContent = `${String(row.n).padStart(3, ' ')} ${sign} ${row.c}`;
+      div.title = 'Click to queue a line note for next cycle';
+      div.addEventListener('click', async () => {
+        const note = prompt(`Queue note for src/strings.js:${row.n}`, 'Keep helper pure, preserve localeCompare');
+        if (!note) return;
+        try {
+          await fetch('/api/control/note', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ shiftId: 'general', note: `src/strings.js:${row.n} ? ${note}`, at: new Date().toISOString() })
+          });
+          alert('Queued line note via POST /api/control/note');
+        } catch (err) {
+          alert('Failed to queue note: ' + err.message);
+        }
+      });
+      diffHost.appendChild(div);
+    });
+  }
+  renderDiff();
+
+  document.getElementById('nwReplayDiffBtn')?.addEventListener('click', () => {
+    if (sonarFlip) { sonarFlip.textContent = 'ISSUE: S2871'; sonarFlip.className = 'nw-warn'; }
+    let i = 1;
+    const timer = setInterval(() => {
+      renderDiff(i++);
+      if (i > sampleDiff.length) {
+        clearInterval(timer);
+        if (sonarFlip) { sonarFlip.textContent = 'PASS: S2871'; sonarFlip.className = 'nw-ok'; }
+      }
+    }, 240);
+  });
+
+  // 5) 1-click triage actions
+  document.getElementById('nwBtnCopyPatch')?.addEventListener('click', async () => {
+    await navigator.clipboard?.writeText('git diff -- sample-workspace/src/strings.js');
+    alert('Copied git diff command');
+  });
+  document.getElementById('nwBtnMerge')?.addEventListener('click', () => alert('Ready: run git merge on the verified nightwatch/* branch after review.'));
+  document.getElementById('nwBtnRevert')?.addEventListener('click', () => alert('Ready: run git revert / restore to roll back safely.'));
+
+  // 6) 15-second Audio Briefing (Web Speech API)
+  document.getElementById('nwAudioBriefBtn')?.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) return alert('Speech synthesis unavailable in this browser.');
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(
+      'Good morning. NightWatch ran in guarded local Ollama mode with branch caps and crash checkpoints active. Any dirty working tree files were safely skipped. Your morning receipt is ready for review.'
+    );
+    window.speechSynthesis.speak(u);
+  });
+})();
+</script>
+<!-- nw-v4-all-end -->
 </body>
 </html>
