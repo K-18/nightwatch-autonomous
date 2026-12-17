@@ -1,15 +1,17 @@
-﻿# NightWatch — Autonomous Overnight Repository & Quality Steward
+﻿# NightWatch — Autonomous Repository Steward
 
-NightWatch is a local-first, self-healing repository maintenance system built in Node.js with Write-Ahead Log (WAL) crash recovery, `@future-agi/omega-memory` episodic/pattern/feedback channels, counterfactual patch racing, shadow canary A/B replay, adversarial input checks, and morning handover reporting.
+NightWatch is an autonomous Node.js repository steward engineered for unattended **6-hour shifts**, safety-first patch verification, and auditable morning handovers.
 
-## AI Tools & Models Used
-- **Tirion** CLI / agent workflows for patch synthesis and verification.
-- **Google Gemini** for architecture design, code generation, and test authoring.
+## Canonical Commands
+* **Run Full Test Suite:** `npm test`
+* **Run Dry-Run Demo (Unified CLI + Reports):** `npm run demo`
+* **Run Offline Live Patch Demo (Real File Fix + Surgical Diff):** `npm run demo:live`
+* **Run 6-Hour Shift Entrypoint:** `npm run shift:6h`
 
-## Key Commands
-- `npm test` — Run all `node:test` suites.
-- `npm run shift` — Run an end-to-end shift and generate morning handover artifacts.
-- `npm run test:chaos` — Run the deterministic pull-the-plug crash and recovery test.
-- `npm run verify-ledger` — Verify SHA-256 hash-chain integrity of the WAL ledger.
-- `npm run sync-feedback` — Record human merge/reject feedback to tune risk thresholds.
-- `npm run demo` — Generate a dry-run preview handover bundle.
+## Key Modules
+* `src/run-nightwatch.js` — Canonical unified CLI entrypoint (`--dry-run`, `--target`, `--max-tasks`, `--json`)
+* `src/preflight.js` — Pre-flight environment/git/quota checks & live `STATUS.md` heartbeat
+* `src/live-demo-patch.js` — Offline deterministic patcher & surgical diff verifier
+* `src/six-hour-guard.js` — 6-hour budget window, checkpointing, and consecutive-failure circuit breaker
+* `src/hotspot-radar.js`, `src/prefetch-worktree.js`, `src/quota-pacer.js` — Fragility ranking, warm staging, and adaptive quota pacing
+* `src/foolproof-pipeline.js` & `src/competition-runner.js` — Trust audits, memory hygiene, blast-radius budgets, provenance cards, and signed SHA-256 run manifests
