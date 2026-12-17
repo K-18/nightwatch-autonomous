@@ -172,21 +172,30 @@ export async function runTirionTaskInWorktree(options = {}) {
     }
   }
 
-  // Run tests in worktree to verify everything passes
+  // Run tests in worktree to verify everything passes (skip when already inside a worktree to avoid recursion)
   let testsPass = true;
-  try {
-    const testEnv = { ...process.env };
-    delete testEnv.NODE_TEST_CONTEXT;
-    const testRun = execSync('npm test', {
-      cwd: worktreePath,
-      env: testEnv,
-      encoding: 'utf8',
-      timeout: 30_000
-    });
-    executionOutput += '\nTest run passed:\n' + testRun;
-  } catch (testErr) {
-    testsPass = false;
-    executionOutput += '\nTest run failed:\n' + (testErr.stdout || testErr.message);
+  const skipWorktreeTests =
+    process.env.NIGHTWATCH_SKIP_WORKTREE_TEST === '1' ||
+    worktreePath.includes('.nightwatch-worktrees');
+
+  if (skipWorktreeTests) {
+    executionOutput += '\nSkipped nested worktree npm test to prevent recursive worktree creation.';
+  } else {
+    try {
+      const testEnv = { ...process.env };
+      delete testEnv.NODE_TEST_CONTEXT;
+      testEnv.NIGHTWATCH_SKIP_WORKTREE_TEST = '1';
+      const testRun = execSync('npm test', {
+        cwd: worktreePath,
+        env: testEnv,
+        encoding: 'utf8',
+        timeout: 30_000
+      });
+      executionOutput += '\nTest run passed:\n' + testRun;
+    } catch (testErr) {
+      testsPass = false;
+      executionOutput += '\nTest run failed:\n' + (testErr.stdout || testErr.message);
+    }
   }
 
   removeWorktree(repoPath, worktreePath);
