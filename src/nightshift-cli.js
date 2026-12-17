@@ -295,6 +295,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             });
             if (opts.cooldownMs > 0) {
               cooledDownCycle = step.cycle;
+              appendShiftLog(logPath, `PATCH_FAILED provider=${wrapped.providerUsed} reason=${wrapped.result?.reason || 'unknown'}`);
               appendShiftLog(logPath, `COOLDOWN_WAIT ms=${opts.cooldownMs} reason=patch_not_applied`);
               await sleep(opts.cooldownMs);
             }
