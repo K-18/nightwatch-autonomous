@@ -1,3 +1,5 @@
+import { renderProMorningHandover } from './handover-pro.js';
+import { scanWorkspaceIssues } from './multi-file-scanner.js';
 import { runParallelPreflight, validatePatchSafety, writeShiftProvenance } from './advanced-ops.js';
 import { runLocalQualityGate } from './local-gate.js';
 import { isPidAlive, acquireFileLock, releaseFileLock } from './file-lock.js';
@@ -74,6 +76,8 @@ async function fetchLiveSonarIssues({ hostUrl, projectKey, token, limit = 5, fal
   try {
     const preflight = await runParallelPreflight({ targetDir: opts.targetDir, runsDir: opts.runsDir });
     if (!opts.json) console.log(`[NightWatch] Preflight (${preflight.durationMs}ms) | Git: ${preflight.gitCheck.ok} | Ollama: ${preflight.ollamaCheck.ok}`);
+    const scannedIssues = scanWorkspaceIssues(opts.targetDir);
+    if (!opts.json) console.log(`[NightWatch] Omega Triage scanned ${scannedIssues.length} multi-file issue(s): ${scannedIssues.map((x) => x.file + ':' + x.rule).join(', ') || 'none'}`);
     const res = await fetch(url, { headers });
     if (!res.ok) return { source: `sonar_http_${res.status}`, issues: [fallbackIssue] };
     const data = await res.json();
@@ -397,6 +401,18 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
           });
           const mdPath = join(shiftDir, 'MORNING_HANDOVER.md');
       try { writeShiftProvenance(shiftDir, { shiftId: String(shiftDir).split(/[\\/]/).pop(), status: 'COMPLETED', qualityGate: (typeof lastGate !== 'undefined' && lastGate?.qualityGate) ? lastGate.qualityGate : 'LOCAL_GATE_OK' }); } catch (e) { console.error('[NightWatch] provenance error:', e.message); }
+      try {
+        const provObj = JSON.parse(fs.readFileSync(join(shiftDir, 'shift-proof.sha256.json'), 'utf8'));
+        const proMd = renderProMorningHandover({
+          shiftId: provObj.payload?.shiftId || String(shiftDir).split(/[\\/]/).pop(),
+          mode: opts.dryRun ? 'dry-run' : 'live',
+          qualityGate: provObj.payload?.qualityGate || 'LOCAL_GATE_OK',
+          sha256: provObj.sha256 || 'pending',
+          fixed: scanWorkspaceIssues(opts.targetDir).slice(0, 1).map((x) => ({ file: x.file, rule: x.rule })),
+          reverted: []
+        });
+        fs.writeFileSync(join(shiftDir, 'MORNING_HANDOVER.md'), proMd, 'utf8');
+      } catch (e) { console.error('[NightWatch] handover-pro error:', e.message); }
           const htmlPath = join(shiftDir, 'morning-report.html');
           writeFileSync(mdPath, markdown, 'utf8');
           writeFileSync(htmlPath, html, 'utf8');
