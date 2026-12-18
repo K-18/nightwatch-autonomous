@@ -20,7 +20,11 @@ test('local quality gate passes valid JS workspace and catches syntax errors', (
     assert.equal(runLocalQualityGate(dir).qualityGate, 'LOCAL_GATE_OK');
 
     fs.writeFileSync(join(dir, 'src', 'bad.js'), 'export const x = (\n', 'utf8');
-    assert.equal(runLocalQualityGate(dir).qualityGate, 'LOCAL_GATE_FAIL');
+    const badGate = runLocalQualityGate(dir);
+    if (badGate.qualityGate !== 'LOCAL_GATE_FAIL') {
+      console.log('DEBUG badGate:', JSON.stringify(badGate), 'node:', process.version, 'execPath:', process.execPath, 'files:', fs.readdirSync(join(dir, 'src')));
+    }
+    assert.equal(badGate.qualityGate, 'LOCAL_GATE_FAIL');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
