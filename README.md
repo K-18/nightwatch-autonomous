@@ -26,3 +26,21 @@ Every step is persisted atomically (tmp write + rename) to runs/<shiftId>/checkp
 - src/loophole-hardening.js : Rollback-safe patch guard, shift lock, and SHA-256 digests
 - src/invariant-fuzzer.js : Property-based idempotency, null-safety, and sort invariant fuzzer
 - src/report-enhancer.js : Causal chain, side-by-side HTML diff, and reviewer Action Pack
+
+## AI Coding Tools Used
+- **Primary Coding Agent:** **Tirion** (by Sonar) ? used for building, refactoring, and automated code-quality verification.
+- **Agent Orchestration:** **Omega** (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`) ? crash-safe multi-agent workflow and persistent memory.
+- **Local Model Runtime:** **Ollama** (`qwen2.5-coder:7b`) for zero-quota-exhaustion overnight execution.
+- **Auxiliary Assistants:** Gemini / GitHub Copilot (used for architecture review and debugging support).
+
+## Pull-the-Plug Crash Recovery (Judge Verification)
+1. Start a live shift:
+   ```bash
+   node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./runs --max-cycles 3 --cooldown-ms 0
+   ```
+2. Kill the process mid-cycle (`Ctrl+C` or `Stop-Process`).
+3. Resume with the printed `shiftId` (stale-PID `.nightwatch.lock` is cleared automatically):
+   ```bash
+   node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./runs --resume <shiftId> --max-cycles 3 --cooldown-ms 0
+   ```
+4. Verify in `runs/<shiftId>/shift.log` that completed steps log `SKIPPED ... already_completed=true` with zero duplicated work, and check `runs/<shiftId>/shift-proof.sha256.json` for SHA-256 provenance.
