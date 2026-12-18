@@ -1,190 +1,32 @@
 {
-    "capturedAtUtc":  "2026-12-18T17:22:42.4439978Z",
-    "source":  "sonarcloud-live",
+    "capturedAtUtc":  "2026-12-18T17:26:05.1223825Z",
+    "source":  "sonarcloud-live-api",
     "hostUrl":  "https://sonarcloud.io",
     "projectKey":  "K-18_nightwatch-autonomous",
     "branch":  "main",
-    "gitHeadSha":  "f0674adbe4f353350360f1543e297dce0902cb38",
-    "rulesWeakened":  false,
-    "nosonarCountInSrc":  1,
-    "branches":  {
-                     "name":  "main",
-                     "isMain":  true,
-                     "status":  "OK",
-                     "analysisDate":  "2026-12-18T17:12:11+0000"
-                 },
-    "measures":  [
-                     {
-                         "metric":  "bugs",
-                         "value":  "0",
-                         "bestValue":  true
+    "gitHeadShaAtCapture":  "8cde7bbd84ae4544ef23d767ec4c3fe4d22f1946",
+    "derivedSignals":  {
+                           "gateStatus":  "OK",
+                           "ignoredConditions":  false,
+                           "conditionCount":  5,
+                           "openIssuesCount":  0,
+                           "nosonarMatchesInRepo":  1,
+                           "suspiciousConfigCount":  0,
+                           "hasAnalysisId":  true,
+                           "rulesWeakenedDerived":  false
+                       },
+    "latestCeTask":  {
+                         "id":  "AaKKL1mJ_PbgrleuIoS2",
+                         "status":  "SUCCESS",
+                         "type":  "REPORT",
+                         "submittedAt":  "2026-12-18T17:24:48+0000",
+                         "executedAt":  "2026-12-18T17:24:50+0000",
+                         "analysisId":  "4ead29c6-204a-4f16-bf44-6bf1ae2d1dfd",
+                         "componentKey":  "K-18_nightwatch-autonomous"
                      },
-                     {
-                         "metric":  "duplicated_lines_density",
-                         "value":  "0.4",
-                         "bestValue":  false
-                     },
-                     {
-                         "metric":  "code_smells",
-                         "value":  "0",
-                         "bestValue":  true
-                     },
-                     {
-                         "metric":  "ncloc",
-                         "value":  "11506"
-                     },
-                     {
-                         "metric":  "vulnerabilities",
-                         "value":  "0",
-                         "bestValue":  true
-                     },
-                     {
-                         "metric":  "security_hotspots",
-                         "value":  "0",
-                         "bestValue":  true
-                     }
-                 ],
-    "latestCeTasks":  [
-                          {
-                              "id":  "AaKKJDHkMD08LqPltVPO",
-                              "status":  "SUCCESS",
-                              "type":  "REPORT",
-                              "submittedAt":  "2026-12-18T17:12:37+0000",
-                              "executedAt":  "2026-12-18T17:12:40+0000",
-                              "analysisId":  "9c4afb1d-e743-486c-8d19-200e0b3f892f",
-                              "componentKey":  "K-18_nightwatch-autonomous"
-                          },
-                          {
-                              "id":  "AaKKIhRPaNQeS-asmULt",
-                              "status":  "SUCCESS",
-                              "type":  "REPORT",
-                              "submittedAt":  "2026-12-18T17:10:19+0000",
-                              "executedAt":  "2026-12-18T17:10:21+0000",
-                              "analysisId":  "121d6562-43fb-486b-a208-b4693cbc8172",
-                              "componentKey":  "K-18_nightwatch-autonomous"
-                          },
-                          {
-                              "id":  "AaKKG6SpWjjalCENGIIu",
-                              "status":  "SUCCESS",
-                              "type":  "REPORT",
-                              "submittedAt":  "2026-12-18T17:03:17+0000",
-                              "executedAt":  "2026-12-18T17:03:19+0000",
-                              "analysisId":  "ac94d5b7-f816-4ea8-b456-d5acdfcd786d",
-                              "componentKey":  "K-18_nightwatch-autonomous"
-                          },
-                          {
-                              "id":  "AaKKFO-r_PbgrleuIlt_",
-                              "status":  "SUCCESS",
-                              "type":  "REPORT",
-                              "submittedAt":  "2026-12-18T16:55:57+0000",
-                              "executedAt":  "2026-12-18T16:55:59+0000",
-                              "analysisId":  "eefad2ee-37b7-4424-94c1-338c8045ef58",
-                              "componentKey":  "K-18_nightwatch-autonomous"
-                          },
-                          {
-                              "id":  "AaKKCxEfefOcOpzrwwuc",
-                              "status":  "SUCCESS",
-                              "type":  "REPORT",
-                              "submittedAt":  "2026-12-18T16:45:10+0000",
-                              "executedAt":  "2026-12-18T16:45:13+0000",
-                              "analysisId":  "3f586556-94da-4001-b2ec-fda55e87fcc1",
-                              "componentKey":  "K-18_nightwatch-autonomous"
-                          }
-                      ],
-    "issueTotal":  49,
-    "issueFacets":  [
-                        {
-                            "property":  "severities",
-                            "values":  [
-                                           {
-                                               "val":  "MINOR",
-                                               "count":  26
-                                           },
-                                           {
-                                               "val":  "MAJOR",
-                                               "count":  19
-                                           },
-                                           {
-                                               "val":  "CRITICAL",
-                                               "count":  4
-                                           },
-                                           {
-                                               "val":  "INFO",
-                                               "count":  0
-                                           },
-                                           {
-                                               "val":  "BLOCKER",
-                                               "count":  0
-                                           }
-                                       ]
-                        },
-                        {
-                            "property":  "types",
-                            "values":  [
-                                           {
-                                               "val":  "VULNERABILITY",
-                                               "count":  28
-                                           },
-                                           {
-                                               "val":  "BUG",
-                                               "count":  11
-                                           },
-                                           {
-                                               "val":  "CODE_SMELL",
-                                               "count":  10
-                                           }
-                                       ]
-                        },
-                        {
-                            "property":  "rules",
-                            "values":  [
-                                           {
-                                               "val":  "javascript:S4036",
-                                               "count":  25
-                                           },
-                                           {
-                                               "val":  "javascript:S8786",
-                                               "count":  9
-                                           },
-                                           {
-                                               "val":  "Web:InputWithoutLabelCheck",
-                                               "count":  6
-                                           },
-                                           {
-                                               "val":  "javascript:S5443",
-                                               "count":  2
-                                           },
-                                           {
-                                               "val":  "javascript:S7737",
-                                               "count":  1
-                                           },
-                                           {
-                                               "val":  "githubactions:S6505",
-                                               "count":  1
-                                           },
-                                           {
-                                               "val":  "javascript:S9383",
-                                               "count":  1
-                                           },
-                                           {
-                                               "val":  "javascript:S2871",
-                                               "count":  1
-                                           },
-                                           {
-                                               "val":  "javascript:S1862",
-                                               "count":  1
-                                           },
-                                           {
-                                               "val":  "javascript:S930",
-                                               "count":  1
-                                           },
-                                           {
-                                               "val":  "javascript:S3923",
-                                               "count":  1
-                                           }
-                                       ]
-                        }
-                    ],
+    "qualityGateDefinition":  {
+
+                              },
     "projectStatus":  {
                           "status":  "OK",
                           "conditions":  [
@@ -237,5 +79,8 @@
                                           }
                                       ],
                           "ignoredConditions":  false
-                      }
+                      },
+    "suspiciousConfigMatches":  [
+
+                                ]
 }
