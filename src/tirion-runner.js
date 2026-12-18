@@ -1,3 +1,4 @@
+import { generateStructuredPatch, applyStructuredEdits } from './llm-patch-engine.js';
 import { runSafeBin, runSafeShell } from './safe-exec.js';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
