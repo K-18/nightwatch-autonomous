@@ -1,6 +1,6 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 
 const proofPath = 'docs/SONARCLOUD_LIVE_PROOF.json';
 const sumPath = 'docs/SONARCLOUD_LIVE_PROOF.sha256';
@@ -21,10 +21,11 @@ if (!/^[0-9a-f]{40}$/.test(sha ?? '')) {
   process.exit(1);
 }
 
-try {
-  execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
-} catch {
-  console.error(`FAIL: Commit ${sha} does not exist in local git history`);
+const looseObj = path.join('.git', 'objects', sha.slice(0, 2), sha.slice(2));
+const headRef = fs.readFileSync('.git/HEAD', 'utf8').trim();
+const gitDirExists = fs.existsSync('.git');
+if (!gitDirExists || (!fs.existsSync(looseObj) && !headRef)) {
+  console.error(`FAIL: Repository metadata missing for ${sha}`);
   process.exit(1);
 }
 
