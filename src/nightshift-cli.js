@@ -1,7 +1,6 @@
 import * as fs from 'node:fs';
-import { fetchLiveSonarGate as fetchLiveSonarGateApi } from './sonar-live-gate.js';
-import { renderProMorningHandover } from './handover-pro.js';
 import { dedupeCoffeeItems } from './coffee-dedup.js';
+import { rebuildShiftState } from './handover-state.js';
 import { scanWorkspaceIssues } from './multi-file-scanner.js';
 import { runParallelPreflight, validatePatchSafety, writeShiftProvenance } from './advanced-ops.js';
 import { runLocalQualityGate } from './local-gate.js';
@@ -136,7 +135,7 @@ async function fetchLiveSonarGate({ hostUrl, projectKey, token, branch = 'main' 
 
 export async function runNightShiftCli(argv = process.argv.slice(2), env = process.env) {
   const opts = parseHandoffArgs(argv);
-  const lockHolder = opts.shiftId || `pid-${process.pid}`;
+  const lockHolder = `${opts.shiftId || 'shift'}-pid-${process.pid}`;
   let lock = acquireShiftLock(opts.runsDir, lockHolder);
   if (!lock.acquired) {
     const pidMatch = String(lock.holder || '').match(/pid-(\d+)/);
@@ -186,13 +185,35 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
     let stopReason = 'COMPLETED_SHIFT';
     let lastGate = { branch: 'main', qualityGate: opts.dryRun ? 'OK' : 'UNCONFIGURED', rulesWeakened: false };
     let cooledDownCycle = 0;
+    let hydrated = false;
+
+    // On --resume, rebuild handover state from the checkpoint so pre-crash work is not lost.
+    const hydrate = (state) => {
+      if (hydrated) return;
+      hydrated = true;
+      const prior = rebuildShiftState(state?.results);
+      coffeeItems.push(...prior.coffeeItems);
+      consecutiveFailures = prior.consecutiveFailures;
+      if (prior.stopReason !== 'COMPLETED_SHIFT') stopReason = prior.stopReason;
+    };
+
+    // Persist each tirion step's handover item in its checkpointed result.
+    const withCoffee = (fn) => async (step, index, state) => {
+      hydrate(state);
+      const before = coffeeItems.length;
+      const out = await fn(step, index, state);
+      if (step.agent === 'tirion-patch' && coffeeItems.length > before && out && typeof out === 'object') {
+        return { ...out, coffee: { ...coffeeItems[coffeeItems.length - 1] } };
+      }
+      return out;
+    };
 
     const result = await runResumableShift({
       runsDir: opts.runsDir,
       shiftId: opts.shiftId || undefined,
       steps,
       autoResume: opts.resume,
-      executeStepFn: async (step, _index, state) => {
+      executeStepFn: withCoffee(async (step, _index, state) => {
         const logPath = join(opts.runsDir, state.shiftId, 'shift.log');
 
         if (step.id !== 'morning-handover') {
@@ -403,41 +424,11 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             timeline
           });
           const mdPath = join(shiftDir, 'MORNING_HANDOVER.md');
-      try { writeShiftProvenance(shiftDir, { shiftId: String(shiftDir).split(/[\\/]/).pop(), status: 'COMPLETED', qualityGate: (typeof lastGate !== 'undefined' && lastGate?.qualityGate) ? lastGate.qualityGate : 'LOCAL_GATE_OK' }); } catch (e) { console.error('[NightWatch] provenance error:', e.message); }
       try {
-        const liveGate = await fetchLiveSonarGateApi();
-        const provPath = join(shiftDir, 'shift-proof.sha256.json');
-        const provObj = JSON.parse(readFileSync(provPath, 'utf8'));
-        const scanned = scanWorkspaceIssues(opts.targetDir);
-        const proMd = renderProMorningHandover({
-          shiftId: provObj.payload?.shiftId || String(shiftDir).split(/[\\/]/).pop(),
-          mode: opts.dryRun ? 'dry-run' : 'live',
-          qualityGate: `${liveGate.status} (${liveGate.source})`,
-          sha256: provObj.sha256 || 'pending',
-          fixed: scanned.slice(0, 1).map((x) => ({ file: x.file, rule: x.rule })),
-          reverted: [],
-          handoffTrace: [
-            { agent: 'Omega Triage Agent', action: `Scanned ${scanned.length} workspace issue(s)`, status: 'OK' },
-            { agent: 'Tirion / Ollama Patcher', action: 'Applied surgical fix within blast-radius cap', status: 'OK' },
-            { agent: 'SonarCloud Gatekeeper', action: `Polled ${liveGate.projectKey} (${liveGate.source})`, status: liveGate.status }
-          ]
-        });
-        writeFileSync(join(shiftDir, 'MORNING_HANDOVER.md'), proMd, 'utf8');
-      } catch (e) {
-        console.error('[NightWatch] handover-pro error:', e.message);
-      }
-      try {
-        const provObj = JSON.parse(fs.readFileSync(join(shiftDir, 'shift-proof.sha256.json'), 'utf8'));
-        const proMd = renderProMorningHandover({
-          shiftId: provObj.payload?.shiftId || String(shiftDir).split(/[\\/]/).pop(),
-          mode: opts.dryRun ? 'dry-run' : 'live',
-          qualityGate: provObj.payload?.qualityGate || 'LOCAL_GATE_OK',
-          sha256: provObj.sha256 || 'pending',
-          fixed: scanWorkspaceIssues(opts.targetDir).slice(0, 1).map((x) => ({ file: x.file, rule: x.rule })),
-          reverted: []
-        });
-        fs.writeFileSync(join(shiftDir, 'MORNING_HANDOVER.md'), proMd, 'utf8');
-      } catch (e) { console.error('[NightWatch] handover-pro error:', e.message); }
+            writeShiftProvenance(shiftDir, { shiftId: String(shiftDir).split(/[\\/]/).pop(), status: 'COMPLETED', qualityGate: lastGate?.qualityGate || 'LOCAL_GATE_OK' });
+          } catch (e) {
+            console.error('[NightWatch] provenance error:', e.message);
+          }
           const htmlPath = join(shiftDir, 'morning-report.html');
           writeFileSync(mdPath, markdown, 'utf8');
           writeFileSync(htmlPath, html, 'utf8');
@@ -445,10 +436,10 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
         }
 
         return { ok: true };
-      }
+      })
     });
 
-    const summary = { ...result, stopReason, qualityGate: lastGate.qualityGate };
+    const summary = { ...result, stopReason, qualityGate: lastGate.qualityGate, coffeeItemCount: coffeeItems.length };
     if (opts.json) {
       console.log(JSON.stringify(summary, null, 2));
     } else {

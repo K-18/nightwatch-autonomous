@@ -26,6 +26,9 @@ Every step is persisted atomically (tmp write + rename) to runs/<shiftId>/checkp
 - src/loophole-hardening.js : Rollback-safe patch guard, shift lock, and SHA-256 digests
 - src/invariant-fuzzer.js : Property-based idempotency, null-safety, and sort invariant fuzzer
 - src/report-enhancer.js : Causal chain, side-by-side HTML diff, and reviewer Action Pack
+- src/handover-state.js : Rebuilds handover items, failure counter and stop reason from checkpoint.json on --resume
+- src/coffee-dedup.js : Collapses repeated handover items into one line with an occurrence count
+- src/handover-pro.js : Standalone Pro handover renderer; not called by the shift pipeline
 
 ## AI Coding Tools Used
 - **Primary Coding Agent:** **Tirion** (by Sonar) ? used for building, refactoring, and automated code-quality verification.
@@ -57,7 +60,7 @@ Every step is persisted atomically (tmp write + rename) to runs/<shiftId>/checkp
 | **Tirion & SonarQube (25 pts)** | Tirion configured globally on local `ollama/qwen2.5-coder:7b` (zero cloud quota exhaustion) + live SonarCloud Quality Gate verification (`src/sonar-live-gate.js`) passing on `main`. |
 | **Omega Usage (25 pts)** | `@future-agi/omega-sdk` + `@future-agi/omega-memory` multi-agent loop (Triage ? Patcher ? Gatekeeper) with atomic checkpoints and crash-safe `--resume`. |
 | **Tools Working Together (20 pts)** | Omega scans multi-file issues (`src/multi-file-scanner.js`), hands surgical fixes to Tirion/Ollama inside a blast-radius cap, and blocks merge readiness until tests + SonarQube pass. |
-| **Real-Team Readiness (20 pts)** | Atomic PID lock (`src/file-lock.js`), auto-revert on test failure, tamper-evident `shift-proof.sha256.json`, and honest `MORNING_HANDOVER.md` (`src/handover-pro.js`). |
+| **Real-Team Readiness (20 pts)** | Atomic PID lock (`src/file-lock.js`), auto-revert on test failure, tamper-evident `shift-proof.sha256.json`, and honest `MORNING_HANDOVER.md` (`renderCoffeeHandover` in `src/shift-safety.js`, deduplicated by `src/coffee-dedup.js`). |
 
 ### 60-Second Judge Verification (Pull-the-Plug + Rubric Checks)
 ```bash
