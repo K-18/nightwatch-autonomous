@@ -22,7 +22,8 @@
                     "dashboard":  "node src/dashboard.js",
                     "verify:sonar":  "node scripts/verify-sonar-proof.mjs",
                     "verify:omega":  "node scripts/verify-omega-proof.mjs",
-                    "verify:all":  "node scripts/verify-sonar-proof.mjs \u0026\u0026 node scripts/verify-omega-proof.mjs"
+                    "verify:tirion":  "node scripts/verify-tirion-proof.mjs",
+                    "verify:all":  "node scripts/verify-sonar-proof.mjs \u0026\u0026 node scripts/verify-omega-proof.mjs \u0026\u0026 node scripts/verify-tirion-proof.mjs"
                 },
     "engines":  {
                     "node":  "\u003e=20.0.0"

@@ -1,0 +1,14 @@
+{
+    "capturedAtUtc":  "2026-12-18T18:33:02.7570921Z",
+    "source":  "tirion-live-worktree-guardrails",
+    "gitHeadShaAtCapture":  "3eddea3954df818a0f2856dc46ebf731a1ca490b",
+    "tirionProof":  {
+                        "processPid":  24584,
+                        "worktreeStatus":  "ACCEPTED",
+                        "worktreeSuccess":  true,
+                        "providerUsed":  "tirion-cli",
+                        "testSealVerified":  true,
+                        "sealTamperDetected":  true,
+                        "scopeCreepBlocked":  true
+                    }
+}

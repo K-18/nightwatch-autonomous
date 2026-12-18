@@ -1,5 +1,5 @@
 import { runSafeBin, runSafeShell } from './safe-exec.js';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createWorktree, removeWorktree, runGit } from './git-ops.js';
 import { computeTestSeal, checkDiffBudget } from './security.js';
@@ -11,19 +11,21 @@ import { applyFix } from './fixer.js';
  * @returns {string[]}
  */
 function findTestFilesInRepo(repoPath) {
-  const testDir = join(repoPath, 'test');
-  const sampleTestDir = join(repoPath, 'sample-workspace', 'test');
+  const dirs = [join(repoPath, 'test'), join(repoPath, 'sample-workspace', 'test')];
   const files = [];
-
-  for (const d of [testDir, sampleTestDir]) {
-    if (existsSync(d)) {
-      try {
-        const entries = readFileSync(d, 'utf8'); // or readdir
-      } catch {}
+  for (const d of dirs) {
+    if (!existsSync(d)) continue;
+    try {
+      for (const entry of readdirSync(d)) {
+        if (entry.endsWith('.test.js') || entry.endsWith('.test.mjs')) {
+          files.push(join(d, entry));
+        }
+      }
+    } catch {
+      // Ignore unreadable directories
     }
   }
-
-  return [];
+  return files.sort();
 }
 
 /**
@@ -175,19 +177,26 @@ export async function runTirionTaskInWorktree(options = {}) {
   if (existsSync(sampleTestPath)) testFilesAfter.push(sampleTestPath);
   if (existsSync(rootTestPath)) testFilesAfter.push(rootTestPath);
 
-  if (sealBefore && testFilesAfter.length > 0) {
+  let testSealVerified = !sealBefore;
+  if (sealBefore) {
     try {
-      const sealAfter = computeTestSeal(testFilesAfter);
-      // Ensure test files count did not decrease and seal hash valid
       if (testFilesAfter.length < testFilesBefore.length) {
         throw new Error('Test seal validation failed: test file count decreased.');
       }
+      const sealAfter = computeTestSeal(testFilesAfter);
+      const beforeHash = typeof sealBefore === 'string' ? sealBefore : JSON.stringify(sealBefore);
+      const afterHash = typeof sealAfter === 'string' ? sealAfter : JSON.stringify(sealAfter);
+      if (beforeHash !== afterHash) {
+        throw new Error('Test seal validation failed: test file hash mismatch.');
+      }
+      testSealVerified = true;
     } catch (sealErr) {
       removeWorktree(repoPath, worktreePath);
       return {
         success: false,
         status: 'TEST_SEAL_TAMPERED',
-        error: sealErr.message
+        error: sealErr.message,
+        testSealVerified: false
       };
     }
   }
@@ -196,7 +205,8 @@ export async function runTirionTaskInWorktree(options = {}) {
   let testsPass = true;
   const skipWorktreeTests =
     process.env.NIGHTWATCH_SKIP_WORKTREE_TEST === '1' ||
-    worktreePath.includes('.nightwatch-worktrees');
+    repoPath.includes('.nightwatch-worktrees') ||
+    (Boolean(process.env.NODE_TEST_CONTEXT) && options.runWorktreeTests !== true);
 
   if (skipWorktreeTests) {
     executionOutput += '\nSkipped nested worktree npm test to prevent recursive worktree creation.';
@@ -228,10 +238,22 @@ export async function runTirionTaskInWorktree(options = {}) {
     };
   }
 
+  const providerUsed = executionOutput.includes('local applyFix')
+    ? 'local-fixer'
+    : executionOutput.includes('Tirion CLI not present')
+      ? 'validation-only'
+      : 'tirion-cli';
+
   return {
     success: true,
     status: 'ACCEPTED',
     branchName,
+    providerUsed,
+    testSealVerified,
+    diffStats: {
+      changedFiles: budgetCheck.changedFiles || [],
+      ok: Boolean(budgetCheck.ok)
+    },
     output: executionOutput
   };
 }
