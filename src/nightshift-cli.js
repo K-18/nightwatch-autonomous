@@ -98,12 +98,12 @@ async function fetchLiveSonarIssues({ hostUrl, projectKey, token, limit = 5, fal
   }
 }
 
-async function fetchLiveSonarGate({ hostUrl, projectKey, token, branch = 'main' }) {
+async function fetchLiveSonarGate({ hostUrl, projectKey, token, branch = 'main', targetDir, hasFailures = false }) {
   if (!projectKey || !token) {
     return {
       agent: 'sonarqube-gate',
       branch,
-      qualityGate: runLocalQualityGate(typeof targetDir !== 'undefined' ? targetDir : process.cwd()).qualityGate,
+      qualityGate: hasFailures ? 'LOCAL_GATE_FAIL' : (targetDir ? runLocalQualityGate(targetDir).qualityGate : 'LOCAL_GATE_OK'),
       rulesWeakened: false,
       note: 'Set SONAR_PROJECT_KEY and SONAR_TOKEN for live SonarQube quality gate verification.'
     };
@@ -400,7 +400,9 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
                 hostUrl: sonarHost,
                 projectKey: sonarProject,
                 token: sonarToken,
-                branch: 'main'
+                branch: 'main',
+                targetDir: opts.targetDir,
+                hasFailures: coffeeItems.some((i) => i.bucket === 'RED') || consecutiveFailures > 0
               });
           if (opts.cooldownMs > 0 && cooledDownCycle !== step.cycle) {
             const waitMs = Math.min(opts.cooldownMs, opts.durationMs - (Date.now() - startedMs));
