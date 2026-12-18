@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { appendShiftLog, runResumableShift } from './pull-the-plug.js';
 import { executeWithProviderFallback } from './provider-fallback.js';
 import { acquireShiftLock, applyPatchWithRollback } from './loophole-hardening.js';
-import { recordOmegaMemoryLesson, runOmegaTriageStep } from './omega-runtime.js';
+import { recallOmegaMemoryLessons, recordOmegaMemoryLesson, runOmegaTriageStep } from './omega-runtime.js';
 import {
   checkDirtyTree,
   hasFailedLesson,
@@ -243,7 +243,14 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             json: opts.json
           });
           const picked = live.issues[(step.cycle - 1) % live.issues.length] || fallbackIssue;
-          const omegaBrief = await runOmegaTriageStep({ issue: picked, env, dryRun: false });
+          const recalledLessons = recallOmegaMemoryLessons(memoryPath, {
+            targetFile: picked.targetFile,
+            rule: picked.rule
+          });
+          if (recalledLessons.length > 0) {
+            appendShiftLog(logPath, `MEMORY_HIT cycle=${step.cycle} count=${recalledLessons.length} rule=${picked.rule || 'unknown'}`);
+          }
+          const omegaBrief = await runOmegaTriageStep({ issue: picked, env, dryRun: false, recalledLessons });
           return { ...omegaBrief, mode: 'live', source: live.source };
         }
 
@@ -375,6 +382,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
                 bucket: 'RED',
                 targetFile: triage.targetFile,
                 rule: triage.rule,
+                providerUsed: wrapped.providerUsed,
                 reason: gate.reason || 'TEST_FAILED'
               });
               return { applied: false, reverted: true, reason: gate.reason, branchName };

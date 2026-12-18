@@ -109,3 +109,27 @@ export function recordOmegaMemoryLesson(memoryPath, entry) {
   writeFileSync(memoryPath, JSON.stringify(existing, null, 2) + '\n', 'utf8');
   return record;
 }
+
+/**
+ * Recalls prior episode lessons from memory/lessons.json for triage context.
+ */
+export function recallOmegaMemoryLessons(memoryPath, { targetFile = '', rule = '', limit = 5 } = {}) {
+  if (!memoryPath || !existsSync(memoryPath)) return [];
+  try {
+    const parsed = JSON.parse(readFileSync(memoryPath, 'utf8'));
+    const lessons = Array.isArray(parsed?.lessons) ? parsed.lessons : [];
+    const scored = lessons
+      .map((l) => {
+        let score = 0;
+        if (targetFile && l.targetFile === targetFile) score += 3;
+        if (rule && l.rule === rule) score += 3;
+        if (l.outcome === 'REVERTED') score += 1;
+        return { score, lesson: l };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || String(b.lesson.timestamp || '').localeCompare(String(a.lesson.timestamp || '')));
+    return scored.slice(0, limit).map((x) => x.lesson);
+  } catch {
+    return [];
+  }
+}
