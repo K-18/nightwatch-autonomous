@@ -52,11 +52,11 @@ const esc = (s) => String(s ?? '')
 
 const lessonRowsHtml = (items, badgeBg, badgeFg, label) => {
   if (items.length === 0) {
-    return `<tr><td style="padding:12px 14px;color:#94a3b8;font-size:13px;border-top:1px solid #1e293b;">No items in this lane.</td></tr>`;
+    return `<tr><td style="padding:12px 14px;color:#94a3b8;font-size:13px;border-top:1px solid #272f47;">No items in this lane.</td></tr>`;
   }
   return items.slice(0, 6).map((item) => `
     <tr>
-      <td style="padding:12px 14px;border-top:1px solid #1e293b;">
+      <td style="padding:12px 14px;border-top:1px solid #272f47;">
         <div style="font-size:13px;font-weight:600;color:#f1f5f9;">
           <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background-color:${badgeBg};color:${badgeFg};margin-right:8px;">${label}</span>
           ${esc(item.targetFile || 'unknown')} <span style="color:#64748b;font-weight:400;">(${esc(item.rule || 'general')})</span>
@@ -77,15 +77,15 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Nightwatch Morning Briefing — ${esc(dateLabel)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#070b12;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;color:#f1f5f9;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#070b12;padding:28px 12px;">
+<body style="margin:0;padding:0;background-color:#0b0e17;font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;color:#f1f5f9;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b0e17;padding:28px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background-color:#0a101d;border:1px solid #1e293b;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+        <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background-color:#121726;border:1px solid #272f47;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
           <!-- Header -->
           <tr>
-            <td style="padding:30px 28px;background:linear-gradient(135deg,#0f172a 0%,#0b1326 60%,#0a192f 100%);border-bottom:1px solid #1e293b;">
-              <div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#38bdf8;font-weight:700;">NIGHTWATCH AUTONOMOUS &bull; SRE SHIFT HANDOVER</div>
+            <td style="padding:30px 28px;background:linear-gradient(135deg,#151b2e 0%,#1a1f36 55%,#121726 100%);border-bottom:1px solid #272f47;">
+              <div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#fde68a;font-weight:700;">&#9789; NIGHTWATCH AUTONOMOUS &bull; MOONLIGHT SHIFT HANDOVER</div>
               <div style="font-size:24px;font-weight:700;color:#ffffff;margin-top:6px;">Morning Engineering Briefing</div>
               <div style="font-size:13px;color:#94a3b8;margin-top:4px;">${esc(dateLabel)} &bull; Generated ${esc(nowIso)}</div>
               <div style="margin-top:14px;">
@@ -102,7 +102,7 @@ const html = `<!DOCTYPE html>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td width="25%" style="padding:6px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1220;border:1px solid #1e293b;border-top:2px solid #38bdf8;border-radius:12px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#161c2e;border:1px solid #272f47;border-top:2px solid #fde68a;border-radius:12px;">
                       <tr><td style="padding:12px;">
                         <div style="font-size:11px;color:#94a3b8;">SonarCloud</div>
                         <div style="font-size:18px;font-weight:700;color:#34d399;margin-top:4px;">${esc(gateStatus)}</div>
@@ -111,16 +111,16 @@ const html = `<!DOCTYPE html>
                     </table>
                   </td>
                   <td width="25%" style="padding:6px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1220;border:1px solid #1e293b;border-top:2px solid #38bdf8;border-radius:12px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#161c2e;border:1px solid #272f47;border-top:2px solid #fde68a;border-radius:12px;">
                       <tr><td style="padding:12px;">
                         <div style="font-size:11px;color:#94a3b8;">Omega Memory</div>
-                        <div style="font-size:18px;font-weight:700;color:#60a5fa;margin-top:4px;">${cp.dedupOccurrences ?? 2}&rarr;${cp.compactedLessonsCount ?? 1}</div>
+                        <div style="font-size:18px;font-weight:700;color:#c4b5fd;margin-top:4px;">${cp.dedupOccurrences ?? 2}&rarr;${cp.compactedLessonsCount ?? 1}</div>
                         <div style="font-size:11px;color:#64748b;margin-top:2px;">3-PID verified</div>
                       </td></tr>
                     </table>
                   </td>
                   <td width="25%" style="padding:6px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1220;border:1px solid #1e293b;border-top:2px solid #38bdf8;border-radius:12px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#161c2e;border:1px solid #272f47;border-top:2px solid #fde68a;border-radius:12px;">
                       <tr><td style="padding:12px;">
                         <div style="font-size:11px;color:#94a3b8;">Tirion Guard</div>
                         <div style="font-size:18px;font-weight:700;color:#34d399;margin-top:4px;">${esc(tp.worktreeStatus || 'ACCEPTED')}</div>
@@ -129,7 +129,7 @@ const html = `<!DOCTYPE html>
                     </table>
                   </td>
                   <td width="25%" style="padding:6px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1220;border:1px solid #1e293b;border-top:2px solid #38bdf8;border-radius:12px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#161c2e;border:1px solid #272f47;border-top:2px solid #fde68a;border-radius:12px;">
                       <tr><td style="padding:12px;">
                         <div style="font-size:11px;color:#94a3b8;">Live Lessons</div>
                         <div style="font-size:18px;font-weight:700;color:#f1f5f9;margin-top:4px;">${lessons.length}</div>
@@ -146,7 +146,7 @@ const html = `<!DOCTYPE html>
           <tr>
             <td style="padding:16px 28px 8px;">
               <div style="font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:8px;">1. Escalated &amp; Reverted (Human Review / Omega Protected)</div>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1220;border:1px solid #1e293b;border-top:2px solid #38bdf8;border-radius:12px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#161c2e;border:1px solid #272f47;border-top:2px solid #fde68a;border-radius:12px;">
                 ${lessonRowsHtml(reviewItems, '#451a03', '#fbbf24', 'HUMAN_REVIEW')}
               </table>
             </td>
@@ -156,7 +156,7 @@ const html = `<!DOCTYPE html>
           <tr>
             <td style="padding:16px 28px 8px;">
               <div style="font-size:14px;font-weight:700;color:#34d399;margin-bottom:8px;">2. Verified &amp; Applied (SAFE_READY)</div>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1220;border:1px solid #1e293b;border-top:2px solid #38bdf8;border-radius:12px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#161c2e;border:1px solid #272f47;border-top:2px solid #fde68a;border-radius:12px;">
                 ${lessonRowsHtml(safeItems, '#064e3b', '#34d399', 'SAFE_READY')}
               </table>
             </td>
@@ -166,7 +166,7 @@ const html = `<!DOCTYPE html>
           <tr>
             <td style="padding:16px 28px 8px;">
               <div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:8px;">3. Cryptographic Provenance &amp; SRE Sign-Off</div>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1220;border:1px solid #1e293b;border-top:2px solid #38bdf8;border-radius:12px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#161c2e;border:1px solid #272f47;border-top:2px solid #fde68a;border-radius:12px;">
                 <tr>
                   <td style="padding:12px 14px;font-size:12px;color:#cbd5e1;line-height:1.7;">
                     &bull; <strong>SonarCloud:</strong> <code>sha:${sonar.sha12}</code> (${sonar.verified ? 'VERIFIED' : 'UNVERIFIED'})<br />
@@ -184,7 +184,7 @@ const html = `<!DOCTYPE html>
             <td style="padding:20px 28px 26px;text-align:center;">
               <table role="presentation" cellpadding="0" cellspacing="0" align="center">
                 <tr>
-                  <td style="background-color:#2563eb;border-radius:8px;padding:10px 20px;">
+                  <td style="background-color:#6366f1;border-radius:8px;padding:10px 20px;">
                     <a href="http://127.0.0.1:43991/" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">Open Live Observatory</a>
                   </td>
                 </tr>

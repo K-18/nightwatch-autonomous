@@ -1117,104 +1117,103 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
 <!-- Tri-Engine Proof & Guardrails Command Deck -->
 <style>
   :root {
-    --nw-bg: #05080f;
-    --nw-panel: rgba(13, 19, 31, 0.86);
-    --nw-card: rgba(9, 14, 24, 0.92);
-    --nw-border: rgba(148, 163, 184, 0.14);
-    --nw-border-hi: rgba(96, 165, 250, 0.45);
-    --nw-text: #f8fafc;
-    --nw-sub: #94a3b8;
-    --nw-emerald: #34d399;
-    --nw-amber: #fbbf24;
-    --nw-rose: #fb7185;
-    --nw-sky: #38bdf8;
+    --moon-bg: #0b0e17;
+    --moon-panel: rgba(20, 25, 40, 0.86);
+    --moon-card: rgba(15, 19, 32, 0.9);
+    --moon-border: rgba(196, 181, 253, 0.16);
+    --moon-border-hi: rgba(253, 230, 138, 0.42);
+    --moon-text: #f1f5f9;
+    --moon-sub: #a5b4fc;
+    --moon-muted: #94a3b8;
+    --moon-gold: #fde68a;
+    --moon-lavender: #c4b5fd;
+    --moon-sage: #6ee7b7;
+    --moon-rose: #fda4af;
   }
   #tri-sponsor-deck {
     margin: 24px 24px 36px;
-    padding: 24px;
-    border-radius: 18px;
-    border: 1px solid var(--nw-border);
+    padding: 26px;
+    border-radius: 22px;
+    border: 1px solid var(--moon-border);
     background:
-      radial-gradient(600px circle at 92% -10%, rgba(56, 189, 248, 0.12), transparent 55%),
-      radial-gradient(500px circle at 8% 110%, rgba(52, 211, 153, 0.08), transparent 50%),
-      var(--nw-panel);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    color: var(--nw-text);
+      radial-gradient(520px circle at 92% 4%, rgba(253, 230, 138, 0.11), transparent 55%),
+      radial-gradient(640px circle at 10% 105%, rgba(196, 181, 253, 0.12), transparent 55%),
+      var(--moon-panel);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 24px 64px rgba(5, 7, 15, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: var(--moon-text);
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   .nw-head {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 14px; margin-bottom: 18px;
+    gap: 14px; margin-bottom: 20px;
   }
-  .nw-title-wrap { display: flex; align-items: center; gap: 12px; }
-  .nw-pulse {
-    width: 10px; height: 10px; border-radius: 50%; background: var(--nw-emerald);
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); animation: nwPulse 2.2s infinite;
+  .nw-title-wrap { display: flex; align-items: center; gap: 13px; }
+  .nw-moon-orb {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 35%, #fef3c7, #fde68a 55%, rgba(196, 181, 253, 0.35));
+    color: #0b0e17; font-size: 16px;
+    box-shadow: 0 0 22px rgba(253, 230, 138, 0.35);
   }
-  @keyframes nwPulse {
-    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
-    70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-  }
-  .nw-kicker { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--nw-sky); font-weight: 700; }
-  .nw-title { font-size: 16px; font-weight: 650; letter-spacing: -0.02em; color: var(--nw-text); }
+  .nw-kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--moon-gold); font-weight: 700; opacity: 0.9; }
+  .nw-title { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--moon-text); margin-top: 2px; }
   .nw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .nw-pill {
-    font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
-    background: rgba(52, 211, 153, 0.1); color: var(--nw-emerald);
-    border: 1px solid rgba(52, 211, 153, 0.28); font-variant-numeric: tabular-nums;
+    font-size: 11px; font-weight: 600; padding: 6px 13px; border-radius: 999px;
+    background: rgba(110, 231, 183, 0.1); color: var(--moon-sage);
+    border: 1px solid rgba(110, 231, 183, 0.25); font-variant-numeric: tabular-nums;
   }
-  .nw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .nw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; }
   .nw-card {
-    position: relative; padding: 16px 18px; border-radius: 14px;
-    border: 1px solid var(--nw-border); background: var(--nw-card);
-    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    position: relative; padding: 18px 19px; border-radius: 16px;
+    border: 1px solid var(--moon-border); background: var(--moon-card);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     overflow: hidden;
   }
   .nw-card::before {
     content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, var(--accent, #38bdf8), transparent 85%);
+    background: linear-gradient(90deg, var(--accent, #fde68a), transparent 85%);
     opacity: 0.85;
   }
-  .nw-card:hover { transform: translateY(-2px); border-color: var(--nw-border-hi); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36); }
-  .nw-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+  .nw-card:hover { transform: translateY(-2px); border-color: var(--moon-border-hi); box-shadow: 0 16px 34px rgba(5, 7, 15, 0.45); }
+  .nw-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: #f8fafc; }
   .nw-sha {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px; color: var(--nw-sky); background: rgba(56, 189, 248, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.2); padding: 2px 8px; border-radius: 6px;
+    font-size: 11px; color: var(--moon-gold); background: rgba(253, 230, 138, 0.1);
+    border: 1px solid rgba(253, 230, 138, 0.22); padding: 2px 8px; border-radius: 999px;
   }
-  .nw-meta { font-size: 12px; line-height: 1.6; color: var(--nw-sub); font-variant-numeric: tabular-nums; }
+  .nw-meta { font-size: 12px; line-height: 1.65; color: var(--moon-muted); font-variant-numeric: tabular-nums; }
   #hitl-review-bar {
-    margin-top: 18px; padding: 14px 16px; border-radius: 12px;
-    border: 1px solid var(--nw-border); background: rgba(7, 11, 19, 0.72);
+    margin-top: 18px; padding: 15px 17px; border-radius: 15px;
+    border: 1px solid var(--moon-border); background: rgba(11, 14, 23, 0.72);
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
   }
   .nw-input {
-    background: #05080f; color: var(--nw-text); border: 1px solid var(--nw-border);
-    border-radius: 8px; padding: 8px 11px; font-size: 12px; outline: none;
+    background: #0b0e17; color: var(--moon-text); border: 1px solid var(--moon-border);
+    border-radius: 10px; padding: 8px 12px; font-size: 12px; outline: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    transition: border-color .15s ease, box-shadow .15s ease;
+    transition: border-color .18s ease, box-shadow .18s ease;
   }
-  .nw-input:focus { border-color: var(--nw-sky); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+  .nw-input:focus { border-color: var(--moon-gold); box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.14); }
   .nw-btn {
-    border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 600;
+    border: none; border-radius: 10px; padding: 8px 15px; font-size: 12px; font-weight: 600;
     cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    transition: transform .14s ease, filter .15s ease;
+    transition: transform .15s ease, filter .15s ease;
   }
-  .nw-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .nw-btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
   .nw-btn:active { transform: translateY(0); }
-  .nw-btn-approve { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; }
-  .nw-btn-reject { background: linear-gradient(135deg, #f43f5e, #dc2626); color: #ffffff; }
-  .nw-btn-ghost { background: rgba(148, 163, 184, 0.1); color: var(--nw-text); border: 1px solid var(--nw-border); }
+  .nw-btn-approve { background: linear-gradient(135deg, #34d399, #059669); color: #052e16; }
+  .nw-btn-reject { background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff1f2; }
+  .nw-btn-ghost { background: rgba(196, 181, 253, 0.1); color: var(--moon-text); border: 1px solid var(--moon-border); }
 </style>
 
 <section id="tri-sponsor-deck">
   <div class="nw-head">
     <div class="nw-title-wrap">
-      <span class="nw-pulse"></span>
+      <div class="nw-moon-orb">&#9789;</div>
       <div>
-        <div class="nw-kicker">Nightwatch Autonomous &bull; Live Provenance</div>
+        <div class="nw-kicker">Nightwatch Autonomous &bull; Moonlight Observatory</div>
         <div class="nw-title">Tri-Engine Cryptographic Proof &amp; Guardrails</div>
       </div>
     </div>
@@ -1226,27 +1225,27 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
   </div>
 
   <div class="nw-grid">
-    <div id="card-sonar" class="nw-card" style="--accent:#34d399;">
+    <div id="card-sonar" class="nw-card" style="--accent:#6ee7b7;">
       <div class="nw-card-head"><span>SonarCloud Gate</span><span class="nw-sha" id="sha-sonar">...</span></div>
       <div class="nw-meta meta">Checking...</div>
     </div>
-    <div id="card-omega" class="nw-card" style="--accent:#38bdf8;">
+    <div id="card-omega" class="nw-card" style="--accent:#fde68a;">
       <div class="nw-card-head"><span>Omega 3-Process Memory</span><span class="nw-sha" id="sha-omega">...</span></div>
       <div class="nw-meta meta">Checking...</div>
     </div>
-    <div id="card-tirion" class="nw-card" style="--accent:#a78bfa;">
+    <div id="card-tirion" class="nw-card" style="--accent:#c4b5fd;">
       <div class="nw-card-head"><span>Tirion Worktree Guardrails</span><span class="nw-sha" id="sha-tirion">...</span></div>
       <div class="nw-meta meta">Checking...</div>
     </div>
   </div>
 
   <div id="hitl-review-bar">
-    <span style="font-size:12px;font-weight:600;color:#cbd5e1;margin-right:4px;">Human-in-the-Loop Gate</span>
+    <span style="font-size:12px;font-weight:600;color:#fde68a;margin-right:4px;">Human-in-the-Loop Gate</span>
     <input id="hitl-file" class="nw-input" value="src/worker.js" placeholder="targetFile" style="width:175px;" />
     <input id="hitl-rule" class="nw-input" value="javascript:S2871" placeholder="rule" style="width:155px;" />
     <button class="nw-btn nw-btn-approve" onclick="submitHumanReview('APPROVE')">Approve (SAFE_READY)</button>
     <button class="nw-btn nw-btn-reject" onclick="submitHumanReview('REJECT')">Reject &amp; Teach Omega</button>
-    <span id="hitl-feedback" style="font-size:12px;color:#34d399;margin-left:auto;"></span>
+    <span id="hitl-feedback" style="font-size:12px;color:#6ee7b7;margin-left:auto;"></span>
   </div>
 </section>
 
@@ -1281,7 +1280,7 @@ async function refreshTriSponsor() {
     st.textContent = allOk
       ? `ALL 3 PROOFS VERIFIED • Live Omega Lessons: ${d.liveMemoryLessons}`
       : 'Partial Proof State';
-    st.style.color = allOk ? '#34d399' : '#fbbf24';
+    st.style.color = allOk ? '#6ee7b7' : '#fde68a';
   } catch { /* ignore transient poll errors */ }
 }
 
@@ -1297,12 +1296,12 @@ async function submitHumanReview(decision) {
     });
     const out = await res.json();
     if (fb) {
-      fb.style.color = out.ok ? '#34d399' : '#fb7185';
+      fb.style.color = out.ok ? '#6ee7b7' : '#fda4af';
       fb.textContent = out.ok ? `✓ ${decision} recorded in Omega memory` : `✗ ${out.error}`;
     }
     refreshTriSponsor();
   } catch {
-    if (fb) { fb.style.color = '#fb7185'; fb.textContent = '✗ Request failed'; }
+    if (fb) { fb.style.color = '#fda4af'; fb.textContent = '✗ Request failed'; }
   }
 }
 
