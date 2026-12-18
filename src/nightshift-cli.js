@@ -71,15 +71,15 @@ export function parseHandoffArgs(argv = process.argv.slice(2)) {
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
-async function fetchLiveSonarIssues({ hostUrl, projectKey, token, limit = 5, fallbackIssue }) {
+async function fetchLiveSonarIssues({ hostUrl, projectKey, token, limit = 5, fallbackIssue, targetDir, runsDir, json = false }) {
   if (!projectKey) return { source: 'local_fallback', issues: [fallbackIssue] };
   const url = `${hostUrl.replace(/\/$/, '')}/api/issues/search?componentKeys=${encodeURIComponent(projectKey)}&resolved=false&ps=${limit}`;
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   try {
-    const preflight = await runParallelPreflight({ targetDir: opts.targetDir, runsDir: opts.runsDir });
-    if (!opts.json) console.log(`[NightWatch] Preflight (${preflight.durationMs}ms) | Git: ${preflight.gitCheck.ok} | Ollama: ${preflight.ollamaCheck.ok}`);
-    const scannedIssues = scanWorkspaceIssues(opts.targetDir);
-    if (!opts.json) console.log(`[NightWatch] Omega Triage scanned ${scannedIssues.length} multi-file issue(s): ${scannedIssues.map((x) => x.file + ':' + x.rule).join(', ') || 'none'}`);
+    const preflight = targetDir ? await runParallelPreflight({ targetDir, runsDir }) : null;
+    if (preflight && !json) console.log(`[NightWatch] Preflight (${preflight.durationMs}ms) | Git: ${preflight.gitCheck.ok} | Ollama: ${preflight.ollamaCheck.ok}`);
+    const scannedIssues = targetDir ? scanWorkspaceIssues(targetDir) : [];
+    if (targetDir && !json) console.log(`[NightWatch] Omega Triage scanned ${scannedIssues.length} multi-file issue(s): ${scannedIssues.map((x) => x.file + ':' + x.rule).join(', ') || 'none'}`);
     const res = await fetch(url, { headers });
     if (!res.ok) return { source: `sonar_http_${res.status}`, issues: [fallbackIssue] };
     const data = await res.json();
@@ -237,7 +237,10 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             projectKey: sonarProject,
             token: sonarToken,
             limit: opts.maxCycles,
-            fallbackIssue
+            fallbackIssue,
+            targetDir: opts.targetDir,
+            runsDir: opts.runsDir,
+            json: opts.json
           });
           const picked = live.issues[(step.cycle - 1) % live.issues.length] || fallbackIssue;
           const omegaBrief = await runOmegaTriageStep({ issue: picked, env, dryRun: false });

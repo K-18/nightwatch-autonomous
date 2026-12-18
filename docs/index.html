@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NightWatch — Autonomous Code Maintenance That Fails Honestly</title>
+  <!-- Load Inter and JetBrains Mono for crisp editorial & technical typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Design Tokens — Matte Charcoal Dark Mode (Default) */
+    :root {
+      --bg: #0d0e0d;
+      --bg-elevated: #141614;
+      --bg-subtle: #191b19;
+      --border: #262925;
+      --border-strong: #363a35;
+      --text: #e8e8e3;
+      --text-muted: #a3a39c;
+      --text-faint: #6f726a;
+      --accent: #e6d845;
+      --accent-soft: rgba(230, 216, 69, 0.12);
+      --green: #6fbf73;
+      --red: #d96b6b;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --radius: 10px;
+      --max-w: 880px;
+    }
+
+    /* Light Theme Override */
+    [data-theme="light"] {
+      --bg: #f6f6f2;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #ecece6;
+      --border: #d9d9d2;
+      --border-strong: #bfbfb6;
+      --text: #161715;
+      --text-muted: #52544d;
+      --text-faint: #787a72;
+      --accent: #b8a600;
+      --accent-soft: rgba(184, 166, 0, 0.12);
+      --green: #2c7a32;
+      --red: #b23b3b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    /* Sticky Minimal Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 500;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    /* Navigation Drawer */
+    .drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .drawer-inner a {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+
+    .drawer-inner a:hover {
+      color: var(--text);
+    }
+
+    /* Main Container */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem 6rem;
+    }
+
+    section {
+      padding: 4.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-faint);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5.5vw, 3.85rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(1.85rem, 3.6vw, 2.5rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin-bottom: 1rem;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.45rem;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin-bottom: 2rem;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      max-width: 68ch;
+    }
+
+    p strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Status Strip */
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin: 2rem 0;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-faint);
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-value {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .stat-value .dot-ok {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-faint);
+      margin-top: 0.2rem;
+    }
+
+    /* CTA Buttons */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      background: var(--text);
+    }
+
+    /* Two-column editorial grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      margin-bottom: 0;
+    }
+
+    /* Architecture Layers */
+    .layers {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+
+    .layer {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 600px) {
+      .layer {
+        grid-template-columns: 1fr;
+        gap: 0.6rem;
+      }
+    }
+
+    .layer-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding-top: 0.2rem;
+    }
+
+    .layer-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Interactive Simulator */
+    .sim-wrap {
+      margin-top: 1.75rem;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .sim-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    @media (max-width: 720px) {
+      .sim-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-step-btn {
+      text-align: left;
+      padding: 0.85rem 0.9rem;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-family: var(--font-sans);
+    }
+
+    .sim-step-btn:last-child {
+      border-right: none;
+    }
+
+    @media (max-width: 720px) {
+      .sim-step-btn {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .sim-step-btn:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .sim-step-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+
+    .sim-step-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .sim-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .sim-title {
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: block;
+      line-height: 1.3;
+    }
+
+    .sim-body {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 0;
+    }
+
+    @media (max-width: 720px) {
+      .sim-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-terminal {
+      padding: 1.25rem;
+      border-right: 1px solid var(--border);
+      background: #0a0b0a;
+      color: #d7d8d0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    [data-theme="light"] .sim-terminal {
+      background: #181a18;
+      color: #e2e3db;
+    }
+
+    @media (max-width: 720px) {
+      .sim-terminal {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .sim-state {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .state-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.82rem;
+    }
+
+    .state-kv:last-child {
+      border-bottom: none;
+    }
+
+    .state-k {
+      font-family: var(--font-mono);
+      color: var(--text-faint);
+    }
+
+    .state-v {
+      font-family: var(--font-mono);
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 3px;
+      margin: 1.25rem 0;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.48rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .evidence-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    /* Code Blocks */
+    .code-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1rem;
+      background: var(--bg-elevated);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    pre.code-body {
+      padding: 1rem;
+      font-size: 0.79rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      color: var(--text);
+      background: var(--bg-elevated);
+    }
+
+    /* Notice callout */
+    .callout {
+      border-left: 2px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 1rem 1.15rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-top: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .callout p {
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+
+    /* Floating Scroll-to-Top Button */
+    .scroll-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 40;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-faint);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Minimal Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span>nightwatch.</span><span class="status-dot" title="SonarCloud Gate OK (sonarcloud-live)"></span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark/light theme" title="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="menuToggle" aria-label="Toggle section menu" title="Menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav class="drawer" id="navDrawer" aria-label="Section navigation">
+      <div class="drawer-inner">
+        <a href="#philosophy">Observations</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#simulator">Crash &amp; Resume Simulator</a>
+        <a href="#evidence">Run Evidence</a>
+        <a href="#verify">Judge Quickstart</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 1. Hero / Intro Narrative -->
+    <section>
+      <div class="eyebrow"><span class="status-dot"></span> K-18/nightwatch-autonomous · Hackathon Case Study</div>
+      <h1>NightWatch: Autonomous Code Maintenance That Fails Honestly</h1>
+      <p class="lead">
+        Built in Node.js for unattended overnight shifts—triaging code issues, attempting guarded patches, enforcing a live SonarCloud quality gate (<code>K-18_nightwatch-autonomous</code>), surviving mid-shift crashes via <code>--resume</code>, and handing back a 60-second morning report without hiding failures behind reassuring green badges.
+      </p>
+
+      <div class="status-strip">
+        <div class="stat-card">
+          <div class="stat-label">SonarCloud Gate</div>
+          <div class="stat-value"><span class="dot-ok"></span> OK</div>
+          <div class="stat-sub">via sonarcloud-live</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rules Weakened</div>
+          <div class="stat-value">false</div>
+          <div class="stat-sub">Strict gate enforcement</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Judge Verify</div>
+          <div class="stat-value">7 / 7 PASS</div>
+          <div class="stat-sub">scripts/judge-verify.mjs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unit Tests</div>
+          <div class="stat-value">6 / 6 core pass</div>
+          <div class="stat-sub">+2 resume/dedup tests documented</div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a href="#architecture" class="btn btn-primary">Explore Architecture</a>
+        <a href="#simulator" class="btn">Live Flow Simulator</a>
+        <a href="#evidence" class="btn">Run Evidence</a>
+        <a href="https://github.com/K-18/nightwatch-autonomous" target="_blank" rel="noopener noreferrer" class="btn">GitHub Repo ↗</a>
+      </div>
+    </section>
+
+    <!-- 2. Philosophy Section -->
+    <section id="philosophy">
+      <div class="eyebrow">01 · Philosophy</div>
+      <h2>A Pipeline Built From Observations</h2>
+      <p>
+        Autonomous maintenance fails when tools confuse <strong>intent</strong> with <strong>outcome</strong>. NightWatch separates what the system observed from what it attempted to change—so every shift leaves an inspectable trail instead of a single smoothed-over status badge.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Observations (Immutable Record)</h3>
+          <p>
+            Every cycle appends to <code>shift.log</code>, persists step state inside <code>checkpoint.json</code>, and seals completed runs with a SHA-256 provenance manifest (<code>shift-proof.sha256.json</code>).
+          </p>
+        </div>
+        <div class="card">
+          <h3>Actions (Guarded &amp; Bounded)</h3>
+          <p>
+            Patches execute inside branch caps and per-file locks, validate safety against the original file snapshot, and roll back automatically on violations or failing post-patch tests.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p>
+          <strong>No silent green badges:</strong> Repeated failures aren't smoothed over. If a target file is missing or an LLM provider hits daily quota exhaustion (<code>RESOURCE_EXHAUSTED</code>), NightWatch logs <code>PROVIDER_FALLBACK</code> and stops cleanly via <code>CIRCUIT_BREAKER_TRIPPED</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Architecture Underneath -->
+    <section id="architecture">
+      <div class="eyebrow">02 · System Design</div>
+      <h2>The Architecture Underneath</h2>
+      <p>
+        NightWatch is organized into three focused layers in plain ES-module Node.js, designed to recover cleanly from process termination and keep quality gates honest.
+      </p>
+
+      <div class="layers">
+        <div class="layer">
+          <div class="layer-tag">Layer 01</div>
+          <div>
+            <h3>Shift Runtime &amp; Crash Recovery</h3>
+            <p>
+              Executes multi-cycle overnight shifts with PID-embedded lock files (<code>&lt;shiftId&gt;-pid-&lt;pid&gt;</code>) so stale locks from a killed process can be safely cleared. On <code>--resume</code>, <code>rebuildShiftState</code> hydrates <code>coffeeItems</code>, <code>consecutiveFailures</code>, and <code>stopReason</code> directly from <code>checkpoint.json</code> so pre-crash work is preserved.
+            </p>
+            <div class="layer-files">
+              <span class="pill">src/nightshift-cli.js</span>
+              <span class="pill">src/handover-state.js</span>
+              <span class="pill">checkpoint.json</span>
+              <span class="pill">.nightwatch.lock</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer">
+          <div class="layer-tag">Layer 02</div>
+          <div>
+            <h3>Patch Execution &amp; Fallback Chain (<code>tirion-patch</code>)</h3>
+            <p>
+              Attempts fixes in a strict, observable order: <strong>(1) Local Ollama</strong> when <code>OLLAMA_MODEL</code> is set (<code>OLLAMA_BASE_URL</code> defaults to <code>http://localhost:11434/v1</code>) under an open-branch cap and per-file lock; <strong>(2) <code>tirion</code> CLI</strong> (cloud-backed, subject to quota limits); <strong>(3) <code>deterministic_engine</code> fallback</strong> logged as <code>PROVIDER_FALLBACK</code>; and <strong>(4) Circuit Breaker</strong> stopping the shift cleanly after consecutive failures.
+            </p>
+            <div class="layer-files">
+              <span class="pill">OLLAMA_MODEL</span>
+              <span class="pill">tirion CLI</span>
+              <span class="pill">deterministic_engine</span>
+              <span class="pill">CIRCUIT_BREAKER_TRIPPED</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer">
+          <div class="layer-tag">Layer 03</div>
+          <div>
+            <h3>Quality Gate &amp; Morning Handover</h3>
+            <p>
+              Enforces the live SonarCloud quality gate without weakening rules, writes SHA-256 provenance, and outputs a deduplicated UTF-8 <code>MORNING_HANDOVER.md</code> and <code>morning-report.html</code> categorized into Green (ready to merge), Yellow (needs human decision), and Red (auto-reverted safely).
+            </p>
+            <div class="layer-files">
+              <span class="pill">scripts/judge-verify.mjs</span>
+              <span class="pill">src/sonar-live-gate.js</span>
+              <span class="pill">src/shift-safety.js</span>
+              <span class="pill">src/coffee-dedup.js</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Crash-to-Handover Simulator -->
+    <section id="simulator">
+      <div class="eyebrow">03 · Interactive Walkthrough</div>
+      <h2>From Crash to Clean Handover</h2>
+      <p>
+        Click through the five stages of a pull-the-plug <code>--resume</code> shift to see how NightWatch persists observations, detects a dead PID lock, skips completed steps, and collapses repeated findings without losing pre-crash work.
+      </p>
+
+      <div class="sim-wrap">
+        <div class="sim-steps" role="tablist" aria-label="Crash and resume steps">
+          <button class="sim-step-btn active" data-step="0" role="tab">
+            <span class="sim-num">STEP 01</span>
+            <span class="sim-title">Cycles 1–2 Checkpointed</span>
+          </button>
+          <button class="sim-step-btn" data-step="1" role="tab">
+            <span class="sim-num">STEP 02</span>
+            <span class="sim-title">SIGKILL Mid-Shift</span>
+          </button>
+          <button class="sim-step-btn" data-step="2" role="tab">
+            <span class="sim-num">STEP 03</span>
+            <span class="sim-title">Relaunch --resume</span>
+          </button>
+          <button class="sim-step-btn" data-step="3" role="tab">
+            <span class="sim-num">STEP 04</span>
+            <span class="sim-title">Hydrate &amp; Skip</span>
+          </button>
+          <button class="sim-step-btn" data-step="4" role="tab">
+            <span class="sim-num">STEP 05</span>
+            <span class="sim-title">Handover Written Once</span>
+          </button>
+        </div>
+        <div class="sim-body">
+          <div class="sim-terminal" id="simTerminal"></div>
+          <div class="sim-state" id="simState"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Run Evidence -->
+    <section id="evidence">
+      <div class="eyebrow">04 · Verified Runs</div>
+      <h2>Run Evidence</h2>
+      <p>
+        Two distinct runs demonstrate both sustained unattended execution and honest failure handling under real quota exhaustion.
+      </p>
+
+      <div class="tab-bar" role="tablist" aria-label="Run evidence tabs">
+        <button class="tab-btn active" data-tab="baseline" role="tab">Baseline 6h Run</button>
+        <button class="tab-btn" data-tab="resilience" role="tab">Resilience &amp; Quota Run</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-baseline">
+        <div class="card">
+          <h3><code>shift-2026-12-17T14-23-34-222Z</code></h3>
+          <p>Genuine 6-hour unattended qualification run completed cleanly with zero crash restarts.</p>
+          <div class="evidence-meta">
+            <div class="stat-card">
+              <div class="stat-label">Duration</div>
+              <div class="stat-value">6 hours</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Progress</div>
+              <div class="stat-value">24 / 24 cycles</div>
+              <div class="stat-sub">73 / 73 steps</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Crash Restarts</div>
+              <div class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Status</div>
+              <div class="stat-value"><span class="dot-ok"></span> COMPLETED</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-resilience">
+        <div class="card">
+          <h3><code>nightshift-6h-20261218-0811</code></h3>
+          <p>
+            <strong>~30-minute resilience run (NOT a second 6-hour run).</strong> <code>tirion.exe</code> hit daily quota exhaustion (<code>RESOURCE_EXHAUSTED</code>) while Omega targeted a missing file (<code>src/strings.js</code>, <code>javascript:S2871</code>). The shift logged <code>PROVIDER_FALLBACK</code> to <code>deterministic_engine</code> and tripped <code>CIRCUIT_BREAKER_TRIPPED</code> cleanly at 30 minutes with <code>restarts=0</code>.
+          </p>
+          <div class="evidence-meta">
+            <div class="stat-card">
+              <div class="stat-label">Runtime</div>
+              <div class="stat-value">~30 min</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Fallback</div>
+              <div class="stat-value">deterministic_engine</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Stop Reason</div>
+              <div class="stat-value">CIRCUIT_BREAKER_TRIPPED</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Crash Restarts</div>
+              <div class="stat-value">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deduplication Comparison Toggle -->
+      <div style="margin-top: 2rem;">
+        <h3>Raw Log vs. Deduplicated Handover</h3>
+        <div class="tab-bar" role="tablist" aria-label="Handover comparison">
+          <button class="tab-btn active" data-diff="raw" role="tab">Raw per-cycle log (3 repeated entries)</button>
+          <button class="tab-btn" data-diff="dedup" role="tab">Deduplicated MORNING_HANDOVER.md</button>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span id="diffLabel">shift.log / pre-dedup Yellow bucket</span>
+          </div>
+          <pre class="code-body" id="diffContent"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Judge Verification Quickstart -->
+    <section id="verify">
+      <div class="eyebrow">05 · Reproducibility</div>
+      <h2>Judge Verification Quickstart</h2>
+      <p>
+        Run these commands in PowerShell or any Node.js 20+ environment to independently verify the unit tests, live SonarCloud gate, and crash-recovery flow.
+      </p>
+
+      <div class="code-card">
+        <div class="code-head">
+          <span>1. Run unit &amp; integration tests</span>
+          <button class="copy-btn" data-copy="cmd1">Copy</button>
+        </div>
+        <pre class="code-body" id="cmd1">node --test test/vertical-upgrades.test.js test/sonar-live-gate.test.js test/rubric-loop.test.js test/shift-runtime.test.js</pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">
+          <span>2. Verify live SonarCloud quality gate (7/7 checks)</span>
+          <button class="copy-btn" data-copy="cmd2">Copy</button>
+        </div>
+        <pre class="code-body" id="cmd2">$env:SONAR_TOKEN = [Environment]::GetEnvironmentVariable("SONAR_TOKEN", "User")
+$env:SONAR_PROJECT_KEY = "K-18_nightwatch-autonomous"
+node scripts/judge-verify.mjs</pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">
+          <span>3. Pull-the-plug --resume rehearsal (isolated temp dir)</span>
+          <button class="copy-btn" data-copy="cmd3">Copy</button>
+        </div>
+        <pre class="code-body" id="cmd3">node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./tmp-runs --shift-id demo-1 --max-cycles 3 --cooldown-ms 20000 --dry-run
+# Kill process mid-shift, then resume cleanly:
+node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./tmp-runs --shift-id demo-1 --resume --max-cycles 3 --cooldown-ms 0 --dry-run</pre>
+      </div>
+
+      <div class="callout">
+        <p>
+          <strong>Known scope note:</strong> <code>fetchLiveSonarIssues</code> currently falls back to local issue scanning; live SonarCloud quality gate verification (<code>OK via sonarcloud-live</code>) and all unit/handover guarantees are active.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>nightwatch.• — K-18/nightwatch-autonomous</span>
+    <span>Honest telemetry · Node.js · SonarCloud Live Gate OK</span>
+  </footer>
+
+  <!-- Floating Scroll-to-Top Button -->
+  <button class="scroll-top" id="scrollTop" aria-label="Scroll to top" title="Back to top">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script>
+    // Theme Toggle
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('nw-theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      html.setAttribute('data-theme', savedTheme);
+    }
+    themeToggle.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('nw-theme', next);
+    });
+
+    // Menu Drawer Toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navDrawer = document.getElementById('navDrawer');
+    menuToggle.addEventListener('click', () => navDrawer.classList.toggle('open'));
+    navDrawer.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => navDrawer.classList.remove('open'));
+    });
+
+    // Scroll to Top Button
+    const scrollTopBtn = document.getElementById('scrollTop');
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('visible', window.scrollY > 360);
+    });
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Interactive Simulator Data
+    const simData = [
+      {
+        log: `[03:10:12] RUNNING  step=cycle-1-omega-triage (1/10)
+[03:10:12] RUNNING  step=cycle-1-tirion-patch (2/10)
+[03:10:13] COMPLETED step=cycle-1-tirion-patch saved_checkpoint=true
+  └─ persisted coffee: { bucket: "YELLOW", targetFile: "src/strings.js", reason: "file_missing" }
+[03:10:14] COMPLETED step=cycle-2-tirion-patch saved_checkpoint=true
+  └─ persisted coffee: { bucket: "YELLOW", targetFile: "src/strings.js", reason: "file_missing" }`,
+        state: [
+          ['Lock file', 'demo-1-pid-25888'],
+          ['Completed cycles', '2 / 3'],
+          ['checkpoint.json', '2 coffee items saved'],
+          ['Process status', 'RUNNING']
+        ]
+      },
+      {
+        log: `[03:10:15] RUNNING  step=cycle-3-omega-triage (7/10)
+*** SIGKILL received by PID 25888 ***
+[!] Process terminated abruptly mid-shift.
+[!] .nightwatch.lock still on disk: demo-1-pid-25888
+[!] checkpoint.json remains intact with cycles 1–2.`,
+        state: [
+          ['Lock file', 'demo-1-pid-25888 (STALE)'],
+          ['Completed cycles', '2 / 3'],
+          ['checkpoint.json', '2 coffee items intact'],
+          ['Process status', 'KILLED (SIGKILL)']
+        ]
+      },
+      {
+        log: `$ node src/nightshift-cli.js --shift-id demo-1 --resume
+[lock] Found .nightwatch.lock -> holder=demo-1-pid-25888
+[lock] Checking PID 25888... not running (stale lock)
+[lock] Cleared stale lock. Acquired demo-1-pid-31042`,
+        state: [
+          ['Lock file', 'demo-1-pid-31042'],
+          ['Stale lock', 'Cleared automatically'],
+          ['Mode', '--resume'],
+          ['Process status', 'RECOVERING']
+        ]
+      },
+      {
+        log: `[hydrate] Rebuilt state from checkpoint.json:
+  ├─ coffeeItems.length = 2 (pre-crash preserved)
+  ├─ consecutiveFailures = 2
+  └─ stopReason = COMPLETED_SHIFT
+[03:11:02] SKIPPED step=cycle-1-omega-triage already_completed=true
+[03:11:02] SKIPPED step=cycle-1-tirion-patch already_completed=true
+[03:11:02] SKIPPED step=cycle-2-tirion-patch already_completed=true
+[03:11:03] COMPLETED step=cycle-3-tirion-patch (no duplicate cycles)`,
+        state: [
+          ['Skipped steps', '6 (zero duplicates)'],
+          ['Hydrated items', '2 pre-crash + 1 new'],
+          ['consecutiveFailures', '3'],
+          ['Process status', 'FINISHING']
+        ]
+      },
+      {
+        log: `[03:11:04] RUNNING  step=morning-handover (10/10)
+[provenance] Wrote shift-proof.sha256.json
+[dedup] Collapsed 3 identical YELLOW items -> file_missing (x3)
+[handover] Wrote MORNING_HANDOVER.md once (clean UTF-8)
+[03:11:04] FINISHED shift=demo-1 status=COMPLETED`,
+        state: [
+          ['MORNING_HANDOVER.md', 'Written once (UTF-8)'],
+          ['Total items tracked', '3 (collapsed to 1 row)'],
+          ['SHA-256 manifest', 'Verified'],
+          ['Process status', 'COMPLETED']
+        ]
+      }
+    ];
+
+    const simTerminal = document.getElementById('simTerminal');
+    const simState = document.getElementById('simState');
+    const simBtns = document.querySelectorAll('.sim-step-btn');
+
+    function renderSimStep(idx) {
+      simBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      const d = simData[idx];
+      simTerminal.textContent = d.log;
+      simState.innerHTML = d.state
+        .map(([k, v]) => `<div class="state-kv"><span class="state-k">${k}</span><span class="state-v">${v}</span></div>`)
+        .join('');
+    }
+    simBtns.forEach(btn => {
+      btn.addEventListener('click', () => renderSimStep(Number(btn.dataset.step)));
+    });
+    renderSimStep(0);
+
+    // Run Evidence Tabs
+    const tabBtns = document.querySelectorAll('[data-tab]');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Raw vs Dedup Comparison Toggle
+    const diffSamples = {
+      raw: {
+        label: 'Raw per-cycle Yellow bucket (3 repeated entries)',
+        text: `## Yellow — Needs Human Decision (3)
+- \`src/strings.js\` (\`javascript:S2871\`) — file_missing
+- \`src/strings.js\` (\`javascript:S2871\`) — file_missing
+- \`src/strings.js\` (\`javascript:S2871\`) — file_missing`
+      },
+      dedup: {
+        label: 'Deduplicated MORNING_HANDOVER.md (via src/coffee-dedup.js)',
+        text: `## Yellow — Needs Human Decision (1 unique, 3 occurrences)
+- \`src/strings.js\` (\`javascript:S2871\`) — file_missing (x3)`
+      }
+    };
+    const diffBtns = document.querySelectorAll('[data-diff]');
+    const diffLabel = document.getElementById('diffLabel');
+    const diffContent = document.getElementById('diffContent');
+    function renderDiff(key) {
+      diffBtns.forEach(b => b.classList.toggle('active', b.dataset.diff === key));
+      diffLabel.textContent = diffSamples[key].label;
+      diffContent.textContent = diffSamples[key].text;
+    }
+    diffBtns.forEach(btn => btn.addEventListener('click', () => renderDiff(btn.dataset.diff)));
+    renderDiff('raw');
+
+    // Copy-to-clipboard (iFrame-safe fallback using execCommand)
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        const ta = document.createElement('textarea');
+        ta.value = target.textContent;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          const old = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = old; }, 1400);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

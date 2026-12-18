@@ -158,7 +158,7 @@ export function renderCoffeeHandover({
     '',
     `## Green — Ready to Merge (${green.length})`,
     ...(green.length > 0
-      ? green.map((g) => `- \`${g.targetFile}\` (\`${g.rule}\`) via \`${g.providerUsed}\` — branch \`${g.branchName}\` | Merge: \`git merge --no-ff ${g.branchName}\``)
+      ? green.map((g) => `- \`${g.targetFile}\` (\`${g.rule}\`) via \`${g.providerUsed}\` — branch \`${g.branchName}\`${g.count > 1 ? ` (x${g.count})` : ''} | Merge: \`git merge --no-ff ${g.branchName}\``)
       : ['- None']),
     '',
     `## Yellow — Needs Human Decision (${yellow.length})`,

@@ -80,3 +80,15 @@ node src/nightshift-cli.js --resume --target ./sample-workspace --runs-dir ./run
 ### Gate & Branch Transparency Note
 - Quality Gate rules are never weakened; if SonarCloud reports `ERROR` on `main`, inspect `failedConditions` via `node scripts/judge-verify.mjs` before merging.
 - Branch references in handover reports map to local/remote `nightwatch/fix-javascript-S2871` / `nightwatch/fix-javascript-S2871-demo`.
+
+## Resume semantics
+On `--resume` the shift reloads `checkpoint.json`, skips completed steps, and rebuilds the handover items, the consecutive-failure counter, and the stop reason from the checkpointed step results. The morning handover therefore lists work from both before and after a crash. The `--duration-ms` time budget restarts with each process start. Raw per-cycle events stay in `shift.log` and `checkpoint.json`; the handover collapses repeated identical findings into one line with an occurrence count, e.g. `file_missing (x3)`.
+
+## Patch execution paths
+The `tirion-patch` step uses one of two primary paths, then the fallback chain:
+1. **Local Ollama**, when `OLLAMA_MODEL` is set (`OLLAMA_BASE_URL` defaults to `http://localhost:11434/v1`). It runs under an open-branch cap and a per-file lock, and the patch is validated before it is kept.
+2. **`tirion` CLI (cloud-backed)**, when `OLLAMA_MODEL` is not set. This path is subject to provider quota limits.
+3. If the primary path fails, the fallback chain runs and logs `PROVIDER_FALLBACK`. After `--max-failures` consecutive failures the circuit breaker stops the shift (`CIRCUIT_BREAKER_TRIPPED`).
+
+## Run evidence
+- `runs/nightshift-6h-20261218-0811`: ~30-minute resilience run. Path used: `tirion.exe` cloud CLI -> daily quota exhausted (`RESOURCE_EXHAUSTED`) -> `deterministic_engine` fallback (`PROVIDER_FALLBACK`) -> `CIRCUIT_BREAKER_TRIPPED` on missing `src/strings.js` (`javascript:S2871`), exiting cleanly.
