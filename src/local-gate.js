@@ -4,22 +4,21 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 function checkJsSyntax(fullPath) {
-  const res = spawnSync(process.execPath, ['--check', fullPath], { encoding: 'utf8' });
-  if (res.status === 0) return res;
+  const source = fs.readFileSync(fullPath, 'utf8');
+  const looksLikeEsm = /^\s*(?:import|export)\b/m.test(source);
 
-  const errText = `${res.stderr || ''}\n${res.stdout || ''}`;
-  if (/Unexpected token 'export'|Cannot use import statement outside a module/i.test(errText)) {
+  if (looksLikeEsm) {
     const tmpDir = fs.mkdtempSync(join(os.tmpdir(), 'nw-syntax-'));
     const tmpFile = join(tmpDir, 'check.mjs');
     try {
-      fs.copyFileSync(fullPath, tmpFile);
+      fs.writeFileSync(tmpFile, source, 'utf8');
       return spawnSync(process.execPath, ['--check', tmpFile], { encoding: 'utf8' });
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   }
 
-  return res;
+  return spawnSync(process.execPath, ['--check', fullPath], { encoding: 'utf8' });
 }
 
 export function runLocalQualityGate(targetDir) {
@@ -30,12 +29,13 @@ export function runLocalQualityGate(targetDir) {
     for (const file of fs.readdirSync(srcDir).filter((f) => f.endsWith('.js'))) {
       const fullPath = join(srcDir, file);
       const res = checkJsSyntax(fullPath);
-      if (res.status !== 0) {
+      const stderr = res.stderr || '';
+      if (res.error || res.status !== 0 || /SyntaxError:/i.test(stderr)) {
         return {
           qualityGate: 'LOCAL_GATE_FAIL',
           rulesWeakened: false,
           reason: `syntax_error_in_${file}`,
-          details: (res.stderr || res.stdout || '').trim().slice(0, 300)
+          details: (res.error?.message || stderr || res.stdout || '').trim().slice(0, 300)
         };
       }
       checkedFiles.push(file);
