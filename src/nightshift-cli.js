@@ -1,4 +1,4 @@
-import { fetchLiveSonarGate } from './sonar-live-gate.js';
+import { fetchLiveSonarGate as fetchLiveSonarGateApi } from './sonar-live-gate.js';
 import { renderProMorningHandover } from './handover-pro.js';
 import { scanWorkspaceIssues } from './multi-file-scanner.js';
 import { runParallelPreflight, validatePatchSafety, writeShiftProvenance } from './advanced-ops.js';
@@ -403,7 +403,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
           const mdPath = join(shiftDir, 'MORNING_HANDOVER.md');
       try { writeShiftProvenance(shiftDir, { shiftId: String(shiftDir).split(/[\\/]/).pop(), status: 'COMPLETED', qualityGate: (typeof lastGate !== 'undefined' && lastGate?.qualityGate) ? lastGate.qualityGate : 'LOCAL_GATE_OK' }); } catch (e) { console.error('[NightWatch] provenance error:', e.message); }
       try {
-        const liveGate = await fetchLiveSonarGate();
+        const liveGate = await fetchLiveSonarGateApi();
         const provPath = join(shiftDir, 'shift-proof.sha256.json');
         const provObj = JSON.parse(fs.readFileSync(provPath, 'utf8'));
         const scanned = scanWorkspaceIssues(opts.targetDir);
