@@ -1,6 +1,20 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+
+function checkJsSyntax(fullPath) {
+  const res = spawnSync(process.execPath, ['--check', fullPath], { encoding: 'utf8' });
+  if (res.status === 0) return res;
+  const errText = (res.stderr || res.stdout || '');
+  if (/Unexpected token 'export'|Cannot use import statement outside a module/i.test(errText)) {
+    const code = fs.readFileSync(fullPath, 'utf8');
+    return spawnSync(process.execPath, ['--input-type=module', '--check'], {
+      input: code,
+      encoding: 'utf8'
+    });
+  }
+  return res;
+}
 
 export function runLocalQualityGate(targetDir) {
   const srcDir = join(targetDir, 'src');
@@ -9,7 +23,7 @@ export function runLocalQualityGate(targetDir) {
   if (fs.existsSync(srcDir)) {
     for (const file of fs.readdirSync(srcDir).filter((f) => f.endsWith('.js'))) {
       const fullPath = join(srcDir, file);
-      const res = spawnSync(process.execPath, ['--check', fullPath], { encoding: 'utf8' });
+      const res = checkJsSyntax(fullPath);
       if (res.status !== 0) {
         return {
           qualityGate: 'LOCAL_GATE_FAIL',
