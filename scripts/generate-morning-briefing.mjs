@@ -185,7 +185,7 @@ const html = `<!DOCTYPE html>
               <table role="presentation" cellpadding="0" cellspacing="0" align="center">
                 <tr>
                   <td style="background-color:#6366f1;border-radius:8px;padding:10px 20px;">
-                    <a href="http://127.0.0.1:43991/" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">Open Live Observatory</a>
+                    <a href="http://127.0.0.1:3030/" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">Open Live Observatory</a>
                   </td>
                 </tr>
               </table>
