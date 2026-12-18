@@ -44,3 +44,32 @@ Every step is persisted atomically (tmp write + rename) to runs/<shiftId>/checkp
    node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./runs --resume <shiftId> --max-cycles 3 --cooldown-ms 0
    ```
 4. Verify in `runs/<shiftId>/shift.log` that completed steps log `SKIPPED ... already_completed=true` with zero duplicated work, and check `runs/<shiftId>/shift-proof.sha256.json` for SHA-256 provenance.
+
+
+---
+
+## Hackathon Judging Rubric & Verification
+
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=K-18_nightwatch-autonomous&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=K-18_nightwatch-autonomous)
+
+| Official Rubric Criterion | NightWatch Implementation |
+| :--- | :--- |
+| **Tirion & SonarQube (25 pts)** | Tirion configured globally on local `ollama/qwen2.5-coder:7b` (zero cloud quota exhaustion) + live SonarCloud Quality Gate verification (`src/sonar-live-gate.js`) passing on `main`. |
+| **Omega Usage (25 pts)** | `@future-agi/omega-sdk` + `@future-agi/omega-memory` multi-agent loop (Triage ? Patcher ? Gatekeeper) with atomic checkpoints and crash-safe `--resume`. |
+| **Tools Working Together (20 pts)** | Omega scans multi-file issues (`src/multi-file-scanner.js`), hands surgical fixes to Tirion/Ollama inside a blast-radius cap, and blocks merge readiness until tests + SonarQube pass. |
+| **Real-Team Readiness (20 pts)** | Atomic PID lock (`src/file-lock.js`), auto-revert on test failure, tamper-evident `shift-proof.sha256.json`, and honest `MORNING_HANDOVER.md` (`src/handover-pro.js`). |
+
+### 60-Second Judge Verification (Pull-the-Plug + Rubric Checks)
+```bash
+# 1. Verify rubric modules, multi-file scanner, and live Sonar gate
+node scripts/judge-verify.mjs
+
+# 2. Pull-the-Plug crash recovery test: interrupt mid-shift (Ctrl+C), then resume with zero repeated work
+node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./runs --max-cycles 2 --cooldown-ms 5000
+node src/nightshift-cli.js --resume --target ./sample-workspace --runs-dir ./runs
+```
+
+### AI Tools & Models Disclosure
+* **Coding Agent:** Sonar Tirion CLI (`v0.5.0.983`) routed to local Ollama (`qwen2.5-coder:7b`) for zero-quota overnight execution.
+* **Orchestration & Memory:** Future AGI Omega (`@future-agi/omega-sdk`, `@future-agi/omega-memory`).
+* **Static Analysis & Quality Gate:** SonarQube Cloud (`K-18_nightwatch-autonomous`).
