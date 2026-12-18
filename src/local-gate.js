@@ -1,18 +1,24 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 function checkJsSyntax(fullPath) {
   const res = spawnSync(process.execPath, ['--check', fullPath], { encoding: 'utf8' });
   if (res.status === 0) return res;
-  const errText = (res.stderr || res.stdout || '');
+
+  const errText = `${res.stderr || ''}\n${res.stdout || ''}`;
   if (/Unexpected token 'export'|Cannot use import statement outside a module/i.test(errText)) {
-    const code = fs.readFileSync(fullPath, 'utf8');
-    return spawnSync(process.execPath, ['--input-type=module', '--check'], {
-      input: code,
-      encoding: 'utf8'
-    });
+    const tmpDir = fs.mkdtempSync(join(os.tmpdir(), 'nw-syntax-'));
+    const tmpFile = join(tmpDir, 'check.mjs');
+    try {
+      fs.copyFileSync(fullPath, tmpFile);
+      return spawnSync(process.execPath, ['--check', tmpFile], { encoding: 'utf8' });
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   }
+
   return res;
 }
 
