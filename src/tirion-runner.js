@@ -4,6 +4,7 @@ import { resolve, join } from 'node:path';
 import { createWorktree, removeWorktree, runGit } from './git-ops.js';
 import { computeTestSeal, checkDiffBudget } from './security.js';
 import { applyFix } from './fixer.js';
+import { selectTargetedTests } from './targeted-test-runner.js';
 
 /**
  * Discovers test files in a workspace.
@@ -201,30 +202,56 @@ export async function runTirionTaskInWorktree(options = {}) {
     }
   }
 
-  // Run tests in worktree to verify everything passes (skip when already inside a worktree to avoid recursion)
+  // Tier 2 & 3: Targeted blast-radius test verification + bounded self-healing repair loop
   let testsPass = true;
+  let repairAttempts = 0;
+  const maxRepairAttempts = Number.isInteger(options.maxRepairAttempts) ? options.maxRepairAttempts : 2;
+  const targetedTests = selectTargetedTests(worktreePath, budgetCheck.changedFiles || []);
   const skipWorktreeTests =
     process.env.NIGHTWATCH_SKIP_WORKTREE_TEST === '1' ||
     repoPath.includes('.nightwatch-worktrees') ||
     (Boolean(process.env.NODE_TEST_CONTEXT) && options.runWorktreeTests !== true);
 
-  if (skipWorktreeTests) {
-    executionOutput += '\nSkipped nested worktree npm test to prevent recursive worktree creation.';
-  } else {
-    try {
-      const testEnv = { ...process.env };
-      delete testEnv.NODE_TEST_CONTEXT;
-      testEnv.NIGHTWATCH_SKIP_WORKTREE_TEST = '1';
-      const testRun = runSafeShell('npm test', {
+  const runVerificationPass = () => {
+    const testEnv = { ...process.env, OLLAMA_NUM_CTX: process.env.OLLAMA_NUM_CTX || '4096' };
+    delete testEnv.NODE_TEST_CONTEXT;
+    testEnv.NIGHTWATCH_SKIP_WORKTREE_TEST = '1';
+    if (targetedTests.length > 0) {
+      return runSafeBin('node', ['--test', ...targetedTests], {
         cwd: worktreePath,
         env: testEnv,
         encoding: 'utf8',
         timeout: 30_000
       });
-      executionOutput += '\nTest run passed:\n' + testRun;
-    } catch (testErr) {
-      testsPass = false;
-      executionOutput += '\nTest run failed:\n' + (testErr.stdout || testErr.message);
+    }
+    return runSafeShell('npm test', {
+      cwd: worktreePath,
+      env: testEnv,
+      encoding: 'utf8',
+      timeout: 30_000
+    });
+  };
+
+  if (skipWorktreeTests) {
+    executionOutput += '\nSkipped nested worktree test to prevent recursive worktree creation.';
+  } else {
+    for (let attempt = 0; attempt <= maxRepairAttempts; attempt++) {
+      try {
+        const testRun = runVerificationPass();
+        testsPass = true;
+        executionOutput += `\nTargeted test run passed (attempt ${attempt + 1}):\n` + testRun;
+        break;
+      } catch (testErr) {
+        testsPass = false;
+        const errOut = testErr.stderr || testErr.stdout || testErr.message || 'test_failed';
+        executionOutput += `\nTargeted test run failed (attempt ${attempt + 1}):\n` + errOut;
+        if (attempt < maxRepairAttempts && typeof options.onRepairAttempt === 'function') {
+          repairAttempts += 1;
+          await options.onRepairAttempt({ attempt: repairAttempts, errorOutput: errOut, worktreePath });
+        } else {
+          break;
+        }
+      }
     }
   }
 
@@ -242,7 +269,7 @@ export async function runTirionTaskInWorktree(options = {}) {
     ? 'local-fixer'
     : executionOutput.includes('Tirion CLI not present')
       ? 'validation-only'
-      : 'tirion-cli';
+      : 'llm_live';
 
   return {
     success: true,
@@ -250,6 +277,8 @@ export async function runTirionTaskInWorktree(options = {}) {
     branchName,
     providerUsed,
     testSealVerified,
+    repairAttempts,
+    targetedTestsRun: targetedTests,
     diffStats: {
       changedFiles: budgetCheck.changedFiles || [],
       ok: Boolean(budgetCheck.ok)
