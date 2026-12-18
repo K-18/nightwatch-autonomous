@@ -25,7 +25,7 @@ function findTestFilesInRepo(repoPath) {
       // Ignore unreadable directories
     }
   }
-  return files.sort();
+  return files.sort((a, b) => a.localeCompare(b));
 }
 
 /**
