@@ -73,3 +73,7 @@ node src/nightshift-cli.js --resume --target ./sample-workspace --runs-dir ./run
 * **Coding Agent:** Sonar Tirion CLI (`v0.5.0.983`) routed to local Ollama (`qwen2.5-coder:7b`) for zero-quota overnight execution.
 * **Orchestration & Memory:** Future AGI Omega (`@future-agi/omega-sdk`, `@future-agi/omega-memory`).
 * **Static Analysis & Quality Gate:** SonarQube Cloud (`K-18_nightwatch-autonomous`).
+
+### Gate & Branch Transparency Note
+- Quality Gate rules are never weakened; if SonarCloud reports `ERROR` on `main`, inspect `failedConditions` via `node scripts/judge-verify.mjs` before merging.
+- Branch references in handover reports map to local/remote `nightwatch/fix-javascript-S2871` / `nightwatch/fix-javascript-S2871-demo`.

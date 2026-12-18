@@ -27,7 +27,7 @@ export function renderProMorningHandover({
     '',
     '## Multi-Agent Handoff Trace (Omega → Tirion → Gatekeeper)',
     ...(handoffTrace.length
-      ? handoffTrace.map((t, i) => `${i + 1}. **${t.agent}** → \`${t.action}\` (${t.status})`)
+      - handoffTrace.map((t, i) => `${i + 1}. **${t.agent}** → \`${t.action}\` (${t.status})`)
       : [
           '1. **Omega Triage Agent** → Scanned workspace & prioritized safe tech-debt rules (`OK`)',
           '2. **Tirion / Ollama Patcher** → Applied surgical fixes within blast-radius cap (`OK`)',
@@ -36,12 +36,12 @@ export function renderProMorningHandover({
     '',
     '## What Went Wrong & Auto-Reverted (Honest Audit)',
     ...(reverted.length
-      ? reverted.map((r) => `- **${r.file}** (\`${r.rule}\`): Reverted automatically — *${r.reason}*. Lesson saved to \`memory/lessons.json\`.`)
+      - reverted.map((r) => `- **${r.file}** (\`${r.rule}\`): Reverted automatically — *${r.reason}*. Lesson saved to \`memory/lessons.json\`.`)
       : ['- No unsafe patches triggered rollback during this shift. Guardrails (syntax check, blast-radius cap, post-patch test gate) remained armed.']),
     '',
     '## Ready-to-Merge Pull Request Commands',
     ...(fixed.length
-      ? fixed.flatMap((f) => {
+      - fixed.flatMap((f) => {
           const pr = buildBranchPrProof(f.rule, f.file);
           return [
             `### ${f.file} (\`${f.rule}\`)`,
