@@ -1,0 +1,42 @@
+{
+  "text": "Nightwatch Morning Briefing (Saturday, Dec 19, 2026): Sonar OK, 0 live Omega lessons",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Nightwatch Morning Briefing — Saturday, Dec 19, 2026"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*SonarCloud Gate:*\nOK (0 open)"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Omega Memory:*\n0 live lessons (3-PID OK)"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Tirion Worktree:*\nACCEPTED (Seal OK)"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Escalated:*\n0 HUMAN_REVIEW"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "SHA-256 receipts: sonar:c8858d51f31c | omega:9c5b3dddc2d3 | tirion:9699048cec6e"
+        }
+      ]
+    }
+  ]
+}

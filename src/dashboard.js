@@ -277,6 +277,18 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       return;
     }
 
+    if (req.method === 'GET' && url.pathname === '/morning-briefing') {
+      const briefPath = path.join(process.cwd(), 'docs', 'MORNING_BRIEFING.html');
+      if (fs.existsSync(briefPath)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(fs.readFileSync(briefPath, 'utf8'));
+      } else {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Morning briefing not generated yet. Run: npm run briefing:generate');
+      }
+      return;
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/wal') {
       return json(res, 200, await verifyWal());
     }
