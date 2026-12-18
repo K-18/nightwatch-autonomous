@@ -12,7 +12,9 @@ const SECRET_PATTERNS = [
 const PROTECTED_PREFIXES = ['.github/workflows/', 'sonar-project.properties'];
 const IGNORED_AUDIT_FILES = new Set(['.env.example', 'README.md']);
 
-export function evaluateBlastRadius(changes = [], limits = { maxFiles: 8, maxLines: 300 }) {
+const DEFAULT_BLAST_RADIUS_LIMITS = { maxFiles: 8, maxLines: 300 };
+
+export function evaluateBlastRadius(changes = [], limits = DEFAULT_BLAST_RADIUS_LIMITS) {
   const violations = [];
   let totalLines = 0;
 

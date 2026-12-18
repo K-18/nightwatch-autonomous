@@ -5,7 +5,10 @@ import { spawnSync } from 'node:child_process';
 
 function checkJsSyntax(fullPath) {
   const source = fs.readFileSync(fullPath, 'utf8');
-  const looksLikeEsm = /^\s*(?:import|export)\b/m.test(source);
+  const looksLikeEsm = source.split(/\r?\n/).some((line) => {
+    const trimmed = line.trimStart();
+    return /^(?:import|export)(?:\s|[{'"{*]|$)/.test(trimmed);
+  });
 
   if (looksLikeEsm) {
     const tmpDir = fs.mkdtempSync(join(os.tmpdir(), 'nw-syntax-'));

@@ -9,7 +9,8 @@
     return { status: 'LOCAL_GATE_OK', source: 'local-fallback', projectKey, branch, conditions: [] };
   }
 
-  const base = String(hostUrl).replace(/\/+$/, '');
+  let base = String(hostUrl);
+  while (base.endsWith('/')) base = base.slice(0, -1);
   const url = `${base}/api/qualitygates/project_status?projectKey=${encodeURIComponent(projectKey)}&branch=${encodeURIComponent(branch)}`;
   const auth = Buffer.from(`${cleanToken}:`).toString('base64');
 
