@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -1112,6 +1112,65 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
   };
   hookResume();
   setTimeout(hookResume, 500);
+})();
+</script>
+<!-- Tri-Sponsor Proof & Guardrails Command Deck -->
+<section id="tri-sponsor-deck" style="margin:16px 24px;padding:16px;border:1px solid #2b3545;border-radius:12px;background:#0d131d;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <strong style="font-size:15px;letter-spacing:0.3px;">Tri-Sponsor Cryptographic Proof &amp; Guardrails</strong>
+    <span id="tri-sponsor-status" style="font-size:12px;color:#7ee787;">Loading live receipts...</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+    <div id="card-sonar" style="padding:12px;border:1px solid #223044;border-radius:8px;background:#111927;">
+      <div style="font-weight:600;margin-bottom:6px;">SonarCloud Gate</div>
+      <div class="meta" style="font-size:12px;color:#9fb1c7;">Checking...</div>
+    </div>
+    <div id="card-omega" style="padding:12px;border:1px solid #223044;border-radius:8px;background:#111927;">
+      <div style="font-weight:600;margin-bottom:6px;">Omega 3-Process Memory</div>
+      <div class="meta" style="font-size:12px;color:#9fb1c7;">Checking...</div>
+    </div>
+    <div id="card-tirion" style="padding:12px;border:1px solid #223044;border-radius:8px;background:#111927;">
+      <div style="font-weight:600;margin-bottom:6px;">Tirion Worktree Guardrails</div>
+      <div class="meta" style="font-size:12px;color:#9fb1c7;">Checking...</div>
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  async function refreshTriSponsor() {
+    try {
+      const res = await fetch('/api/telemetry/tri-sponsor');
+      if (!res.ok) return;
+      const d = await res.json();
+      const badge = (ok) => ok ? 'VERIFIED' : 'UNVERIFIED';
+
+      const s = d.sonar?.data;
+      document.querySelector('#card-sonar .meta').textContent = s
+        ? `${badge(d.sonar.verified)} | sha:${d.sonar.sha256} | openIssues:${s.openIssues ?? 0} | gate:${s.qualityGateStatus ?? 'OK'}`
+        : 'No Sonar proof receipt found';
+
+      const o = d.omega?.data?.crossProcessProof;
+      document.querySelector('#card-omega .meta').textContent = o
+        ? `${badge(d.omega.verified)} | sha:${d.omega.sha256} | dedup:${o.dedupOccurrences}->${o.compactedLessonsCount} | flow:${o.coldAction}->${o.warmAction}->${o.postEditAction}`
+        : 'No Omega proof receipt found';
+
+      const t = d.tirion?.data?.tirionProof;
+      document.querySelector('#card-tirion .meta').textContent = t
+        ? `${badge(d.tirion.verified)} | sha:${d.tirion.sha256} | ${t.worktreeStatus} (${t.providerUsed}) | seal:${t.testSealVerified} | scopeBlocked:${t.scopeCreepBlocked}`
+        : 'No Tirion proof receipt found';
+
+      const allOk = d.sonar?.verified && d.omega?.verified && d.tirion?.verified;
+      const st = document.getElementById('tri-sponsor-status');
+      st.textContent = allOk
+        ? `ALL 3 PROOFS SHA-256 VERIFIED | Live lessons: ${d.liveMemoryLessons}`
+        : 'Partial proof state';
+      st.style.color = allOk ? '#7ee787' : '#f2cc60';
+    } catch {
+      // Ignore transient poll errors
+    }
+  }
+  refreshTriSponsor();
+  setInterval(refreshTriSponsor, 10000);
 })();
 </script>
 </body>

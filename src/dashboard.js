@@ -1,4 +1,5 @@
-﻿import http from 'node:http';
+import crypto from 'node:crypto';
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -182,6 +183,45 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       html = html.includes('<body>') ? html.replace('<body>', '<body>' + toolbar) : html;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/telemetry/tri-sponsor') {
+      const readProof = (jsonRel, sumRel) => {
+        const jPath = path.join(process.cwd(), jsonRel);
+        const sPath = path.join(process.cwd(), sumRel);
+        if (!fs.existsSync(jPath)) return { present: false, verified: false, data: null };
+        const raw = fs.readFileSync(jPath);
+        const actual = crypto.createHash('sha256').update(raw).digest('hex');
+        const expected = fs.existsSync(sPath)
+          ? fs.readFileSync(sPath, 'utf8').trim().split(/\s+/)[0]
+          : '';
+        return {
+          present: true,
+          verified: Boolean(expected) && actual === expected,
+          sha256: actual.slice(0, 12),
+          data: JSON.parse(raw.toString('utf8')),
+        };
+      };
+      const memPath = path.join(process.cwd(), 'memory', 'lessons.json');
+      let liveLessons = 0;
+      if (fs.existsSync(memPath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(memPath, 'utf8'));
+          liveLessons = Array.isArray(parsed?.lessons) ? parsed.lessons.length : 0;
+        } catch {
+          liveLessons = 0;
+        }
+      }
+      const payload = {
+        checkedAtUtc: new Date().toISOString(),
+        sonar: readProof('docs/SONAR_LIVE_PROOF.json', 'docs/SONAR_LIVE_PROOF.sha256'),
+        omega: readProof('docs/OMEGA_LIVE_PROOF.json', 'docs/OMEGA_LIVE_PROOF.sha256'),
+        tirion: readProof('docs/TIRION_LIVE_PROOF.json', 'docs/TIRION_LIVE_PROOF.sha256'),
+        liveMemoryLessons: liveLessons,
+      };
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(payload));
       return;
     }
 
