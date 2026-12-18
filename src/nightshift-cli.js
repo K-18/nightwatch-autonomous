@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import { fetchLiveSonarGate as fetchLiveSonarGateApi } from './sonar-live-gate.js';
 import { renderProMorningHandover } from './handover-pro.js';
+import { dedupeCoffeeItems } from './coffee-dedup.js';
 import { scanWorkspaceIssues } from './multi-file-scanner.js';
 import { runParallelPreflight, validatePatchSafety, writeShiftProvenance } from './advanced-ops.js';
 import { runLocalQualityGate } from './local-gate.js';
@@ -8,7 +9,7 @@ import { isPidAlive, acquireFileLock, releaseFileLock } from './file-lock.js';
 import { applyOllamaRealPatch } from './nightwatch-v4.js';
 import { countOpenNightwatchBranches } from './nightwatch-v4.js';
 import { runSafeBin } from './safe-exec.js';
-﻿import { execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -398,7 +399,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             mode: opts.dryRun ? 'dry-run' : 'live',
             stopReason,
             sonarGate: lastGate,
-            items: coffeeItems,
+            items: dedupeCoffeeItems(coffeeItems),
             timeline
           });
           const mdPath = join(shiftDir, 'MORNING_HANDOVER.md');
