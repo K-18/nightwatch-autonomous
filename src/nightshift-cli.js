@@ -397,6 +397,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             timeline
           });
           const mdPath = join(shiftDir, 'MORNING_HANDOVER.md');
+      try { writeShiftProvenance(shiftDir, { shiftId, status: 'COMPLETED', qualityGate: lastGate?.qualityGate || 'LOCAL_GATE_OK' }); } catch (e) { console.error('[NightWatch] provenance error:', e.message); }
           const htmlPath = join(shiftDir, 'morning-report.html');
           writeFileSync(mdPath, markdown, 'utf8');
           writeFileSync(htmlPath, html, 'utf8');
