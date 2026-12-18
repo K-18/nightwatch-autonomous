@@ -1,3 +1,12 @@
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === 'EPERM';
+  }
+}
 import { applyOllamaRealPatch } from './nightwatch-v4.js';
 function acquireFileLock() { return { ok: true, release() {} }; }
 function releaseFileLock() {}
@@ -127,7 +136,16 @@ async function fetchLiveSonarGate({ hostUrl, projectKey, token, branch = 'main' 
 
 export async function runNightShiftCli(argv = process.argv.slice(2), env = process.env) {
   const opts = parseHandoffArgs(argv);
-  const lock = acquireShiftLock(opts.runsDir, opts.shiftId || `pid-${process.pid}`);
+  const lockHolder = opts.shiftId || `pid-${process.pid}`;
+  let lock = acquireShiftLock(opts.runsDir, lockHolder);
+  if (!lock.acquired) {
+    const pidMatch = String(lock.holder || '').match(/pid-(\d+)/);
+    const lockPid = pidMatch ? Number(pidMatch[1]) : null;
+    if (lockPid && !isPidAlive(lockPid)) {
+      fs.rmSync(join(opts.runsDir, '.nightwatch.lock'), { force: true });
+      lock = acquireShiftLock(opts.runsDir, lockHolder);
+    }
+  }
   if (!lock.acquired) {
     throw new Error(`Another NightShift run holds lock in ${opts.runsDir} (${lock.holder})`);
   }
