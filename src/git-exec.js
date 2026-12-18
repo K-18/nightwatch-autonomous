@@ -28,21 +28,20 @@ export function resolveGitBin(existsFn = fs.existsSync, platform = process.platf
 
 export function buildRestrictedGitEnv(platform = process.platform, sourceEnv = process.env) {
   if (platform === 'win32') {
-    return {
+    const env = {
       PATH: 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32',
-      SystemRoot: sourceEnv.SystemRoot || 'C:\\Windows',
-      COMSPEC: sourceEnv.COMSPEC || 'C:\\Windows\\System32\\cmd.exe',
-      TEMP: sourceEnv.TEMP || 'C:\\Windows\\Temp',
-      TMP: sourceEnv.TMP || 'C:\\Windows\\Temp',
       GIT_TERMINAL_PROMPT: '0'
     };
+    if (sourceEnv.SystemRoot) env.SystemRoot = sourceEnv.SystemRoot;
+    if (sourceEnv.COMSPEC) env.COMSPEC = sourceEnv.COMSPEC;
+    return env;
   }
-  return {
+  const env = {
     PATH: '/usr/local/bin:/usr/bin:/bin',
-    HOME: sourceEnv.HOME || '/tmp',
-    TMPDIR: sourceEnv.TMPDIR || '/tmp',
     GIT_TERMINAL_PROMPT: '0'
   };
+  if (sourceEnv.HOME) env.HOME = sourceEnv.HOME;
+  return env;
 }
 
 export function runGitExecFile(args, options = {}) {
