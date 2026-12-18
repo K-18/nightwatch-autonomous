@@ -10,6 +10,7 @@ const SECRET_PATTERNS = [
 ];
 
 const PROTECTED_PREFIXES = ['.github/workflows/', 'sonar-project.properties'];
+const IGNORED_AUDIT_FILES = new Set(['.env.example', 'README.md']);
 
 export function evaluateBlastRadius(changes = [], limits = { maxFiles: 8, maxLines: 300 }) {
   const violations = [];
@@ -61,6 +62,7 @@ export function auditRunsDirectory(runsDir) {
   if (!fs.existsSync(runsDir)) return { ok: true, findings: [] };
   const findings = [];
   for (const entry of fs.readdirSync(runsDir)) {
+    if (IGNORED_AUDIT_FILES.has(entry) || entry.endsWith('.example')) continue;
     const full = path.join(runsDir, entry);
     if (!fs.statSync(full).isFile()) continue;
     const text = fs.readFileSync(full, 'utf8');
