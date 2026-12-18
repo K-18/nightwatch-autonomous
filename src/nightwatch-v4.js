@@ -78,7 +78,9 @@ export async function applyOllamaRealPatch({ targetDir, targetFile, rule, messag
     return { ok: false, applied: false, reason: 'file_missing' };
   }
   const original = fs.readFileSync(absPath, 'utf8');
-  const endpoint = `${String(baseUrl || 'http://localhost:11434/v1').replace(/\/+$/, '')}/chat/completions`;
+  let cleanBase = String(baseUrl || 'http://localhost:11434/v1');
+  while (cleanBase.endsWith('/')) cleanBase = cleanBase.slice(0, -1);
+  const endpoint = `${cleanBase}/chat/completions`;
   const startedAt = Date.now();
 
   const prompt = [
