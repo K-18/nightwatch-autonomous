@@ -8,7 +8,7 @@ import { applyOllamaRealPatch } from './nightwatch-v4.js';
 import { countOpenNightwatchBranches } from './nightwatch-v4.js';
 import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendShiftLog, runResumableShift } from './pull-the-plug.js';
@@ -405,7 +405,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
       try {
         const liveGate = await fetchLiveSonarGateApi();
         const provPath = join(shiftDir, 'shift-proof.sha256.json');
-        const provObj = JSON.parse(readProofFile(provPath, 'utf8'));
+        const provObj = JSON.parse(readFileSync(provPath, 'utf8'));
         const scanned = scanWorkspaceIssues(opts.targetDir);
         const proMd = renderProMorningHandover({
           shiftId: provObj.payload?.shiftId || String(shiftDir).split(/[\\/]/).pop(),
@@ -420,7 +420,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             { agent: 'SonarCloud Gatekeeper', action: `Polled ${liveGate.projectKey} (${liveGate.source})`, status: liveGate.status }
           ]
         });
-        writeHandoverFile(join(shiftDir, 'MORNING_HANDOVER.md'), proMd, 'utf8');
+        writeFileSync(join(shiftDir, 'MORNING_HANDOVER.md'), proMd, 'utf8');
       } catch (e) {
         console.error('[NightWatch] handover-pro error:', e.message);
       }
