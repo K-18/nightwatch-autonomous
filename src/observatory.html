@@ -1308,4 +1308,93 @@ async function submitHumanReview(decision) {
 refreshTriSponsor();
 setInterval(refreshTriSponsor, 10000);
 </script>
+<!-- Observatory v4 UX Polish & Auto-Follow -->
+<style>
+  /* Prevent sticky nav bar from clipping pipeline cards */
+  body { scroll-padding-top: 72px; }
+  header, nav, .sticky-bar, .top-bar {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+</style>
+<script>
+(function () {
+  let forceSwitchToRunning = false;
+
+  // 1. Auto-select RUNNING shift when Start Shift or Resume is clicked
+  function selectRunningShiftIfNeeded() {
+    const selects = Array.from(document.querySelectorAll('select'));
+    const shiftSelect = selects.find((s) =>
+      Array.from(s.options).some((o) => o.textContent.includes('shift-'))
+    );
+    if (!shiftSelect) return false;
+
+    const runningOpt = Array.from(shiftSelect.options).find((o) =>
+      o.textContent.includes('(RUNNING)')
+    );
+    if (!runningOpt) return false;
+
+    const currentOpt = shiftSelect.options[shiftSelect.selectedIndex];
+    const isCurrentlyCompleted = currentOpt && currentOpt.textContent.includes('(COMPLETED)');
+
+    if ((forceSwitchToRunning || isCurrentlyCompleted) && shiftSelect.value !== runningOpt.value) {
+      shiftSelect.value = runningOpt.value;
+      shiftSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      forceSwitchToRunning = false;
+      return true;
+    }
+    return false;
+  }
+
+  // Hook Start Shift & Resume buttons to trigger immediate polling for the new RUNNING shift
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+    if (label.includes('Start Shift') || label.includes('Resume') || label.includes('Auto-Follow')) {
+      forceSwitchToRunning = true;
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        if (selectRunningShiftIfNeeded() || tries >= 25) {
+          clearInterval(timer);
+        }
+      }, 350);
+    }
+  });
+
+  // 2. Beautify raw JSON in the Lock pill & sync stale "guarded ? idle" badge
+  function polishLivePills() {
+    const hasRunning = Array.from(document.querySelectorAll('option')).some((o) =>
+      o.textContent.includes('(RUNNING)')
+    );
+
+    document.querySelectorAll('span, div, button').forEach((el) => {
+      if (el.children.length > 0) return;
+      const txt = (el.textContent || '').trim();
+
+      // Format raw Lock JSON: Lock: { "owner": "shift-pid-22628", "pid": 22628, ... }
+      if (txt.startsWith('Lock: {')) {
+        try {
+          const parsed = JSON.parse(txt.slice(6));
+          el.textContent = parsed.pid ? `Lock: PID ${parsed.pid} • Active` : 'Lock: Active';
+          el.title = txt;
+        } catch { /* ignore partial text */ }
+      }
+
+      // Fix stale "guarded ? idle" when a shift is actually RUNNING
+      if (hasRunning && txt.toLowerCase().includes('guarded') && txt.toLowerCase().includes('idle')) {
+        el.textContent = '● RUNNING (Guarded)';
+        el.style.color = '#6ee7b7';
+      }
+    });
+  }
+
+  setInterval(() => {
+    selectRunningShiftIfNeeded();
+    polishLivePills();
+  }, 1200);
+})();
+</script>
+<!-- /Observatory v4 UX Polish & Auto-Follow -->
 </body></html>
