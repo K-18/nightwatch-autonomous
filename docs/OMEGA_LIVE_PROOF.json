@@ -1,22 +1,24 @@
 {
-    "capturedAtUtc":  "2026-12-18T18:08:00.2454431Z",
+    "capturedAtUtc":  "2026-12-18T18:27:11.1981313Z",
     "source":  "omega-live-cross-process",
-    "gitHeadShaAtCapture":  "7643747acd7ec161fb61cab749085ee0f4647564",
-    "testSuiteStatus":  {
-                            "testsPassed":  90,
-                            "testsFailed":  0,
-                            "suites":  27
-                        },
+    "gitHeadShaAtCapture":  "796304d65c01327cffca915d59b97a9fb9c62d98",
     "crossProcessProof":  {
-                              "process1Pid":  7452,
-                              "process2Pid":  24696,
+                              "process1Pid":  15500,
+                              "process2Pid":  24184,
+                              "process3Pid":  15904,
                               "distinctProcesses":  true,
                               "coldRecallCount":  0,
+                              "compactedLessonsCount":  1,
+                              "dedupOccurrences":  2,
                               "warmRecallCount":  1,
                               "unrelatedRecallCount":  0,
+                              "triageMemoryInjected":  true,
                               "coldAction":  "ATTEMPT_PATCH",
                               "warmAction":  "SKIP_BY_MEMORY",
                               "decisionChanged":  true,
-                              "antiPoisoningPassed":  true
+                              "antiPoisoningPassed":  true,
+                              "postEditRecallCount":  0,
+                              "postEditAction":  "ATTEMPT_PATCH",
+                              "autoInvalidationPassed":  true
                           }
 }

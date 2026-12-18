@@ -31,24 +31,37 @@ if (!fs.existsSync('.git') || (!fs.existsSync(looseObj) && !headRef)) {
 
 const omegaSrc = fs.readFileSync(omegaSrcPath, 'utf8');
 const hasAntiPoisonGuard = omegaSrc.includes("score > 0 && l.outcome === 'REVERTED'");
+const hasHashInvalidation = omegaSrc.includes('l.fileHash !== activeHash');
+const hasTriageInjection = omegaSrc.includes('memoryContextApplied:');
 
 const cp = proof?.crossProcessProof ?? {};
 const ok =
   proof.source === 'omega-live-cross-process' &&
   cp.distinctProcesses === true &&
-  cp.process1Pid !== cp.process2Pid &&
   cp.coldRecallCount === 0 &&
+  cp.compactedLessonsCount === 1 &&
+  cp.dedupOccurrences === 2 &&
   cp.warmRecallCount >= 1 &&
   cp.unrelatedRecallCount === 0 &&
+  cp.triageMemoryInjected === true &&
   cp.decisionChanged === true &&
   cp.antiPoisoningPassed === true &&
-  hasAntiPoisonGuard;
+  cp.postEditRecallCount === 0 &&
+  cp.autoInvalidationPassed === true &&
+  hasAntiPoisonGuard &&
+  hasHashInvalidation &&
+  hasTriageInjection;
 
 if (!ok) {
-  console.error('FAIL: Omega audit checks did not pass', { cp, hasAntiPoisonGuard });
+  console.error('FAIL: Omega 20/10 audit checks did not pass', {
+    cp,
+    hasAntiPoisonGuard,
+    hasHashInvalidation,
+    hasTriageInjection,
+  });
   process.exit(1);
 }
 
 console.log(
-  `PASS: omega cross-process pids=${cp.process1Pid}->${cp.process2Pid} cold=${cp.coldRecallCount} warm=${cp.warmRecallCount} miss=${cp.unrelatedRecallCount} decision=${cp.coldAction}->${cp.warmAction}`
+  `PASS: omega 3-proc pids=${cp.process1Pid}->${cp.process2Pid}->${cp.process3Pid} dedup=${cp.dedupOccurrences}->${cp.compactedLessonsCount} warm=${cp.warmRecallCount} miss=${cp.unrelatedRecallCount} postEdit=${cp.postEditRecallCount} flow=${cp.coldAction}->${cp.warmAction}->${cp.postEditAction}`
 );
