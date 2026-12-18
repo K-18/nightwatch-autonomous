@@ -252,6 +252,8 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
           if (recalledLessons.length > 0) {
             memoryHits.push({ cycle: step.cycle, count: recalledLessons.length, rule: picked.rule || 'unknown', revertedCount: recalledLessons.filter((l) => l.outcome === 'REVERTED').length });
             appendShiftLog(logPath, `MEMORY_HIT cycle=${step.cycle} count=${recalledLessons.length} rule=${picked.rule || 'unknown'}`);
+          } else {
+            appendShiftLog(logPath, `MEMORY_MISS cycle=${step.cycle} rule=${picked.rule || 'unknown'}`);
           }
           const omegaBrief = await runOmegaTriageStep({ issue: picked, env, dryRun: false, recalledLessons });
           return { ...omegaBrief, mode: 'live', source: live.source };

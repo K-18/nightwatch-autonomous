@@ -1,4 +1,4 @@
-﻿import * as omegaSdk from '@future-agi/omega-sdk';
+import * as omegaSdk from '@future-agi/omega-sdk';
 import * as omegaMemory from '@future-agi/omega-memory';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -123,7 +123,7 @@ export function recallOmegaMemoryLessons(memoryPath, { targetFile = '', rule = '
         let score = 0;
         if (targetFile && l.targetFile === targetFile) score += 3;
         if (rule && l.rule === rule) score += 3;
-        if (l.outcome === 'REVERTED') score += 1;
+        if (score > 0 && l.outcome === 'REVERTED') score += 1;
         return { score, lesson: l };
       })
       .filter((x) => x.score > 0)

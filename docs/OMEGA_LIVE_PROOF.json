@@ -1,0 +1,22 @@
+{
+    "capturedAtUtc":  "2026-12-18T18:08:00.2454431Z",
+    "source":  "omega-live-cross-process",
+    "gitHeadShaAtCapture":  "7643747acd7ec161fb61cab749085ee0f4647564",
+    "testSuiteStatus":  {
+                            "testsPassed":  90,
+                            "testsFailed":  0,
+                            "suites":  27
+                        },
+    "crossProcessProof":  {
+                              "process1Pid":  7452,
+                              "process2Pid":  24696,
+                              "distinctProcesses":  true,
+                              "coldRecallCount":  0,
+                              "warmRecallCount":  1,
+                              "unrelatedRecallCount":  0,
+                              "coldAction":  "ATTEMPT_PATCH",
+                              "warmAction":  "SKIP_BY_MEMORY",
+                              "decisionChanged":  true,
+                              "antiPoisoningPassed":  true
+                          }
+}
