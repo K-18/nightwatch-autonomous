@@ -1,15 +1,5 @@
-function isPidAlive(pid) {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return err?.code === 'EPERM';
-  }
-}
+import { isPidAlive, acquireFileLock, releaseFileLock } from './file-lock.js';
 import { applyOllamaRealPatch } from './nightwatch-v4.js';
-function acquireFileLock() { return { ok: true, release() {} }; }
-function releaseFileLock() {}
 import { countOpenNightwatchBranches } from './nightwatch-v4.js';
 import { runSafeBin } from './safe-exec.js';
 ﻿import { execFileSync } from 'node:child_process';
