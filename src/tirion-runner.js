@@ -287,3 +287,20 @@ export async function runTirionTaskInWorktree(options = {}) {
     output: executionOutput
   };
 }
+
+export async function runWorktreeLlmRepair({ targetFile, fileContent, issueSummary, previousError = '' }) {
+  const generated = await generateStructuredPatch({
+    targetFile,
+    fileContent,
+    issueSummary,
+    previousError,
+  });
+  const applied = applyStructuredEdits(targetFile, generated.patch.edits);
+  return {
+    providerUsed: generated.providerUsed,
+    modelUsed: generated.modelUsed,
+    latencyMs: generated.latencyMs,
+    appliedCount: applied.appliedCount,
+    explanation: generated.patch.explanation || '',
+  };
+}

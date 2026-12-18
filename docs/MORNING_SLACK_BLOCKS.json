@@ -1,5 +1,5 @@
 {
-  "text": "Nightwatch Morning Briefing (Saturday, Dec 19, 2026): Sonar OK, 0 live Omega lessons",
+  "text": "Nightwatch Morning Briefing (Saturday, Dec 19, 2026): Sonar OK, 2 live Omega lessons",
   "blocks": [
     {
       "type": "header",
@@ -17,7 +17,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Omega Memory:*\n0 live lessons (3-PID OK)"
+          "text": "*Omega Memory:*\n2 live lessons (3-PID OK)"
         },
         {
           "type": "mrkdwn",
@@ -25,7 +25,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Escalated:*\n0 HUMAN_REVIEW"
+          "text": "*Escalated:*\n1 HUMAN_REVIEW"
         }
       ]
     },

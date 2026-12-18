@@ -1,12 +1,12 @@
 # Nightwatch Morning Engineering Briefing — Saturday, Dec 19, 2026
 
-> **Status:** ALL 3 CORE ENGINE PROOFS SHA-256 VERIFIED | **SonarCloud:** `OK` (0 open issues) | **Live Omega Lessons:** 0
+> **Status:** ALL 3 CORE ENGINE PROOFS SHA-256 VERIFIED | **SonarCloud:** `OK` (0 open issues) | **Live Omega Lessons:** 2
 
 ## 1. Escalated & Omega-Protected Items (`HUMAN_REVIEW`)
-- None
+- **`src/worker.js`** (`javascript:S2871`): Human reviewer marked REJECT
 
 ## 2. Verified & Applied (`SAFE_READY`)
-- None
+- **`src/worker.js`** (`javascript:S2871`): Human reviewer marked APPROVE
 
 ## 3. Cryptographic Provenance
 - **SonarCloud:** `sha:c8858d51f31c` (`OK`, 0 open issues)
