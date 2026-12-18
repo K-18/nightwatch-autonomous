@@ -1,8 +1,8 @@
 # Nightwatch Autonomous — Judge Audit Report
 
-Generated: `2026-12-18T19:14:37.171Z` (verified via `npm run judge:audit`)
+Generated: `2026-12-18T19:19:46.661Z` (verified via `npm run judge:audit`)
 
-## Tri-Sponsor Cryptographic Proof Matrix
+## Tri-Engine Cryptographic Proof Matrix
 
 | Track | Status | SHA-256 (12) | Verified Evidence |
 | :--- | :---: | :---: | :--- |

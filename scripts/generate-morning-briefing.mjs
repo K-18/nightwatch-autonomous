@@ -90,7 +90,7 @@ const html = `<!DOCTYPE html>
               <div style="font-size:13px;color:#94a3b8;margin-top:4px;">${esc(dateLabel)} &bull; Generated ${esc(nowIso)}</div>
               <div style="margin-top:14px;">
                 <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background-color:${allVerified ? '#064e3b' : '#78350f'};color:${allVerified ? '#34d399' : '#fbbf24'};">
-                  ${allVerified ? 'ALL 3 SPONSOR PROOFS SHA-256 VERIFIED' : 'PARTIAL VERIFICATION'}
+                  ${allVerified ? 'ALL 3 CORE ENGINE PROOFS SHA-256 VERIFIED' : 'PARTIAL VERIFICATION'}
                 </span>
               </div>
             </td>
@@ -205,7 +205,7 @@ const html = `<!DOCTYPE html>
 const md = [
   `# Nightwatch Morning Engineering Briefing — ${dateLabel}`,
   '',
-  `> **Status:** ${allVerified ? 'ALL 3 SPONSOR PROOFS SHA-256 VERIFIED' : 'PARTIAL'} | **SonarCloud:** \`${gateStatus}\` (${openIssues} open issues) | **Live Omega Lessons:** ${lessons.length}`,
+  `> **Status:** ${allVerified ? 'ALL 3 CORE ENGINE PROOFS SHA-256 VERIFIED' : 'PARTIAL'} | **SonarCloud:** \`${gateStatus}\` (${openIssues} open issues) | **Live Omega Lessons:** ${lessons.length}`,
   '',
   '## 1. Escalated & Omega-Protected Items (`HUMAN_REVIEW`)',
   ...(reviewItems.length

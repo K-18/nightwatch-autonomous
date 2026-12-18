@@ -1,6 +1,6 @@
 # Nightwatch Morning Engineering Briefing — Saturday, Dec 19, 2026
 
-> **Status:** ALL 3 SPONSOR PROOFS SHA-256 VERIFIED | **SonarCloud:** `OK` (0 open issues) | **Live Omega Lessons:** 0
+> **Status:** ALL 3 CORE ENGINE PROOFS SHA-256 VERIFIED | **SonarCloud:** `OK` (0 open issues) | **Live Omega Lessons:** 0
 
 ## 1. Escalated & Omega-Protected Items (`HUMAN_REVIEW`)
 - None

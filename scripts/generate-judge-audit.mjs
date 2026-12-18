@@ -23,7 +23,7 @@ const md = [
   '',
   `Generated: \`${new Date().toISOString()}\` (verified via \`npm run judge:audit\`)`,
   '',
-  '## Tri-Sponsor Cryptographic Proof Matrix',
+  '## Tri-Engine Cryptographic Proof Matrix',
   '',
   '| Track | Status | SHA-256 (12) | Verified Evidence |',
   '| :--- | :---: | :---: | :--- |',

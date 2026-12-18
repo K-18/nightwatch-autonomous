@@ -8,7 +8,7 @@ Nightwatch runs unattended maintenance shifts, triages static-analysis issues wi
 
 ## One-Command Judge Audit
 
-Verify the entire system—all 6 tiers of hardening tests, live HTTP Observatory security & telemetry endpoints, all 3 SHA-256 sponsor receipts, and the auto-generated audit report—in **one command**:
+Verify the entire system—all 6 tiers of hardening tests, live HTTP Observatory security & telemetry endpoints, all 3 SHA-256 core engine receipts, and the auto-generated audit report—in **one command**:
 
 ```bash
 npm run judge:audit
@@ -18,7 +18,7 @@ npm run judge:audit
 | :--- | :--- |
 | npm run judge:audit | **Full release gate:** Tier 1–6 tests + verify:all + live HTTP Observatory test + docs/JUDGE_AUDIT_REPORT.md |
 | npm run ship:check | All 10 hardening & 3-way integration tests + verify:all |
-| npm run verify:all | All 3 zero-subprocess SHA-256 sponsor proofs (SonarCloud + Omega + Tirion) |
+| npm run verify:all | All 3 zero-subprocess SHA-256 core engine proofs (SonarCloud + Omega + Tirion) |
 | npm run verify:sonar | SonarCloud main gate (0 open issues, 5/OK conditions) |
 | npm run verify:omega | Omega 3-PID cross-process memory lifecycle (ATTEMPT_PATCH -> SKIP_BY_MEMORY -> ATTEMPT_PATCH) |
 | npm run verify:tirion | Tirion isolated worktree ACCEPTED, test-seal hash integrity, tamper & scope-creep blocking |
@@ -27,7 +27,7 @@ See the auto-generated receipt summary in [docs/JUDGE_AUDIT_REPORT.md](docs/JUDG
 
 ---
 
-## Closed-Loop Tri-Sponsor Architecture
+## Closed-Loop Tri-Engine Architecture
 
 ```text
 SonarCloud (Quality Gate & Static Analysis)
@@ -56,7 +56,7 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 
 ---
 
-## Sponsor Track Deep-Dive
+## Core Engine Deep-Dive
 
 ### 1. SonarCloud (docs/SONARCLOUD_LIVE_PROOF.json, src/pr-gate.js)
 * **Automatic Analysis on main:** Continuously scanned with 0 open issues and 5/OK quality gate conditions.
@@ -94,7 +94,7 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 | src/tirion-runner.js | Isolated worktree runner, test-seal, diff-budget & self-healing loop |
 | src/targeted-test-runner.js | Blast-radius targeted test selector for fast worktree verification |
 | src/pr-gate.js | SonarCloud PR-specific quality gate & auto-rollback handler |
-| src/dashboard.js & src/observatory.html | Live Observatory server, Tri-Sponsor Proof Deck & HITL review UI |
+| src/dashboard.js & src/observatory.html | Live Observatory server, Tri-Engine Proof Deck & HITL review UI |
 | src/pull-the-plug.js & src/security.js | Checkpoint crash recovery, computeTestSeal, checkDiffBudget |
 | scripts/verify-*-proof.mjs | Zero-subprocess SHA-256 verifiers for SonarCloud, Omega, and Tirion |
 | scripts/generate-judge-audit.mjs | Generates docs/JUDGE_AUDIT_REPORT.md from verified SHA-256 receipts |
