@@ -1,34 +1,31 @@
 {
-    "capturedAtUtc":  "2026-12-18T17:38:08.3118888Z",
+    "capturedAtUtc":  "2026-12-18T17:40:26.5118860Z",
     "source":  "sonarcloud-live-api",
     "hostUrl":  "https://sonarcloud.io",
     "projectKey":  "K-18_nightwatch-autonomous",
     "branch":  "main",
-    "gitHeadShaAtCapture":  "ffb049417395f911b9b4f493cd33f97d30d7699b",
+    "gitHeadShaAtCapture":  "50a15c122fc763d8ff8020f35b329ae17c8c5cfa",
     "derivedSignals":  {
-                           "gateStatus":  "ERROR",
+                           "gateStatus":  "OK",
                            "ignoredConditions":  false,
                            "conditionCount":  5,
-                           "openIssuesCount":  1,
-                           "nosonarMatchesInRepo":  1,
+                           "openIssuesCount":  0,
+                           "nosonarMatchesInRepo":  0,
                            "suspiciousConfigCount":  0,
                            "hasAnalysisId":  true,
                            "rulesWeakenedDerived":  false
                        },
     "latestCeTask":  {
-                         "id":  "AaKKO3HjWjjalCENGLZF",
+                         "id":  "AaKKPQaphKMWBO_TLEdO",
                          "status":  "SUCCESS",
                          "type":  "REPORT",
-                         "submittedAt":  "2026-12-18T17:38:01+0000",
-                         "executedAt":  "2026-12-18T17:38:03+0000",
-                         "analysisId":  "c9225c7e-c5b2-47ee-a758-d0be4315a425",
+                         "submittedAt":  "2026-12-18T17:39:45+0000",
+                         "executedAt":  "2026-12-18T17:39:47+0000",
+                         "analysisId":  "a68d676c-d956-426f-95d4-0fba6b961acb",
                          "componentKey":  "K-18_nightwatch-autonomous"
                      },
-    "qualityGatesSummary":  {
-
-                            },
     "projectStatus":  {
-                          "status":  "ERROR",
+                          "status":  "OK",
                           "conditions":  [
                                              {
                                                  "status":  "OK",
@@ -39,12 +36,12 @@
                                                  "actualValue":  "1"
                                              },
                                              {
-                                                 "status":  "ERROR",
+                                                 "status":  "OK",
                                                  "metricKey":  "new_security_rating",
                                                  "comparator":  "GT",
                                                  "periodIndex":  1,
                                                  "errorThreshold":  "1",
-                                                 "actualValue":  "2"
+                                                 "actualValue":  "1"
                                              },
                                              {
                                                  "status":  "OK",
