@@ -1,3 +1,4 @@
+import { runParallelPreflight, validatePatchSafety, writeShiftProvenance } from './advanced-ops.js';
 import { runLocalQualityGate } from './local-gate.js';
 import { isPidAlive, acquireFileLock, releaseFileLock } from './file-lock.js';
 import { applyOllamaRealPatch } from './nightwatch-v4.js';
@@ -72,6 +73,8 @@ async function fetchLiveSonarIssues({ hostUrl, projectKey, token, limit = 5, fal
   const url = `${hostUrl.replace(/\/$/, '')}/api/issues/search?componentKeys=${encodeURIComponent(projectKey)}&resolved=false&ps=${limit}`;
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   try {
+    const preflight = await runParallelPreflight({ targetDir: opts.targetDir, runsDir: opts.runsDir });
+    if (!opts.json) console.log(`[NightWatch] Preflight (${preflight.durationMs}ms) | Git: ${preflight.gitCheck.ok} | Ollama: ${preflight.ollamaCheck.ok}`);
     const res = await fetch(url, { headers });
     if (!res.ok) return { source: `sonar_http_${res.status}`, issues: [fallbackIssue] };
     const data = await res.json();
@@ -277,6 +280,14 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
                     model: process.env.OLLAMA_MODEL,
                     baseUrl: process.env.OLLAMA_BASE_URL || 'http://localhost:11434/v1'
                   });
+                  if (patched.applied) {
+                    const afterContent = fs.readFileSync(targetPath, 'utf8');
+                    const safety = validatePatchSafety(targetPath, snap.content, afterContent);
+                    if (!safety.ok) {
+                      fs.writeFileSync(targetPath, snap.content, 'utf8');
+                      return { ok: false, applied: false, reason: safety.reason };
+                    }
+                  }
                   if (!patched.applied && !patched.noOp) {
                     snapshotFile(targetPath) && fs.writeFileSync(targetPath, snap.content, 'utf8');
                   }
