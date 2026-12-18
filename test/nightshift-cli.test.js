@@ -26,7 +26,8 @@ describe('Unified NightShift CLI (6h loop, failure prevention, memory, 60-Second
 
       const md = readFileSync(mdPath, 'utf8');
       assert.ok(md.includes('60-Second Coffee Morning Handover'));
-      assert.ok(md.includes('Green — Ready to Merge (2)'));
+      assert.ok(md.includes('Green — Ready to Merge (1)'));
+    assert.ok(md.includes('(x2)'));
       assert.ok(md.includes('Pull-the-Plug Resilience Timeline'));
     } finally {
       rmSync(dir, { recursive: true, force: true });
