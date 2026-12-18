@@ -16,7 +16,10 @@ async function main() {
 
   let branchOk = false;
   try {
-    const gitEnv = { ...process.env, PATH: process.platform === 'win32' ? 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32' : '/usr/local/bin:/usr/bin:/bin' };
+    const gitEnv = process.platform === 'win32'
+  ? { PATH: 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32', SystemRoot: process.env.SystemRoot || 'C:\\Windows', COMSPEC: process.env.COMSPEC || 'C:\\Windows\\System32\\cmd.exe' }
+  : { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || '/tmp' };
+    C:\\Windows\\System32' : '/usr/local/bin:/usr/bin:/bin' };
     const refs = execFileSync('git', ['for-each-ref', '--format=%(refname:short)', 'refs/heads/'], { encoding: 'utf8', env: gitEnv });
     branchOk = refs.includes('nightwatch/fix-javascript-S2871') || refs.includes('nightwatch/fix-javascript-S2871-demo');
   } catch {
