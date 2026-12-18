@@ -1,3 +1,4 @@
+import * as fs from 'node:fs';
 import { fetchLiveSonarGate as fetchLiveSonarGateApi } from './sonar-live-gate.js';
 import { renderProMorningHandover } from './handover-pro.js';
 import { scanWorkspaceIssues } from './multi-file-scanner.js';
@@ -285,15 +286,15 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
                     baseUrl: process.env.OLLAMA_BASE_URL || 'http://localhost:11434/v1'
                   });
                   if (patched.applied) {
-                    const afterContent = fs.readFileSync(targetPath, 'utf8');
+                    const afterContent = readFileSync(targetPath, 'utf8');
                     const safety = validatePatchSafety(targetPath, snap.content, afterContent);
                     if (!safety.ok) {
-                      fs.writeFileSync(targetPath, snap.content, 'utf8');
+                      writeFileSync(targetPath, snap.content, 'utf8');
                       return { ok: false, applied: false, reason: safety.reason };
                     }
                   }
                   if (!patched.applied && !patched.noOp) {
-                    snapshotFile(targetPath) && fs.writeFileSync(targetPath, snap.content, 'utf8');
+                    snapshotFile(targetPath) && writeFileSync(targetPath, snap.content, 'utf8');
                   }
                   return patched;
                 } finally {
