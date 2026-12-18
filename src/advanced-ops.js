@@ -38,7 +38,8 @@ export async function runParallelPreflight({ targetDir, runsDir, ollamaUrl = 'ht
   const started = Date.now();
   const [gitCheck, lockCheck, ollamaCheck] = await Promise.all([
     Promise.resolve().then(() => {
-      const r = spawnSync('git', ['-C', targetDir, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8' });
+      const FIXED_GIT_ENV = { ...process.env, PATH: process.platform === 'win32' ? 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32' : '/usr/local/bin:/usr/bin:/bin' };
+      const r = spawnSync('git', ['-C', targetDir, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', env: FIXED_GIT_ENV });
       return { ok: r.status === 0 };
     }),
     Promise.resolve().then(() => {
