@@ -39,8 +39,8 @@ export async function runParallelPreflight({ targetDir, runsDir, ollamaUrl = 'ht
   const [gitCheck, lockCheck, ollamaCheck] = await Promise.all([
     Promise.resolve().then(() => {
       const FIXED_GIT_ENV = process.platform === 'win32'
-  ? { PATH: 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32', SystemRoot: process.env.SystemRoot || 'C:\\Windows', COMSPEC: process.env.COMSPEC || 'C:\\Windows\\System32\\cmd.exe' }
-  : { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || '/tmp' };
+        ? { PATH: 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32', SystemRoot: process.env.SystemRoot || 'C:\\Windows', COMSPEC: process.env.COMSPEC || 'C:\\Windows\\System32\\cmd.exe' }
+        : { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || '/tmp' };
       C:\\Windows\\System32' : '/usr/local/bin:/usr/bin:/bin' };
       const r = spawnSync('git', ['-C', targetDir, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', env: FIXED_GIT_ENV });
       return { ok: r.status === 0 };
@@ -74,3 +74,4 @@ export function writeShiftProvenance(shiftDir, payload) {
   fs.writeFileSync(outPath, JSON.stringify({ sha256, generatedAt: new Date().toISOString(), payload }, null, 2), 'utf8');
   return { outPath, sha256 };
 }
+
