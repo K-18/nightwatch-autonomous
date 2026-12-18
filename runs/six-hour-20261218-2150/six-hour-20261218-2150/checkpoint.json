@@ -1,0 +1,405 @@
+{
+  "shiftId": "six-hour-20261218-2150",
+  "status": "COMPLETED",
+  "startedAt": "2026-12-18T16:21:02.429Z",
+  "lastUpdatedAt": "2026-12-18T16:25:35.606Z",
+  "restartsCount": 0,
+  "totalSteps": 37,
+  "completedStepIds": [
+    "cycle-1-omega-triage",
+    "cycle-1-tirion-patch",
+    "cycle-1-sonarqube-gate",
+    "cycle-2-omega-triage",
+    "cycle-2-tirion-patch",
+    "cycle-2-sonarqube-gate",
+    "cycle-3-omega-triage",
+    "cycle-3-tirion-patch",
+    "cycle-3-sonarqube-gate",
+    "cycle-4-omega-triage",
+    "cycle-4-tirion-patch",
+    "cycle-4-sonarqube-gate",
+    "cycle-5-omega-triage",
+    "cycle-5-tirion-patch",
+    "cycle-5-sonarqube-gate",
+    "cycle-6-omega-triage",
+    "cycle-6-tirion-patch",
+    "cycle-6-sonarqube-gate",
+    "cycle-7-omega-triage",
+    "cycle-7-tirion-patch",
+    "cycle-7-sonarqube-gate",
+    "cycle-8-omega-triage",
+    "cycle-8-tirion-patch",
+    "cycle-8-sonarqube-gate",
+    "cycle-9-omega-triage",
+    "cycle-9-tirion-patch",
+    "cycle-9-sonarqube-gate",
+    "cycle-10-omega-triage",
+    "cycle-10-tirion-patch",
+    "cycle-10-sonarqube-gate",
+    "cycle-11-omega-triage",
+    "cycle-11-tirion-patch",
+    "cycle-11-sonarqube-gate",
+    "cycle-12-omega-triage",
+    "cycle-12-tirion-patch",
+    "cycle-12-sonarqube-gate",
+    "morning-handover"
+  ],
+  "results": {
+    "cycle-1-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-1-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-1-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-2-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-2-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-2-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-3-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-3-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-3-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-4-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-4-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-4-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-5-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-5-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-5-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-6-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-6-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-6-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-7-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-7-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-7-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-8-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-8-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-8-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-9-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-9-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-9-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-10-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-10-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-10-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-11-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-11-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-11-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "cycle-12-omega-triage": {
+      "agent": "nightwatch-omega-triage",
+      "runtime": "@future-agi/omega-sdk:local",
+      "rule": "javascript:S2871",
+      "targetFile": "src/strings.js",
+      "severity": "HIGH",
+      "summary": "Overnight check on src/strings.js (javascript:S2871)",
+      "handoffTo": "tirion-patch",
+      "mode": "live",
+      "source": "sonar_clean"
+    },
+    "cycle-12-tirion-patch": {
+      "applied": false,
+      "skippedDirtyTree": true,
+      "branchName": "nightwatch/fix-javascript-S2871",
+      "coffee": {
+        "bucket": "YELLOW",
+        "targetFile": "src/strings.js",
+        "rule": "javascript:S2871",
+        "reason": "Skipped because git working tree is dirty (1 file(s))"
+      }
+    },
+    "cycle-12-sonarqube-gate": {
+      "agent": "sonarqube-gate",
+      "branch": "main",
+      "qualityGate": "OK",
+      "rulesWeakened": false,
+      "source": "sonarqube_live"
+    },
+    "morning-handover": {
+      "ok": true,
+      "mdPath": "D:\\Dev\\nightwatch-autonomous\\runs\\six-hour-20261218-2150\\six-hour-20261218-2150\\MORNING_HANDOVER.md",
+      "htmlPath": "D:\\Dev\\nightwatch-autonomous\\runs\\six-hour-20261218-2150\\six-hour-20261218-2150\\morning-report.html",
+      "stopReason": "COMPLETED_SHIFT",
+      "qualityGate": "OK"
+    }
+  },
+  "completedAt": "2026-12-18T16:25:35.606Z"
+}

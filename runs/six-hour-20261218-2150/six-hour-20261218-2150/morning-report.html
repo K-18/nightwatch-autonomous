@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NightWatch 60-Second Coffee Handover — six-hour-20261218-2150</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e6edf3; padding: 28px; line-height: 1.5; margin: 0; }
+    code { background: #161f38; padding: 2px 6px; border-radius: 4px; color: #9ecbff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+    .card { background: #111930; border: 1px solid #2a395e; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .green { border-left: 4px solid #3fb950; }
+    .yellow { border-left: 4px solid #d29922; }
+    .red { border-left: 4px solid #f85149; }
+    .kpi { font-size: 1.5rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>NightWatch — 60-Second Coffee Handover</h1>
+  <p>Shift: <code>six-hour-20261218-2150</code> | Mode: <strong>live</strong> | SonarQube Gate: <code>OK</code> | Stop: <code>COMPLETED_SHIFT</code></p>
+  <div class="grid">
+    <div class="card green"><div>Ready to Merge</div><div class="kpi">0</div></div>
+    <div class="card yellow"><div>Needs Human</div><div class="kpi">1</div></div>
+    <div class="card red"><div>Auto-Reverted</div><div class="kpi">0</div></div>
+    <div class="card"><div>Crash Restarts</div><div class="kpi">0</div></div>
+  </div>
+  <div class="card">
+    <h2>Timeline (5 min)</h2>
+    <ul><li><code>2026-12-18T16:24:30.587Z</code>RUNNING step=cycle-10-tirion-patch (29/37) agent=tirion-patch</li><li><code>2026-12-18T16:24:32.774Z</code>COMPLETED step=cycle-10-tirion-patch (29/37) saved_checkpoint=true</li><li><code>2026-12-18T16:24:32.775Z</code>RUNNING step=cycle-10-sonarqube-gate (30/37) agent=sonarqube-gate</li><li><code>2026-12-18T16:24:35.383Z</code>COOLDOWN_WAIT ms=15000 reason=cycle_pacing cycle=10</li><li><code>2026-12-18T16:24:50.392Z</code>COMPLETED step=cycle-10-sonarqube-gate (30/37) saved_checkpoint=true</li><li><code>2026-12-18T16:24:50.393Z</code>RUNNING step=cycle-11-omega-triage (31/37) agent=omega-triage</li><li><code>2026-12-18T16:24:53.115Z</code>COMPLETED step=cycle-11-omega-triage (31/37) saved_checkpoint=true</li><li><code>2026-12-18T16:24:53.115Z</code>RUNNING step=cycle-11-tirion-patch (32/37) agent=tirion-patch</li><li><code>2026-12-18T16:24:55.312Z</code>COMPLETED step=cycle-11-tirion-patch (32/37) saved_checkpoint=true</li><li><code>2026-12-18T16:24:55.313Z</code>RUNNING step=cycle-11-sonarqube-gate (33/37) agent=sonarqube-gate</li><li><code>2026-12-18T16:24:57.814Z</code>COOLDOWN_WAIT ms=15000 reason=cycle_pacing cycle=11</li><li><code>2026-12-18T16:25:12.836Z</code>COMPLETED step=cycle-11-sonarqube-gate (33/37) saved_checkpoint=true</li><li><code>2026-12-18T16:25:12.837Z</code>RUNNING step=cycle-12-omega-triage (34/37) agent=omega-triage</li><li><code>2026-12-18T16:25:15.641Z</code>COMPLETED step=cycle-12-omega-triage (34/37) saved_checkpoint=true</li><li><code>2026-12-18T16:25:15.641Z</code>RUNNING step=cycle-12-tirion-patch (35/37) agent=tirion-patch</li><li><code>2026-12-18T16:25:17.793Z</code>COMPLETED step=cycle-12-tirion-patch (35/37) saved_checkpoint=true</li><li><code>2026-12-18T16:25:17.793Z</code>RUNNING step=cycle-12-sonarqube-gate (36/37) agent=sonarqube-gate</li><li><code>2026-12-18T16:25:20.578Z</code>COOLDOWN_WAIT ms=15000 reason=final_cycle_pacing cycle=12</li><li><code>2026-12-18T16:25:35.587Z</code>COMPLETED step=cycle-12-sonarqube-gate (36/37) saved_checkpoint=true</li><li><code>2026-12-18T16:25:35.587Z</code>RUNNING step=morning-handover (37/37) agent=morning-handover</li></ul>
+  </div>
+</body>
+</html>
