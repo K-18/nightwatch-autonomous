@@ -1117,106 +1117,133 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
 <!-- Tri-Engine Proof & Guardrails Command Deck -->
 <style>
   :root {
-    --nw-bg: #070b12;
-    --nw-surface: rgba(15, 22, 34, 0.78);
-    --nw-border: rgba(148, 163, 184, 0.16);
-    --nw-border-hover: rgba(99, 179, 237, 0.42);
-    --nw-text: #f1f5f9;
-    --nw-muted: #94a3b8;
-    --nw-green: #34d399;
+    --nw-bg: #05080f;
+    --nw-panel: rgba(13, 19, 31, 0.86);
+    --nw-card: rgba(9, 14, 24, 0.92);
+    --nw-border: rgba(148, 163, 184, 0.14);
+    --nw-border-hi: rgba(96, 165, 250, 0.45);
+    --nw-text: #f8fafc;
+    --nw-sub: #94a3b8;
+    --nw-emerald: #34d399;
     --nw-amber: #fbbf24;
-    --nw-red: #f87171;
-    --nw-blue: #60a5fa;
+    --nw-rose: #fb7185;
+    --nw-sky: #38bdf8;
   }
   #tri-sponsor-deck {
-    margin: 20px 24px 32px;
-    padding: 20px 22px;
-    border-radius: 16px;
+    margin: 24px 24px 36px;
+    padding: 24px;
+    border-radius: 18px;
     border: 1px solid var(--nw-border);
-    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 45%), var(--nw-surface);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    background:
+      radial-gradient(600px circle at 92% -10%, rgba(56, 189, 248, 0.12), transparent 55%),
+      radial-gradient(500px circle at 8% 110%, rgba(52, 211, 153, 0.08), transparent 50%),
+      var(--nw-panel);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     color: var(--nw-text);
-    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  .nw-deck-head {
+  .nw-head {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 12px; margin-bottom: 16px;
+    gap: 14px; margin-bottom: 18px;
   }
-  .nw-deck-title { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .nw-title-wrap { display: flex; align-items: center; gap: 12px; }
   .nw-pulse {
-    width: 9px; height: 9px; border-radius: 50%; background: var(--nw-green);
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); animation: nwPulse 2s infinite;
+    width: 10px; height: 10px; border-radius: 50%; background: var(--nw-emerald);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); animation: nwPulse 2.2s infinite;
   }
   @keyframes nwPulse {
     0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
-    70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
     100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
   }
+  .nw-kicker { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--nw-sky); font-weight: 700; }
+  .nw-title { font-size: 16px; font-weight: 650; letter-spacing: -0.02em; color: var(--nw-text); }
+  .nw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .nw-pill {
-    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-    background: rgba(52, 211, 153, 0.12); color: var(--nw-green); border: 1px solid rgba(52, 211, 153, 0.28);
+    font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    background: rgba(52, 211, 153, 0.1); color: var(--nw-emerald);
+    border: 1px solid rgba(52, 211, 153, 0.28); font-variant-numeric: tabular-nums;
   }
-  .nw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .nw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
   .nw-card {
-    padding: 15px 16px; border-radius: 12px; border: 1px solid var(--nw-border);
-    background: rgba(10, 15, 25, 0.75); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    position: relative; padding: 16px 18px; border-radius: 14px;
+    border: 1px solid var(--nw-border); background: var(--nw-card);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    overflow: hidden;
   }
-  .nw-card:hover { transform: translateY(-2px); border-color: var(--nw-border-hover); box-shadow: 0 10px 24px rgba(0,0,0,0.28); }
-  .nw-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
-  .nw-sha { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--nw-blue); background: rgba(96,165,250,0.12); padding: 2px 7px; border-radius: 6px; }
-  .nw-meta { font-size: 12px; line-height: 1.55; color: var(--nw-muted); }
+  .nw-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent, #38bdf8), transparent 85%);
+    opacity: 0.85;
+  }
+  .nw-card:hover { transform: translateY(-2px); border-color: var(--nw-border-hi); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36); }
+  .nw-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+  .nw-sha {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; color: var(--nw-sky); background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.2); padding: 2px 8px; border-radius: 6px;
+  }
+  .nw-meta { font-size: 12px; line-height: 1.6; color: var(--nw-sub); font-variant-numeric: tabular-nums; }
   #hitl-review-bar {
-    margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--nw-border);
+    margin-top: 18px; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--nw-border); background: rgba(7, 11, 19, 0.72);
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
   }
   .nw-input {
-    background: rgba(7, 11, 18, 0.9); color: var(--nw-text); border: 1px solid var(--nw-border);
-    border-radius: 8px; padding: 7px 11px; font-size: 12px; outline: none; transition: border-color .15s ease;
+    background: #05080f; color: var(--nw-text); border: 1px solid var(--nw-border);
+    border-radius: 8px; padding: 8px 11px; font-size: 12px; outline: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .nw-input:focus { border-color: var(--nw-blue); }
+  .nw-input:focus { border-color: var(--nw-sky); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
   .nw-btn {
-    border: none; border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: transform .12s ease, opacity .15s ease;
+    border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .14s ease, filter .15s ease;
   }
-  .nw-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+  .nw-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
   .nw-btn:active { transform: translateY(0); }
-  .nw-btn-approve { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-  .nw-btn-reject { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
-  .nw-btn-ghost { background: rgba(148,163,184,0.12); color: var(--nw-text); border: 1px solid var(--nw-border); }
+  .nw-btn-approve { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; }
+  .nw-btn-reject { background: linear-gradient(135deg, #f43f5e, #dc2626); color: #ffffff; }
+  .nw-btn-ghost { background: rgba(148, 163, 184, 0.1); color: var(--nw-text); border: 1px solid var(--nw-border); }
 </style>
 
 <section id="tri-sponsor-deck">
-  <div class="nw-deck-head">
-    <div class="nw-deck-title">
+  <div class="nw-head">
+    <div class="nw-title-wrap">
       <span class="nw-pulse"></span>
-      <span>Tri-Engine Cryptographic Proof &amp; Guardrails</span>
+      <div>
+        <div class="nw-kicker">Nightwatch Autonomous &bull; Live Provenance</div>
+        <div class="nw-title">Tri-Engine Cryptographic Proof &amp; Guardrails</div>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div class="nw-actions">
       <span id="tri-sponsor-status" class="nw-pill">Verifying live SHA-256 receipts...</span>
+      <a class="nw-btn nw-btn-ghost" href="/morning-briefing" target="_blank">Morning Briefing</a>
       <button class="nw-btn nw-btn-ghost" onclick="refreshTriSponsor()">Refresh</button>
     </div>
   </div>
 
   <div class="nw-grid">
-    <div id="card-sonar" class="nw-card">
+    <div id="card-sonar" class="nw-card" style="--accent:#34d399;">
       <div class="nw-card-head"><span>SonarCloud Gate</span><span class="nw-sha" id="sha-sonar">...</span></div>
       <div class="nw-meta meta">Checking...</div>
     </div>
-    <div id="card-omega" class="nw-card">
+    <div id="card-omega" class="nw-card" style="--accent:#38bdf8;">
       <div class="nw-card-head"><span>Omega 3-Process Memory</span><span class="nw-sha" id="sha-omega">...</span></div>
       <div class="nw-meta meta">Checking...</div>
     </div>
-    <div id="card-tirion" class="nw-card">
+    <div id="card-tirion" class="nw-card" style="--accent:#a78bfa;">
       <div class="nw-card-head"><span>Tirion Worktree Guardrails</span><span class="nw-sha" id="sha-tirion">...</span></div>
       <div class="nw-meta meta">Checking...</div>
     </div>
   </div>
 
   <div id="hitl-review-bar">
-    <span style="font-size:12px;font-weight:600;color:#cbd5e1;">Human-in-the-Loop Gate</span>
-    <input id="hitl-file" class="nw-input" value="src/worker.js" placeholder="targetFile (e.g. src/worker.js)" style="width:170px;" />
-    <input id="hitl-rule" class="nw-input" value="javascript:S2871" placeholder="rule (e.g. javascript:S2871)" style="width:155px;" />
+    <span style="font-size:12px;font-weight:600;color:#cbd5e1;margin-right:4px;">Human-in-the-Loop Gate</span>
+    <input id="hitl-file" class="nw-input" value="src/worker.js" placeholder="targetFile" style="width:175px;" />
+    <input id="hitl-rule" class="nw-input" value="javascript:S2871" placeholder="rule" style="width:155px;" />
     <button class="nw-btn nw-btn-approve" onclick="submitHumanReview('APPROVE')">Approve (SAFE_READY)</button>
     <button class="nw-btn nw-btn-reject" onclick="submitHumanReview('REJECT')">Reject &amp; Teach Omega</button>
     <span id="hitl-feedback" style="font-size:12px;color:#34d399;margin-left:auto;"></span>
@@ -1232,23 +1259,50 @@ async function refreshTriSponsor() {
     const tag = (ok) => ok ? 'VERIFIED' : 'UNVERIFIED';
 
     const s = d.sonar?.data;
-    document.getElementById('sha-sonar').textContent = d.sonar?.sha256 ? `sha:${d.sonar.sha256}` : 'missing'; document.querySelector('#card-sonar .meta').textContent = s ? `${tag(d.sonar.verified)} • Open Issues: ${s.openIssues ?? 0} • Gate: ${s.qualityGateStatus ?? 'OK'}` : 'No SonarCloud receipt found';  const o = d.omega?.data?.crossProcessProof; document.getElementById('sha-omega').textContent = d.omega?.sha256 ? `sha:${d.omega.sha256}` : 'missing';
+    document.getElementById('sha-sonar').textContent = d.sonar?.sha256 ? `sha:${d.sonar.sha256}` : 'missing';
+    document.querySelector('#card-sonar .meta').textContent = s
+      ? `${tag(d.sonar.verified)} • Open Issues: ${s.openIssues ?? 0} • Gate: ${s.qualityGateStatus ?? 'OK'}`
+      : 'No SonarCloud receipt found';
+
+    const o = d.omega?.data?.crossProcessProof;
+    document.getElementById('sha-omega').textContent = d.omega?.sha256 ? `sha:${d.omega.sha256}` : 'missing';
     document.querySelector('#card-omega .meta').textContent = o
       ? `${tag(d.omega.verified)} • Dedup: ${o.dedupOccurrences}->${o.compactedLessonsCount} • Flow: ${o.coldAction}->${o.warmAction}->${o.postEditAction}`
       : 'No Omega receipt found';
 
     const t = d.tirion?.data?.tirionProof;
-    document.getElementById('sha-tirion').textContent = d.tirion?.sha256 ? `sha:${d.tirion.sha256}` : 'missing'; document.querySelector('#card-tirion .meta').textContent = t ? `${tag(d.tirion.verified)} • ${t.worktreeStatus} (${t.providerUsed}) • Seal: ${t.testSealVerified} • ScopeBlocked: ${t.scopeCreepBlocked}`
+    document.getElementById('sha-tirion').textContent = d.tirion?.sha256 ? `sha:${d.tirion.sha256}` : 'missing';
+    document.querySelector('#card-tirion .meta').textContent = t
+      ? `${tag(d.tirion.verified)} • ${t.worktreeStatus} (${t.providerUsed}) • Seal: ${t.testSealVerified} • ScopeBlocked: ${t.scopeCreepBlocked}`
       : 'No Tirion receipt found';
 
     const allOk = d.sonar?.verified && d.omega?.verified && d.tirion?.verified;
     const st = document.getElementById('tri-sponsor-status');
     st.textContent = allOk
-      ? `ALL 3 PROOFS VERIFIED • Live Omega Lessons: ${d.liveMemoryLessons}` : 'Partial Proof State'; st.style.color = allOk ? '#34d399' : '#fbbf24'; } catch { /* ignore transient poll errors */ } }  async function submitHumanReview(decision) { const targetFile = document.getElementById('hitl-file')?.value \vert{}\vert{} 'src/worker.js'; const rule = document.getElementById('hitl-rule')?.value \vert{}\vert{} 'human:review'; const fb = document.getElementById('hitl-feedback'); try { const res = await fetch('/api/control/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision, targetFile, rule }) }); const out = await res.json(); if (fb) { fb.style.color = out.ok ? '#34d399' : '#f87171'; fb.textContent = out.ok ? `✓ ${decision} recorded in Omega memory` : `✗ ${out.error}`;
+      ? `ALL 3 PROOFS VERIFIED • Live Omega Lessons: ${d.liveMemoryLessons}`
+      : 'Partial Proof State';
+    st.style.color = allOk ? '#34d399' : '#fbbf24';
+  } catch { /* ignore transient poll errors */ }
+}
+
+async function submitHumanReview(decision) {
+  const targetFile = document.getElementById('hitl-file')?.value || 'src/worker.js';
+  const rule = document.getElementById('hitl-rule')?.value || 'human:review';
+  const fb = document.getElementById('hitl-feedback');
+  try {
+    const res = await fetch('/api/control/review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision, targetFile, rule })
+    });
+    const out = await res.json();
+    if (fb) {
+      fb.style.color = out.ok ? '#34d399' : '#fb7185';
+      fb.textContent = out.ok ? `✓ ${decision} recorded in Omega memory` : `✗ ${out.error}`;
     }
     refreshTriSponsor();
   } catch {
-    if (fb) { fb.style.color = '#f87171'; fb.textContent = '✗ Request failed'; }
+    if (fb) { fb.style.color = '#fb7185'; fb.textContent = '✗ Request failed'; }
   }
 }
 
