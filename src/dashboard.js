@@ -1,3 +1,4 @@
+import { recordOmegaMemoryLesson } from './omega-runtime.js';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -194,7 +195,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
         const raw = fs.readFileSync(jPath);
         const actual = crypto.createHash('sha256').update(raw).digest('hex');
         const expected = fs.existsSync(sPath)
-          ? fs.readFileSync(sPath, 'utf8').trim().split(/\s+/)[0]
+          ? fs.readFileSync(sPath, 'utf8').replace(/^\uFEFF/, '').trim().split(/\s+/)[0].toLowerCase()
           : '';
         return {
           present: true,
@@ -215,13 +216,64 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       }
       const payload = {
         checkedAtUtc: new Date().toISOString(),
-        sonar: readProof('docs/SONAR_LIVE_PROOF.json', 'docs/SONAR_LIVE_PROOF.sha256'),
+        sonar: readProof('docs/SONARCLOUD_LIVE_PROOF.json', 'docs/SONARCLOUD_LIVE_PROOF.sha256'),
         omega: readProof('docs/OMEGA_LIVE_PROOF.json', 'docs/OMEGA_LIVE_PROOF.sha256'),
         tirion: readProof('docs/TIRION_LIVE_PROOF.json', 'docs/TIRION_LIVE_PROOF.sha256'),
         liveMemoryLessons: liveLessons,
       };
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(payload));
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/control/review') {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        try {
+          const parsed = JSON.parse(body || '{}');
+          const decision = String(parsed.decision || '').toUpperCase();
+          if (decision !== 'APPROVE' && decision !== 'REJECT') {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: false, error: 'invalid_decision_must_be_APPROVE_or_REJECT' }));
+            return;
+          }
+          const targetFile = String(parsed.targetFile || 'src/worker.js').trim();
+          if (!targetFile || targetFile.includes('..') || path.isAbsolute(targetFile)) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: false, error: 'invalid_targetFile_path' }));
+            return;
+          }
+          const rule = String(parsed.rule || 'human:review').trim();
+          const summary = String(parsed.summary || `Human reviewer marked ${decision}`);
+          const memPath = path.join(process.cwd(), 'memory', 'lessons.json');
+
+          let lesson = null;
+          if (decision === 'REJECT') {
+            lesson = recordOmegaMemoryLesson(memPath, {
+              targetFile,
+              rule,
+              outcome: 'REVERTED',
+              source: 'human-observatory',
+              summary,
+            });
+          } else if (decision === 'APPROVE') {
+            lesson = recordOmegaMemoryLesson(memPath, {
+              targetFile,
+              rule,
+              outcome: 'APPLIED',
+              source: 'human-observatory',
+              summary,
+            });
+          }
+
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: true, decision, lesson }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: err.message }));
+        }
+      });
       return;
     }
 

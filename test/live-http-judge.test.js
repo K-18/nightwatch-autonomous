@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+async function waitForServer(url, timeoutMs = 5000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return true;
+    } catch {
+      // Server still starting
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return false;
+}
+
+test('Tier 1 Live HTTP: Observatory serves verified tri-sponsor receipts and enforces review validation', async () => {
+  const port = 43991;
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const memPath = path.join(process.cwd(), 'memory', 'lessons.json');
+  const hadMem = fs.existsSync(memPath);
+  const prevMem = hadMem ? fs.readFileSync(memPath, 'utf8') : null;
+
+  const child = spawn(process.execPath, ['src/dashboard.js'], {
+    cwd: process.cwd(),
+    env: { ...process.env, PORT: String(port), NIGHTWATCH_PORT: String(port) },
+    stdio: 'ignore',
+  });
+
+  try {
+    const ready = await waitForServer(`${baseUrl}/api/telemetry/tri-sponsor`);
+    assert.equal(ready, true, 'Dashboard server failed to start');
+
+    // 1. Live GET /api/telemetry/tri-sponsor
+    const telRes = await fetch(`${baseUrl}/api/telemetry/tri-sponsor`);
+    assert.equal(telRes.status, 200);
+    const tel = await telRes.json();
+    assert.equal(tel.sonar.verified, true);
+    assert.equal(tel.omega.verified, true);
+    assert.equal(tel.tirion.verified, true);
+
+    // 2. Reject invalid decision (400)
+    const badDec = await fetch(`${baseUrl}/api/control/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision: 'HACK', targetFile: 'src/worker.js' }),
+    });
+    assert.equal(badDec.status, 400);
+
+    // 3. Reject path traversal (400)
+    const badPath = await fetch(`${baseUrl}/api/control/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision: 'REJECT', targetFile: '../../etc/passwd' }),
+    });
+    assert.equal(badPath.status, 400);
+
+    // 4. Accept valid REJECT -> persists lesson to Omega memory
+    const goodReq = await fetch(`${baseUrl}/api/control/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        decision: 'REJECT',
+        targetFile: 'src/worker.js',
+        rule: 'javascript:S2871',
+        summary: 'Live HTTP judge verification',
+      }),
+    });
+    assert.equal(goodReq.status, 200);
+    const goodBody = await goodReq.json();
+    assert.equal(goodBody.ok, true);
+    assert.equal(goodBody.lesson.outcome, 'REVERTED');
+  } finally {
+    child.kill();
+    if (hadMem && prevMem !== null) {
+      fs.writeFileSync(memPath, prevMem, 'utf8');
+    } else if (!hadMem && fs.existsSync(memPath)) {
+      fs.rmSync(memPath, { force: true });
+    }
+  }
+});

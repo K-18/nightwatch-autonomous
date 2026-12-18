@@ -1,94 +1,102 @@
-# NightWatch - Autonomous Repository Steward
+# Nightwatch Autonomous
 
-NightWatch is an overnight developer crew built for the WeMakeDevs Night Shift hackathon. It runs a crash-safe, unattended shift that finds code issues, hands fixes from an Omega triage agent to a Tirion patch agent, checks the SonarQube quality gate on main without weakening rules, and leaves a plain-English morning handover when you wake up.
+**An audit-grade, crash-proof autonomous overnight engineering system integrating SonarCloud, Omega, and Tirion with cryptographic provenance.**
 
-## What Happened While You Slept (4-Step Handoff)
-1. omega-triage (Agent 1 - Omega): Scans target files/issues and emits a structured triage brief.
-2. tirion-patch (Agent 2 - Tirion): Receives the brief, applies a surgical fix, and records the branch/diff.
-3. sonarqube-gate: Verifies the SonarQube quality gate on main (rules weakened: false).
-4. morning-handover: Writes MORNING_HANDOVER.md, morning-report.html, and a signed SHA-256 audit manifest.
-
-## Pull-the-Plug Crash Recovery
-Every step is persisted atomically (tmp write + rename) to runs/<shiftId>/checkpoint.json alongside a timestamped runs/<shiftId>/shift.log. If the process is killed mid-shift and restarted with autoResume: true, completed steps are skipped and execution resumes at the exact next step.
-
-## Canonical Commands
-- npm test : Run full test suite
-- npm run demo : Run unified CLI dry-run demo and generate reports
-- npm run demo:live : Run offline deterministic patch demo (real file fix + surgical diff)
-- npm run shift:6h : Run 6-hour shift entrypoint
-
-## Key Modules
-- src/pull-the-plug.js : Atomic checkpointing, persistent runs/ ledger, and auto-resume
-- src/agent-handoff.js : 2-agent Omega -> Tirion -> SonarQube -> Morning Handover pipeline
-- src/run-nightwatch.js : Unified CLI entrypoint (preflight, heartbeat, fallback chain, Action Pack)
-- src/preflight.js : Pre-flight checks and live STATUS.md heartbeat
-- src/provider-fallback.js : Ordered fallback chain (LLM -> Secondary -> Deterministic)
-- src/loophole-hardening.js : Rollback-safe patch guard, shift lock, and SHA-256 digests
-- src/invariant-fuzzer.js : Property-based idempotency, null-safety, and sort invariant fuzzer
-- src/report-enhancer.js : Causal chain, side-by-side HTML diff, and reviewer Action Pack
-- src/handover-state.js : Rebuilds handover items, failure counter and stop reason from checkpoint.json on --resume
-- src/coffee-dedup.js : Collapses repeated handover items into one line with an occurrence count
-- src/handover-pro.js : Standalone Pro handover renderer; not called by the shift pipeline
-
-## AI Coding Tools Used
-- **Primary Coding Agent:** **Tirion** (by Sonar) ? used for building, refactoring, and automated code-quality verification.
-- **Agent Orchestration:** **Omega** (`@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`) ? crash-safe multi-agent workflow and persistent memory.
-- **Local Model Runtime:** **Ollama** (`qwen2.5-coder:7b`) for zero-quota-exhaustion overnight execution.
-- **Auxiliary Assistants:** Gemini / GitHub Copilot (used for architecture review and debugging support).
-
-## Pull-the-Plug Crash Recovery (Judge Verification)
-1. Start a live shift:
-   ```bash
-   node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./runs --max-cycles 3 --cooldown-ms 0
-   ```
-2. Kill the process mid-cycle (`Ctrl+C` or `Stop-Process`).
-3. Resume with the printed `shiftId` (stale-PID `.nightwatch.lock` is cleared automatically):
-   ```bash
-   node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./runs --resume <shiftId> --max-cycles 3 --cooldown-ms 0
-   ```
-4. Verify in `runs/<shiftId>/shift.log` that completed steps log `SKIPPED ... already_completed=true` with zero duplicated work, and check `runs/<shiftId>/shift-proof.sha256.json` for SHA-256 provenance.
-
+Nightwatch runs unattended maintenance shifts, triages static-analysis issues with cross-process episodic memory, executes isolated git worktree patches under strict diff-budget and test-seal guardrails, and hands engineers a verified morning briefing with interactive Human-in-the-Loop (HITL) controls.
 
 ---
 
-## Hackathon Judging Rubric & Verification
+## One-Command Judge Audit
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=K-18_nightwatch-autonomous&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=K-18_nightwatch-autonomous)
+Verify the entire system—all 6 tiers of hardening tests, live HTTP Observatory security & telemetry endpoints, all 3 SHA-256 sponsor receipts, and the auto-generated audit report—in **one command**:
 
-| Official Rubric Criterion | NightWatch Implementation |
-| :--- | :--- |
-| **Tirion & SonarQube (25 pts)** | Tirion configured globally on local `ollama/qwen2.5-coder:7b` (zero cloud quota exhaustion) + live SonarCloud Quality Gate verification (`src/sonar-live-gate.js`) passing on `main`. |
-| **Omega Usage (25 pts)** | `@future-agi/omega-sdk` + `@future-agi/omega-memory` multi-agent loop (Triage ? Patcher ? Gatekeeper) with atomic checkpoints and crash-safe `--resume`. |
-| **Tools Working Together (20 pts)** | Omega scans multi-file issues (`src/multi-file-scanner.js`), hands surgical fixes to Tirion/Ollama inside a blast-radius cap, and blocks merge readiness until tests + SonarQube pass. |
-| **Real-Team Readiness (20 pts)** | Atomic PID lock (`src/file-lock.js`), auto-revert on test failure, tamper-evident `shift-proof.sha256.json`, and honest `MORNING_HANDOVER.md` (`renderCoffeeHandover` in `src/shift-safety.js`, deduplicated by `src/coffee-dedup.js`). |
-
-### 60-Second Judge Verification (Pull-the-Plug + Rubric Checks)
 ```bash
-# 1. Verify rubric modules, multi-file scanner, and live Sonar gate
-node scripts/judge-verify.mjs
-
-# 2. Pull-the-Plug crash recovery test: interrupt mid-shift (Ctrl+C), then resume with zero repeated work
-node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./runs --max-cycles 2 --cooldown-ms 5000
-node src/nightshift-cli.js --resume --target ./sample-workspace --runs-dir ./runs
+npm run judge:audit
 ```
 
-### AI Tools & Models Disclosure
-* **Coding Agent:** Sonar Tirion CLI (`v0.5.0.983`) routed to local Ollama (`qwen2.5-coder:7b`) for zero-quota overnight execution.
-* **Orchestration & Memory:** Future AGI Omega (`@future-agi/omega-sdk`, `@future-agi/omega-memory`).
-* **Static Analysis & Quality Gate:** SonarQube Cloud (`K-18_nightwatch-autonomous`).
+| Command | What It Verifies |
+| :--- | :--- |
+| npm run judge:audit | **Full release gate:** Tier 1–6 tests + verify:all + live HTTP Observatory test + docs/JUDGE_AUDIT_REPORT.md |
+| npm run ship:check | All 10 hardening & 3-way integration tests + verify:all |
+| npm run verify:all | All 3 zero-subprocess SHA-256 sponsor proofs (SonarCloud + Omega + Tirion) |
+| npm run verify:sonar | SonarCloud main gate (0 open issues, 5/OK conditions) |
+| npm run verify:omega | Omega 3-PID cross-process memory lifecycle (ATTEMPT_PATCH -> SKIP_BY_MEMORY -> ATTEMPT_PATCH) |
+| npm run verify:tirion | Tirion isolated worktree ACCEPTED, test-seal hash integrity, tamper & scope-creep blocking |
 
-### Gate & Branch Transparency Note
-- Quality Gate rules are never weakened; if SonarCloud reports `ERROR` on `main`, inspect `failedConditions` via `node scripts/judge-verify.mjs` before merging.
-- Branch references in handover reports map to local/remote `nightwatch/fix-javascript-S2871` / `nightwatch/fix-javascript-S2871-demo`.
+See the auto-generated receipt summary in [docs/JUDGE_AUDIT_REPORT.md](docs/JUDGE_AUDIT_REPORT.md).
 
-## Resume semantics
-On `--resume` the shift reloads `checkpoint.json`, skips completed steps, and rebuilds the handover items, the consecutive-failure counter, and the stop reason from the checkpointed step results. The morning handover therefore lists work from both before and after a crash. The `--duration-ms` time budget restarts with each process start. Raw per-cycle events stay in `shift.log` and `checkpoint.json`; the handover collapses repeated identical findings into one line with an occurrence count, e.g. `file_missing (x3)`.
+---
 
-## Patch execution paths
-The `tirion-patch` step uses one of two primary paths, then the fallback chain:
-1. **Local Ollama**, when `OLLAMA_MODEL` is set (`OLLAMA_BASE_URL` defaults to `http://localhost:11434/v1`). It runs under an open-branch cap and a per-file lock, and the patch is validated before it is kept.
-2. **`tirion` CLI (cloud-backed)**, when `OLLAMA_MODEL` is not set. This path is subject to provider quota limits.
-3. If the primary path fails, the fallback chain runs and logs `PROVIDER_FALLBACK`. After `--max-failures` consecutive failures the circuit breaker stops the shift (`CIRCUIT_BREAKER_TRIPPED`).
+## Closed-Loop Tri-Sponsor Architecture
 
-## Run evidence
-- `runs/nightshift-6h-20261218-0811`: ~30-minute resilience run. Path used: `tirion.exe` cloud CLI -> daily quota exhausted (`RESOURCE_EXHAUSTED`) -> `deterministic_engine` fallback (`PROVIDER_FALLBACK`) -> `CIRCUIT_BREAKER_TRIPPED` on missing `src/strings.js` (`javascript:S2871`), exiting cleanly.
+```text
+SonarCloud (Quality Gate & Static Analysis)
+        |
+        v
+Omega (@future-agi/omega-sdk + omega-memory)
+  |- Recalls prior lessons across OS processes (MEMORY_HIT / MEMORY_MISS)
+  |- Anti-poisoning guard prevents REVERTED lessons leaking to unrelated files
+  |- Deduplicates repeated lessons with occurrences & lastSeenAt
+  |- Auto-invalidates stale REVERTED blocks when targetFile SHA-256 changes
+  +- Injects active memory context into runOmegaTriageStep
+        |
+        v
+Tirion (Isolated Ephemeral Git Worktree)
+  |- Executes fixes in .nightwatch-worktrees/ (main is never dirtied)
+  |- Enforces diff-budget & allowed-file scope (SCOPE_CREEP_REJECTED)
+  |- Enforces SHA-256 test-seal hash integrity (TEST_SEAL_TAMPERED)
+  |- Runs blast-radius targeted tests (~2s) with GPU OLLAMA_NUM_CTX=4096
+  +- Self-healing repair loop (up to 2 in-worktree retries before rollback)
+        |
+        v
+SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
+  |- SAFE_READY on OK gate | ROLLBACK_AND_LEARN on ERROR (src/pr-gate.js)
+  +- Interactive Approve / Reject & Teach Omega (POST /api/control/review)
+```
+
+---
+
+## Sponsor Track Deep-Dive
+
+### 1. SonarCloud (docs/SONARCLOUD_LIVE_PROOF.json, src/pr-gate.js)
+* **Automatic Analysis on main:** Continuously scanned with 0 open issues and 5/OK quality gate conditions.
+* **PR-Specific Quality Gate (src/pr-gate.js):** Evaluates /api/qualitygates/project_status?pullRequest=<id>, marking PRs SAFE_READY only on OK and triggering auto-rollback + Omega REVERTED learning on failure.
+* **Zero-Subprocess Verifier (scripts/verify-sonar-proof.mjs):** Validates SHA-256 integrity and git commit metadata without shell calls (S4036-clean).
+
+### 2. Omega (src/omega-runtime.js, docs/OMEGA_LIVE_PROOF.json)
+* **3-Process Persistence:** Verified across three distinct OS PIDs (process1Pid -> process2Pid -> process3Pid).
+* **Anti-Poisoning & Telemetry:** Guarantees score > 0 && l.outcome === 'REVERTED' so unrelated (targetFile, rule) pairs return MEMORY_MISS (0).
+* **Compaction & SHA-256 Auto-Invalidation:** Deduplicates repeated lessons (occurrences) and expires stale REVERTED blocks automatically once the target file is refactored on disk.
+
+### 3. Tirion (src/tirion-runner.js, src/targeted-test-runner.js, docs/TIRION_LIVE_PROOF.json)
+* **Isolated Worktree Guardrails:** Discovers test files (findTestFilesInRepo), compares pre/post SHA-256 test seals (beforeHash !== afterHash), and blocks unauthorized diffs (SCOPE_CREEP_REJECTED).
+* **Fast Blast-Radius Verification & Self-Healing:** selectTargetedTests runs only impacted tests with OLLAMA_NUM_CTX=4096 and up to 2 in-worktree repair attempts before rollback.
+* **Honest Provenance:** Returns explicit providerUsed (llm_live, local-fixer, or validation-only), testSealVerified, repairAttempts, and targetedTestsRun.
+
+---
+
+## Crash-Proof Self-Healing, Security & Observatory UI
+
+* **Mid-Shift Crash Recovery (src/pull-the-plug.js, src/wal.js):** Checkpoints completed steps and recovers interrupted shifts via findLatestIncompleteShift + --resume, preserving pre-crash items in MORNING_HANDOVER.md.
+* **Zero Dead Code Enforcement (test/tier123-deep-upgrade.test.js):** Automated test fails if any non-entrypoint file in src/ becomes unreferenced.
+* **Hardened Observatory Server (src/dashboard.js, src/observatory.html):**
+  * GET /api/telemetry/tri-sponsor verifies all 3 SHA-256 proof receipts live on disk and reports active Omega lesson counts.
+  * POST /api/control/review enforces strict APPROVE/REJECT allowlisting and rejects path-traversal payloads (.., absolute paths) with 400, verified live by test/live-http-judge.test.js.
+
+---
+
+## Repository Map
+
+| Path | Responsibility |
+| :--- | :--- |
+| src/nightshift-cli.js | Main autonomous shift orchestrator & --resume CLI |
+| src/omega-runtime.js | Omega SDK crew, triage memory injection, dedup & SHA-256 invalidation |
+| src/tirion-runner.js | Isolated worktree runner, test-seal, diff-budget & self-healing loop |
+| src/targeted-test-runner.js | Blast-radius targeted test selector for fast worktree verification |
+| src/pr-gate.js | SonarCloud PR-specific quality gate & auto-rollback handler |
+| src/dashboard.js & src/observatory.html | Live Observatory server, Tri-Sponsor Proof Deck & HITL review UI |
+| src/pull-the-plug.js & src/security.js | Checkpoint crash recovery, computeTestSeal, checkDiffBudget |
+| scripts/verify-*-proof.mjs | Zero-subprocess SHA-256 verifiers for SonarCloud, Omega, and Tirion |
+| scripts/generate-judge-audit.mjs | Generates docs/JUDGE_AUDIT_REPORT.md from verified SHA-256 receipts |
+| test/live-http-judge.test.js | Live HTTP integration test for Observatory telemetry & review security |
+| test/tri-sponsor-integration.test.js | End-to-end Sonar -> Omega -> Tirion -> Crash/Resume closed-loop test |
