@@ -33,7 +33,7 @@ describe('Unified NightShift CLI (6h loop, failure prevention, memory, 60-Second
     }
   });
 
-  it('auto-reverts on failing post-patch test, records memory/lessons.json, and reports UNCONFIGURED gate honestly', async () => {
+  it('auto-reverts on failing post-patch test, records memory/lessons.json, and reports LOCAL_GATE_FAIL gate honestly', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'nw-revert-'));
     try {
       mkdirSync(join(dir, 'src'), { recursive: true });
@@ -54,13 +54,13 @@ describe('Unified NightShift CLI (6h loop, failure prevention, memory, 60-Second
       );
 
       assert.equal(res.status, 'COMPLETED');
-      assert.equal(res.qualityGate, 'UNCONFIGURED');
+      assert.equal(res.qualityGate, 'LOCAL_GATE_FAIL');
       assert.equal(readFileSync(file, 'utf8'), original);
       assert.equal(hasFailedLesson(join(dir, 'memory', 'lessons.json'), 'src/strings.js', 'javascript:S2871'), true);
 
       const md = readFileSync(join(dir, 'runs', 'revert-demo-1', 'MORNING_HANDOVER.md'), 'utf8');
       assert.ok(md.includes('Red — Auto-Reverted Safely (1)'));
-      assert.ok(md.includes('`UNCONFIGURED`'));
+      assert.ok(md.includes('`LOCAL_GATE_FAIL`'));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
