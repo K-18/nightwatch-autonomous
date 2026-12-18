@@ -181,6 +181,8 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
     steps.push({ id: 'morning-handover', agent: 'morning-handover', cycle: opts.maxCycles });
 
     const coffeeItems = [];
+    const memoryHits = [];
+    let initialSonarGate = null;
     let consecutiveFailures = 0;
     let stopReason = 'COMPLETED_SHIFT';
     let lastGate = { branch: 'main', qualityGate: opts.dryRun ? 'OK' : 'UNCONFIGURED', rulesWeakened: false };
@@ -248,6 +250,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             rule: picked.rule
           });
           if (recalledLessons.length > 0) {
+            memoryHits.push({ cycle: step.cycle, count: recalledLessons.length, rule: picked.rule || 'unknown', revertedCount: recalledLessons.filter((l) => l.outcome === 'REVERTED').length });
             appendShiftLog(logPath, `MEMORY_HIT cycle=${step.cycle} count=${recalledLessons.length} rule=${picked.rule || 'unknown'}`);
           }
           const omegaBrief = await runOmegaTriageStep({ issue: picked, env, dryRun: false, recalledLessons });
@@ -347,7 +350,7 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
             }
           });
 
-          if (wrapped.providerUsed !== 'primary_llm') {
+          if (wrapped.providerUsed && wrapped.providerUsed !== 'primary_llm' && wrapped.providerUsed !== 'tirion' && !String(wrapped.providerUsed).startsWith('ollama/')) {
             appendShiftLog(logPath, `PROVIDER_FALLBACK used=${wrapped.providerUsed} attempts=${JSON.stringify(wrapped.attempts)}`);
           }
           if (!wrapped.result?.applied) {
