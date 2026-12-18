@@ -1,34 +1,37 @@
 {
-  "name": "nightwatch-autonomous",
-  "version": "0.1.0",
-  "description": "NightWatch autonomous maintenance and reliability worker",
-  "type": "module",
-  "scripts": {
-    "start": "node src/supervisor.js",
-    "worker:once": "node src/worker.js --once",
-    "supervise": "node src/supervisor.js",
-    "doctor": "node src/doctor.js",
-    "test": "node --test",
-    "verify-ledger": "node src/wal.js --verify",
-    "sync-feedback": "node scripts/sync-feedback.js",
-    "demo": "node src/run-nightwatch.js --dry-run --max-tasks 3",
-    "test:chaos": "node scripts/run-chaos.js",
-    "shift": "node scripts/run-shift.js",
-    "shift:6h": "node src/run-nightwatch.js --max-tasks 10",
-    "demo:live": "node -e \"const fs=require('fs'),os=require('os'),path=require('path');(async()=>{const {seedLiveDemoFixture,applyDeterministicNormalizeFix}=await import('./src/live-demo-patch.js');const {runPreflightChecks,writeLiveHeartbeat}=await import('./src/preflight.js');const d=fs.mkdtempSync(path.join(os.tmpdir(),'nw-demo-'));const pre=runPreflightChecks({targetDir:d});const f=seedLiveDemoFixture(d);const res=applyDeterministicNormalizeFix(f);writeLiveHeartbeat(d,{shiftId:'live-demo',phase:'COMPLETED',currentTask:'src/strings.js',completed:1});console.log({preflightOk:pre.ok,applied:res.applied,rule:res.ruleApplied,changedLines:res.changedLines,fixture:f});fs.rmSync(d,{recursive:true,force:true});})()\"",
-    "test:quiet": "node --test 2>&1 | Select-String -NotMatch \"RESOURCE_EXHAUSTED|Quota exceeded|For more information on this error|To monitor your current usage|description: Generate content|next: wait for Google\"",
-    "shift:handoff": "node src/nightshift-cli.js",
-    "shift:resume": "node src/nightshift-cli.js --resume",
-    "dashboard": "node src/dashboard.js"
-  },
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "author": "",
-  "license": "MIT",
-  "dependencies": {
-    "@future-agi/omega-core": "^1.4.2",
-    "@future-agi/omega-memory": "^1.4.2",
-    "@future-agi/omega-sdk": "^1.4.2"
-  }
+    "name":  "nightwatch-autonomous",
+    "version":  "0.1.0",
+    "description":  "NightWatch autonomous maintenance and reliability worker",
+    "type":  "module",
+    "scripts":  {
+                    "start":  "node src/supervisor.js",
+                    "worker:once":  "node src/worker.js --once",
+                    "supervise":  "node src/supervisor.js",
+                    "doctor":  "node src/doctor.js",
+                    "test":  "node --test",
+                    "verify-ledger":  "node src/wal.js --verify",
+                    "sync-feedback":  "node scripts/sync-feedback.js",
+                    "demo":  "node src/run-nightwatch.js --dry-run --max-tasks 3",
+                    "test:chaos":  "node scripts/run-chaos.js",
+                    "shift":  "node scripts/run-shift.js",
+                    "shift:6h":  "node src/run-nightwatch.js --max-tasks 10",
+                    "demo:live":  "node -e \"const fs=require(\u0027fs\u0027),os=require(\u0027os\u0027),path=require(\u0027path\u0027);(async()=\u003e{const {seedLiveDemoFixture,applyDeterministicNormalizeFix}=await import(\u0027./src/live-demo-patch.js\u0027);const {runPreflightChecks,writeLiveHeartbeat}=await import(\u0027./src/preflight.js\u0027);const d=fs.mkdtempSync(path.join(os.tmpdir(),\u0027nw-demo-\u0027));const pre=runPreflightChecks({targetDir:d});const f=seedLiveDemoFixture(d);const res=applyDeterministicNormalizeFix(f);writeLiveHeartbeat(d,{shiftId:\u0027live-demo\u0027,phase:\u0027COMPLETED\u0027,currentTask:\u0027src/strings.js\u0027,completed:1});console.log({preflightOk:pre.ok,applied:res.applied,rule:res.ruleApplied,changedLines:res.changedLines,fixture:f});fs.rmSync(d,{recursive:true,force:true});})()\"",
+                    "test:quiet":  "node --test 2\u003e\u00261 | Select-String -NotMatch \"RESOURCE_EXHAUSTED|Quota exceeded|For more information on this error|To monitor your current usage|description: Generate content|next: wait for Google\"",
+                    "shift:handoff":  "node src/nightshift-cli.js",
+                    "shift:resume":  "node src/nightshift-cli.js --resume",
+                    "dashboard":  "node src/dashboard.js",
+                    "verify:sonar":  "node scripts/verify-sonar-proof.mjs",
+                    "verify:omega":  "node scripts/verify-omega-proof.mjs",
+                    "verify:all":  "node scripts/verify-sonar-proof.mjs \u0026\u0026 node scripts/verify-omega-proof.mjs"
+                },
+    "engines":  {
+                    "node":  "\u003e=20.0.0"
+                },
+    "author":  "",
+    "license":  "MIT",
+    "dependencies":  {
+                         "@future-agi/omega-core":  "^1.4.2",
+                         "@future-agi/omega-memory":  "^1.4.2",
+                         "@future-agi/omega-sdk":  "^1.4.2"
+                     }
 }
