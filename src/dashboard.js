@@ -210,7 +210,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       activeChild.on('exit', () => {
         activeChild = null;
         if (body.webhookUrl || body.notifyToast) {
-          sendNotification({ message: `NightWatch shift finished (PID ${pid}). Morning handover ready.`, webhookUrl: body.webhookUrl });
+          void Promise.resolve(sendNotification({ message: `NightWatch shift finished (PID ${pid}). Morning handover ready.`, webhookUrl: body.webhookUrl })).catch(() => {});
         }
       });
       return json(res, 200, { ok: true, pid, args });
