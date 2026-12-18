@@ -1,3 +1,4 @@
+import { runLocalQualityGate } from './local-gate.js';
 import { isPidAlive, acquireFileLock, releaseFileLock } from './file-lock.js';
 import { applyOllamaRealPatch } from './nightwatch-v4.js';
 import { countOpenNightwatchBranches } from './nightwatch-v4.js';
@@ -94,7 +95,7 @@ async function fetchLiveSonarGate({ hostUrl, projectKey, token, branch = 'main' 
     return {
       agent: 'sonarqube-gate',
       branch,
-      qualityGate: 'UNCONFIGURED',
+      qualityGate: runLocalQualityGate(typeof targetDir !== 'undefined' ? targetDir : process.cwd()).qualityGate,
       rulesWeakened: false,
       note: 'Set SONAR_PROJECT_KEY and SONAR_TOKEN for live SonarQube quality gate verification.'
     };
