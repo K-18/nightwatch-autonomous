@@ -59,9 +59,22 @@ export function releaseFileLock(shiftDir, targetFile) {
   } catch {}
 }
 
+function resolveGitBin() {
+  if (process.platform === 'win32') {
+    const candidates = [
+      'C:\\Program Files\\Git\\cmd\\git.exe',
+      'C:\\Program Files\\Git\\mingw64\\bin\\git.exe'
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) return p;
+    }
+  }
+  return '/usr/bin/git';
+}
+
 export function countOpenNightwatchBranches(targetDir) {
   try {
-    const out = execFileSync('git', ['branch', '--list', 'nightwatch/*'], { encoding: 'utf8', env: process.platform === 'win32' ? { PATH: 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32', SystemRoot: process.env.SystemRoot || 'C:\\Windows' } : { PATH: '/usr/local/bin:/usr/bin:/bin' } });
+    const out = execFileSync(resolveGitBin(), ['branch', '--list', 'nightwatch/*'], { encoding: 'utf8', env: process.platform === 'win32' ? { PATH: 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32', SystemRoot: process.env.SystemRoot || 'C:\\Windows' } : { PATH: '/usr/local/bin:/usr/bin:/bin' } });
     return out.split(/\r?\n/).map(s => s.trim()).filter(Boolean).length;
   } catch {
     return 0;

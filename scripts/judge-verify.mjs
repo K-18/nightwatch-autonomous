@@ -3,6 +3,19 @@ import { execFileSync } from 'node:child_process';
 import { fetchLiveSonarGate } from '../src/sonar-live-gate.js';
 import { scanWorkspaceIssues } from '../src/multi-file-scanner.js';
 
+function resolveGitBin() {
+  if (process.platform === 'win32') {
+    const candidates = [
+      'C:\\Program Files\\Git\\cmd\\git.exe',
+      'C:\\Program Files\\Git\\mingw64\\bin\\git.exe'
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) return p;
+    }
+  }
+  return '/usr/bin/git';
+}
+
 function getGitRefs() {
   const env = process.platform === 'win32'
     ? {
@@ -12,7 +25,7 @@ function getGitRefs() {
       }
     : { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || '/tmp' };
 
-  return execFileSync('git', ['for-each-ref', '--format=%(refname:short)', 'refs/heads/'], {
+  return execFileSync(resolveGitBin(), ['for-each-ref', '--format=%(refname:short)', 'refs/heads/'], {
     encoding: 'utf8',
     env
   });

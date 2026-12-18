@@ -34,6 +34,19 @@ export async function runWithSelfCorrection(attemptFn, validateFn, maxRetries = 
   return { ok: false, attempts: maxRetries + 1, lastFeedback: feedback };
 }
 
+function resolveGitBin() {
+  if (process.platform === 'win32') {
+    const candidates = [
+      'C:\\Program Files\\Git\\cmd\\git.exe',
+      'C:\\Program Files\\Git\\mingw64\\bin\\git.exe'
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) return p;
+    }
+  }
+  return '/usr/bin/git';
+}
+
 export async function runParallelPreflight({ targetDir, runsDir, ollamaUrl = 'http://localhost:11434/api/tags' }) {
   const started = Date.now();
   const [gitCheck, lockCheck, ollamaCheck] = await Promise.all([
@@ -41,7 +54,7 @@ export async function runParallelPreflight({ targetDir, runsDir, ollamaUrl = 'ht
       const gitEnv = process.platform === 'win32'
         ? { PATH: 'C:\\Program Files\\Git\\cmd;C:\\Windows\\System32', SystemRoot: process.env.SystemRoot || 'C:\\Windows' }
         : { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || '/tmp' };
-      const r = spawnSync('git', ['-C', targetDir, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', env: gitEnv });
+      const r = spawnSync(resolveGitBin(), ['-C', targetDir, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', env: gitEnv });
       return { ok: r.status === 0 };
     }),
     Promise.resolve().then(() => {
