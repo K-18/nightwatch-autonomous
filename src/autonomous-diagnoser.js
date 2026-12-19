@@ -1,3 +1,5 @@
+import { loadLocalEnv } from './env-loader.js';
+loadLocalEnv();
 import fs from 'node:fs';
 import path from 'node:path';
 

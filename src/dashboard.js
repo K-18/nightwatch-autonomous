@@ -1,3 +1,5 @@
+import { loadLocalEnv } from './env-loader.js';
+loadLocalEnv();
 import { runRealAutonomousPR } from './autonomous-pr-engine.js';
 import { getCapabilityMeshStatus } from './capability-mesh.js';
 import { runAsyncTestGate, pollGitHubActionsGate } from './async-ci-gate.js';

@@ -1,3 +1,5 @@
+import { loadLocalEnv } from './env-loader.js';
+loadLocalEnv();
 import { getCapabilityMeshStatus } from './capability-mesh.js';
 import crypto from 'node:crypto';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
