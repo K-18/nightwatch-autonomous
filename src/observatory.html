@@ -377,7 +377,7 @@
       <select id="modeSel" aria-label="Run mode"><option value="dry">Dry-Run</option><option value="live">Live Mode</option></select>
       <label style="font-size:.8rem;color:var(--muted)">Cycles <input id="cycIn" type="number" value="24" min="1" max="48"/ aria-label="cycIn"></label>
       <label style="font-size:.8rem;color:var(--muted)">Cool(s) <input id="coolIn" type="number" value="900" min="0"/ aria-label="coolIn"></label>
-      <button id="startBtn" class="good">Start Shift</button>
+      <input id="targetRepoInput" type="text" aria-label="Target repository path" placeholder="Target repo path (blank = default)" style="width:210px;padding:6px 8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:12px;" /> <button id="startBtn" class="good">Start Shift</button>
       <button id="stopBtn" class="danger">Stop Shift</button>
       <button id="resumeBtn" class="replay">Resume (Pull-the-Plug)</button>
       <button id="sandboxBtn" class="primary">Live Sandbox Proof</button>
@@ -750,7 +750,7 @@ $('audioBtn').onclick = () => {
 };
 
 $('startBtn').onclick = async () => {
-  const body = { dryRun: $('modeSel').value === 'dry', maxCycles: Number($('cycIn').value), cooldownMs: Number($('coolIn').value) * 1000, webhookUrl: $('webhookIn').value.trim(), notifyToast: true };
+  const body = { dryRun: $('modeSel').value === 'dry', targetDir: (document.getElementById('targetRepoInput')?.value || '').trim() || undefined, maxCycles: Number($('cycIn').value), cooldownMs: Number($('coolIn').value) * 1000, webhookUrl: $('webhookIn').value.trim(), notifyToast: true };
   const r = await fetch('/api/control/start', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) }).then((x) => x.json());
   if (!r.ok) return notify(r.error, true);
   notify(`Shift started (PID ${r.pid})`);

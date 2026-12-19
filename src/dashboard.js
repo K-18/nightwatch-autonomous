@@ -1,6 +1,7 @@
+import { runAsyncTestGate, pollGitHubActionsGate } from './async-ci-gate.js';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
-import { runAllNightCrewTiers } from './night-crew-tiers.js';
+import { runAllNightCrewTiers, remediateNightCrewFindings } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
 import crypto from 'node:crypto';
 import http from 'node:http';
@@ -169,6 +170,28 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       telemetry: getOmegaNativeTelemetry(),
       workflow: createNightwatchOmegaWorkflow({ shiftId: 'live-observatory' })
     });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/tiers/remediate') {
+    const body = await readBody(req);
+    const result = remediateNightCrewFindings({
+      targetDir: REPO_ROOT,
+      dryRun: body?.dryRun !== false,
+      flakyRuns: 1
+    });
+    return json(res, 200, { ok: true, ...result });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/ci/poll') {
+    const body = await readBody(req);
+    if (body?.mode === 'local') {
+      const result = await runAsyncTestGate({
+        cwd: body.targetDir || REPO_ROOT,
+        testCmd: body.testCmd || 'npm test',
+        timeoutMs: body.timeoutMs || 60000
+      });
+      return json(res, 200, result);
+    }
+    const result = await pollGitHubActionsGate(body || {});
+    return json(res, 200, result);
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {
       return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });
