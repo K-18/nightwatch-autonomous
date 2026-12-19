@@ -1,3 +1,4 @@
+import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -120,8 +121,8 @@ export function runDocsDriftCheck({ targetDir = process.cwd() } = {}) {
   const cli = fs.existsSync(cliPath) ? fs.readFileSync(cliPath, 'utf8') : '';
   const dash = fs.existsSync(dashPath) ? fs.readFileSync(dashPath, 'utf8') : '';
 
-  const cliFlags = [...new Set([...cli.matchAll(/['"](--[a-z][a-z0-9-]+)['"]/g)].map((m) => m[1]))].sort();
-  const apiRoutes = [...new Set([...dash.matchAll(/['"](\/api\/[a-zA-Z0-9/_-]+)['"]/g)].map((m) => m[1]))].sort();
+  const cliFlags = [...new Set([...cli.matchAll(/['"](--[a-z][a-z0-9-]+)['"]/g)].map((m) => m[1]))].sort((a, b) => a.localeCompare(b));
+  const apiRoutes = [...new Set([...dash.matchAll(/['"](\/api\/[a-zA-Z0-9/_-]+)['"]/g)].map((m) => m[1]))].sort((a, b) => a.localeCompare(b));
 
   const undocumentedFlags = cliFlags.filter((f) => !readme.includes(f));
   const undocumentedRoutes = apiRoutes.filter((r) => !readme.includes(r));
@@ -144,5 +145,86 @@ export function runAllNightCrewTiers({ targetDir = process.cwd(), flakyRuns = 2 
   return {
     generatedAt: new Date().toISOString(),
     tiers: [tier1, tier2, tier3]
+  };
+}
+
+/* NIGHTWATCH_TIERS_AUTOPR_V1 */
+/**
+ * Converts live 3-Tier Night Crew findings into guarded auto-PR / worktree remediation actions.
+ * - Tier 1 (Flaky Tests) & Tier 2 (Safe Deps): queued as structured Tirion auto-PR candidates.
+ * - Tier 3 (Docs Drift): if autoRemediate=true and drift exists, patches README.md inside an isolated git worktree.
+ */
+export function remediateNightCrewFindings({
+  targetDir = process.cwd(),
+  dryRun = true,
+  flakyRuns = 1,
+  testCmd = 'node --test test/night-crew-tiers.test.js'
+} = {}) {
+  const scan = runAllNightCrewTiers({ targetDir, flakyRuns });
+  const [tier1, tier2, tier3] = scan.tiers;
+  const actions = [];
+
+  if (tier1.flakyCount > 0 || tier1.failingCount > 0) {
+    actions.push({
+      tier: 1,
+      type: 'FLAKY_TEST_PR_CANDIDATE',
+      status: 'QUEUED_FOR_TIRION',
+      targets: tier1.results.filter((r) => r.status !== 'STABLE').map((r) => r.file)
+    });
+  }
+
+  if (tier2.safeUpdatesCount > 0 || tier2.criticalOrHigh > 0) {
+    actions.push({
+      tier: 2,
+      type: 'DEPENDENCY_UPDATE_PR_CANDIDATE',
+      status: 'QUEUED_FOR_TIRION',
+      safeUpdates: tier2.safeUpdates,
+      criticalOrHigh: tier2.criticalOrHigh
+    });
+  }
+
+  if (tier3.driftDetected) {
+    const summaryLine = `- **Auto-Detected CLI/API Surface:** ${tier3.totalFlags} CLI flags, ${tier3.totalRoutes} API routes (${tier3.undocumentedFlags.length} undocumented flags, ${tier3.undocumentedRoutes.length} undocumented routes).`;
+    if (dryRun) {
+      actions.push({
+        tier: 3,
+        type: 'DOCS_DRIFT_AUTOPR',
+        status: 'DRY_RUN_PLANNED',
+        undocumentedFlags: tier3.undocumentedFlags,
+        undocumentedRoutes: tier3.undocumentedRoutes
+      });
+    } else {
+      const readmePath = path.join(targetDir, 'README.md');
+      const readme = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf8') : '';
+      const anchor = readme.split(/\r?\n/).find((l) => l.trim().length > 0) || '# Nightwatch Autonomous';
+      const patchRes = applyMultiFilePatch({
+        repoDir: targetDir,
+        branchName: `nightwatch/tier3-docs-drift-${Date.now()}`,
+        commitMessage: 'docs(nightwatch): sync CLI/API drift detected by Tier 3 Night Crew',
+        testCmd,
+        edits: [
+          {
+            file: 'README.md',
+            find: anchor,
+            replace: `${anchor}\n\n${summaryLine}`
+          }
+        ]
+      });
+      actions.push({
+        tier: 3,
+        type: 'DOCS_DRIFT_AUTOPR',
+        status: patchRes.ok ? 'BRANCH_COMMITTED' : patchRes.status,
+        branchName: patchRes.branchName,
+        commitSha: patchRes.commitSha || null
+      });
+    }
+  }
+
+  return {
+    generatedAt: new Date().toISOString(),
+    dryRun,
+    scan,
+    actionsCount: actions.length,
+    actions
   };
 }

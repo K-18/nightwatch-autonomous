@@ -1,3 +1,14 @@
+/* NIGHTWATCH_RESUME_INTEGRITY_V3 */
+function computeCheckpointHash(state) {
+  const payload = JSON.stringify({
+    shiftId: state.shiftId,
+    totalSteps: state.totalSteps,
+    completedStepIds: state.completedStepIds || [],
+    status: state.status
+  });
+  return crypto.createHash('sha256').update(payload).digest('hex');
+}
+import crypto from 'node:crypto';
 ﻿import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -70,6 +81,13 @@ export async function runResumableShift({
 
   if (existsSync(checkpointPath)) {
     state = JSON.parse(readFileSync(checkpointPath, 'utf8'));
+    if (state.checkpointHash && state.checkpointHash !== computeCheckpointHash(state)) {
+      appendShiftLog(logPath, `INTEGRITY_MISMATCH shift=${resolvedShiftId} resetting_unverified_steps=true`);
+      state.completedStepIds = [];
+    }
+    if (state.inFlightStep && Array.isArray(state.completedStepIds)) {
+      state.completedStepIds = state.completedStepIds.filter((id) => id !== state.inFlightStep);
+    }
     state.restartsCount = (state.restartsCount || 0) + 1;
     /* NIGHTWATCH_DEEP_PTP_V2 */
     const prevInFlight = state.inFlightStep || null;
@@ -99,7 +117,7 @@ export async function runResumableShift({
     appendShiftLog(logPath, `STARTED shift=${resolvedShiftId} totalSteps=${steps.length}`);
   }
 
-  atomicWriteJson(checkpointPath, state);
+  state.checkpointHash = computeCheckpointHash(state); atomicWriteJson(checkpointPath, state);
 
   const executedThisRun = [];
 
@@ -110,7 +128,7 @@ export async function runResumableShift({
     if (!state.completedStepIds.includes(stepId)) {
       state.inFlightStep = stepId;
       state.lastUpdatedAt = new Date().toISOString();
-      atomicWriteJson(checkpointPath, state);
+      state.checkpointHash = computeCheckpointHash(state); atomicWriteJson(checkpointPath, state);
     }
 
     if (state.completedStepIds.includes(stepId)) {
@@ -125,7 +143,7 @@ export async function runResumableShift({
     state.completedStepIds.push(stepId);
     state.results[stepId] = result ?? { ok: true };
     state.lastUpdatedAt = new Date().toISOString();
-    atomicWriteJson(checkpointPath, state);
+    state.checkpointHash = computeCheckpointHash(state); atomicWriteJson(checkpointPath, state);
     state.inFlightStep = null;
     appendShiftLog(logPath, `COMPLETED step=${stepId} (${label}) saved_checkpoint=true`);
   }
@@ -133,7 +151,7 @@ export async function runResumableShift({
   state.status = 'COMPLETED';
   state.completedAt = new Date().toISOString();
   state.lastUpdatedAt = state.completedAt;
-  atomicWriteJson(checkpointPath, state);
+  state.checkpointHash = computeCheckpointHash(state); atomicWriteJson(checkpointPath, state);
   appendShiftLog(
     logPath,
     `FINISHED shift=${resolvedShiftId} status=COMPLETED restarts=${state.restartsCount}`

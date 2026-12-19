@@ -391,6 +391,11 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   }
 
   if (req.method === 'POST' && url.pathname === '/api/control/resume') {
+    /* NIGHTWATCH_RESUME_GUARD_V3 */
+    const incomplete = listShifts(runsDir).find((s) => s.status !== 'COMPLETED');
+    if (!incomplete) {
+      return json(res, 409, { ok: false, error: 'All shifts are already COMPLETED. Start a new shift before testing Pull-the-Plug resume.' });
+    }
       const lock = readLock(runsDir);
       if (lock.active || activeChild) return json(res, 409, { ok: false, error: 'A shift is already running.' });
       const body = await readJsonBody(req);

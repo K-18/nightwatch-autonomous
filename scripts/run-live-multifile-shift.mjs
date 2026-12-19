@@ -5,7 +5,12 @@ import path from 'node:path';
 import { applyMultiFilePatch } from '../src/multi-file-patcher.js';
 
 const tmpRepo = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-real-repo-'));
-const git = (...args) => execFileSync('git', args, { cwd: tmpRepo, encoding: 'utf8' }).trim();
+const gitCandidates = process.platform === 'win32'
+  ? ['C:\\Program Files\\Git\\cmd\\git.exe', 'C:\\Program Files\\Git\\bin\\git.exe']
+  : ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git'];
+const GIT_BIN = gitCandidates.find((b) => fs.existsSync(b));
+if (!GIT_BIN) throw new Error('Fixed git binary not found');
+const git = (...args) => execFileSync(GIT_BIN, args, { cwd: tmpRepo, encoding: 'utf8' }).trim();
 
 try {
   // Initialize a real multi-file Node repo with 2 coordinated cross-file bugs + failing test suite
@@ -58,7 +63,7 @@ test('summarizeInvoice sorts numerically and computes tax accurately', () => {
   // Deliberately dirty the main working tree to prove worktree isolation never skips
   fs.writeFileSync(path.join(tmpRepo, 'src/invoice.js'), fs.readFileSync(path.join(tmpRepo, 'src/invoice.js'), 'utf8') + '\n// uncommitted local dev note\n');
 
-  const beforeTest = spawnSync('npm test', { cwd: tmpRepo, shell: true, encoding: 'utf8' });
+  const beforeTest = spawnSync(process.execPath, ['--test', 'test/pricing.test.js'], { cwd: tmpRepo, encoding: 'utf8' });
   console.log(`[BEFORE] npm test exit=${beforeTest.status} (expected non-zero) | main tree dirty=true`);
 
   // Run live atomic multi-file repair across BOTH src/sort.js and src/invoice.js
