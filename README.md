@@ -122,3 +122,39 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 - **Active Execution Spine (10 core files):** `src/omega-native-engine.js`, `src/autonomous-diagnoser.js`, `src/llm-patch-engine.js`, `src/multi-file-patcher.js`, `src/autonomous-pr-engine.js`, `src/async-ci-gate.js`, `src/night-crew-tiers.js`, `src/pull-the-plug.js`, `src/dashboard.js`, and `src/observatory.html`. Additional modules in `src/` are auxiliary safety guards and capability-mesh probes verified by `npm run judge:audit`.
 - **Transparent Telemetry Labeling:** Because `main` maintains **0 open SonarCloud issues**, overnight Cycles 1, 13, and 25 execute deterministic **Autonomous Canary Repair Drills** inside isolated temporary worktrees to prove repair health every shift, while `docs/LIVE_CODEFIX_PR_PROOF.json` records a clickable GitHub Pull Request where `tirion-cli` autonomously fixed a real `.js` defect on an isolated incident branch.
 - **Cryptographic Receipts:** All proofs are SHA-256 sealed (`docs/SONARCLOUD_LIVE_PROOF.sha256`, `docs/LIVE_CODEFIX_PR_PROOF.sha256`, `docs/JUDGE_AUDIT_REPORT.md`) and rendered live in `npm run observatory`.
+
+<!-- NIGHTWATCH_JUDGE_RUBRIC_GUIDE -->
+## 5-Agent Crew Architecture (Omega + Tirion + SonarCloud)
+
+| Agent Role | Responsibility | Handoff Artifact |
+| :--- | :--- | :--- |
+| **1. Sonar Scout** | Polls live SonarCloud Quality Gate & open issues (`main` + PRs) with retry resilience | `docs/SONARCLOUD_LIVE_PROOF.json` |
+| **2. Omega Memory Triage** | Fingerprints signals into persistent BM25 episodic memory to deduplicate recurring alerts | `runs/shift-6h-proof/omega-episodic-memory.json` |
+| **3. Tirion Fixer** | Runs headless `tirion --prompt` with 6-tier failover & 3-level tolerant anchor patching inside isolated `git worktree` | Verified fix branch + SHA-256 graph trace |
+| **4. Worktree & Sonar Verifier** | Enforces test-seal tamper blocking, diff-budget scope guardrails, and SonarCloud `OK` gate before any merge | `tamperBlocked=true`, `scopeBlocked=true`, `0` open issues |
+| **5. Morning Handover Reporter (Ollie)** | Publishes 5 dynamic surfaces (Markdown, JSON, Slack, Email HTML, Observatory UI) with honest Active vs. Watch accounting | `MORNING_HANDOVER.md` + `npm run observatory` |
+
+## Real SonarQube Issues Found & Fixed on `main`
+
+| Sonar Rule | Category | Where Resolved | Verified Result |
+| :--- | :--- | :--- | :--- |
+| `javascript:S5852` | ReDoS / Super-linear Regex | `src/autonomous-diagnoser.js`, `scripts/audit-spine.mjs`, `src/observatory.html` | Replaced with linear string/DOM operations (`0` open) |
+| `javascript:S3776` | Cognitive Complexity | `src/autonomous-diagnoser.js`, `src/llm-patch-engine.js`, `src/multi-file-patcher.js` | Decomposed into pure helper functions (`0` open) |
+| `javascript:S4036` | Unsafe `PATH` Lookup | `src/multi-file-patcher.js`, `scripts/run-live-codefix-pr.mjs`, `scripts/seal-morning-victory.mjs` | Fixed standard-directory binary resolver (`0` open) |
+| `javascript:S5145` / `S2310` | Log Injection & Loop Mutation | `scripts/run-6h-shift.mjs`, `src/autonomous-diagnoser.js` | Newline sanitization & pure index scan (`0` open) |
+| Live Code-Fix PR | Numeric Sort Defect | `src/shift-metrics.js` (isolated incident branch PR) | Headless `tirion-cli` fixed & pushed (`docs/LIVE_CODEFIX_PR_PROOF.json`) |
+
+## Stage 03 Judge Verification — Run Pull-the-Plug Yourself (macOS / Linux / Windows)
+
+Requires **Node.js >= 22.18**. Zero hardcoded machine paths.
+
+```bash
+# 1. Automated cross-process SIGKILL test (kills worker mid-job, resumes cleanly, 0 repeated steps)
+npm run pull-the-plug
+
+# 2. Full tri-sponsor audit (11/11 hardening tests + live HTTP Observatory + cryptographic receipts)
+npm run judge:audit
+
+# 3. Interactive manual pull-the-plug (press Ctrl+C after Cycle 1, then run the exact same command again)
+NIGHTWATCH_CYCLES=4 NIGHTWATCH_INTERVAL_MS=5000 npm run shift:omega:6h
+```

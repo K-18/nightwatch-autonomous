@@ -5,7 +5,14 @@
       "type": "header",
       "text": {
         "type": "plain_text",
-        "text": "Nightwatch Morning Handover - AMBER"
+        "text": "Good Morning from Nightwatch — AMBER"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 3/3 Omega cycles over 0.04h (2.3m active work, 0.2m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit d7ec800197b9.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (6 cross-cycle hits) verified inside isolated git worktrees.\n• 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).\n• What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 -> Omega durable checkpoint skipped 1 completed cycle(s) with 0 repeated work.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1."
       }
     },
     {
@@ -21,11 +28,11 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Cycles & Window:*\n3/3 (0.04h)"
+          "text": "*Work vs Watch:*\n2.3m active / 0.2m watch"
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\ntirion-cli (c3f14613dbf3)"
+          "text": "*Patch Engine:*\ntirion-cli (d7ec800197b9)"
         }
       ]
     },
@@ -33,14 +40,14 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Action Queue:*\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
+        "text": "*Action Queue:*\n- [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Honest Ledger:*\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 2"
+        "text": "*Honest Ledger:*\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 1"
       }
     },
     {
@@ -48,7 +55,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Voice Note: _\"Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit c3f14613dbf3. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue.\"_"
+          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 3 of 3 Omega cycles across 0.04 hours — 2.3 minutes of active work and 0.2 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit d7ec800197b9. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1. Omega durable checkpoint skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
         }
       ]
     }

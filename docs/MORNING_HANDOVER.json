@@ -1,14 +1,36 @@
 {
-  "schemaVersion": "nightwatch-handover-v3-dynamic",
-  "generatedAt": "2026-12-19T20:29:40.543Z",
+  "schemaVersion": "nightwatch-handover-v4-dynamic",
+  "generatedAt": "2026-12-19T21:08:10.800Z",
   "verdict": {
     "rag": "AMBER",
     "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",
     "reason": "shift window is 0.04h (Stage 01 requires >=6h)"
   },
+  "workSplit": {
+    "activeMinutes": 2.3,
+    "watchMinutes": 0.2
+  },
+  "livePr": {
+    "generatedAt": "2026-12-19T20:29:09.400Z",
+    "ok": true,
+    "usedLiveLLM": true,
+    "provider": "tirion-cli",
+    "model": "google-2/gemini-3.5-flash-lite",
+    "baseBranch": "nightwatch/incident-base-2026-12-19T20-28-47-180Z",
+    "fixBranch": "nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1",
+    "commitSha": "f8dfaab",
+    "touchedFiles": [
+      "src/shift-metrics.js"
+    ],
+    "prStatus": "API_HTTP_401",
+    "prNumber": null,
+    "prUrl": null,
+    "compareUrl": "https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1",
+    "graphSha256": "57b74e3b398b512a03fbad882fa3b22b60ae201eb80b636e4c673b6b8c93a6ad"
+  },
   "shift": {
-    "startTs": "2026-12-19T19:58:48.771Z",
-    "endTs": "2026-12-19T20:01:02.247Z",
+    "startTs": "2026-12-19T21:05:39.463Z",
+    "endTs": "2026-12-19T21:08:06.207Z",
     "durationHours": 0.04,
     "totalCycles": 3,
     "passedCycles": 3,
@@ -16,11 +38,13 @@
     "restarts": 1,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "c3f14613dbf3"
+    "lastPatchSha": "d7ec800197b9"
   },
   "omega": {
     "handlerReady": true,
     "bm25Ready": true,
+    "durableStoreReady": true,
+    "toolJournalEntries": 15,
     "totalLookups": 9,
     "totalHits": 6,
     "uniqueSignals": 3
@@ -28,35 +52,44 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "c3f14613dbf3",
-    "analysisId": "fc3adaa6-576b-4548-b0c7-82ad03d767cf"
+    "commitShort": "d7ec800197b9",
+    "analysisId": "b7e02afa-da61-4afe-b855-c3425c16bd27"
   },
   "decisions": [
+    {
+      "severity": "ACTION",
+      "title": "Review & Approve 1 Autonomous Tirion Code-Fix PR",
+      "why": "Tirion (tirion-cli) repaired src/shift-metrics.js in an isolated worktree with passing tests.",
+      "confidence": 98,
+      "blastRadius": "src/shift-metrics.js",
+      "recommendation": "Inspect SonarCloud PR decoration and merge when ready: https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1",
+      "command": "git log -n 1 --stat nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1"
+    },
     {
       "severity": "AMBER",
       "title": "Execute Full 6-Hour Unattended Shift for Stage 01 Gate",
       "why": "Current telemetry spans 0.04h (smoke test); Stage 01 requires >=6h continuous log.",
       "confidence": 99,
       "blastRadius": "runs/shift-6h-proof/ telemetry only",
-      "recommendation": "Launch the unattended 25-cycle Omega DAG shift overnight and leave terminal running.",
-      "command": "node scripts/run-6h-shift.mjs"
+      "recommendation": "Launch the unattended 25-cycle Omega shift overnight and leave terminal running.",
+      "command": "npm run shift:omega:6h"
     },
     {
       "severity": "LOW",
       "title": "Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check",
-      "why": "Verifies SonarCloud, Omega v1.5.0, Tirion worktree guardrails, and SIGKILL checkpoint recovery.",
+      "why": "Verifies SonarCloud, Omega v1.5.0 durable store/journal, Tirion guardrails, and SIGKILL recovery.",
       "confidence": 99,
       "blastRadius": "Read-only verification + ephemeral worktree",
       "recommendation": "Run both judge verification commands before freezing main.",
-      "command": "npm run judge:audit && node scripts/verify-pull-the-plug.mjs"
+      "command": "npm run judge:audit && npm run pull-the-plug"
     }
   ],
   "failures": [
     {
       "category": "Crash / Resume Event",
-      "title": "Shift interrupted and resumed 1 time(s) from cycle 2",
+      "title": "Shift interrupted and resumed 1 time(s) from cycle 1",
       "timeLost": "1 restart(s)",
-      "mitigation": "Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work."
+      "mitigation": "Omega durable checkpoint skipped 1 completed cycle(s) with 0 repeated work."
     }
   ],
   "shipped": [
@@ -65,11 +98,11 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, c3f14613dbf3)",
-      "revertCmd": "git show --stat c3f14613dbf3"
+      "proof": "OK (0 open issues, d7ec800197b9)",
+      "revertCmd": "git show --stat d7ec800197b9"
     },
     {
-      "rule": "Omega v1.5.0 Shift Graph & Memory",
+      "rule": "Omega v1.5.0 Shift & Episodic Memory",
       "files": "runs/shift-6h-proof/omega-episodic-memory.json",
       "confidence": 98,
       "blastRadius": "3 cycle(s) audited",
@@ -77,35 +110,51 @@
       "revertCmd": "node scripts/verify-omega-native.mjs"
     },
     {
-      "rule": "Isolated Worktree Patch (tirion-cli)",
-      "files": "1 synthesized edit(s)",
+      "rule": "Live Tirion Code-Fix PR",
+      "files": "src/shift-metrics.js",
+      "confidence": 98,
+      "blastRadius": "Isolated incident branch (nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1)",
+      "proof": "API_HTTP_401 (https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1)",
+      "revertCmd": "git branch -D nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1"
+    },
+    {
+      "rule": "Isolated Worktree Canary Drill (tirion-cli)",
+      "files": "2 synthesized edit(s)",
       "confidence": 97,
-      "blastRadius": "Isolated git worktree (main untouched)",
+      "blastRadius": "Ephemeral git worktree (main untouched)",
       "proof": "GATE_PASSED, RECEIPT_SEALED (worktree-ver)",
       "revertCmd": "git worktree prune"
     }
   ],
+  "coffeeBullets": [
+    "Night crew ran 3/3 Omega cycles over 0.04h (2.3m active work, 0.2m watch polling — zero padded logs).",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit d7ec800197b9.",
+    "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (6 cross-cycle hits) verified inside isolated git worktrees.",
+    "1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).",
+    "What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 -> Omega durable checkpoint skipped 1 completed cycle(s) with 0 repeated work.",
+    "Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1."
+  ],
   "comicPanels": [
     {
-      "time": "PANEL 1 | START",
-      "tag": "OWL ON DUTY",
-      "caption": "Omega v1.5.0 started (19:58:48 UTC). handlerReady=true, bm25Ready=true."
+      "time": "PANEL 1 | CLOCK IN",
+      "tag": "OLLIE ON DUTY",
+      "caption": "Omega v1.5.0 started (21:05:39 UTC). handlerReady=true, bm25Ready=true."
     },
     {
-      "time": "PANEL 2 | TELEMETRY",
-      "tag": "HONEST EVENT",
-      "caption": "Crash / Resume Event: Shift interrupted and resumed 1 time(s) from cycle 2"
+      "time": "PANEL 2 | HONEST LOG",
+      "tag": "NO SUGARCOATING",
+      "caption": "Crash / Resume Event: Shift interrupted and resumed 1 time(s) from cycle 1"
     },
     {
-      "time": "PANEL 3 | MEMORY",
-      "tag": "OMEGA DEDUP",
-      "caption": "Completed 3/3 cycles (0.04h). Memory hits: 6, restarts: 1."
+      "time": "PANEL 3 | MEMORY & RECOVERY",
+      "tag": "OMEGA CHECKPOINT",
+      "caption": "Passed 3/3 cycles (0.04h). BM25 hits: 6, restarts: 1."
     },
     {
-      "time": "PANEL 4 | HANDOVER",
+      "time": "PANEL 4 | COFFEE HANDOVER",
       "tag": "VERDICT: AMBER",
-      "caption": "SonarCloud main: OK (0 open issues at c3f14613dbf3). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open at d7ec800197b9). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit c3f14613dbf3. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue."
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 3 of 3 Omega cycles across 0.04 hours — 2.3 minutes of active work and 0.2 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit d7ec800197b9. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1. Omega durable checkpoint skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue."
 }

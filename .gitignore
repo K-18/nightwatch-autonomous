@@ -1,6 +1,8 @@
 node_modules/
 .env
-runs/
+runs/*
+!runs/shift-6h-proof/
+!runs/shift-6h-proof/**
 reports/
 .nightwatch-state/
 .nightwatch-worktrees/

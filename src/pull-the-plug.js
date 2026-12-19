@@ -1,3 +1,7 @@
+import crypto from 'node:crypto';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 /* NIGHTWATCH_RESUME_INTEGRITY_V3 */
 function computeCheckpointHash(state) {
   const payload = JSON.stringify({
@@ -8,9 +12,6 @@ function computeCheckpointHash(state) {
   });
   return crypto.createHash('sha256').update(payload).digest('hex');
 }
-import crypto from 'node:crypto';
-﻿import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 function atomicWriteJson(filePath, data) {
   const tmpPath = `${filePath}.tmp-${process.pid}-${Date.now()}`;
@@ -29,8 +30,7 @@ export function findLatestIncompleteShift(runsDir) {
   const entries = readdirSync(runsDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
-    .sort()
-    .reverse();
+    .sort((a, b) => b.localeCompare(a));
 
   for (const dirName of entries) {
     const cpPath = join(runsDir, dirName, 'checkpoint.json');
