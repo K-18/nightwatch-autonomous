@@ -1,3 +1,8 @@
+import crypto from 'node:crypto';
+import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
+import { applyMultiFilePatch } from './multi-file-patcher.js';
+import { runAsyncTestGate } from './async-ci-gate.js';
+import { remediateNightCrewFindings } from './night-crew-tiers.js';
 import * as fs from 'node:fs';
 import { dedupeCoffeeItems } from './coffee-dedup.js';
 import { rebuildShiftState } from './handover-state.js';
@@ -156,6 +161,26 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
   };
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);
+  /* NIGHTWATCH_RESOLVE_SHIFT_DIR */
+function resolveActiveShiftDir(runsDir, explicitId) {
+  if (explicitId && fs.existsSync(join(runsDir, explicitId))) return join(runsDir, explicitId);
+  if (!fs.existsSync(runsDir)) return null;
+  const dirs = fs.readdirSync(runsDir).filter((d) => d.startsWith('shift-')).sort().reverse();
+  return dirs.length ? join(runsDir, dirs[0]) : null;
+}
+
+/* NIGHTWATCH_SINGLE_SPINE_V2 */
+  const omegaNativeTelemetry = getOmegaNativeTelemetry();
+  const omegaWorkflowGraph = createNightwatchOmegaWorkflow({
+    shiftId: opts.shiftId || 'auto',
+    targetFile: opts.targetDir
+  });
+  const spineContext = {
+    omegaNativeTelemetry,
+    omegaWorkflowGraph,
+    applyMultiFilePatch,
+    runAsyncTestGate
+  };
   if (!opts.json) console.log(`[NightWatch] Shift started | Mode: ${opts.dryRun ? 'dry-run' : 'live'} | Max cycles: ${opts.maxCycles} | Cooldown: ${opts.cooldownMs}ms`);
 
   try {
@@ -445,6 +470,59 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
         }
 
         if (step.agent === 'morning-handover') {
+      /* NIGHTWATCH_CLI_TIERS_HOOK */
+      try {
+        const shiftFolder = resolveActiveShiftDir(opts.runsDir, opts.shiftId);
+        if (shiftFolder && fs.existsSync(shiftFolder)) {
+          fs.writeFileSync(
+            join(shiftFolder, 'omega-workflow.json'),
+            JSON.stringify({
+              telemetry: spineContext.omegaNativeTelemetry,
+              workflow: spineContext.omegaWorkflowGraph
+            }, null, 2),
+            'utf8'
+          );
+        }
+        if (opts.testCmd) {
+          const asyncGate = await spineContext.runAsyncTestGate({
+            cwd: opts.targetDir,
+            testCmd: opts.testCmd,
+            timeoutMs: 60000
+          });
+          if (!opts.json) {
+            console.log(`[NightWatch] Async CI Gate: ${asyncGate.status} (${asyncGate.durationMs}ms)`);/* NIGHTWATCH_SPINE_RECEIPT */
+          if (shiftFolder) {
+            const payload = {
+              generatedAt: new Date().toISOString(),
+              omegaNative: spineContext.omegaNativeTelemetry.nativeOmega,
+              workflowId: spineContext.omegaWorkflowGraph.id,
+              asyncGate: { status: asyncGate.status, exitCode: asyncGate.exitCode, durationMs: asyncGate.durationMs }
+            };
+            const sha256 = crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+            fs.writeFileSync(join(shiftFolder, 'spine-receipt.json'), JSON.stringify({ ...payload, sha256 }, null, 2), 'utf8');
+          }
+          }
+        }
+      } catch (spineErr) {
+        if (!opts.json) console.warn('[NightWatch] Spine handover telemetry warning:', spineErr.message);
+      }
+      try {
+        const tierReport = remediateNightCrewFindings({
+          targetDir: opts.targetDir,
+          dryRun: opts.dryRun,
+          flakyRuns: 1
+        });
+        const activeDir = resolveActiveShiftDir(opts.runsDir, opts.shiftId);
+        const tierOut = activeDir ? join(activeDir, 'tiers-report.json') : null;
+        if (tierOut) {
+          fs.writeFileSync(tierOut, JSON.stringify(tierReport, null, 2), 'utf8');
+        }
+        if (!opts.json) {
+          console.log(`[NightWatch] 3-Tier Night Crew complete | actions=${tierReport.actionsCount} | dryRun=${opts.dryRun}`);
+        }
+      } catch (tierErr) {
+        if (!opts.json) console.warn('[NightWatch] 3-Tier Night Crew skipped:', tierErr.message);
+      }
           const shiftDir = join(opts.runsDir, state.shiftId);
           mkdirSync(shiftDir, { recursive: true });
           const timeline = parseShiftTimeline(logPath);
