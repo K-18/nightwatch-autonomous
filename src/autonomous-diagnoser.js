@@ -3,37 +3,110 @@ loadLocalEnv();
 import fs from 'node:fs';
 import path from 'node:path';
 
-function collectDirFiles(repoDir, folder) {
+const MAX_CONTEXT_FILES = 8;
+const MAX_CONTEXT_CHARS = 24000;
+
+function listJsFiles(repoDir, folder) {
   const dir = path.join(repoDir, folder);
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir)
     .filter((f) => f.endsWith('.js') || f.endsWith('.mjs'))
     .sort((a, b) => a.localeCompare(b))
-    .map((f) => ({
-      relPath: `${folder}/${f}`,
-      content: fs.readFileSync(path.join(dir, f), 'utf8')
-    }));
+    .map((f) => `${folder}/${f}`);
 }
 
-function collectSourceFiles(repoDir) {
-  return [...collectDirFiles(repoDir, 'src'), ...collectDirFiles(repoDir, 'test')];
+function extractSeedFilesFromStack(repoDir, testOutput) {
+  const seeds = new Set();
+  const normalized = String(testOutput || '').replaceAll('\\', '/');
+  const matches = normalized.matchAll(/(?:src|test)\/[a-zA-Z0-9._/-]+\.(?:js|mjs)/g);
+  for (const m of matches) {
+    const rel = m[0];
+    if (fs.existsSync(path.join(repoDir, rel))) seeds.add(rel);
+  }
+  return [...seeds].sort((a, b) => a.localeCompare(b));
 }
 
-function buildRepairPrompt(files, testOutput) {
+function extractLocalImports(repoDir, relFile, content) {
+  const deps = [];
+  const dir = path.dirname(relFile);
+  const regex = /(?:import\s+[\s\S]*?from\s+|import\s*\(|require\s*\()\s*['"](\.[^'"]+)['"]/g;
+  for (const m of content.matchAll(regex)) {
+    const raw = m[1];
+    const resolved = path.posix.normalize(path.posix.join(dir, raw));
+    const candidates = [resolved, `${resolved}.js`, `${resolved}.mjs`];
+    const hit = candidates.find((c) => fs.existsSync(path.join(repoDir, c)));
+    if (hit) deps.push(hit);
+  }
+  return deps.sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Targeted Retrieval:
+ * 1. Parses stack trace / failing test output for seed files.
+ * 2. Traverses their local import graph (BFS) so only relevant modules are loaded.
+ * 3. Enforces strict file & character budgets so 50+ file repos never overflow LLM limits.
+ */
+export function retrieveRelevantFiles(repoDir, testOutput = '') {
+  const seeds = extractSeedFilesFromStack(repoDir, testOutput);
+  const queue = seeds.length > 0
+    ? [...seeds]
+    : [...listJsFiles(repoDir, 'test').slice(0, 2), ...listJsFiles(repoDir, 'src').slice(0, 4)];
+
+  const visited = new Set();
+  const collected = [];
+  let totalChars = 0;
+
+  while (queue.length > 0 && collected.length < MAX_CONTEXT_FILES) {
+    const relPath = queue.shift();
+    if (!relPath || visited.has(relPath)) continue;
+    visited.add(relPath);
+
+    const abs = path.join(repoDir, relPath);
+    if (!fs.existsSync(abs)) continue;
+    const content = fs.readFileSync(abs, 'utf8');
+    if (totalChars + content.length > MAX_CONTEXT_CHARS && collected.length > 0) continue;
+
+    collected.push({ relPath, content });
+    totalChars += content.length;
+
+    for (const dep of extractLocalImports(repoDir, relPath, content)) {
+      if (!visited.has(dep)) queue.push(dep);
+    }
+  }
+
+  return {
+    strategy: seeds.length > 0 ? 'stack-trace-import-graph' : 'bounded-fallback-scan',
+    seedFiles: seeds,
+    totalChars,
+    files: collected
+  };
+}
+
+function buildRepairPrompt(files, testOutput, memoryHints = []) {
   const fileBlocks = files
     .map((f) => `### FILE: ${f.relPath}\n\`\`\`js\n${f.content}\n\`\`\``)
     .join('\n\n');
 
+  const memorySection = memoryHints.length > 0
+    ? [
+        '### PAST EPISODIC MEMORY HINTS (FROM OMEGA BM25)',
+        ...memoryHints.map((h, i) => `${i + 1}. [${h.rule || 'past-fix'}] ${h.summary}`),
+        ''
+      ].join('\n')
+    : '';
+
   return [
     'You are Tirion, an autonomous code repair engineer running inside Future AGI Omega.',
-    'Analyze the failing test output, test assertions, and source files below. Fix ALL bugs in src/ files (never edit test/ files) so every test assertion passes.',
+    'Analyze the failing test output, test assertions, and targeted import-graph source files below.',
+    'Fix ALL bugs in src/ files (never edit test/ files) so every test assertion passes.',
     'Return ONLY valid JSON with this exact schema (no markdown fences, no prose):',
     '{"findings":[{"file":"src/...","rule":"...","diagnosis":"..."}],"edits":[{"file":"src/...","find":"exact substring from file","replace":"exact replacement substring"}]}',
     '',
+    memorySection,
     '### FAILING TEST OUTPUT',
-    testOutput.slice(0, 4000),
+    String(testOutput || '').slice(0, 4000),
     '',
-    '### REPOSITORY SOURCE FILES',
+    '### TARGETED REPOSITORY FILES',
     fileBlocks
   ].join('\n');
 }
@@ -113,6 +186,7 @@ function runOfflineFallback(files) {
   const edits = [];
   const findings = [];
   for (const file of files) {
+    if (!file.relPath.startsWith('src/')) continue;
     const sortMatch = file.content.match(/return\s+([^\n;]+)\.sort\(\s*\)\s*;/);
     if (sortMatch) {
       edits.push({
@@ -135,14 +209,9 @@ function runOfflineFallback(files) {
   return { findings, edits };
 }
 
-/**
- * Multi-LLM Failover Diagnoser:
- * Automatically hops across configured free/paid LLM providers (Gemini -> Groq/Llama ->
- * OpenRouter/Llama -> OpenAI -> Anthropic -> Local Ollama) on rate limits or errors.
- */
-export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '' } = {}) {
-  const files = collectSourceFiles(repoDir);
-  const prompt = buildRepairPrompt(files, testOutput);
+export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', memoryHints = [] } = {}) {
+  const retrieval = retrieveRelevantFiles(repoDir, testOutput);
+  const prompt = buildRepairPrompt(retrieval.files, testOutput, memoryHints);
 
   const candidates = [];
   const geminiKeys = [
@@ -173,9 +242,9 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '' } = 
       provider: 'openrouter-llama',
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
       model: process.env.OPENROUTER_MODEL || 'openrouter/free',
-      useJsonMode: false,
       apiKey: process.env.OPENROUTER_API_KEY,
       prompt,
+      useJsonMode: false,
       extraHeaders: { 'HTTP-Referer': 'https://github.com/K-18/nightwatch-autonomous', 'X-Title': 'Nightwatch Autonomous' }
     }));
   }
@@ -211,8 +280,9 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '' } = 
           usedLiveLLM: true,
           provider: res.provider,
           model: res.model,
+          retrieval: { strategy: retrieval.strategy, fileCount: retrieval.files.length, totalChars: retrieval.totalChars },
           failoverAttempts,
-          analyzedFiles: files.map((f) => f.relPath),
+          analyzedFiles: retrieval.files.map((f) => f.relPath),
           testFailureDetected: Boolean(testOutput),
           findings: Array.isArray(res.parsed.findings) ? res.parsed.findings : [],
           edits: res.parsed.edits
@@ -224,14 +294,15 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '' } = 
     }
   }
 
-  const fallback = runOfflineFallback(files);
+  const fallback = runOfflineFallback(retrieval.files);
   return {
     mode: 'offline-deterministic-fallback',
     usedLiveLLM: false,
     provider: 'none',
     model: 'none',
+    retrieval: { strategy: retrieval.strategy, fileCount: retrieval.files.length, totalChars: retrieval.totalChars },
     failoverAttempts,
-    analyzedFiles: files.map((f) => f.relPath),
+    analyzedFiles: retrieval.files.map((f) => f.relPath),
     testFailureDetected: Boolean(testOutput),
     findings: fallback.findings,
     edits: fallback.edits

@@ -1454,4 +1454,36 @@ setInterval(refreshTriSponsor, 10000);
   });
 })();
 </script>
+
+<!-- NIGHTWATCH_EXEC_BRIEFING_V1 -->
+<section id="nw-exec-briefing" style="margin:16px auto;max-width:1200px;padding:16px 20px;border-radius:12px;background:#0f172a;border:1px solid #334155;color:#e2e8f0;font-family:system-ui,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+    <strong style="font-size:16px;color:#38bdf8;">Executive Morning Report &amp; Live Omega Graph Trace</strong>
+    <span id="nw-exec-badge" style="padding:4px 10px;border-radius:999px;background:#1e293b;font-size:12px;color:#94a3b8;">Loading live telemetry...</span>
+  </div>
+  <div id="nw-exec-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:13px;"></div>
+</section>
+<script>
+(async () => {
+  try {
+    const r = await fetch('/api/morning-executive');
+    if (!r.ok) return;
+    const d = await r.json();
+    const run = d.lastOmegaRun;
+    const badge = document.getElementById('nw-exec-badge');
+    const grid = document.getElementById('nw-exec-grid');
+    badge.textContent = run ? (run.ok ? 'OMEGA GATE PASSED' : 'ATTENTION REQUIRED') : 'READY FOR SHIFT';
+    badge.style.background = run?.ok ? '#064e3b' : '#1e293b';
+    badge.style.color = run?.ok ? '#34d399' : '#fbbf24';
+    const activeProviders = Object.entries(d.providers || {}).filter(([, v]) => v).map(([k]) => k.toUpperCase()).join(' -> ') || 'OFFLINE FALLBACK';
+    const nodes = (run?.trace || []).map((n) => n.node + ' (' + n.status + ', ' + n.durationMs + 'ms)').join('<br>') || 'Run shift to populate trace';
+    grid.innerHTML = [
+      '<div style="background:#1e293b;padding:12px;border-radius:8px;"><div style="color:#94a3b8;font-size:11px;">MULTI-LLM FAILOVER CHAIN</div><div style="margin-top:4px;font-weight:600;color:#f8fafc;">' + activeProviders + '</div><div style="margin-top:4px;color:#38bdf8;font-size:12px;">Last Provider: ' + (run?.provider || 'none') + '</div></div>',
+      '<div style="background:#1e293b;padding:12px;border-radius:8px;"><div style="color:#94a3b8;font-size:11px;">TARGETED RETRIEVAL &amp; BM25 MEMORY</div><div style="margin-top:4px;font-weight:600;color:#f8fafc;">' + (run?.retrieval?.strategy || 'stack-trace-import-graph') + '</div><div style="margin-top:4px;color:#34d399;font-size:12px;">Episodic Memory Entries: ' + (run?.memoryCount ?? 0) + '</div></div>',
+      '<div style="background:#1e293b;padding:12px;border-radius:8px;"><div style="color:#94a3b8;font-size:11px;">4-NODE OMEGA GRAPH TRACE</div><div style="margin-top:4px;font-size:12px;line-height:1.45;color:#cbd5e1;">' + nodes + '</div></div>',
+      '<div style="background:#1e293b;padding:12px;border-radius:8px;"><div style="color:#94a3b8;font-size:11px;">SHA-256 INTEGRITY RECEIPT</div><div style="margin-top:4px;font-family:monospace;font-size:11px;word-break:break-all;color:#a78bfa;">' + (run?.sha256 || 'pending') + '</div></div>'
+    ].join('');
+  } catch {}
+})();
+</script>
 </body></html>
