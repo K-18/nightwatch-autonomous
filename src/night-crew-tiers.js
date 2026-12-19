@@ -1,3 +1,4 @@
+import { runRealAutonomousPR } from './autonomous-pr-engine.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -226,5 +227,36 @@ export function remediateNightCrewFindings({
     scan,
     actionsCount: actions.length,
     actions
+  };
+}
+
+/* NIGHTWATCH_TIERS_REAL_PR_V2 */
+/**
+ * Executes the 3-Tier Night Crew and, when findings exist in live mode,
+ * opens a real test-verified GitHub Pull Request via isolated git worktree.
+ */
+export async function executeNightCrewAutoPR({
+  targetDir = process.cwd(),
+  dryRun = false,
+  pushBranch = true,
+  openPr = true,
+  flakyRuns = 1
+} = {}) {
+  const plan = remediateNightCrewFindings({ targetDir, dryRun: true, flakyRuns });
+  if (dryRun || plan.actionsCount === 0) {
+    return { ...plan, livePr: null, status: dryRun ? 'DRY_RUN_ONLY' : 'NO_FINDINGS_CLEAN' };
+  }
+
+  const prResult = await runRealAutonomousPR({
+    repoDir: targetDir,
+    pushBranch,
+    openPr
+  });
+
+  return {
+    ...plan,
+    dryRun: false,
+    status: prResult.ok ? 'REAL_PR_EXECUTED' : 'REAL_PR_FAILED',
+    livePr: prResult
   };
 }

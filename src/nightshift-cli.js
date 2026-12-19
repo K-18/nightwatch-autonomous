@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { runAsyncTestGate } from './async-ci-gate.js';
-import { remediateNightCrewFindings } from './night-crew-tiers.js';
+import { remediateNightCrewFindings, executeNightCrewAutoPR } from './night-crew-tiers.js';
 import * as fs from 'node:fs';
 import { dedupeCoffeeItems } from './coffee-dedup.js';
 import { rebuildShiftState } from './handover-state.js';
@@ -513,9 +513,11 @@ function resolveActiveShiftDir(runsDir, explicitId) {
         if (!opts.json) console.warn('[NightWatch] Spine handover telemetry warning:', spineErr.message);
       }
       try {
-        const tierReport = remediateNightCrewFindings({
+        const tierReport = await executeNightCrewAutoPR({
           targetDir: opts.targetDir,
           dryRun: opts.dryRun,
+          pushBranch: !opts.dryRun && Boolean(process.env.GITHUB_TOKEN || process.env.GH_TOKEN),
+          openPr: !opts.dryRun && Boolean(process.env.GITHUB_TOKEN || process.env.GH_TOKEN),
           flakyRuns: 1
         });
         const activeDir = resolveActiveShiftDir(opts.runsDir, opts.shiftId);

@@ -3,7 +3,7 @@ import { getCapabilityMeshStatus } from './capability-mesh.js';
 import { runAsyncTestGate, pollGitHubActionsGate } from './async-ci-gate.js';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
-import { runAllNightCrewTiers, remediateNightCrewFindings } from './night-crew-tiers.js';
+import { runAllNightCrewTiers, remediateNightCrewFindings, executeNightCrewAutoPR } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
 import crypto from 'node:crypto';
 import http from 'node:http';
@@ -175,9 +175,11 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   }
   if (req.method === 'POST' && url.pathname === '/api/tiers/remediate') {
     const body = await readBody(req);
-    const result = remediateNightCrewFindings({
+    const result = await executeNightCrewAutoPR({
       targetDir: REPO_ROOT,
       dryRun: body?.dryRun !== false,
+      pushBranch: body?.pushBranch !== false,
+      openPr: body?.openPr !== false,
       flakyRuns: 1
     });
     return json(res, 200, { ok: true, ...result });
