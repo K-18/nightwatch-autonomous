@@ -1,44 +1,70 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+function linesMatchAt(cLines, sLines, startIdx) {
+  for (let j = 0; j < sLines.length; j += 1) {
+    if (cLines[startIdx + j].trim() !== sLines[j]) return false;
+  }
+  return true;
+}
+
 function matchTrimmedLines(normContent, normSearch, normReplace) {
   const cLines = normContent.split('\n');
   const sLines = normSearch.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
   if (sLines.length === 0) return null;
-  for (let i = 0; i <= cLines.length - sLines.length; i++) {
-    let allMatch = true;
-    for (let j = 0; j < sLines.length; j++) {
-      if (cLines[i + j].trim() !== sLines[j]) {
-        allMatch = false;
-        break;
-      }
-    }
-    if (allMatch) {
-      const updatedLines = [...cLines.slice(0, i), ...normReplace.split('\n'), ...cLines.slice(i + sLines.length)];
+  for (let i = 0; i <= cLines.length - sLines.length; i += 1) {
+    if (linesMatchAt(cLines, sLines, i)) {
+      const updatedLines = [
+        ...cLines.slice(0, i),
+        ...normReplace.split('\n'),
+        ...cLines.slice(i + sLines.length),
+      ];
       return updatedLines.join('\n');
     }
   }
   return null;
 }
 
-function applyAnchorReplacement(content, search, replace) {
-  if (search && content.includes(search)) {
-    return { matched: true, updated: content.replace(search, replace) };
+/**
+ * 3-level tolerant anchor replacement:
+ *   1) Exact match
+ *   2) CRLF/LF normalized match
+ *   3) Whitespace-trimmed multi-line match
+ */
+export function applyAnchorReplacement(content, search, replace) {
+  const rawSearch = String(search ?? '');
+  const rawReplace = String(replace ?? '');
+  if (!rawSearch) return { matched: false, level: 'none', updated: content };
+
+  if (content.includes(rawSearch)) {
+    return { matched: true, level: 'exact', updated: content.replace(rawSearch, rawReplace) };
   }
+
   const usesCrlf = content.includes('\r\n');
-  const normContent = content.replace(/\r\n/g, '\n');
-  const normSearch = String(search || '').replace(/\r\n/g, '\n');
-  const normReplace = String(replace || '').replace(/\r\n/g, '\n');
-  if (normSearch && normContent.includes(normSearch)) {
+  const normContent = content.replaceAll('\r\n', '\n');
+  const normSearch = rawSearch.replaceAll('\r\n', '\n');
+  const normReplace = rawReplace.replaceAll('\r\n', '\n');
+
+  if (normContent.includes(normSearch)) {
     const replaced = normContent.replace(normSearch, normReplace);
-    return { matched: true, updated: usesCrlf ? replaced.replace(/\n/g, '\r\n') : replaced };
+    return {
+      matched: true,
+      level: 'crlf',
+      updated: usesCrlf ? replaced.replaceAll('\n', '\r\n') : replaced,
+    };
   }
+
   const trimmedHit = matchTrimmedLines(normContent, normSearch, normReplace);
   if (trimmedHit !== null) {
-    return { matched: true, updated: usesCrlf ? trimmedHit.replace(/\n/g, '\r\n') : trimmedHit };
+    return {
+      matched: true,
+      level: 'trimmed-lines',
+      updated: usesCrlf ? trimmedHit.replaceAll('\n', '\r\n') : trimmedHit,
+    };
   }
-  return { matched: false, updated: content };
-}
 
-import fs from 'node:fs';
-import path from 'node:path';
+  return { matched: false, level: 'none', updated: content };
+}
 
 /**
  * Atomic file write (write temp -> rename) so SIGKILL never corrupts state.
@@ -76,12 +102,13 @@ export function applyStructuredEdits(filePath, edits) {
   let appliedCount = 0;
 
   for (const edit of edits) {
-    const search = String(edit?.search ?? '');
+    const search = String(edit?.search ?? edit?.find ?? '');
     const replace = String(edit?.replace ?? '');
-    if (!search || !content.includes(search)) {
+    const result = applyAnchorReplacement(content, search, replace);
+    if (!result.matched) {
       throw new Error(`edit_search_block_not_found: ${search.slice(0, 60)}`);
     }
-    content = content.replace(search, replace);
+    content = result.updated;
     appliedCount += 1;
   }
 
@@ -115,7 +142,6 @@ export async function generateStructuredPatch({
 
   const t0 = Date.now();
 
-  // Tier A: Cloud OpenAI-compatible endpoint (Groq / OpenRouter / Gemini / OpenAI)
   if (process.env.LLM_API_KEY) {
     const baseUrl = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
     const model = process.env.LLM_MODEL || 'llama-3.3-70b-versatile';
@@ -147,7 +173,6 @@ export async function generateStructuredPatch({
     }
   }
 
-  // Tier B: Local Ollama GPU-pinned (num_ctx=4096 prevents CPU spill)
   const ollamaUrl = (process.env.OLLAMA_HOST || 'http://127.0.0.1:11434').replace(/\/$/, '');
   const ollamaModel = process.env.OLLAMA_MODEL || 'qwen2.5-coder:7b';
   const res = await fetchImpl(`${ollamaUrl}/api/chat`, {

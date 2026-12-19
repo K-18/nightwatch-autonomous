@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { applyAnchorReplacement } from './llm-patch-engine.js';
 
 function resolveGitBin() {
   const candidates = process.platform === 'win32'
@@ -14,6 +15,37 @@ function resolveGitBin() {
 
 function runGit(cwd, args) {
   return execFileSync(resolveGitBin(), args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+function alreadyContainsReplacement(content, replacement) {
+  const normContent = content.replaceAll('\r\n', '\n');
+  const normReplace = String(replacement ?? '').replaceAll('\r\n', '\n').trim();
+  return normReplace.length > 0 && normContent.includes(normReplace);
+}
+
+function applyWorktreeEdit(worktreeDir, edit, touchedSet) {
+  const targetPath = path.resolve(worktreeDir, edit.file);
+  if (!targetPath.startsWith(path.resolve(worktreeDir))) {
+    throw new Error(`Path escape blocked: ${edit.file}`);
+  }
+  if (!fs.existsSync(targetPath)) {
+    throw new Error(`Target file not found: ${edit.file}`);
+  }
+
+  const before = fs.readFileSync(targetPath, 'utf8');
+  const anchor = edit.find ?? edit.search ?? '';
+  const replace = edit.replace ?? '';
+  const result = applyAnchorReplacement(before, anchor, replace);
+
+  if (result.matched) {
+    fs.writeFileSync(targetPath, result.updated, 'utf8');
+    touchedSet.add(edit.file);
+    return;
+  }
+  if (alreadyContainsReplacement(before, replace) || touchedSet.has(edit.file)) {
+    return;
+  }
+  throw new Error(`Patch anchor not found in ${edit.file}`);
 }
 
 /**
@@ -39,24 +71,12 @@ export function applyMultiFilePatch({
     runGit(repoDir, ['worktree', 'add', '-b', branchName, worktreeDir, 'HEAD']);
     worktreeCreated = true;
 
-    // 2. Validate & apply all file edits atomically
-    const touchedFiles = [];
+    // 2. Validate & apply all file edits atomically (3-level anchor + multi-turn overlap guard)
+    const touchedSet = new Set();
     for (const edit of edits) {
-      const targetPath = path.resolve(worktreeDir, edit.file);
-      if (!targetPath.startsWith(path.resolve(worktreeDir))) {
-        throw new Error(`Path escape blocked: ${edit.file}`);
-      }
-      if (!fs.existsSync(targetPath)) {
-        throw new Error(`Target file not found: ${edit.file}`);
-      }
-      const before = fs.readFileSync(targetPath, 'utf8');
-      if (!before.includes(edit.find)) {
-        throw new Error(`Patch anchor not found in ${edit.file}`);
-      }
-      const after = before.replace(edit.find, edit.replace);
-      fs.writeFileSync(targetPath, after, 'utf8');
-      touchedFiles.push(edit.file);
+      applyWorktreeEdit(worktreeDir, edit, touchedSet);
     }
+    const touchedFiles = [...touchedSet].sort((a, b) => a.localeCompare(b));
 
     // 3. Run real test gate inside the isolated worktree
     const testRes = spawnSync(testCmd, {
