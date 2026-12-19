@@ -14,7 +14,7 @@ Verify the entire tri-sponsor system - all hardening tests, live HTTP Observator
 # 1. Automated Pull-the-Plug (SIGKILL mid-shift -> checkpoint resume -> verifies 0 repeated steps)
 npm run pull-the-plug
 
-# 2. Full Judge Audit (11 hardening tests + SonarCloud/Omega/Tirion receipts + Live HTTP test)
+# 2. Full Judge Audit (18 hardening/fault-injection/resume tests + SonarCloud/Omega/Tirion receipts + Live HTTP test)
 npm run judge:audit
 
 # 3. Launch Live Observatory UI + Ollie Animated Morning Handover (Voice + Email Digest + Slack + Comic)
@@ -24,15 +24,15 @@ npm run observatory
 | Command | What It Verifies |
 | :--- | :--- |
 | `npm run pull-the-plug` | Hard `SIGKILL` mid-shift -> atomic checkpoint `--resume` -> **0 repeated work** |
-| `npm run judge:audit` | **Full release gate:** 11 tests + `verify:all` + Live HTTP Observatory test + `docs/JUDGE_AUDIT_REPORT.md` |
+| `npm run judge:audit` | **Full release gate:** 18 tests + `verify:all` + Live HTTP Observatory test + `docs/JUDGE_AUDIT_REPORT.md` |
 | `npm run verify:master` | End-to-end 5-tier verification (Omega v1.5.0 + Tirion Worktree + SonarCloud Gate + Live HTTP) |
-| `npm run shift:omega:6h` | Unattended 6h 15m Omega v1.5.0 DAG shift with cross-cycle episodic memory (`shift:omega:resume` to resume) |
+| `npm run shift:omega:6h` | Unattended 6h+ Omega v1.5.0 5-agent workflow shift (zero-flag auto-resume on restart; `--fresh` for a new shift) |
 | `npm run observatory` | Regenerates 5/5 SRE Morning Handover + boots Owl Observatory UI (`/api/handover/sre`, `/api/handover/email`) |
 | `npm run sonar:refresh` | Pulls live SonarCloud API gate/issues and verifies SHA-256 proof |
 
-* **Executive Morning Handover (Markdown / JSON / Email HTML / Slack Card):** [MORNING_HANDOVER.md](MORNING_HANDOVER.md) ? [docs/MORNING_EMAIL_DIGEST.html](docs/MORNING_EMAIL_DIGEST.html)
+* **Executive Morning Handover (Markdown / JSON / Email HTML / Slack Card):** [MORNING_HANDOVER.md](MORNING_HANDOVER.md) | [docs/MORNING_EMAIL_DIGEST.html](docs/MORNING_EMAIL_DIGEST.html)
 * **Cryptographic Audit Report (SHA-256 receipts):** [docs/JUDGE_AUDIT_REPORT.md](docs/JUDGE_AUDIT_REPORT.md)
-* **Unattended Omega Shift Log & Telemetry:** `runs/shift-6h-proof/shift.log` ? `runs/shift-6h-proof/telemetry.jsonl`
+* **Unattended Omega Shift Log & Telemetry:** `runs/shift-6h-proof/shift.log` | `runs/shift-6h-proof/telemetry.jsonl`
 
 ---
 
@@ -42,7 +42,7 @@ npm run observatory
 SonarCloud (Quality Gate & Static Analysis)
         |
         v
-Omega (@future-agi/omega-sdk + omega-memory)
+Omega (@future-agi/omega-core + omega-memory + omega-sdk v1.5.0)
   |- Recalls prior lessons across OS processes (MEMORY_HIT / MEMORY_MISS)
   |- Anti-poisoning guard prevents REVERTED lessons leaking to unrelated files
   |- Deduplicates repeated lessons with occurrences & lastSeenAt
@@ -98,7 +98,11 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 
 | Path | Responsibility |
 | :--- | :--- |
-| src/nightshift-cli.js | Main autonomous shift orchestrator & --resume CLI |
+| src/omega-crew/{workflow,tools,memory,state-authority}.js | Native Omega v1.5.0 5-agent workflow, typed 
+ightwatch-handoff-v1 contracts, and 3-tier state authority |
+| scripts/run-6h-shift.mjs | Unattended 6-hour Omega workflow runner with zero-flag crash/resume reconciliation |
+| test/omega-step-resume.test.js & test/omega-fault-injection.test.js | Step-level resume, corrupt store, split-brain checkpoint, journal warning, and Sonar HTTP 429 proofs |
+| src/nightshift-cli.js | Shift orchestrator & --resume CLI |
 | src/omega-runtime.js | Omega SDK crew, triage memory injection, dedup & SHA-256 invalidation |
 | src/tirion-runner.js | Isolated worktree runner, test-seal, diff-budget & self-healing loop |
 | src/targeted-test-runner.js | Blast-radius targeted test selector for fast worktree verification |
@@ -113,14 +117,14 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 ## Verified SonarQube Fix & Pull-the-Plug Proof
 
 - **Closed Loop (Omega -> Tirion -> SonarQube):** Omega triages live issues with anti-poisoning memory -> Tirion applies guarded atomic patches -> SonarQube Cloud verifies `main` without weakening rules.
-- **Visible Before -> After Fix:** During the 6-hour unattended shift, `Web:InputWithoutLabelCheck` in `src/observatory.html` was safely quarantined 24x due to a dirty working tree. Resolving the labels and pushing to `main` flipped SonarQube Cloud from `ERROR` to **`PASSED`** (0 open issues across 13k LOC).
+- **Visible Before -> After Fix:** During the 6-hour unattended shift, `Web:InputWithoutLabelCheck` in `src/observatory.html` was safely quarantined 24x due to a dirty working tree. Resolving the labels and pushing to `main` flipped SonarQube Cloud from `ERROR` to **`PASSED`** (`0` open issues, `5/5` Quality Gate conditions `OK`).
 - **Automated Hard-Kill Test:** Run `node scripts/verify-pull-the-plug.mjs` to spawn a live 2-cycle shift, send `SIGKILL` mid-flight, and verify `--resume` completes `7/7` steps with `restarts=1` and zero duplicate work.
 
 <!-- NIGHTWATCH_PROOF_INDEX -->
 ## Architecture Honesty & Verification Proof Index
 
-- **Active Execution Spine (10 core files):** `src/omega-native-engine.js`, `src/autonomous-diagnoser.js`, `src/llm-patch-engine.js`, `src/multi-file-patcher.js`, `src/autonomous-pr-engine.js`, `src/async-ci-gate.js`, `src/night-crew-tiers.js`, `src/pull-the-plug.js`, `src/dashboard.js`, and `src/observatory.html`. Additional modules in `src/` are auxiliary safety guards and capability-mesh probes verified by `npm run judge:audit`.
-- **Transparent Telemetry Labeling:** Because `main` maintains **0 open SonarCloud issues**, overnight Cycles 1, 13, and 25 execute deterministic **Autonomous Canary Repair Drills** inside isolated temporary worktrees to prove repair health every shift, while `docs/LIVE_CODEFIX_PR_PROOF.json` records a clickable GitHub Pull Request where `tirion-cli` autonomously fixed a real `.js` defect on an isolated incident branch.
+- **Active Execution Spine:** Native Omega v1.5.0 crew (`src/omega-crew/{workflow,tools,memory,state-authority}.js`, `scripts/run-6h-shift.mjs`) plus supporting spine modules (`src/omega-native-engine.js`, `src/autonomous-diagnoser.js`, `src/llm-patch-engine.js`, `src/multi-file-patcher.js`, `src/autonomous-pr-engine.js`, `src/async-ci-gate.js`, `src/night-crew-tiers.js`, `src/pull-the-plug.js`, `src/dashboard.js`, and `src/observatory.html`). Additional modules in `src/` are auxiliary safety guards and capability-mesh probes verified by `npm run judge:audit`.
+- **Transparent Telemetry Labeling:** Because `main` maintains **0 open SonarCloud issues**, overnight Cycles 1, 13, and 25 execute deterministic **Autonomous Canary Repair Drills** inside isolated temporary worktrees to prove repair health every shift, while `docs/LIVE_CODEFIX_PR_PROOF.json` records the pushed fix commit (`f8dfaab`) and clickable GitHub compare diff (`compareUrl`) where `tirion-cli` autonomously fixed a real `.js` defect on an isolated incident branch (honestly noting `prStatus: API_HTTP_401` when PR-creation auth is absent).
 - **Cryptographic Receipts:** All proofs are SHA-256 sealed (`docs/SONARCLOUD_LIVE_PROOF.sha256`, `docs/LIVE_CODEFIX_PR_PROOF.sha256`, `docs/JUDGE_AUDIT_REPORT.md`) and rendered live in `npm run observatory`.
 
 <!-- NIGHTWATCH_JUDGE_RUBRIC_GUIDE -->
@@ -129,7 +133,7 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 | Agent Role | Responsibility | Handoff Artifact |
 | :--- | :--- | :--- |
 | **1. Sonar Scout** | Polls live SonarCloud Quality Gate & open issues (`main` + PRs) with retry resilience | `docs/SONARCLOUD_LIVE_PROOF.json` |
-| **2. Omega Memory Triage** | Fingerprints signals into persistent BM25 episodic memory to deduplicate recurring alerts | `runs/shift-6h-proof/omega-episodic-memory.json` |
+| **2. Omega Memory Triage** | Fingerprints and deduplicates shift signals via `@future-agi/omega-memory` (`FileMemoryStore` with Windows `EPERM` fallback + atomic JSON snapshot) | `runs/shift-6h-proof/omega-episodic-memory.json` |
 | **3. Tirion Fixer** | Runs headless `tirion --prompt` with 6-tier failover & 3-level tolerant anchor patching inside isolated `git worktree` | Verified fix branch + SHA-256 graph trace |
 | **4. Worktree & Sonar Verifier** | Enforces test-seal tamper blocking, diff-budget scope guardrails, and SonarCloud `OK` gate before any merge | `tamperBlocked=true`, `scopeBlocked=true`, `0` open issues |
 | **5. Morning Handover Reporter (Ollie)** | Publishes 5 dynamic surfaces (Markdown, JSON, Slack, Email HTML, Observatory UI) with honest Active vs. Watch accounting | `MORNING_HANDOVER.md` + `npm run observatory` |
@@ -142,7 +146,7 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 | `javascript:S3776` | Cognitive Complexity | `src/autonomous-diagnoser.js`, `src/llm-patch-engine.js`, `src/multi-file-patcher.js` | Decomposed into pure helper functions (`0` open) |
 | `javascript:S4036` | Unsafe `PATH` Lookup | `src/multi-file-patcher.js`, `scripts/run-live-codefix-pr.mjs`, `scripts/seal-morning-victory.mjs` | Fixed standard-directory binary resolver (`0` open) |
 | `javascript:S5145` / `S2310` | Log Injection & Loop Mutation | `scripts/run-6h-shift.mjs`, `src/autonomous-diagnoser.js` | Newline sanitization & pure index scan (`0` open) |
-| Live Code-Fix PR | Numeric Sort Defect | `src/shift-metrics.js` (isolated incident branch PR) | Headless `tirion-cli` fixed & pushed (`docs/LIVE_CODEFIX_PR_PROOF.json`) |
+| Live Code-Fix Branch | Numeric Sort Defect | `src/shift-metrics.js` (isolated incident branch diff) | Headless `tirion-cli` fixed & pushed `f8dfaab` (`docs/LIVE_CODEFIX_PR_PROOF.json`) |
 
 ## Stage 03 Judge Verification — Run Pull-the-Plug Yourself (macOS / Linux / Windows)
 
@@ -152,9 +156,12 @@ Requires **Node.js >= 22.18**. Zero hardcoded machine paths.
 # 1. Automated cross-process SIGKILL test (kills worker mid-job, resumes cleanly, 0 repeated steps)
 npm run pull-the-plug
 
-# 2. Full tri-sponsor audit (11/11 hardening tests + live HTTP Observatory + cryptographic receipts)
+# 2. Full tri-sponsor audit (18/18 hardening/fault-injection/resume tests + live HTTP Observatory + cryptographic receipts)
 npm run judge:audit
 
-# 3. Interactive manual pull-the-plug (press Ctrl+C after Cycle 1, then run the exact same command again)
+# 3. Interactive manual pull-the-plug (kill mid-shift with Ctrl+C, then re-run with zero flags)
+# macOS / Linux:
 NIGHTWATCH_CYCLES=4 NIGHTWATCH_INTERVAL_MS=5000 npm run shift:omega:6h
+# Windows PowerShell:
+$env:NIGHTWATCH_CYCLES=4; $env:NIGHTWATCH_INTERVAL_MS=5000; npm run shift:omega:6h
 ```
