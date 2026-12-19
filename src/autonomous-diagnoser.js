@@ -1,16 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-function collectSourceFiles(repoDir) {
-  const srcDir = path.join(repoDir, 'src');
-  if (!fs.existsSync(srcDir)) return [];
-  return fs.readdirSync(srcDir)
+function collectDirFiles(repoDir, folder) {
+  const dir = path.join(repoDir, folder);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
     .filter((f) => f.endsWith('.js') || f.endsWith('.mjs'))
     .sort((a, b) => a.localeCompare(b))
     .map((f) => ({
-      relPath: `src/${f}`,
-      content: fs.readFileSync(path.join(srcDir, f), 'utf8')
+      relPath: `${folder}/${f}`,
+      content: fs.readFileSync(path.join(dir, f), 'utf8')
     }));
+}
+
+function collectSourceFiles(repoDir) {
+  return [...collectDirFiles(repoDir, 'src'), ...collectDirFiles(repoDir, 'test')];
 }
 
 function buildRepairPrompt(files, testOutput) {
@@ -20,7 +24,7 @@ function buildRepairPrompt(files, testOutput) {
 
   return [
     'You are Tirion, an autonomous code repair engineer running inside Future AGI Omega.',
-    'Analyze the failing test output and the repository source files below.',
+    'Analyze the failing test output, test assertions, and source files below. Fix ALL bugs in src/ files (never edit test/ files) so every test assertion passes.',
     'Return ONLY valid JSON with this exact schema (no markdown fences, no prose):',
     '{"findings":[{"file":"src/...","rule":"...","diagnosis":"..."}],"edits":[{"file":"src/...","find":"exact substring from file","replace":"exact replacement substring"}]}',
     '',
@@ -44,7 +48,10 @@ function extractJsonObject(rawText) {
 
 async function callGemini(prompt, apiKey) {
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const isVertexExpress = String(apiKey).startsWith('AQ.');
+  const url = isVertexExpress
+    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -58,7 +65,7 @@ async function callGemini(prompt, apiKey) {
   return { provider: 'gemini', model, parsed: extractJsonObject(data?.candidates?.[0]?.content?.parts?.[0]?.text || '') };
 }
 
-async function callOpenAICompatible({ provider, endpoint, model, apiKey, prompt, extraHeaders = {} }) {
+async function callOpenAICompatible({ provider, endpoint, model, apiKey, prompt, extraHeaders = {}, useJsonMode = true }) {
   const headers = { 'Content-Type': 'application/json', ...extraHeaders };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   const res = await fetch(endpoint, {
@@ -67,7 +74,7 @@ async function callOpenAICompatible({ provider, endpoint, model, apiKey, prompt,
     body: JSON.stringify({
       model,
       temperature: 0.1,
-      response_format: { type: 'json_object' },
+      ...(useJsonMode ? { response_format: { type: 'json_object' } } : {}),
       messages: [
         { role: 'system', content: 'You are Tirion, an autonomous code repair engine. Return only strict JSON.' },
         { role: 'user', content: prompt }
@@ -163,7 +170,8 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '' } = 
     candidates.push(() => callOpenAICompatible({
       provider: 'openrouter-llama',
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-      model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
+      model: process.env.OPENROUTER_MODEL || 'openrouter/free',
+      useJsonMode: false,
       apiKey: process.env.OPENROUTER_API_KEY,
       prompt,
       extraHeaders: { 'HTTP-Referer': 'https://github.com/K-18/nightwatch-autonomous', 'X-Title': 'Nightwatch Autonomous' }
