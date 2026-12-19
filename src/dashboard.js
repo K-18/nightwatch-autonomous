@@ -42,6 +42,18 @@ function handleSreHandoverRequest(res) {
   }));
 }
 
+function handleEmailDigestRequest(res) {
+  const digestPath = path.resolve(__dirname, '..', 'docs', 'MORNING_EMAIL_DIGEST.html');
+  try {
+    const html = fs.readFileSync(digestPath, 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(html);
+  } catch {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Email digest not generated yet.');
+  }
+}
+
 const HTML_PATH = path.join(__dirname, 'observatory.html');
 const REPO_ROOT = path.resolve(__dirname, '..');
 
@@ -233,6 +245,10 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   }
   if (req.method === 'GET' && url.pathname === '/api/handover/sre') {
     handleSreHandoverRequest(res);
+    return;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/handover/email') {
+    handleEmailDigestRequest(res);
     return;
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {

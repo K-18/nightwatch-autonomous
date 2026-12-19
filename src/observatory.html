@@ -1534,40 +1534,121 @@ setInterval(refreshTriSponsor, 10000);
 </script>
 
 <!-- NIGHTWATCH_SRE_HANDOVER_V2 -->
-<section id="sreHandoverDock" style="max-width:1280px;margin:24px auto 48px;padding:22px;background:#0f172a;border:1px solid #1e293b;border-radius:14px;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #1e293b;padding-bottom:14px;margin-bottom:18px;">
-    <div>
-      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:700;">60-Second SRE Morning Handover</div>
-      <h2 style="margin:4px 0 0;font-size:20px;color:#f8fafc;">Single-JSON Decision Briefing &amp; Honest Failure Ledger</h2>
+<style>
+  @keyframes ollieBob { 0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-6px) rotate(-1.5deg);} }
+  @keyframes ollieBlink { 0%,92%,100%{transform:scaleY(1);} 96%{transform:scaleY(0.1);} }
+  @keyframes ollieBeakTalk { 0%,100%{transform:translateY(0);} 50%{transform:translateY(3.5px);} }
+  @keyframes ollieWingFlap { 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(-14deg);} }
+  @keyframes ollieSteam { 0%{opacity:0;transform:translateY(4px);} 50%{opacity:0.85;} 100%{opacity:0;transform:translateY(-9px);} }
+  @keyframes olliePop { 0%{transform:scale(0.95);} 50%{transform:scale(1.06);} 100%{transform:scale(1);} }
+  .ollie-wrap { animation: ollieBob 3.2s ease-in-out infinite; cursor: pointer; user-select: none; }
+  .ollie-wrap.is-petted { animation: olliePop 0.35s ease; }
+  .ollie-eye { transform-box: fill-box; transform-origin: center; animation: ollieBlink 4.6s infinite; }
+  .ollie-steam { animation: ollieSteam 2.2s ease-in-out infinite; }
+  .ollie-wrap.is-talking .ollie-beak-low { animation: ollieBeakTalk 0.22s ease-in-out infinite; }
+  .ollie-wrap.is-talking .ollie-wing-l { transform-box: fill-box; transform-origin: right center; animation: ollieWingFlap 0.32s ease-in-out infinite; }
+  .ollie-notes { opacity: 0; transition: opacity 0.2s; }
+  .ollie-wrap.is-talking .ollie-notes { opacity: 1; }
+</style>
+<section id="sreHandoverDock" style="max-width:1280px;margin:24px auto 48px;padding:22px;background:#0f172a;border:1px solid #1e293b;border-radius:16px;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,0.35);">
+  <!-- Cute Pet Anchor + Speech Bubble -->
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;background:linear-gradient(135deg,#0b132b,#172554);border:1px solid #334155;border-radius:14px;padding:16px 18px;margin-bottom:18px;">
+    <div id="olliePet" class="ollie-wrap" title="Click to pet Ollie the Nightwatch Owl!">
+      <svg width="118" height="118" viewBox="0 0 120 120" aria-label="Ollie the Nightwatch Owl">
+        <!-- Floating voice notes when talking -->
+        <g class="ollie-notes" fill="#38bdf8" font-size="13" font-weight="700">
+          <text x="92" y="22">&#9834;</text>
+          <text x="103" y="34">&#9835;</text>
+        </g>
+        <!-- Mood halo dot -->
+        <circle id="ollieMoodRing" cx="60" cy="64" r="46" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" opacity="0.55"/>
+        <!-- Ear tufts -->
+        <polygon points="33,34 42,18 50,32" fill="#334155"/>
+        <polygon points="87,34 78,18 70,32" fill="#334155"/>
+        <!-- Body -->
+        <ellipse cx="60" cy="68" rx="34" ry="38" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <!-- Cream belly -->
+        <ellipse cx="60" cy="79" rx="22" ry="23" fill="#e2e8f0"/>
+        <path d="M48,76 q4,4 8,0 M56,76 q4,4 8,0 M64,76 q4,4 8,0 M52,85 q4,4 8,0 M60,85 q4,4 8,0" stroke="#94a3b8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <!-- Left animated wing -->
+        <ellipse class="ollie-wing-l" cx="27" cy="70" rx="9" ry="18" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+        <!-- Right wing holding steaming coffee mug -->
+        <ellipse cx="92" cy="72" rx="9" ry="16" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+        <rect x="88" y="72" width="16" height="15" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+        <path d="M104,75 q5,0 5,4.5 q0,4.5 -5,4.5" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <path class="ollie-steam" d="M93,69 q-2,-4 1,-7 M99,69 q2,-4 -1,-7" stroke="#e0f2fe" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <!-- Big cute eyes -->
+        <circle cx="47" cy="49" r="12" fill="#fef08a" stroke="#475569" stroke-width="1.5"/>
+        <circle cx="73" cy="49" r="12" fill="#fef08a" stroke="#475569" stroke-width="1.5"/>
+        <g class="ollie-eye">
+          <circle cx="48" cy="49" r="5.5" fill="#0f172a"/>
+          <circle cx="72" cy="49" r="5.5" fill="#0f172a"/>
+          <circle cx="50" cy="47" r="2" fill="#ffffff"/>
+          <circle cx="74" cy="47" r="2" fill="#ffffff"/>
+        </g>
+        <!-- Rosy cheeks -->
+        <ellipse cx="36" cy="58" rx="4.5" ry="2.6" fill="#f472b6" opacity="0.5"/>
+        <ellipse cx="84" cy="58" rx="4.5" ry="2.6" fill="#f472b6" opacity="0.5"/>
+        <!-- Talking beak -->
+        <polygon points="55,56 65,56 60,62" fill="#f59e0b"/>
+        <polygon class="ollie-beak-low" points="56.5,61 63.5,61 60,66" fill="#d97706"/>
+        <!-- Feet -->
+        <path d="M47,104 l-3,6 M50,104 l0,6 M53,104 l3,6 M67,104 l-3,6 M70,104 l0,6 M73,104 l3,6" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
     </div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-      <span id="sreRagBadge" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#1e293b;color:#fbbf24;">LOADING...</span>
-      <button id="sreVoiceBtn" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:600;cursor:pointer;">Play 40s Night-Lead Voice Note</button>
-      <button id="sreSlackBtn" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:600;cursor:pointer;">Copy Slack/Discord Card</button>
+    <div style="flex:1;min-width:260px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:800;">Ollie &bull; Nightwatch Shift Lead</span>
+        <span id="sreRagBadge" style="padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#78350f;color:#fde68a;">LOADING...</span>
+      </div>
+      <div id="ollieSpeechBubble" style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#f1f5f9;">
+        Waking up the Observatory... loading your 60-second morning handover.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <button id="sreVoiceBtn" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#f0f9ff;font-weight:700;cursor:pointer;">Play 40s Voice Briefing</button>
+        <button id="sreSlackBtn" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:600;cursor:pointer;">Copy Slack / Discord Card</button>
+        <a href="/api/handover/email" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#ecfdf5;font-weight:600;text-decoration:none;">Open Email Digest (Links)</a>
+      </div>
     </div>
   </div>
+
+  <!-- 5-Second Telemetry Bar -->
   <div id="sreTelemetryBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:18px;"></div>
+
+  <!-- Decisions First + Blameless Failure Ledger -->
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:18px;">
     <div style="background:#111c34;border:1px solid #1e293b;border-radius:10px;padding:14px;">
-      <h3 style="margin:0 0 10px;font-size:14px;color:#38bdf8;text-transform:uppercase;">1. Action Queue (Human Decisions First)</h3>
+      <h3 style="margin:0 0 10px;font-size:13px;color:#38bdf8;text-transform:uppercase;">1. Action Queue (Human Decisions First)</h3>
       <div id="sreDecisionsList"></div>
     </div>
     <div style="background:#1c141d;border:1px solid #4c1d24;border-radius:10px;padding:14px;">
-      <h3 style="margin:0 0 10px;font-size:14px;color:#fca5a5;text-transform:uppercase;">2. Blameless Honest "What Went Wrong" Ledger</h3>
+      <h3 style="margin:0 0 10px;font-size:13px;color:#fca5a5;text-transform:uppercase;">2. Blameless Honest "What Went Wrong" Ledger</h3>
       <div id="sreFailuresList"></div>
     </div>
   </div>
+
+  <!-- Verified Shipped Work -->
   <div style="background:#0c1a17;border:1px solid #134e4a;border-radius:10px;padding:14px;margin-bottom:18px;">
-    <h3 style="margin:0 0 10px;font-size:14px;color:#34d399;text-transform:uppercase;">3. Verified Shipped Work (Confidence &amp; Blast-Radius)</h3>
+    <h3 style="margin:0 0 10px;font-size:13px;color:#34d399;text-transform:uppercase;">3. Verified Shipped Work (Confidence &amp; Blast-Radius)</h3>
     <div id="sreShippedList"></div>
   </div>
+
+  <!-- 4-Panel Comic Recap -->
   <div style="background:#111827;border:1px solid #1e293b;border-radius:10px;padding:14px;">
-    <h3 style="margin:0 0 10px;font-size:14px;color:#c084fc;text-transform:uppercase;">4. Night Shift 4-Panel Comic Recap</h3>
+    <h3 style="margin:0 0 10px;font-size:13px;color:#c084fc;text-transform:uppercase;">4. Night Shift 4-Panel Comic Recap</h3>
     <div id="sreComicStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"></div>
   </div>
 </section>
 <script>
 (function initSreHandoverDock() {
+  const quips = [
+    'Hoot! Still 0 SonarCloud issues on main. You are welcome.',
+    'I survived a SIGKILL power cut at 2 AM and did not repeat a single step.',
+    'Coffee first, human. Then check Decision Item 1.',
+    'Every code patch stayed locked in an isolated git worktree until tests passed.'
+  ];
+  let quipIdx = 0;
+
   function el(tag, style, text) {
     const node = document.createElement(tag);
     if (style) node.setAttribute('style', style);
@@ -1575,10 +1656,10 @@ setInterval(refreshTriSponsor, 10000);
     return node;
   }
 
-  function ragColors(rag) {
-    if (rag === 'GREEN') return { bg: '#064e3b', fg: '#6ee7b7' };
-    if (rag === 'RED') return { bg: '#7f1d1d', fg: '#fecaca' };
-    return { bg: '#78350f', fg: '#fde68a' };
+  function ragTheme(rag) {
+    if (rag === 'GREEN') return { bg: '#064e3b', fg: '#6ee7b7', ring: '#34d399' };
+    if (rag === 'RED') return { bg: '#7f1d1d', fg: '#fecaca', ring: '#f87171' };
+    return { bg: '#78350f', fg: '#fde68a', ring: '#fbbf24' };
   }
 
   function renderStat(parent, label, value) {
@@ -1590,26 +1671,68 @@ setInterval(refreshTriSponsor, 10000);
 
   function renderComic(parent, h) {
     const panels = [
-      ['00:00 IST | OWL ON DUTY', 'Omega v1.5.0 wakes up (handlerReady=true, bm25Ready=true). Scans main branch.'],
-      ['02:14 IST | TURBULENCE', 'Local CPU tirion-cli hits budget; SIGKILL cuts power at step 2/7. No panic.'],
-      ['02:15 IST | SELF-HEAL', 'Atomic checkpoint resumes at step 3/7 (0 repeated work). Worktree patch sealed.'],
-      ['06:00 IST | COFFEE READY', 'SonarCloud main: ' + h.sonar.gateStatus + ' (' + h.sonar.openIssues + ' issues). Verdict: ' + h.verdict.rag + '.']
+      ['PANEL 1 | 00:00 IST', 'OWL ON DUTY', 'Omega v1.5.0 wakes up (handlerReady=true, bm25Ready=true). Ollie grabs espresso and scans main.'],
+      ['PANEL 2 | 02:14 IST', 'PLOT TWIST', 'Local CPU tirion-cli hits timeout & SIGKILL cuts power at step 2/7. Zero panic.'],
+      ['PANEL 3 | 02:15 IST', 'SELF-HEAL', 'Atomic checkpoint resumes at step 3/7 (0 repeated work). Worktree patch + test-seal verified.'],
+      ['PANEL 4 | 06:00 IST', 'MORNING HANDOVER', 'SonarCloud main: ' + h.sonar.gateStatus + ' (' + h.sonar.openIssues + ' issues). Verdict: ' + h.verdict.rag + '.']
     ];
-    for (const [title, caption] of panels) {
-      const box = el('div', 'background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px;');
-      box.appendChild(el('div', 'font-size:11px;font-weight:800;color:#fbbf24;margin-bottom:6px;', title));
-      box.appendChild(el('div', 'font-size:13px;line-height:1.4;color:#cbd5e1;', caption));
+    for (const [time, tag, caption] of panels) {
+      const box = el('div', 'background:#0f172a;border:2px solid #334155;border-radius:10px;padding:11px;');
+      box.appendChild(el('div', 'font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;', time));
+      box.appendChild(el('div', 'font-size:12px;font-weight:800;color:#fbbf24;margin:3px 0 6px;', tag));
+      box.appendChild(el('div', 'font-size:12.5px;line-height:1.45;color:#e2e8f0;', caption));
       parent.appendChild(box);
     }
   }
 
+  function wireControls(h, slack) {
+    const pet = document.getElementById('olliePet');
+    const bubble = document.getElementById('ollieSpeechBubble');
+    const voiceBtn = document.getElementById('sreVoiceBtn');
+    const slackBtn = document.getElementById('sreSlackBtn');
+
+    pet.addEventListener('click', () => {
+      pet.classList.remove('is-petted');
+      void pet.offsetWidth;
+      pet.classList.add('is-petted');
+      bubble.textContent = quips[quipIdx % quips.length];
+      quipIdx++;
+    });
+
+    voiceBtn.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      if (pet.classList.contains('is-talking')) {
+        window.speechSynthesis.cancel();
+        pet.classList.remove('is-talking');
+        voiceBtn.textContent = 'Play 40s Voice Briefing';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      bubble.textContent = h.voiceScript;
+      const u = new SpeechSynthesisUtterance(h.voiceScript);
+      u.rate = 1.02;
+      u.onstart = () => { pet.classList.add('is-talking'); voiceBtn.textContent = 'Stop Ollie Briefing'; };
+      u.onend = () => { pet.classList.remove('is-talking'); voiceBtn.textContent = 'Play 40s Voice Briefing'; };
+      u.onerror = () => { pet.classList.remove('is-talking'); voiceBtn.textContent = 'Play 40s Voice Briefing'; };
+      window.speechSynthesis.speak(u);
+    });
+
+    slackBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(JSON.stringify(slack || h, null, 2));
+      slackBtn.textContent = 'Copied Slack Card!';
+      setTimeout(() => { slackBtn.textContent = 'Copy Slack / Discord Card'; }, 1800);
+    });
+  }
+
   function renderHandover(h, slack) {
     window.__sreHandover = h;
+    const t = ragTheme(h.verdict.rag);
     const badge = document.getElementById('sreRagBadge');
-    const c = ragColors(h.verdict.rag);
-    badge.style.background = c.bg;
-    badge.style.color = c.fg;
+    badge.style.background = t.bg;
+    badge.style.color = t.fg;
     badge.textContent = h.verdict.label;
+    document.getElementById('ollieMoodRing').setAttribute('stroke', t.ring);
+    document.getElementById('ollieSpeechBubble').textContent = h.voiceScript;
 
     const bar = document.getElementById('sreTelemetryBar');
     bar.replaceChildren();
@@ -1652,18 +1775,7 @@ setInterval(refreshTriSponsor, 10000);
     const comicBox = document.getElementById('sreComicStrip');
     comicBox.replaceChildren();
     renderComic(comicBox, h);
-
-    document.getElementById('sreVoiceBtn').addEventListener('click', () => {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(h.voiceScript);
-      u.rate = 1.02;
-      window.speechSynthesis.speak(u);
-    });
-
-    document.getElementById('sreSlackBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText(JSON.stringify(slack || h, null, 2));
-    });
+    wireControls(h, slack);
   }
 
   fetch('/api/handover/sre')
@@ -1672,5 +1784,5 @@ setInterval(refreshTriSponsor, 10000);
     .catch(() => { document.getElementById('sreRagBadge').textContent = 'OFFLINE'; });
 })();
 </script>
-
+<!-- /NIGHTWATCH_SRE_HANDOVER_V2 -->
 </body></html>

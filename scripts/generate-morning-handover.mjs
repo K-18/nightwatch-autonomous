@@ -298,7 +298,50 @@ const markdown = renderMarkdown(payload);
 
 fs.writeFileSync('docs/MORNING_HANDOVER.json', JSON.stringify(payload, null, 2) + '\n', 'utf8');
 fs.writeFileSync('docs/MORNING_SLACK_PAYLOAD.json', JSON.stringify(slackCard, null, 2) + '\n', 'utf8');
+
+function escHtml(v) {
+  return String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function renderEmailHtml(payload) {
+  const repoUrl = 'https://github.com/K-18/nightwatch-autonomous';
+  const sonarUrl = 'https://sonarcloud.io/summary/new_code?id=K-18_nightwatch-autonomous';
+  const commitUrl = repoUrl + '/commit/' + encodeURIComponent(payload.sonar.commitShort);
+  const ragColor = payload.verdict.rag === 'GREEN' ? '#059669' : payload.verdict.rag === 'RED' ? '#dc2626' : '#d97706';
+
+  const shippedItems = payload.shipped.map((s) =>
+    '<li><strong>' + escHtml(s.rule) + '</strong> (' + escHtml(s.confidence) + '% | ' + escHtml(s.blastRadius) + ') &mdash; ' +
+    '<code>' + escHtml(s.files) + '</code> &middot; <a href="' + commitUrl + '" style="color:#0284c7;">Inspect Commit</a></li>'
+  ).join('');
+
+  const failureItems = payload.failures.map((f) =>
+    '<li><strong>[' + escHtml(f.category) + '] ' + escHtml(f.title) + '</strong> (' + escHtml(f.timeLost) + '): ' + escHtml(f.mitigation) + '</li>'
+  ).join('');
+
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Nightwatch Morning Email Digest</title></head>' +
+    '<body style="margin:0;padding:24px;background:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;">' +
+    '<div style="max-width:680px;margin:0 auto;background:#ffffff;border-radius:14px;border:1px solid #cbd5e1;overflow:hidden;">' +
+    '<div style="background:#0f172a;color:#f8fafc;padding:20px 24px;">' +
+    '<div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:700;">Nightwatch Autonomous &bull; Morning Digest</div>' +
+    '<h1 style="margin:6px 0 10px;font-size:20px;">60-Second Overnight Engineering Handover</h1>' +
+    '<span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:' + ragColor + ';color:#fff;">' + escHtml(payload.verdict.label) + '</span>' +
+    '</div><div style="padding:20px 24px;font-size:14px;line-height:1.55;">' +
+    '<p><strong>Cycles:</strong> ' + escHtml(payload.shift.passedCycles) + '/' + escHtml(payload.shift.totalCycles) +
+    ' &nbsp;|&nbsp; <strong>SonarCloud:</strong> <a href="' + sonarUrl + '" style="color:#0284c7;">' + escHtml(payload.sonar.gateStatus) + ' (' + escHtml(payload.sonar.openIssues) + ' open issues)</a>' +
+    ' &nbsp;|&nbsp; <strong>Commit:</strong> <a href="' + commitUrl + '" style="color:#0284c7;">' + escHtml(payload.sonar.commitShort) + '</a></p>' +
+    '<h2 style="font-size:15px;color:#b91c1c;margin-top:18px;">What Went Wrong (Honest Ledger)</h2><ul>' + failureItems + '</ul>' +
+    '<h2 style="font-size:15px;color:#047857;margin-top:18px;">Verified Changes &amp; Links</h2><ul>' + shippedItems + '</ul>' +
+    '<div style="margin-top:18px;padding:12px 14px;background:#f8fafc;border-left:4px solid #38bdf8;font-style:italic;">&ldquo;' + escHtml(payload.voiceScript) + '&rdquo;</div>' +
+    '<p style="margin-top:18px;font-size:12px;color:#64748b;">Links: <a href="' + repoUrl + '" style="color:#0284c7;">GitHub Repo</a> &middot; <a href="' + sonarUrl + '" style="color:#0284c7;">SonarCloud Gate</a> &middot; <a href="' + commitUrl + '" style="color:#0284c7;">Audited Commit</a></p>' +
+    '</div></div></body></html>';
+}
+
 fs.writeFileSync('MORNING_HANDOVER.md', markdown, 'utf8');
+fs.writeFileSync('docs/MORNING_EMAIL_DIGEST.html', renderEmailHtml(payload), 'utf8');
 
 console.log(`HANDOVER_READY: verdict=${verdict.rag} cycles=${payload.shift.passedCycles}/${payload.shift.totalCycles} sonar=${payload.sonar.gateStatus}(${openIssues})`);
 

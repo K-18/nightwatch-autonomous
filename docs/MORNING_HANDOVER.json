@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v2",
-  "generatedAt": "2026-12-19T18:38:07.711Z",
+  "generatedAt": "2026-12-19T18:43:08.645Z",
   "verdict": {
     "rag": "AMBER",
     "label": "AMBER - Stable, 1 Operational Note Parked for Review",
