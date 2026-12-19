@@ -16,17 +16,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Run tests
+      - name: Run full test suite (includes dual OS SIGKILL & hash-chain proofs)
         run: npm test
 
-      - name: Verify ledger
+      - name: Verify tri-sponsor cryptographic receipts
+        run: npm run verify:all
+
+      - name: Run cross-process pull-the-plug recovery proof (Linux)
+        run: npm run pull-the-plug
+
+      - name: Verify WAL ledger
         run: npm run verify-ledger

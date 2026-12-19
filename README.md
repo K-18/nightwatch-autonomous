@@ -14,7 +14,7 @@ Verify the entire tri-sponsor system - all hardening tests, live HTTP Observator
 # 1. Automated Pull-the-Plug (SIGKILL mid-shift -> checkpoint resume -> verifies 0 repeated steps)
 npm run pull-the-plug
 
-# 2. Full Judge Audit (20 hardening/fault-injection/resume tests + SonarCloud/Omega/Tirion receipts + Live HTTP test)
+# 2. Full Judge Audit (21 hardening/fault-injection/resume/hash-chain tests + SonarCloud/Omega/Tirion receipts + Live HTTP test)
 npm run judge:audit
 
 # 3. Launch Live Observatory UI + Ollie Animated Morning Handover (Voice + Email Digest + Slack + Comic)
@@ -23,8 +23,8 @@ npm run observatory
 
 | Command | What It Verifies |
 | :--- | :--- |
-| `npm run pull-the-plug` | Hard `SIGKILL` mid-shift -> atomic checkpoint `--resume` -> **0 repeated work** |
-| `npm run judge:audit` | **Full release gate:** 20 tests + `verify:all` + Live HTTP Observatory test + `docs/JUDGE_AUDIT_REPORT.md` |
+| `npm run pull-the-plug` | Dual cross-process `SIGKILL` proof (legacy spine + native Omega v1.5.0 zero-flag resume + SHA-256 telemetry chain) |
+| `npm run judge:audit` | **Full release gate:** 21 tests + `verify:all` + Live HTTP Observatory test + `docs/JUDGE_AUDIT_REPORT.md` |
 | `npm run verify:master` | End-to-end 5-tier verification (Omega v1.5.0 + Tirion Worktree + SonarCloud Gate + Live HTTP) |
 | `npm run shift:omega:6h` | Unattended 6h+ Omega v1.5.0 5-agent workflow shift (zero-flag auto-resume on restart; `--fresh` for a new shift) |
 | `npm run observatory` | Regenerates 5/5 SRE Morning Handover + boots Owl Observatory UI (`/api/handover/sre`, `/api/handover/email`) |
@@ -156,7 +156,7 @@ Requires **Node.js >= 22.18**. Zero hardcoded machine paths.
 # 1. Automated cross-process SIGKILL test (kills worker mid-job, resumes cleanly, 0 repeated steps)
 npm run pull-the-plug
 
-# 2. Full tri-sponsor audit (18/20 hardening/fault-injection/resume tests + live HTTP Observatory + cryptographic receipts)
+# 2. Full tri-sponsor audit (18/21 hardening/fault-injection/resume/hash-chain tests + live HTTP Observatory + cryptographic receipts)
 npm run judge:audit
 
 # 3. Interactive manual pull-the-plug (kill mid-shift with Ctrl+C, then re-run with zero flags)

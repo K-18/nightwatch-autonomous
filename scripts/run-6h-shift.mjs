@@ -7,7 +7,8 @@ import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
 import {
   reconcileShiftState,
   writeJsonAtomic,
-  appendTelemetryIdempotent
+  appendTelemetryIdempotent,
+  verifyTelemetryChain
 } from '../src/omega-crew/state-authority.js';
 
 function parseCliArgs(argv) {
@@ -33,6 +34,7 @@ const WORKFLOW_STORE_FILE = path.join(OUT_DIR, 'omega-workflow-runs.json');
 const TOTAL_CYCLES = Number(process.env.NIGHTWATCH_CYCLES || 25);
 const INTERVAL_MS = Number(process.env.NIGHTWATCH_INTERVAL_MS || 15 * 60 * 1000);
 const SKIP_HANDOVER = process.env.NIGHTWATCH_SKIP_HANDOVER === '1';
+const SKIP_LIVE_REPAIR = process.env.NIGHTWATCH_SKIP_LIVE_REPAIR === '1';
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -96,7 +98,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
 
   const cycleStartMs = Date.now();
   const threadId = state.shiftId + '-cycle-' + i;
-  const runLiveRepair = i === 1 || i === 13 || i === 25;
+  const runLiveRepair = !SKIP_LIVE_REPAIR && (i === 1 || i === 13 || i === 25);
   log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] OMEGA_WORKFLOW_START threadId=' + threadId + ' (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)');
 
   const wfRes = await runOrResumeCycleWorkflow({
@@ -174,18 +176,26 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   }
 }
 
+const chainAudit = verifyTelemetryChain(TELEMETRY_FILE);
 state.status = 'COMPLETED';
 state.completedAt = new Date().toISOString();
+state.telemetryChain = {
+  status: chainAudit.status,
+  count: chainAudit.count,
+  headHash: chainAudit.headHash
+};
 writeJsonAtomic(CKPT_FILE, state);
 await durableStore.checkpoint(state.omegaDurableRunId, {
   cycle: 'SHIFT_COMPLETE',
   status: 'COMPLETED',
   completedCycles: state.completedCycles.length,
-  totalCycles: TOTAL_CYCLES
+  totalCycles: TOTAL_CYCLES,
+  telemetryChainStatus: chainAudit.status,
+  telemetryHeadHash: chainAudit.headHash
 });
 await durableStore.update(state.omegaDurableRunId, { status: 'completed' });
 
-log('[SHIFT_COMPLETE] Completed ' + state.completedCycles.length + '/' + TOTAL_CYCLES + ' native Omega workflow cycles | durableRunId=' + state.omegaDurableRunId + ' | restarts=' + state.restarts + ' | totalMemoryHits=' + crewMemory.state.totalHits);
+log('[SHIFT_COMPLETE] Completed ' + state.completedCycles.length + '/' + TOTAL_CYCLES + ' native Omega workflow cycles | durableRunId=' + state.omegaDurableRunId + ' | restarts=' + state.restarts + ' | totalMemoryHits=' + crewMemory.state.totalHits + ' | chain=' + chainAudit.status + '(' + String(chainAudit.headHash || '').slice(0, 12) + ')');
 if (!SKIP_HANDOVER) {
   spawnSync(process.execPath, ['scripts/generate-morning-handover.mjs'], { stdio: 'inherit' });
 }

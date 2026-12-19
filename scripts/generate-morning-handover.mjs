@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { verifyTelemetryChain } from '../src/omega-crew/state-authority.js';
 
 function readJsonSafe(filePath, fallback) {
   try {
@@ -445,6 +446,7 @@ const livePr = readJsonSafe('docs/LIVE_CODEFIX_PR_PROOF.json', null);
 const diagTel = readJsonSafe('.nightwatch/last-diagnoser-telemetry.json', null);
 const trace = readJsonSafe('.nightwatch/last-omega-trace.json', {});
 const cycles = readJsonlSafe('runs/shift-6h-proof/telemetry.jsonl');
+const telemetryChain = verifyTelemetryChain('runs/shift-6h-proof/telemetry.jsonl');
 const ckpt = readJsonSafe('runs/shift-6h-proof/checkpoint.json', { restarts: 0, resumedFromCycle: 0 });
 const mem = readJsonSafe('runs/shift-6h-proof/omega-episodic-memory.json', { totalLookups: 0, totalHits: 0, entries: {} });
 
@@ -491,6 +493,7 @@ const payload = {
     durableStoreReady: Boolean(lastOmega.durableStoreReady || ckpt.omegaDurableRunId),
     handoffSchema: lastOmega.handoffSchema || 'nightwatch-handoff-v1',
     stateAuthority: ckpt.authority || 'nightwatch-state-authority-v1',
+    telemetryChain,
     memoryBackend: lastOmega.memoryBackend || mem.backend || 'unknown',
     midCycleResumes: cycles.filter((c) => c?.omega?.resumedMidCycle).length,
     resumeEvents: Array.isArray(ckpt.resumeEvents) ? ckpt.resumeEvents : [],

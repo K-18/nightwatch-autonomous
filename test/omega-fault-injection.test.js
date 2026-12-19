@@ -20,7 +20,7 @@ import {
   HANDOFF_SCHEMA_VERSION
 } from '../src/omega-crew/tools.js';
 import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
-import { reconcileShiftState, appendTelemetryIdempotent } from '../src/omega-crew/state-authority.js';
+import { reconcileShiftState, appendTelemetryIdempotent, verifyTelemetryChain, TELEMETRY_CHAIN_GENESIS } from '../src/omega-crew/state-authority.js';
 
 async function spawnAndKillAtStage({ tmp, workflowStorePath, memoryPath, eventsLog, threadId, killOnScript }) {
   const marker = path.join(tmp, 'kill-marker-' + killOnScript);
@@ -441,6 +441,35 @@ test('OS SIGKILL mid-Step-4 (read-only worktree_sonar_verifier) resumes seamless
     const store = new FileWorkflowRunStore(workflowStorePath);
     const saved = await store.listByThread(threadId);
     assert.equal(saved[0]?.status, 'succeeded');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+test('Telemetry SHA-256 hash chain verifies authentic multi-cycle logs and fails closed on tampering', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-telemetry-chain-'));
+  try {
+    const telemetryPath = path.join(tmp, 'telemetry.jsonl');
+    assert.equal(appendTelemetryIdempotent(telemetryPath, { cycle: 1, ok: true, sonarLive: { gate: 'OK', openIssues: 0 } }), true);
+    assert.equal(appendTelemetryIdempotent(telemetryPath, { cycle: 2, ok: true, sonarLive: { gate: 'OK', openIssues: 0 } }), true);
+    assert.equal(appendTelemetryIdempotent(telemetryPath, { cycle: 2, ok: true, sonarLive: { gate: 'OK', openIssues: 0 } }), false);
+
+    const valid = verifyTelemetryChain(telemetryPath);
+    assert.equal(valid.ok, true);
+    assert.equal(valid.status, 'VERIFIED');
+    assert.equal(valid.count, 2);
+    assert.notEqual(valid.headHash, TELEMETRY_CHAIN_GENESIS);
+
+    const lines = fs.readFileSync(telemetryPath, 'utf8').trim().split('\n');
+    const rec2 = JSON.parse(lines[1]);
+    rec2.sonarLive.openIssues = 99;
+    lines[1] = JSON.stringify(rec2);
+    fs.writeFileSync(telemetryPath, lines.join('\n') + '\n', 'utf8');
+
+    const tampered = verifyTelemetryChain(telemetryPath);
+    assert.equal(tampered.ok, false);
+    assert.equal(tampered.status, 'TAMPERED');
+    assert.equal(tampered.brokenAt, 2);
+    assert.equal(tampered.reason, 'HASH_MISMATCH');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

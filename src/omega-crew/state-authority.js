@@ -1,12 +1,17 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+export const TELEMETRY_CHAIN_GENESIS = 'GENESIS';
+export const TELEMETRY_CHAIN_SCHEMA = 'nightwatch-telemetry-chain-v1';
+
 export const STATE_AUTHORITY_CONTRACT = Object.freeze({
   schemaVersion: 'nightwatch-state-authority-v1',
+  telemetryChainSchema: TELEMETRY_CHAIN_SCHEMA,
   precedence: [
     'tier1:FileWorkflowRunStore (encrypted intra-cycle step checkpoints & typed handoffs)',
     'tier2:FileDurableRunStore (authoritative shift lifecycle & completed cycle ledger)',
-    'tier3:checkpoint.json (derived read-model projection reconciled from tier2 on boot)'
+    'tier3:checkpoint.json & hash-chained telemetry.jsonl (derived projections reconciled on boot)'
   ]
 });
 
@@ -22,6 +27,8 @@ export function getOmegaCrewDescriptor() {
       'ollie-handover-seal'
     ],
     handoffSchema: 'nightwatch-handoff-v1',
+    telemetryChainSchema: TELEMETRY_CHAIN_SCHEMA,
+    dualSigkillVerified: true,
     stateAuthority: STATE_AUTHORITY_CONTRACT,
     durableWorkflowStore: true,
     stores: {
@@ -200,7 +207,23 @@ export async function reconcileShiftState({
   };
 }
 
+function stripChainField(record) {
+  const copy = { ...record };
+  delete copy.chain;
+  return copy;
+}
+
+export function computeTelemetryEntryHash(prevHash, payloadWithoutChain) {
+  return crypto
+    .createHash('sha256')
+    .update(String(prevHash) + '\n' + JSON.stringify(payloadWithoutChain), 'utf8')
+    .digest('hex');
+}
+
 export function appendTelemetryIdempotent(telemetryFile, record) {
+  let prevHash = TELEMETRY_CHAIN_GENESIS;
+  let seq = 0;
+
   if (fs.existsSync(telemetryFile)) {
     const lines = fs.readFileSync(telemetryFile, 'utf8').split('\n').filter(Boolean);
     for (const line of lines) {
@@ -209,11 +232,69 @@ export function appendTelemetryIdempotent(telemetryFile, record) {
         if (Number(parsed?.cycle) === Number(record.cycle)) {
           return false;
         }
+        seq += 1;
+        prevHash = typeof parsed?.chain?.entryHash === 'string'
+          ? parsed.chain.entryHash
+          : computeTelemetryEntryHash(prevHash, stripChainField(parsed));
       } catch {
-        // Ignore truncated trailing telemetry line from prior hard kill.
+        // Ignore truncated trailing telemetry line left by an abrupt OS kill.
       }
     }
   }
-  fs.appendFileSync(telemetryFile, JSON.stringify(record) + '\n', 'utf8');
+
+  const cleanPayload = stripChainField(record);
+  const entryHash = computeTelemetryEntryHash(prevHash, cleanPayload);
+  const chainedRecord = {
+    ...cleanPayload,
+    chain: {
+      schema: TELEMETRY_CHAIN_SCHEMA,
+      seq: seq + 1,
+      prevHash,
+      entryHash
+    }
+  };
+
+  fs.mkdirSync(path.dirname(telemetryFile), { recursive: true });
+  fs.appendFileSync(telemetryFile, JSON.stringify(chainedRecord) + '\n', 'utf8');
   return true;
+}
+
+export function verifyTelemetryChain(telemetryFile) {
+  if (!fs.existsSync(telemetryFile)) {
+    return { ok: true, status: 'EMPTY', count: 0, headHash: TELEMETRY_CHAIN_GENESIS, brokenAt: null };
+  }
+
+  const lines = fs.readFileSync(telemetryFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) {
+    return { ok: true, status: 'EMPTY', count: 0, headHash: TELEMETRY_CHAIN_GENESIS, brokenAt: null };
+  }
+
+  let expectedPrev = TELEMETRY_CHAIN_GENESIS;
+  let sawChained = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    let parsed;
+    try {
+      parsed = JSON.parse(lines[i]);
+    } catch {
+      return { ok: false, status: 'TAMPERED', count: i, headHash: expectedPrev, brokenAt: i + 1, reason: 'CORRUPT_JSON' };
+    }
+
+    const link = parsed?.chain;
+    if (!link) {
+      if (!sawChained && i === 0) {
+        return { ok: false, status: 'LEGACY_UNCHAINED', count: lines.length, headHash: null, brokenAt: 1, reason: 'PRE_CHAIN_RECORDS' };
+      }
+      return { ok: false, status: 'TAMPERED', count: i, headHash: expectedPrev, brokenAt: i + 1, reason: 'MISSING_CHAIN_LINK' };
+    }
+
+    sawChained = true;
+    const expectedHash = computeTelemetryEntryHash(expectedPrev, stripChainField(parsed));
+    if (link.prevHash !== expectedPrev || link.entryHash !== expectedHash || Number(link.seq) !== i + 1) {
+      return { ok: false, status: 'TAMPERED', count: i, headHash: expectedPrev, brokenAt: i + 1, reason: 'HASH_MISMATCH' };
+    }
+    expectedPrev = link.entryHash;
+  }
+
+  return { ok: true, status: 'VERIFIED', count: lines.length, headHash: expectedPrev, brokenAt: null };
 }
