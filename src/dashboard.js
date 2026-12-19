@@ -1,3 +1,4 @@
+import { getCapabilityMeshStatus } from './capability-mesh.js';
 import { runAsyncTestGate, pollGitHubActionsGate } from './async-ci-gate.js';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
@@ -192,6 +193,9 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     }
     const result = await pollGitHubActionsGate(body || {});
     return json(res, 200, result);
+  }
+  if (req.method === 'GET' && url.pathname === '/api/mesh/status') {
+    return json(res, 200, { ok: true, ...getCapabilityMeshStatus() });
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {
       return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });

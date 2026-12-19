@@ -1,3 +1,4 @@
+import { getCapabilityMeshStatus } from './capability-mesh.js';
 import crypto from 'node:crypto';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
@@ -491,6 +492,11 @@ function resolveActiveShiftDir(runsDir, explicitId) {
           });
           if (!opts.json) {
             console.log(`[NightWatch] Async CI Gate: ${asyncGate.status} (${asyncGate.durationMs}ms)`);/* NIGHTWATCH_SPINE_RECEIPT */
+          /* NIGHTWATCH_CAPABILITY_MESH_HOOK */
+          if (shiftFolder) {
+            const meshStatus = getCapabilityMeshStatus();
+            fs.writeFileSync(join(shiftFolder, 'capability-mesh.json'), JSON.stringify(meshStatus, null, 2), 'utf8');
+          }
           if (shiftFolder) {
             const payload = {
               generatedAt: new Date().toISOString(),
