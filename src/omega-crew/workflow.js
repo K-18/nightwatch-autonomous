@@ -30,12 +30,25 @@ async function readThreadRunsStrict(store, threadId, storePath) {
   }
 }
 
+function findJournalRefusal(steps) {
+  if (!Array.isArray(steps)) return null;
+  return steps.find((s) => (
+    s?.status === 'failed'
+    && typeof s?.error === 'string'
+    && s.error.includes('external effect is indeterminate')
+  )) || null;
+}
+
 function formatWorkflowResponse(result, flags) {
   const steps = Array.isArray(result?.steps) ? result.steps : [];
   const checkpoints = Array.isArray(result?.checkpoints) ? result.checkpoints : [];
+  const refusal = findJournalRefusal(steps);
   return {
     resumedMidCycle: Boolean(flags.resumedMidCycle),
     hydratedFromCompletedWorkflow: Boolean(flags.hydratedFromCompletedWorkflow),
+    journalRefused: Boolean(refusal),
+    refusedNodeId: refusal?.nodeId || null,
+    refusalError: refusal?.error || null,
     runId: result.id,
     status: result.status,
     stepCount: steps.length,

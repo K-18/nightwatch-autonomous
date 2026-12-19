@@ -47,6 +47,7 @@ function collectCycleAnomalies(wfRes) {
   const anomalies = [];
   const handoff = wfRes.handoff || {};
   const { sonarLive, nightCrew, tirion } = handoff;
+  if (wfRes.journalRefused) anomalies.push('omega-journal-refused-' + (wfRes.refusedNodeId || 'unknown'));
   if (wfRes.status !== 'succeeded') anomalies.push('omega-workflow-' + wfRes.status);
   if (!sonarLive?.ok) anomalies.push('sonar-' + (sonarLive?.gate || 'UNKNOWN') + ':' + (sonarLive?.openIssues ?? -1));
   if (!nightCrew?.ok) anomalies.push('night-crew-exit-' + (nightCrew?.status ?? -1));

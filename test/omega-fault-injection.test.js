@@ -22,6 +22,62 @@ import {
 import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
 import { reconcileShiftState, appendTelemetryIdempotent } from '../src/omega-crew/state-authority.js';
 
+async function spawnAndKillAtStage({ tmp, workflowStorePath, memoryPath, eventsLog, threadId, killOnScript }) {
+  const marker = path.join(tmp, 'kill-marker-' + killOnScript);
+  const childCode = [
+    "import fs from 'node:fs';",
+    "import { OmegaCrewMemory } from './src/omega-crew/memory.js';",
+    "import { runOrResumeCycleWorkflow } from './src/omega-crew/workflow.js';",
+    "const logEvent = (e) => fs.appendFileSync(process.env.NW_EVENTS, e + '\\n', 'utf8');",
+    "await runOrResumeCycleWorkflow({",
+    "  cycle: 1,",
+    "  threadId: process.env.NW_THREAD,",
+    "  targetRepo: process.env.NW_TMP,",
+    "  runLiveRepair: true,",
+    "  crewMemory: new OmegaCrewMemory(process.env.NW_MEM),",
+    "  workflowStorePath: process.env.NW_WF,",
+    "  adapters: {",
+    "    pollLiveSonar: async () => { logEvent('sonar'); return { ok: true, gate: 'OK', openIssues: 0, durationMs: 2 }; },",
+    "    inspectTargetRepo: (repoDir) => ({ ok: true, targetRepo: repoDir, dirtyFiles: 0, durationMs: 1 }),",
+    "    runNodeScript: async (rel) => {",
+    "      const tag = rel.includes('multifile') ? 'repair' : (rel.includes('night-crew') ? 'nightCrew' : 'tirion');",
+    "      logEvent(tag);",
+    "      if (tag === process.env.NW_KILL_TAG) {",
+    "        fs.writeFileSync(process.env.NW_MARKER, 'entered', 'utf8');",
+    "        await new Promise((r) => setTimeout(r, 15000));",
+    "      }",
+    "      return { ok: true, status: 0, durationMs: 2, summary: tag };",
+    "    }",
+    "  }",
+    "});"
+  ].join('\n');
+
+  const child = spawn(process.execPath, ['--input-type=module', '-e', childCode], {
+    cwd: process.cwd(),
+    env: {
+      ...process.env,
+      NW_TMP: tmp,
+      NW_WF: workflowStorePath,
+      NW_MEM: memoryPath,
+      NW_EVENTS: eventsLog,
+      NW_MARKER: marker,
+      NW_THREAD: threadId,
+      NW_KILL_TAG: killOnScript
+    },
+    stdio: 'ignore'
+  });
+
+  const exitPromise = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
+  const deadline = Date.now() + 10000;
+  while (!fs.existsSync(marker) && child.exitCode === null && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 40));
+  }
+  assert.equal(fs.existsSync(marker), true, 'Child should have entered stage ' + killOnScript);
+  child.kill('SIGKILL');
+  const exitInfo = await exitPromise;
+  assert.equal(exitInfo.signal, 'SIGKILL');
+}
+
 test('Typed handoff survives mid-cycle resume with 0 closure coupling, seals store, and hydrates on replay', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-handoff-resume-'));
   try {
@@ -67,7 +123,6 @@ test('Typed handoff survives mid-cycle resume with 0 closure coupling, seals sto
     assert.equal(first.resumedMidCycle, false);
     assert.deepEqual(counts, { sonar: 1, repo: 1, repair: 1, nightCrew: 0, tirion: 0 });
 
-    // Brand-new memory/tool instances (simulating fresh OS process after crash)
     const resumed = await runOrResumeCycleWorkflow({
       cycle: 1,
       threadId,
@@ -86,13 +141,11 @@ test('Typed handoff survives mid-cycle resume with 0 closure coupling, seals sto
     assert.equal(resumed.handoff?.sonarLive?.gate, 'OK');
     assert.equal(resumed.handoff?.memStats?.uniqueSignals, 2);
 
-    // Verify v1.5.0 persistence fix: listByThread()[0] (newest-first) records succeeded on disk
     const store = new FileWorkflowRunStore(workflowStorePath);
     const saved = await store.listByThread(threadId);
     assert.equal(saved[0]?.status, 'succeeded');
     assert.equal(saved[0]?.metadata?.resumedFromRunId, first.runId);
 
-    // Third call after crash-before-durable-checkpoint hydrates with 0 repeated work
     const replayed = await runOrResumeCycleWorkflow({
       cycle: 1,
       threadId,
@@ -262,7 +315,6 @@ test('Omitting workflow tool journal emits process warning OMEGA_WORKFLOW_TOOL_J
     const appNoJournal = createOmega({ tools: [t] });
     const res = await appNoJournal.runWorkflow(wf, { cycle: 1 }, { threadId: 'no-journal-1', checkpointer });
     assert.equal(res.status, 'succeeded');
-    // process.emitWarning dispatches asynchronously on nextTick
     await new Promise((r) => setImmediate(r));
     const sawJournalWarning = warnings.some((w) => w.code === 'OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT');
     assert.equal(sawJournalWarning, true, 'Expected process warning code OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT');
@@ -304,65 +356,16 @@ test('SonarCloud API HTTP 429 rate-limit degrades honestly to OFFLINE and blocks
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
-test('Cross-process OS SIGKILL mid-Step-3 recovers from encrypted FileWorkflowRunStore with 0 repeated steps', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-os-sigkill-'));
+
+test('OS SIGKILL mid-Step-3 (side-effecting tirion_fixer) fails closed via Omega tool journal refusal with 0 repeated Steps 1-2', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-sigkill-refusal-'));
   try {
     const workflowStorePath = path.join(tmp, 'omega-workflow-runs.json');
     const memoryPath = path.join(tmp, 'omega-memory.json');
     const eventsLog = path.join(tmp, 'events.log');
-    const marker = path.join(tmp, 'step3-entered');
-    const threadId = 'shift-sigkill-cycle-1';
+    const threadId = 'shift-sigkill-refusal-1';
 
-    const childCode = [
-      "import fs from 'node:fs';",
-      "import { OmegaCrewMemory } from './src/omega-crew/memory.js';",
-      "import { runOrResumeCycleWorkflow } from './src/omega-crew/workflow.js';",
-      "const logEvent = (e) => fs.appendFileSync(process.env.NW_EVENTS, e + '\\n', 'utf8');",
-      "await runOrResumeCycleWorkflow({",
-      "  cycle: 1,",
-      "  threadId: process.env.NW_THREAD,",
-      "  targetRepo: process.env.NW_TMP,",
-      "  runLiveRepair: true,",
-      "  crewMemory: new OmegaCrewMemory(process.env.NW_MEM),",
-      "  workflowStorePath: process.env.NW_WF,",
-      "  adapters: {",
-      "    pollLiveSonar: async () => { logEvent('sonar'); return { ok: true, gate: 'OK', openIssues: 0, durationMs: 2 }; },",
-      "    inspectTargetRepo: (repoDir) => ({ ok: true, targetRepo: repoDir, dirtyFiles: 0, durationMs: 1 }),",
-      "    runNodeScript: async (rel) => {",
-      "      if (rel.includes('multifile')) {",
-      "        logEvent('repair');",
-      "        fs.writeFileSync(process.env.NW_MARKER, 'entered', 'utf8');",
-      "        await new Promise((r) => setTimeout(r, 15000));",
-      "      }",
-      "      return { ok: true, status: 0, durationMs: 1, summary: rel };",
-      "    }",
-      "  }",
-      "});"
-    ].join('\n');
-
-    const child = spawn(process.execPath, ['--input-type=module', '-e', childCode], {
-      cwd: process.cwd(),
-      env: {
-        ...process.env,
-        NW_TMP: tmp,
-        NW_WF: workflowStorePath,
-        NW_MEM: memoryPath,
-        NW_EVENTS: eventsLog,
-        NW_MARKER: marker,
-        NW_THREAD: threadId
-      },
-      stdio: 'ignore'
-    });
-
-    const exitPromise = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
-    const deadline = Date.now() + 10000;
-    while (!fs.existsSync(marker) && child.exitCode === null && Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 40));
-    }
-    assert.equal(fs.existsSync(marker), true, 'Child process should have entered Step 3 (tirion_fixer)');
-    child.kill('SIGKILL');
-    const exitInfo = await exitPromise;
-    assert.equal(exitInfo.signal, 'SIGKILL');
+    await spawnAndKillAtStage({ tmp, workflowStorePath, memoryPath, eventsLog, threadId, killOnScript: 'repair' });
 
     const logEvent = (e) => fs.appendFileSync(eventsLog, e + '\n', 'utf8');
     const resumed = await runOrResumeCycleWorkflow({
@@ -376,22 +379,64 @@ test('Cross-process OS SIGKILL mid-Step-3 recovers from encrypted FileWorkflowRu
         pollLiveSonar: async () => { logEvent('sonar'); return { ok: true, gate: 'OK', openIssues: 0, durationMs: 2 }; },
         inspectTargetRepo: (repoDir) => ({ ok: true, targetRepo: repoDir, dirtyFiles: 0, durationMs: 1 }),
         runNodeScript: async (rel) => {
-          if (rel.includes('multifile')) { logEvent('repair'); return { ok: true, status: 0, durationMs: 4, summary: 'repaired' }; }
-          if (rel.includes('night-crew')) { logEvent('nightCrew'); return { ok: true, status: 0, durationMs: 3, summary: 'tiers-ok' }; }
-          logEvent('tirion');
-          return { ok: true, status: 0, durationMs: 3, summary: 'sealed' };
+          const tag = rel.includes('multifile') ? 'repair' : (rel.includes('night-crew') ? 'nightCrew' : 'tirion');
+          logEvent(tag);
+          return { ok: true, status: 0, durationMs: 2, summary: tag };
         }
       }
     });
 
-    assert.equal(resumed.status, 'succeeded');
     assert.equal(resumed.resumedMidCycle, true);
+    assert.equal(resumed.status, 'failed');
+    assert.equal(resumed.journalRefused, true);
+    assert.equal(resumed.refusedNodeId, 'tirion-fixer');
+    assert.match(String(resumed.refusalError), /external effect is indeterminate/);
+
+    const events = fs.readFileSync(eventsLog, 'utf8').trim().split('\n');
+    assert.deepEqual(events, ['sonar', 'repair'], 'Steps 1-2 must not repeat and side-effecting Step 3 must not double-execute');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('OS SIGKILL mid-Step-4 (read-only worktree_sonar_verifier) resumes seamlessly to succeeded with 0 repeated Steps 1-3', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-sigkill-recover-'));
+  try {
+    const workflowStorePath = path.join(tmp, 'omega-workflow-runs.json');
+    const memoryPath = path.join(tmp, 'omega-memory.json');
+    const eventsLog = path.join(tmp, 'events.log');
+    const threadId = 'shift-sigkill-recover-1';
+
+    await spawnAndKillAtStage({ tmp, workflowStorePath, memoryPath, eventsLog, threadId, killOnScript: 'nightCrew' });
+
+    const logEvent = (e) => fs.appendFileSync(eventsLog, e + '\n', 'utf8');
+    const resumed = await runOrResumeCycleWorkflow({
+      cycle: 1,
+      threadId,
+      targetRepo: tmp,
+      runLiveRepair: true,
+      crewMemory: new OmegaCrewMemory(memoryPath),
+      workflowStorePath,
+      adapters: {
+        pollLiveSonar: async () => { logEvent('sonar'); return { ok: true, gate: 'OK', openIssues: 0, durationMs: 2 }; },
+        inspectTargetRepo: (repoDir) => ({ ok: true, targetRepo: repoDir, dirtyFiles: 0, durationMs: 1 }),
+        runNodeScript: async (rel) => {
+          const tag = rel.includes('multifile') ? 'repair' : (rel.includes('night-crew') ? 'nightCrew' : 'tirion');
+          logEvent(tag);
+          return { ok: true, status: 0, durationMs: 2, summary: tag };
+        }
+      }
+    });
+
+    assert.equal(resumed.resumedMidCycle, true);
+    assert.equal(resumed.status, 'succeeded');
+    assert.equal(resumed.journalRefused, false);
     assert.equal(resumed.handoff?.schemaVersion, HANDOFF_SCHEMA_VERSION);
     assert.equal(resumed.handoff?.ok, true);
     assert.equal(resumed.handoff?.memStats?.uniqueSignals, 2);
 
     const events = fs.readFileSync(eventsLog, 'utf8').trim().split('\n');
-    assert.deepEqual(events, ['sonar', 'repair', 'repair', 'nightCrew', 'tirion']);
+    assert.deepEqual(events, ['sonar', 'repair', 'nightCrew', 'nightCrew', 'tirion'], 'Steps 1-3 must not repeat; read-only Step 4 retries cleanly and Step 5 seals');
 
     const store = new FileWorkflowRunStore(workflowStorePath);
     const saved = await store.listByThread(threadId);

@@ -115,6 +115,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'sonar_scout',
     description: 'Agent 1 (Sonar Scout): Polls live SonarCloud Quality Gate and inspects target repository status.',
     inputSchema: OPEN_INPUT_SCHEMA,
+    annotations: { readOnly: true, idempotent: true },
     execute: async (rawInput) => {
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       const sonarLive = await pollSonar();
@@ -132,6 +133,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'omega_memory_triage',
     description: 'Agent 2 (Omega Memory Triage): Records and deduplicates shift signals via @future-agi/omega-memory.',
     inputSchema: OPEN_INPUT_SCHEMA,
+    annotations: { readOnly: false, idempotent: true },
     execute: async (rawInput) => {
       const started = Date.now();
       const prev = unwrapStepHandoff(rawInput, baseCtx);
@@ -153,6 +155,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'tirion_fixer',
     description: 'Agent 3 (Tirion Fixer): Runs headless Tirion CLI code synthesis inside isolated git worktrees.',
     inputSchema: OPEN_INPUT_SCHEMA,
+    annotations: { readOnly: false, idempotent: false },
     execute: async (rawInput) => {
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats'], 'tirion_fixer');
@@ -172,6 +175,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'worktree_sonar_verifier',
     description: 'Agent 4 (Worktree & Sonar Verifier): Enforces test-seal tamper blocking, diff-budget guardrails, and night-crew checks.',
     inputSchema: OPEN_INPUT_SCHEMA,
+    annotations: { readOnly: true, idempotent: true },
     execute: async (rawInput) => {
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats', 'liveRepair'], 'worktree_sonar_verifier');
@@ -190,6 +194,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'ollie_reporter',
     description: 'Agent 5 (Ollie Reporter): Seals verified cycle telemetry and hands off to Morning Handover.',
     inputSchema: OPEN_INPUT_SCHEMA,
+    annotations: { readOnly: true, idempotent: true },
     execute: async (rawInput) => {
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats', 'liveRepair', 'nightCrew', 'tirion'], 'ollie_reporter');
