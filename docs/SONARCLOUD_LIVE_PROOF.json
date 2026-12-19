@@ -1,9 +1,9 @@
 {
   "source": "sonarcloud-live-api",
-  "capturedAt": "2026-12-19T23:20:12.050Z",
+  "capturedAt": "2026-12-19T23:49:42.465Z",
   "projectKey": "K-18_nightwatch-autonomous",
   "branch": "main",
-  "gitHeadShaAtCapture": "61dd8ef52e84fec71b0be0dbf18b9eed73b3483a",
+  "gitHeadShaAtCapture": "62bbab124d5cd4ffc4c5ca33a864779cb010536c",
   "projectStatus": {
     "status": "OK",
     "conditions": [
@@ -59,7 +59,7 @@
   },
   "latestCeTask": {
     "status": "SUCCESS",
-    "analysisId": "3dd7b2c6-c779-4d45-b918-3b9395abccb2"
+    "analysisId": "11fa8f4a-4c7d-46ac-9716-51067f8eb14c"
   },
   "derivedSignals": {
     "gateStatus": "OK",
@@ -69,7 +69,7 @@
     "suspiciousConfigCount": 0,
     "latestCeTask": {
       "status": "SUCCESS",
-      "analysisId": "3dd7b2c6-c779-4d45-b918-3b9395abccb2"
+      "analysisId": "11fa8f4a-4c7d-46ac-9716-51067f8eb14c"
     }
   }
 }
