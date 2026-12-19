@@ -6,7 +6,7 @@ import {
   createWorkflowCheckpointer,
   workflowRunStoreToolJournal
 } from '@future-agi/omega-core';
-import { createNightwatchCrewTools } from './tools.js';
+import { createNightwatchCrewTools, extractFinalHandoffFromSteps } from './tools.js';
 
 export function buildNightwatchWorkflow(byName) {
   return defineWorkflow({
@@ -22,23 +22,66 @@ export function buildNightwatchWorkflow(byName) {
   });
 }
 
+async function readThreadRunsStrict(store, threadId, storePath) {
+  try {
+    return await store.listByThread(threadId);
+  } catch (err) {
+    throw new Error('CORRUPT_WORKFLOW_STORE:' + storePath + ':' + err.message, { cause: err });
+  }
+}
+
+function formatWorkflowResponse(result, flags) {
+  const steps = Array.isArray(result?.steps) ? result.steps : [];
+  const checkpoints = Array.isArray(result?.checkpoints) ? result.checkpoints : [];
+  return {
+    resumedMidCycle: Boolean(flags.resumedMidCycle),
+    hydratedFromCompletedWorkflow: Boolean(flags.hydratedFromCompletedWorkflow),
+    runId: result.id,
+    status: result.status,
+    stepCount: steps.length,
+    checkpointCount: checkpoints.length,
+    steps,
+    handoff: extractFinalHandoffFromSteps(steps)
+  };
+}
+
 export async function runOrResumeCycleWorkflow({
   cycle,
   threadId,
   targetRepo,
   runLiveRepair,
   crewMemory,
-  workflowStorePath
+  workflowStorePath,
+  adapters
 }) {
   const store = new FileWorkflowRunStore(workflowStorePath);
+  // FileWorkflowRunStore.listByThread returns records newest-first (see newestWorkflowThreadRuns).
+  const existingRuns = await readThreadRunsStrict(store, threadId, workflowStorePath);
+  const latest = existingRuns[0];
+
+  if (latest?.status === 'succeeded') {
+    const persistedRun = latest.run || { id: latest.id, status: 'succeeded', steps: [], checkpoints: [] };
+    const hydrated = formatWorkflowResponse(persistedRun, {
+      resumedMidCycle: false,
+      hydratedFromCompletedWorkflow: true
+    });
+    if (hydrated.handoff) {
+      return hydrated;
+    }
+  }
+
   const checkpointer = createWorkflowCheckpointer({ store, durability: 'sync' });
   const journal = workflowRunStoreToolJournal(store, threadId);
-  const { tools, byName, shared } = createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLiveRepair });
+  const { tools, byName } = createNightwatchCrewTools({
+    crewMemory,
+    targetRepo,
+    cycle,
+    runLiveRepair,
+    adapters
+  });
   const workflow = buildNightwatchWorkflow(byName);
   const app = createOmega({ tools, journal });
 
-  const existingRuns = await store.listByThread(threadId);
-  const latest = existingRuns.at(-1);
   const canResume = Boolean(
     latest
     && latest.status !== 'succeeded'
@@ -49,21 +92,29 @@ export async function runOrResumeCycleWorkflow({
   let result;
   if (canResume) {
     result = await app.resumeWorkflow(workflow, { cycle, targetRepo }, {
+      threadId,
+      checkpointer,
       checkpoint: latest.run.checkpoints.at(-1),
       previousSteps: latest.run.steps || [],
       previousCheckpoints: latest.run.checkpoints
+    });
+    // Workaround for @future-agi/omega-core v1.5.0: resumeWorkflow does not flush the resumed run back to FileWorkflowRunStore.
+    await store.save({
+      ...latest,
+      createdAt: new Date().toISOString(),
+      run: result,
+      metadata: {
+        ...(latest.metadata || {}),
+        threadId,
+        resumedFromRunId: latest.id
+      }
     });
   } else {
     result = await app.runWorkflow(workflow, { cycle, targetRepo }, { threadId, checkpointer });
   }
 
-  return {
+  return formatWorkflowResponse(result, {
     resumedMidCycle: canResume,
-    runId: result.id,
-    status: result.status,
-    stepCount: Array.isArray(result.steps) ? result.steps.length : 0,
-    checkpointCount: Array.isArray(result.checkpoints) ? result.checkpoints.length : 0,
-    steps: result.steps || [],
-    shared
-  };
+    hydratedFromCompletedWorkflow: false
+  });
 }

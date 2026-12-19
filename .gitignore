@@ -12,3 +12,5 @@ memory/
 
 .nightwatch/last-omega-trace.json
 .nightwatch/omega-memory.json
+.nightwatch/
+sample-workspace/runs/

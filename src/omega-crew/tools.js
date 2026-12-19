@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tool } from '@future-agi/omega-core';
 
+export const HANDOFF_SCHEMA_VERSION = 'nightwatch-handoff-v1';
+
 const OPEN_INPUT_SCHEMA = { type: 'object', additionalProperties: true };
 
 function resolveGitBin() {
@@ -11,26 +13,26 @@ function resolveGitBin() {
   return candidates.find((b) => fs.existsSync(b)) || null;
 }
 
-async function fetchJsonWithRetry(url) {
+async function fetchJsonWithRetry(url, { fetchFn = fetch, retryDelayMs = 2000 } = {}) {
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const res = await fetchFn(url, { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return await res.json();
     } catch (err) {
       if (attempt === 2) throw err;
-      await new Promise((r) => setTimeout(r, 2000));
+      if (retryDelayMs > 0) await new Promise((r) => setTimeout(r, retryDelayMs));
     }
   }
 }
 
-async function pollLiveSonar() {
+export async function pollLiveSonar(opts = {}) {
   const started = Date.now();
   try {
     const key = 'K-18_nightwatch-autonomous';
     const [g, i] = await Promise.all([
-      fetchJsonWithRetry('https://sonarcloud.io/api/qualitygates/project_status?projectKey=' + key + '&branch=main'),
-      fetchJsonWithRetry('https://sonarcloud.io/api/issues/search?componentKeys=' + key + '&branch=main&resolved=false&ps=1')
+      fetchJsonWithRetry('https://sonarcloud.io/api/qualitygates/project_status?projectKey=' + key + '&branch=main', opts),
+      fetchJsonWithRetry('https://sonarcloud.io/api/issues/search?componentKeys=' + key + '&branch=main&resolved=false&ps=1', opts)
     ]);
     const rawGate = String(g.projectStatus?.status || 'UNKNOWN');
     const gate = ['OK', 'ERROR', 'WARN', 'NONE'].includes(rawGate) ? rawGate : 'UNKNOWN';
@@ -41,7 +43,7 @@ async function pollLiveSonar() {
   }
 }
 
-function inspectTargetRepo(repoDir) {
+export function inspectTargetRepo(repoDir) {
   const started = Date.now();
   if (!fs.existsSync(repoDir)) {
     return { ok: false, targetRepo: repoDir, dirtyFiles: -1, durationMs: Date.now() - started, error: 'target_missing' };
@@ -57,7 +59,7 @@ function inspectTargetRepo(repoDir) {
   }
 }
 
-function runNodeScript(scriptRelPath, timeoutMs) {
+export function runNodeScript(scriptRelPath, timeoutMs) {
   const started = Date.now();
   const res = spawnSync(process.execPath, [scriptRelPath], { encoding: 'utf8', timeout: timeoutMs });
   const lines = String(res.stdout || res.stderr || '').trim().split('\n').map((l) => l.trim()).filter(Boolean);
@@ -69,17 +71,60 @@ function runNodeScript(scriptRelPath, timeoutMs) {
   };
 }
 
-export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLiveRepair }) {
-  const shared = { sonarLive: null, targetAudit: null, memStats: null, liveRepair: null, nightCrew: null, tirion: null };
+export function unwrapStepHandoff(rawInput, fallbackCtx) {
+  if (rawInput?.content?.schemaVersion === HANDOFF_SCHEMA_VERSION) {
+    return rawInput.content;
+  }
+  if (rawInput?.schemaVersion === HANDOFF_SCHEMA_VERSION) {
+    return rawInput;
+  }
+  return {
+    schemaVersion: HANDOFF_SCHEMA_VERSION,
+    cycle: Number(rawInput?.cycle ?? fallbackCtx.cycle),
+    targetRepo: String(rawInput?.targetRepo ?? fallbackCtx.targetRepo)
+  };
+}
+
+export function assertUpstreamHandoff(handoff, requiredFields, agentName) {
+  for (const field of requiredFields) {
+    if (handoff?.[field] === undefined || handoff?.[field] === null) {
+      throw new Error('HANDOFF_CONTRACT_VIOLATION:' + agentName + ':missing_' + field);
+    }
+  }
+}
+
+export function extractFinalHandoffFromSteps(steps) {
+  if (!Array.isArray(steps)) return null;
+  for (let i = steps.length - 1; i >= 0; i -= 1) {
+    const step = steps[i];
+    if (step?.status !== 'succeeded') continue;
+    const candidates = [step.output, step.output?.content, step.toolResult?.content];
+    const match = candidates.find((c) => c?.schemaVersion === HANDOFF_SCHEMA_VERSION);
+    if (match) return match;
+  }
+  return null;
+}
+
+export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLiveRepair, adapters = {} }) {
+  const pollSonar = adapters.pollLiveSonar || pollLiveSonar;
+  const inspectRepo = adapters.inspectTargetRepo || inspectTargetRepo;
+  const runScript = adapters.runNodeScript || runNodeScript;
+  const baseCtx = { cycle, targetRepo };
 
   const sonarScout = tool({
     name: 'sonar_scout',
     description: 'Agent 1 (Sonar Scout): Polls live SonarCloud Quality Gate and inspects target repository status.',
     inputSchema: OPEN_INPUT_SCHEMA,
-    execute: async () => {
-      shared.sonarLive = await pollLiveSonar();
-      shared.targetAudit = inspectTargetRepo(targetRepo);
-      return { role: 'sonar_scout', cycle, sonarLive: shared.sonarLive, targetAudit: shared.targetAudit };
+    execute: async (rawInput) => {
+      const prev = unwrapStepHandoff(rawInput, baseCtx);
+      const sonarLive = await pollSonar();
+      const targetAudit = inspectRepo(prev.targetRepo);
+      return {
+        ...prev,
+        role: 'sonar_scout',
+        sonarLive,
+        targetAudit
+      };
     }
   });
 
@@ -87,14 +132,20 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'omega_memory_triage',
     description: 'Agent 2 (Omega Memory Triage): Records and deduplicates shift signals via @future-agi/omega-memory.',
     inputSchema: OPEN_INPUT_SCHEMA,
-    execute: async () => {
+    execute: async (rawInput) => {
       const started = Date.now();
-      const s = shared.sonarLive || { gate: 'UNKNOWN', openIssues: -1 };
-      shared.memStats = await crewMemory.recordCycleSignals(cycle, [
-        { category: 'sonar-gate', detail: s.gate + ':' + s.openIssues },
-        { category: 'target-repo', detail: targetRepo + ':dirty=' + (shared.targetAudit?.dirtyFiles ?? 0) }
+      const prev = unwrapStepHandoff(rawInput, baseCtx);
+      assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit'], 'omega_memory_triage');
+      const memStats = await crewMemory.recordCycleSignals(prev.cycle, [
+        { category: 'sonar-gate', detail: prev.sonarLive.gate + ':' + prev.sonarLive.openIssues },
+        { category: 'target-repo', detail: prev.targetRepo + ':dirty=' + (prev.targetAudit.dirtyFiles ?? 0) }
       ]);
-      return { role: 'omega_memory_triage', cycle, durationMs: Date.now() - started, memStats: shared.memStats };
+      return {
+        ...prev,
+        role: 'omega_memory_triage',
+        triageDurationMs: Date.now() - started,
+        memStats
+      };
     }
   });
 
@@ -102,11 +153,18 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'tirion_fixer',
     description: 'Agent 3 (Tirion Fixer): Runs headless Tirion CLI code synthesis inside isolated git worktrees.',
     inputSchema: OPEN_INPUT_SCHEMA,
-    execute: async () => {
-      shared.liveRepair = runLiveRepair
-        ? runNodeScript('scripts/run-live-multifile-shift.mjs', 180000)
+    execute: async (rawInput) => {
+      const prev = unwrapStepHandoff(rawInput, baseCtx);
+      assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats'], 'tirion_fixer');
+      const liveRepair = runLiveRepair
+        ? await runScript('scripts/run-live-multifile-shift.mjs', 180000)
         : { ok: true, status: 0, durationMs: 0, summary: 'scheduled-skip' };
-      return { role: 'tirion_fixer', cycle, executed: runLiveRepair, liveRepair: shared.liveRepair };
+      return {
+        ...prev,
+        role: 'tirion_fixer',
+        liveRepairExecuted: Boolean(runLiveRepair),
+        liveRepair
+      };
     }
   });
 
@@ -114,10 +172,17 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'worktree_sonar_verifier',
     description: 'Agent 4 (Worktree & Sonar Verifier): Enforces test-seal tamper blocking, diff-budget guardrails, and night-crew checks.',
     inputSchema: OPEN_INPUT_SCHEMA,
-    execute: async () => {
-      shared.nightCrew = runNodeScript('scripts/run-night-crew-tiers.mjs', 120000);
-      shared.tirion = runNodeScript('scripts/verify-tirion-proof.mjs', 60000);
-      return { role: 'worktree_sonar_verifier', cycle, nightCrew: shared.nightCrew, tirion: shared.tirion };
+    execute: async (rawInput) => {
+      const prev = unwrapStepHandoff(rawInput, baseCtx);
+      assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats', 'liveRepair'], 'worktree_sonar_verifier');
+      const nightCrew = await runScript('scripts/run-night-crew-tiers.mjs', 120000);
+      const tirion = await runScript('scripts/verify-tirion-proof.mjs', 60000);
+      return {
+        ...prev,
+        role: 'worktree_sonar_verifier',
+        nightCrew,
+        tirion
+      };
     }
   });
 
@@ -125,17 +190,20 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     name: 'ollie_reporter',
     description: 'Agent 5 (Ollie Reporter): Seals verified cycle telemetry and hands off to Morning Handover.',
     inputSchema: OPEN_INPUT_SCHEMA,
-    execute: async () => ({
-      role: 'ollie_reporter',
-      cycle,
-      sealedAt: new Date().toISOString(),
-      ok: Boolean(shared.sonarLive?.ok && shared.nightCrew?.ok && shared.tirion?.ok)
-    })
+    execute: async (rawInput) => {
+      const prev = unwrapStepHandoff(rawInput, baseCtx);
+      assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats', 'liveRepair', 'nightCrew', 'tirion'], 'ollie_reporter');
+      return {
+        ...prev,
+        role: 'ollie_reporter',
+        sealedAt: new Date().toISOString(),
+        ok: Boolean(prev.sonarLive.ok && prev.nightCrew.ok && prev.tirion.ok)
+      };
+    }
   });
 
   return {
     tools: [sonarScout, omegaMemoryTriage, tirionFixer, worktreeSonarVerifier, ollieReporter],
-    byName: { sonarScout, omegaMemoryTriage, tirionFixer, worktreeSonarVerifier, ollieReporter },
-    shared
+    byName: { sonarScout, omegaMemoryTriage, tirionFixer, worktreeSonarVerifier, ollieReporter }
   };
 }
