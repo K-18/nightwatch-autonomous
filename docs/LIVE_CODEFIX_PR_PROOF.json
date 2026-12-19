@@ -10,9 +10,12 @@
   "touchedFiles": [
     "src/shift-metrics.js"
   ],
-  "prStatus": "API_HTTP_401",
-  "prNumber": null,
-  "prUrl": null,
+  "prStatus": "PR_OPENED_VERIFIED",
+  "prNumber": 1,
+  "prUrl": "https://github.com/K-18/nightwatch-autonomous/pull/1",
   "compareUrl": "https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1",
-  "graphSha256": "57b74e3b398b512a03fbad882fa3b22b60ae201eb80b636e4c673b6b8c93a6ad"
+  "graphSha256": "57b74e3b398b512a03fbad882fa3b22b60ae201eb80b636e4c673b6b8c93a6ad",
+  "prState": "open",
+  "sonarPrGate": "OK",
+  "syncedAt": "2026-12-19T23:15:51.085Z"
 }

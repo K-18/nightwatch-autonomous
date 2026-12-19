@@ -5,11 +5,11 @@
 
 ## Good Morning — What Happened While You Were Asleep
 - Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).
-- SonarCloud Quality Gate on main: OK with 0 open issues at commit 9ece0c6d854c.
+- SonarCloud Quality Gate on main: OK with 0 open issues at commit b3eb04582e12.
 - Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.
 - Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).
 - What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.
-- Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1.
+- Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1.
 
 ---
 
@@ -20,9 +20,9 @@
 | **Shift Window (UTC)** | `2026-12-19T21:43:08.676Z` -> `2026-12-19T21:45:10.404Z` (**0.03h** total: **2m active** / **0.1m watch**) |
 | **Omega Shift Cycles** | **2/2** passed (`0` failed, `0` checkpoint restarts) |
 | **Omega Native Runtime** | `@future-agi/omega-*` v1.5.0 (`handlerReady=true`, `bm25Ready=true`, `memoryHits=9`, `durableStore=true`) |
-| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `9ece0c6d854c` (Analysis `6fbf62d9-22b0-41b7-ab54-039e4f318da5`) |
+| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `b3eb04582e12` (Analysis `4d5f00b3-cef2-44f0-a09b-bb1aa0ace30f`) |
 | **Latest Patch Engine** | `tirion-cli (google-2/gemini-3.5-flash-lite)` (isolated git worktree, test-seal + diff-budget verified) |
-| **Live Tirion Code-Fix PR** | https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1 |
+| **Live Tirion Code-Fix PR** | https://github.com/K-18/nightwatch-autonomous/pull/1 |
 
 ---
 
@@ -30,7 +30,7 @@
 
 ### Decision 1: [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR
 - **Evidence:** Tirion (tirion-cli) repaired src/shift-metrics.js in an isolated worktree with passing tests.
-- **Recommendation (98% confidence | Blast Radius: src/shift-metrics.js):** Inspect SonarCloud PR decoration and merge when ready: https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1
+- **Recommendation (98% confidence | Blast Radius: src/shift-metrics.js):** Inspect SonarCloud PR decoration and merge when ready: https://github.com/K-18/nightwatch-autonomous/pull/1
 - **One-Command Action:** `git log -n 1 --stat nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1`
 
 ### Decision 2: [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate
@@ -57,15 +57,15 @@
 
 | Rule / Check | Files / Scope | Confidence | Blast Radius | Proof | Action / Revert |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, 9ece0c6d854c) | `git show --stat 9ece0c6d854c` |
+| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, b3eb04582e12) | `git show --stat b3eb04582e12` |
 | `Omega v1.5.0 Shift & Episodic Memory` | `runs/shift-6h-proof/omega-episodic-memory.json` | 98% | 2 cycle(s) audited | handlerReady=true, hits=9/13 | `node scripts/verify-omega-native.mjs` |
-| `Live Tirion Code-Fix PR` | `src/shift-metrics.js` | 98% | Isolated incident branch (nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1) | API_HTTP_401 (https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1) | `git branch -D nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1` |
+| `Live Tirion Code-Fix PR` | `src/shift-metrics.js` | 98% | Isolated incident branch (nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1) | PR_OPENED_VERIFIED (https://github.com/K-18/nightwatch-autonomous/pull/1) | `git branch -D nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1` |
 | `Isolated Worktree Canary Drill (tirion-cli)` | `2 synthesized edit(s)` | 97% | Ephemeral git worktree (main untouched) | GATE_PASSED, RECEIPT_SEALED (worktree-ver) | `git worktree prune` |
 
 ---
 
 ## 5. Ollie Night-Lead Voice Briefing (Synced to Observatory UI)
 
-> "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 9ece0c6d854c. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue."
+> "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit b3eb04582e12. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue."
 
 *(5-Surface Artifacts: `MORNING_HANDOVER.md`, `docs/MORNING_HANDOVER.json`, `docs/MORNING_SLACK_PAYLOAD.json`, `docs/MORNING_EMAIL_DIGEST.html`, `src/observatory.html`)*
