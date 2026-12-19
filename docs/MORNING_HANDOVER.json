@@ -1,21 +1,22 @@
 {
   "schemaVersion": "nightwatch-handover-v3-dynamic",
-  "generatedAt": "2026-12-19T19:47:57.962Z",
+  "generatedAt": "2026-12-19T20:01:03.423Z",
   "verdict": {
-    "rag": "RED",
-    "label": "RED - Gate Blocked, Action Required",
-    "reason": "Measured openIssues=0, failedCycles=3"
+    "rag": "AMBER",
+    "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",
+    "reason": "shift window is 0.04h (Stage 01 requires >=6h)"
   },
   "shift": {
-    "startTs": "2026-12-19T18:58:57.862Z",
-    "endTs": "2026-12-19T19:01:04.723Z",
+    "startTs": "2026-12-19T19:58:48.771Z",
+    "endTs": "2026-12-19T20:01:02.247Z",
     "durationHours": 0.04,
     "totalCycles": 3,
-    "passedCycles": 0,
-    "failedCycles": 3,
+    "passedCycles": 3,
+    "failedCycles": 0,
     "restarts": 1,
-    "patchProvider": "none",
-    "lastPatchSha": "cf8d8c249deb"
+    "patchProvider": "tirion-cli",
+    "patchModel": "google-2/gemini-3.5-flash-lite",
+    "lastPatchSha": "569644b5dc9b"
   },
   "omega": {
     "handlerReady": true,
@@ -27,19 +28,10 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "cf8d8c249deb",
-    "analysisId": "62aac5a0-87cc-4312-b6f0-394e029734dc"
+    "commitShort": "569644b5dc9b",
+    "analysisId": "8edc817f-28d8-4cc2-b1c3-31c4cd7a7830"
   },
   "decisions": [
-    {
-      "severity": "AMBER",
-      "title": "Tune Tirion CLI Provider/Context to Eliminate none Fallback",
-      "why": "Last recorded diagnoser trace executed via none instead of primary tirion-cli.",
-      "confidence": 95,
-      "blastRadius": "Local Tirion CLI config only (zero repo mutation)",
-      "recommendation": "Lower Ollama num_ctx for GPU fit or set a fast provider inside Tirion config, then verify strict mode.",
-      "command": "$env:NIGHTWATCH_TIRION_ONLY=\"1\"; node scripts/run-live-multifile-shift.mjs"
-    },
     {
       "severity": "AMBER",
       "title": "Execute Full 6-Hour Unattended Shift for Stage 01 Gate",
@@ -61,42 +53,6 @@
   ],
   "failures": [
     {
-      "category": "Provider Failover",
-      "title": "tirion-cli returned EMPTY_EDITS",
-      "timeLost": "358s total",
-      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
-    },
-    {
-      "category": "Provider Failover",
-      "title": "tirion-cli[google/gemini-3.5-flash] failed (status=null, durationMs=90028): tirion: session sess_136e1e0518e9b647",
-      "timeLost": "358s total",
-      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
-    },
-    {
-      "category": "Provider Failover",
-      "title": "tirion-cli[ollama/qwen2.5-coder:7b] failed (status=null, durationMs=240070): tirion: session sess_6bf4b23602366f0e",
-      "timeLost": "358s total",
-      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
-    },
-    {
-      "category": "Cycle Degraded",
-      "title": "Cycle 1 (2026-12-19T18:59:41.267Z) reported: sonar-gate:ERROR(issues=3)",
-      "timeLost": "41574ms",
-      "mitigation": "Gate blocked merge automatically; checkpoint sealed for audit."
-    },
-    {
-      "category": "Cycle Degraded",
-      "title": "Cycle 2 (2026-12-19T19:00:21.990Z) reported: sonar-gate:ERROR(issues=3)",
-      "timeLost": "37170ms",
-      "mitigation": "Gate blocked merge automatically; checkpoint sealed for audit."
-    },
-    {
-      "category": "Cycle Degraded",
-      "title": "Cycle 3 (2026-12-19T19:01:04.723Z) reported: sonar-gate:ERROR(issues=3)",
-      "timeLost": "37170ms",
-      "mitigation": "Gate blocked merge automatically; checkpoint sealed for audit."
-    },
-    {
       "category": "Crash / Resume Event",
       "title": "Shift interrupted and resumed 1 time(s) from cycle 2",
       "timeLost": "1 restart(s)",
@@ -109,8 +65,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, cf8d8c249deb)",
-      "revertCmd": "git show --stat cf8d8c249deb"
+      "proof": "OK (0 open issues, 569644b5dc9b)",
+      "revertCmd": "git show --stat 569644b5dc9b"
     },
     {
       "rule": "Omega v1.5.0 Shift Graph & Memory",
@@ -119,29 +75,37 @@
       "blastRadius": "3 cycle(s) audited",
       "proof": "handlerReady=true, hits=6/9",
       "revertCmd": "node scripts/verify-omega-native.mjs"
+    },
+    {
+      "rule": "Isolated Worktree Patch (tirion-cli)",
+      "files": "2 synthesized edit(s)",
+      "confidence": 97,
+      "blastRadius": "Isolated git worktree (main untouched)",
+      "proof": "GATE_PASSED, RECEIPT_SEALED (worktree-ver)",
+      "revertCmd": "git worktree prune"
     }
   ],
   "comicPanels": [
     {
       "time": "PANEL 1 | START",
       "tag": "OWL ON DUTY",
-      "caption": "Omega v1.5.0 started (18:58:57 UTC). handlerReady=true, bm25Ready=true."
+      "caption": "Omega v1.5.0 started (19:58:48 UTC). handlerReady=true, bm25Ready=true."
     },
     {
       "time": "PANEL 2 | TELEMETRY",
       "tag": "HONEST EVENT",
-      "caption": "Provider Failover: tirion-cli returned EMPTY_EDITS"
+      "caption": "Crash / Resume Event: Shift interrupted and resumed 1 time(s) from cycle 2"
     },
     {
       "time": "PANEL 3 | MEMORY",
       "tag": "OMEGA DEDUP",
-      "caption": "Completed 0/3 cycles (0.04h). Memory hits: 6, restarts: 1."
+      "caption": "Completed 3/3 cycles (0.04h). Memory hits: 6, restarts: 1."
     },
     {
       "time": "PANEL 4 | HANDOVER",
-      "tag": "VERDICT: RED",
-      "caption": "SonarCloud main: OK (0 open issues at cf8d8c249deb). Engine: none."
+      "tag": "VERDICT: AMBER",
+      "caption": "SonarCloud main: OK (0 open issues at 569644b5dc9b). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Morning. Nightwatch completed 0 of 3 Omega graph cycles over 0.04 hours. Shift verdict is RED. SonarCloud on main is OK with 0 open issues at commit cf8d8c249deb. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was none. Honest note from the log: tirion-cli returned EMPTY_EDITS. Routed cleanly to none inside isolated worktree without mutating main. Coffee first, then review Decision 1 in your Observatory queue."
+  "voiceScript": "Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 569644b5dc9b. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue."
 }

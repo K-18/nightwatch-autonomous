@@ -1,11 +1,11 @@
 {
-  "text": "[Nightwatch RED] 0/3 cycles (0.04h) | Sonar OK (0 issues)",
+  "text": "[Nightwatch AMBER] 3/3 cycles (0.04h) | Sonar OK (0 issues)",
   "blocks": [
     {
       "type": "header",
       "text": {
         "type": "plain_text",
-        "text": "Nightwatch Morning Handover - RED"
+        "text": "Nightwatch Morning Handover - AMBER"
       }
     },
     {
@@ -13,7 +13,7 @@
       "fields": [
         {
           "type": "mrkdwn",
-          "text": "*Verdict:*\nRED - Gate Blocked, Action Required"
+          "text": "*Verdict:*\nAMBER - Gates Green, 1 Operational Item(s) Parked"
         },
         {
           "type": "mrkdwn",
@@ -21,11 +21,11 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Cycles & Window:*\n0/3 (0.04h)"
+          "text": "*Cycles & Window:*\n3/3 (0.04h)"
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\nnone (cf8d8c249deb)"
+          "text": "*Patch Engine:*\ntirion-cli (569644b5dc9b)"
         }
       ]
     },
@@ -33,14 +33,14 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Action Queue:*\n- [AMBER] Tune Tirion CLI Provider/Context to Eliminate none Fallback\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
+        "text": "*Action Queue:*\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Honest Ledger:*\n- *Provider Failover:* tirion-cli returned EMPTY_EDITS\n- *Provider Failover:* tirion-cli[google/gemini-3.5-flash] failed (status=null, durationMs=90028): tirion: session sess_136e1e0518e9b647\n- *Provider Failover:* tirion-cli[ollama/qwen2.5-coder:7b] failed (status=null, durationMs=240070): tirion: session sess_6bf4b23602366f0e\n- *Cycle Degraded:* Cycle 1 (2026-12-19T18:59:41.267Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 2 (2026-12-19T19:00:21.990Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 3 (2026-12-19T19:01:04.723Z) reported: sonar-gate:ERROR(issues=3)\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 2"
+        "text": "*Honest Ledger:*\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 2"
       }
     },
     {
@@ -48,7 +48,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Voice Note: _\"Morning. Nightwatch completed 0 of 3 Omega graph cycles over 0.04 hours. Shift verdict is RED. SonarCloud on main is OK with 0 open issues at commit cf8d8c249deb. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was none. Honest note from the log: tirion-cli returned EMPTY_EDITS. Routed cleanly to none inside isolated worktree without mutating main. Coffee first, then review Decision 1 in your Observatory queue.\"_"
+          "text": "Voice Note: _\"Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 569644b5dc9b. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue.\"_"
         }
       ]
     }

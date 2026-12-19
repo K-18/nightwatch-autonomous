@@ -317,37 +317,6 @@ function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, mod
   };
 }
 
-function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, model, timeoutMs }) {
-  const args = [
-    '--ephemeral',
-    '--quiet',
-    '--no-subagents',
-    '--no-memory-auto-save',
-    '--timeout', String(Math.max(30, Math.floor(timeoutMs / 1000))),
-    '--build-provider-profile', providerProfile,
-    '--build-base-model', model,
-    '--prompt', prompt
-  ];
-  const childEnv = { ...process.env };
-  delete childEnv.TIRION_BUILD_PROVIDER_PROFILE;
-  delete childEnv.TIRION_BUILD_BASE_MODEL;
-  const t0 = Date.now();
-  const res = spawnSync(tirionBin, args, { cwd: repoDir, env: childEnv, encoding: 'utf8', timeout: timeoutMs });
-  const elapsed = Date.now() - t0;
-  const parsed = extractFirstJsonObject(res.stdout);
-  if (res.status !== 0 || !parsed) {
-    const errLines = String(res.stderr || res.error?.message || '').trim().split(/\r?\n/).filter(Boolean);
-    const errHint = errLines.slice(-2).join(' | ') || 'no valid JSON output';
-    throw new Error('tirion-cli[' + providerProfile + '/' + model + '] failed (status=' + res.status + ', durationMs=' + elapsed + '): ' + errHint.slice(0, 140));
-  }
-  return {
-    provider: 'tirion-cli',
-    model: providerProfile + '/' + model,
-    durationMs: elapsed,
-    parsed
-  };
-}
-
 function buildTirionCandidates({ tirionBin, repoDir, prompt }) {
   if (!fs.existsSync(tirionBin) || process.env.NIGHTWATCH_SKIP_TIRION === '1') {
     return [];
