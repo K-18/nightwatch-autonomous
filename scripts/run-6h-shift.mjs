@@ -210,6 +210,10 @@ for (let i = 1; i <= TOTAL_CYCLES; i++) {
   const sonarLive = await pollLiveSonar();
   const nightCrew = runNodeScript('scripts/run-night-crew-tiers.mjs', 120000);
   const tirion = runNodeScript('scripts/verify-tirion-proof.mjs', 60000);
+  const runLiveRepair = i === 1 || i === 13 || i === 25;
+  const liveRepair = runLiveRepair
+    ? runNodeScript('scripts/run-live-multifile-shift.mjs', 180000)
+    : { ok: true, status: 0, durationMs: 0, summary: 'scheduled-skip' };
 
   const memT0 = Date.now();
   const memStats = updateEpisodicMemory(memory, i, [
@@ -245,6 +249,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i++) {
     sonarLive,
     nightCrew: { ok: nightCrew.ok, durationMs: nightCrew.durationMs, summary: nightCrew.summary },
     tirion: { ok: tirion.ok, durationMs: tirion.durationMs, summary: tirion.summary },
+    liveRepair: { executed: runLiveRepair, ok: liveRepair.ok, durationMs: liveRepair.durationMs, summary: liveRepair.summary },
     nodeTransitions
   };
 

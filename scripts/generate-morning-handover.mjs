@@ -439,8 +439,27 @@ payload.comicPanels = buildDynamicComic(payload);
 payload.voiceScript = buildVoiceScript(payload);
 
 fs.writeFileSync('docs/MORNING_HANDOVER.json', JSON.stringify(payload, null, 2) + '\n', 'utf8');
-fs.writeFileSync('docs/MORNING_SLACK_PAYLOAD.json', JSON.stringify(buildSlackBlocks(payload), null, 2) + '\n', 'utf8');
+const slackPayload = buildSlackBlocks(payload);
+fs.writeFileSync('docs/MORNING_SLACK_PAYLOAD.json', JSON.stringify(slackPayload, null, 2) + '\n', 'utf8');
 fs.writeFileSync('docs/MORNING_EMAIL_DIGEST.html', renderEmailHtml(payload), 'utf8');
 fs.writeFileSync('MORNING_HANDOVER.md', renderMarkdown(payload), 'utf8');
 
-console.log('DYNAMIC_HANDOVER_READY: verdict=' + verdict.rag + ' cycles=' + passedCycles + '/' + cycles.length + ' (' + durationHours + 'h) provider=' + patchProvider + ' memHits=' + payload.omega.totalHits);
+
+async function dispatchSlackIfConfigured(slackPayload) {
+  const url = String(process.env.SLACK_WEBHOOK_URL || '').trim();
+  if (!url || !url.startsWith('https://')) return false;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(slackPayload),
+      signal: AbortSignal.timeout(10000)
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+const slackSent = await dispatchSlackIfConfigured(slackPayload);
+console.log('DYNAMIC_HANDOVER_READY:' + (slackSent ? ' [SLACK_SENT]' : '') + '  verdict=' + verdict.rag + ' cycles=' + passedCycles + '/' + cycles.length + ' (' + durationHours + 'h) provider=' + patchProvider + ' memHits=' + payload.omega.totalHits);

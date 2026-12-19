@@ -292,6 +292,7 @@ function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, mod
     '--quiet',
     '--no-subagents',
     '--no-memory-auto-save',
+    '--deny-tool', '*',
     '--timeout', String(Math.max(30, Math.floor(timeoutMs / 1000))),
     '--build-provider-profile', providerProfile,
     '--build-base-model', model,

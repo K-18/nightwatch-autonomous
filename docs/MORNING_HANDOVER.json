@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v3-dynamic",
-  "generatedAt": "2026-12-19T20:04:04.226Z",
+  "generatedAt": "2026-12-19T20:09:02.611Z",
   "verdict": {
     "rag": "AMBER",
     "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",

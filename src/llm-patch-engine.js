@@ -1,3 +1,18 @@
+function applyAnchorReplacement(content, search, replace) {
+  if (content.includes(search)) {
+    return { matched: true, updated: content.replace(search, replace) };
+  }
+  const normContent = content.replace(/\r\n/g, '\n');
+  const normSearch = String(search || '').replace(/\r\n/g, '\n');
+  const normReplace = String(replace || '').replace(/\r\n/g, '\n');
+  if (normSearch && normContent.includes(normSearch)) {
+    const usesCrlf = content.includes('\r\n');
+    const replaced = normContent.replace(normSearch, normReplace);
+    return { matched: true, updated: usesCrlf ? replaced.replace(/\n/g, '\r\n') : replaced };
+  }
+  return { matched: false, updated: content };
+}
+
 import fs from 'node:fs';
 import path from 'node:path';
 
