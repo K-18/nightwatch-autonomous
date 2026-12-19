@@ -1,5 +1,5 @@
 export function sortLatencies(msList) {
-  return [...msList].sort();
+  return [...msList].sort((a, b) => a - b);
 }
 
 export function medianLatency(msList) {
