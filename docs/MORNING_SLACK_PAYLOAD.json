@@ -1,5 +1,5 @@
 {
-  "text": "[Nightwatch RED] 0/3 cycles (0.04h) | Sonar OK (0 issues)",
+  "text": "[Nightwatch RED] 0/3 cycles (0.04h) | Sonar OK (1 issues)",
   "blocks": [
     {
       "type": "header",
@@ -17,7 +17,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*SonarCloud (main):*\nOK (0 open issues)"
+          "text": "*SonarCloud (main):*\nOK (1 open issues)"
         },
         {
           "type": "mrkdwn",
@@ -25,7 +25,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\nnone (6647d3fd55f0)"
+          "text": "*Patch Engine:*\nnone (f7bcca6c64e1)"
         }
       ]
     },
@@ -33,14 +33,14 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Action Queue:*\n- [AMBER] Tune Tirion CLI Provider/Context to Eliminate none Fallback\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
+        "text": "*Action Queue:*\n- [RED] Resolve 1 Open SonarCloud Issue(s) Before Freeze\n- [AMBER] Tune Tirion CLI Provider/Context to Eliminate none Fallback\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Honest Ledger:*\n- *Provider Failover:* tirion-cli failed (status=1, durationMs=3123): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-2.5-flash' not found\"} |   next: pick another model and run it again \n- *Cycle Degraded:* Cycle 1 (2026-12-19T18:59:41.267Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 2 (2026-12-19T19:00:21.990Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 3 (2026-12-19T19:01:04.723Z) reported: sonar-gate:ERROR(issues=3)\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 2"
+        "text": "*Honest Ledger:*\n- *Provider Failover:* tirion-cli failed (status=1, durationMs=2857): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-3.5-flash-lite' not found\"} |   next: pick another model and run it a\n- *Cycle Degraded:* Cycle 1 (2026-12-19T18:59:41.267Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 2 (2026-12-19T19:00:21.990Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 3 (2026-12-19T19:01:04.723Z) reported: sonar-gate:ERROR(issues=3)\n- *SonarCloud Gate:* 1 open SonarCloud issue(s) detected on main\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 2"
       }
     },
     {
@@ -48,7 +48,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Voice Note: _\"Morning. Nightwatch completed 0 of 3 Omega graph cycles over 0.04 hours. Shift verdict is RED. SonarCloud on main is OK with 0 open issues at commit 6647d3fd55f0. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was none. Honest note from the log: tirion-cli failed (status=1, durationMs=3123): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-2.5-flash' not found\"} |   next: pick another model and run it again . Routed cleanly to none inside isolated worktree without mutating main. Coffee first, then review Decision 1 in your Observatory queue.\"_"
+          "text": "Voice Note: _\"Morning. Nightwatch completed 0 of 3 Omega graph cycles over 0.04 hours. Shift verdict is RED. SonarCloud on main is OK with 1 open issues at commit f7bcca6c64e1. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was none. Honest note from the log: tirion-cli failed (status=1, durationMs=2857): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-3.5-flash-lite' not found\"} |   next: pick another model and run it a. Routed cleanly to none inside isolated worktree without mutating main. Coffee first, then review Decision 1 in your Observatory queue.\"_"
         }
       ]
     }

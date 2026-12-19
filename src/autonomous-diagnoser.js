@@ -238,12 +238,17 @@ function skipJsonString(s, quoteIdx) {
 
 function findJsonEndIndex(s, start) {
   let depth = 0;
-  for (let i = start; i < s.length; i++) {
+  let i = start;
+  while (i < s.length) {
     const ch = s[i];
-    if (ch === '"') { i = skipJsonString(s, i); continue; }
+    if (ch === '"') {
+      i = skipJsonString(s, i) + 1;
+      continue;
+    }
     if (ch === '{') depth++;
     if (ch === '}') depth--;
     if (depth === 0) return i;
+    i++;
   }
   return -1;
 }
@@ -292,8 +297,8 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
   const tirionBin = process.env.TIRION_BIN || defaultTirionBin;
   if (fs.existsSync(tirionBin) && process.env.NIGHTWATCH_SKIP_TIRION !== '1') {
     candidates.push(async () => {
-      const tirionProvider = process.env.TIRION_BUILD_PROVIDER_PROFILE || 'google';
-      const tirionModel = process.env.TIRION_MODEL || 'gemini-2.5-flash';
+      const tirionProvider = process.env.TIRION_BUILD_PROVIDER_PROFILE || 'google-2';
+      const tirionModel = process.env.TIRION_MODEL || 'gemini-3.5-flash-lite';
       const timeoutMs = Number(process.env.TIRION_TIMEOUT_MS || 120000);
       const args = [
         '--ephemeral',
