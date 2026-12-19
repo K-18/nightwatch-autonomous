@@ -375,8 +375,8 @@
     </div>
     <div class="controls">
       <select id="modeSel" aria-label="Run mode"><option value="dry">Dry-Run</option><option value="live">Live Mode</option></select>
-      <label style="font-size:.8rem;color:var(--muted)">Cycles <input id="cycIn" type="number" value="24" min="1" max="48"/></label>
-      <label style="font-size:.8rem;color:var(--muted)">Cool(s) <input id="coolIn" type="number" value="900" min="0"/></label>
+      <label style="font-size:.8rem;color:var(--muted)">Cycles <input id="cycIn" type="number" value="24" min="1" max="48"/ aria-label="cycIn"></label>
+      <label style="font-size:.8rem;color:var(--muted)">Cool(s) <input id="coolIn" type="number" value="900" min="0"/ aria-label="coolIn"></label>
       <button id="startBtn" class="good">Start Shift</button>
       <button id="stopBtn" class="danger">Stop Shift</button>
       <button id="resumeBtn" class="replay">Resume (Pull-the-Plug)</button>
@@ -974,7 +974,7 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
   if (dock && !document.getElementById('nwOrbBar')) {
     const orb = document.createElement('div');
     orb.id = 'nwOrbBar';
-    orb.innerHTML = '<span id="nwOrb"></span><span id="nwOrbText">guarded ? idle</span>';
+    orb.innerHTML = '<span id="nwOrb"></span><span id="nwOrbText">guarded · idle</span>';
     dock.prepend(orb);
   }
 
@@ -1241,8 +1241,8 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
 
   <div id="hitl-review-bar">
     <span style="font-size:12px;font-weight:600;color:#fde68a;margin-right:4px;">Human-in-the-Loop Gate</span>
-    <input id="hitl-file" class="nw-input" value="src/worker.js" placeholder="targetFile" style="width:175px;" />
-    <input id="hitl-rule" class="nw-input" value="javascript:S2871" placeholder="rule" style="width:155px;" />
+    <input id="hitl-file" class="nw-input" value="src/worker.js" placeholder="targetFile" style="width:175px;" / aria-label="targetFile">
+    <input id="hitl-rule" class="nw-input" value="javascript:S2871" placeholder="rule" style="width:155px;" / aria-label="rule">
     <button class="nw-btn nw-btn-approve" onclick="submitHumanReview('APPROVE')">Approve (SAFE_READY)</button>
     <button class="nw-btn nw-btn-reject" onclick="submitHumanReview('REJECT')">Reject &amp; Teach Omega</button>
     <span id="hitl-feedback" style="font-size:12px;color:#6ee7b7;margin-left:auto;"></span>
@@ -1363,7 +1363,7 @@ setInterval(refreshTriSponsor, 10000);
     }
   });
 
-  // 2. Beautify raw JSON in the Lock pill & sync stale "guarded ? idle" badge
+  // 2. Beautify raw JSON in the Lock pill & sync stale "guarded · idle" badge
   function polishLivePills() {
     const hasRunning = Array.from(document.querySelectorAll('option')).some((o) =>
       o.textContent.includes('(RUNNING)')
@@ -1382,7 +1382,7 @@ setInterval(refreshTriSponsor, 10000);
         } catch { /* ignore partial text */ }
       }
 
-      // Fix stale "guarded ? idle" when a shift is actually RUNNING
+      // Fix stale "guarded · idle" when a shift is actually RUNNING
       if (hasRunning && txt.toLowerCase().includes('guarded') && txt.toLowerCase().includes('idle')) {
         el.textContent = '● RUNNING (Guarded)';
         el.style.color = '#6ee7b7';
@@ -1397,4 +1397,51 @@ setInterval(refreshTriSponsor, 10000);
 })();
 </script>
 <!-- /Observatory v4 UX Polish & Auto-Follow -->
+<!-- NIGHTWATCH_ANTI_FLICKER_V1 -->
+<style>
+  /* Prevent header badges from wrapping and causing vertical layout shift */
+  .status-pills, .header-pills, header {
+    min-height: 44px;
+  }
+  [id*="lock" i], .lock-pill {
+    max-width: 240px;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: inline-flex;
+    align-items: center;
+  }
+</style>
+<script>
+(() => {
+  const formatLockText = (raw) => {
+    if (!raw || !raw.includes('{')) return null;
+    const jsonStart = raw.indexOf('{');
+    try {
+      const parsed = JSON.parse(raw.slice(jsonStart));
+      if (parsed && parsed.pid) return 'Lock: PID ' + parsed.pid + ' · Active';
+      if (parsed && parsed.owner) return 'Lock: ' + parsed.owner;
+    } catch {}
+    return null;
+  };
+
+  const scrubLocks = () => {
+    const nodes = document.querySelectorAll('span, div, button');
+    for (const el of nodes) {
+      if (el.children.length > 0) continue;
+      const txt = (el.textContent || '').trim();
+      if (txt.startsWith('Lock:') && txt.includes('{')) {
+        const clean = formatLockText(txt);
+        if (clean) el.textContent = clean;
+      }
+    }
+  };
+
+  const obs = new MutationObserver(scrubLocks);
+  window.addEventListener('DOMContentLoaded', () => {
+    scrubLocks();
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+})();
+</script>
 </body></html>

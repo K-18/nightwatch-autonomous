@@ -1,0 +1,15 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": { "type": "plain_text", "text": "Nightwatch Morning Report - Dec 19, 2026" }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Shift:* `shift-2026-12-18T20-13-13-417Z` (360 min, 73/73 steps)\n*Quality Gate (`main`):* `ERROR` (rules untouched)\n*Skipped:* `src/observatory.html` (`Web:InputWithoutLabelCheck`) x24 - dirty tree (4 files)\n*Log:* `runs/shift-2026-12-18T20-13-13-417Z/shift.log`"
+      }
+    }
+  ]
+}

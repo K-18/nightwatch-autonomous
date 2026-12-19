@@ -359,6 +359,8 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       const cycles = Number(body.maxCycles ?? body.cycles ?? 0);
       if (Number.isFinite(cycles) && cycles > 0) args.push('--max-cycles', String(Math.floor(cycles)));
       if (body.dryRun === true) args.push('--dry-run');
+      const resumeCooldownMs = Number(body.cooldownMs ?? (body.cooldownSec ? Number(body.cooldownSec) * 1000 : (body.cooldown ? Number(body.cooldown) * 1000 : 15000)));
+      if (Number.isFinite(resumeCooldownMs) && resumeCooldownMs > 0) args.push('--cooldown-ms', String(Math.floor(resumeCooldownMs)));
       activeChild = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: 'ignore', env: { ...process.env } });
       const pid = activeChild.pid;
       activeChild.on('exit', () => { activeChild = null; });
