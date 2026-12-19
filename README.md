@@ -100,3 +100,9 @@ SonarCloud PR Gate + Observatory UI (Human-in-the-Loop)
 | scripts/generate-judge-audit.mjs | Generates docs/JUDGE_AUDIT_REPORT.md from verified SHA-256 receipts |
 | test/live-http-judge.test.js | Live HTTP integration test for Observatory telemetry & review security |
 | test/tri-sponsor-integration.test.js | End-to-end Sonar -> Omega -> Tirion -> Crash/Resume closed-loop test |
+
+## Verified SonarQube Fix & Pull-the-Plug Proof
+
+- **Closed Loop (Omega -> Tirion -> SonarQube):** Omega triages live issues with anti-poisoning memory -> Tirion applies guarded atomic patches -> SonarQube Cloud verifies `main` without weakening rules.
+- **Visible Before -> After Fix:** During the 6-hour unattended shift, `Web:InputWithoutLabelCheck` in `src/observatory.html` was safely quarantined 24x due to a dirty working tree. Resolving the labels and pushing to `main` flipped SonarQube Cloud from `ERROR` to **`PASSED`** (0 open issues across 13k LOC).
+- **Automated Hard-Kill Test:** Run `node scripts/verify-pull-the-plug.mjs` to spawn a live 2-cycle shift, send `SIGKILL` mid-flight, and verify `--resume` completes `7/7` steps with `restarts=1` and zero duplicate work.

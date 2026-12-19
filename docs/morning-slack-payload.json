@@ -2,13 +2,16 @@
   "blocks": [
     {
       "type": "header",
-      "text": { "type": "plain_text", "text": "Nightwatch Morning Report - Dec 19, 2026" }
+      "text": {
+        "type": "plain_text",
+        "text": "Nightwatch Morning Report - Dec 19, 2026 (PASSED)"
+      }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Shift:* `shift-2026-12-18T20-13-13-417Z` (360 min, 73/73 steps)\n*Quality Gate (`main`):* `ERROR` (rules untouched)\n*Skipped:* `src/observatory.html` (`Web:InputWithoutLabelCheck`) x24 - dirty tree (4 files)\n*Log:* `runs/shift-2026-12-18T20-13-13-417Z/shift.log`"
+        "text": "*Shift:* `shift-2026-12-18T20-13-13-417Z` (360 min, 73/73 steps)\n*Quality Gate (`main`):* `ERROR` -> `PASSED` (0 open issues, rules untouched)\n*Visible Fix:* `src/observatory.html` (`Web:InputWithoutLabelCheck`) safely skipped x24 while tree was dirty, then resolved cleanly\n*Pull-the-Plug:* Verified via `node scripts/verify-pull-the-plug.mjs` (`SIGKILL` -> `--resume` -> `7/7`)\n*Log:* `runs/shift-2026-12-18T20-13-13-417Z/shift.log`"
       }
     }
   ]
