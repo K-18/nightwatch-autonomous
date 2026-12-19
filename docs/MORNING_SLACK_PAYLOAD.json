@@ -1,11 +1,11 @@
 {
-  "text": "[Nightwatch AMBER] 1/1 cycles | Sonar OK (0 issues)",
+  "text": "[Nightwatch RED] 0/3 cycles (0.04h) | Sonar OK (0 issues)",
   "blocks": [
     {
       "type": "header",
       "text": {
         "type": "plain_text",
-        "text": "Nightwatch Morning Handover - AMBER"
+        "text": "Nightwatch Morning Handover - RED"
       }
     },
     {
@@ -13,7 +13,7 @@
       "fields": [
         {
           "type": "mrkdwn",
-          "text": "*Verdict:*\nAMBER - Stable, 1 Operational Note Parked for Review"
+          "text": "*Verdict:*\nRED - Gate Blocked, Action Required"
         },
         {
           "type": "mrkdwn",
@@ -21,11 +21,11 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Cycles:*\n1/1 passed"
+          "text": "*Cycles & Window:*\n0/3 (0.04h)"
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\nopenrouter-llama (verified)"
+          "text": "*Patch Engine:*\nnone (6647d3fd55f0)"
         }
       ]
     },
@@ -33,14 +33,14 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Needs Your Decision:*\n- [AMBER] Approve & Freeze Main After Final 6-Hour Shift Proof -> `npm run verify:master`\n- [LOW] Verify Fresh-Clone Pull-the-Plug Recovery (Judge Simulation) -> `node scripts/verify-pull-the-plug.mjs`"
+        "text": "*Action Queue:*\n- [AMBER] Tune Tirion CLI Provider/Context to Eliminate none Fallback\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Honest What-Went-Wrong Ledger:*\n- *Local CPU tirion-cli (qwen2.5-coder:7b) exceeded 300s multi-file budget:* Logged honest timeout and failed over cleanly to openrouter-llama inside the same isolated worktree (verified) without corrupting main.\n- *Worker process killed mid-shift at step 2/7 during pull-the-plug test:* Hydrated atomic checkpoint on --resume, skipped 2 completed steps, finished 7/7 with zero duplicate commits.\n- *Earlier commits triggered S5852/S8786 regex backtracking and S4036 PATH spawn:* Refactored to linear parser + absolute process.execPath; re-verified main to 0 open issues."
+        "text": "*Honest Ledger:*\n- *Provider Failover:* tirion-cli failed (status=1, durationMs=3123): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-2.5-flash' not found\"} |   next: pick another model and run it again \n- *Cycle Degraded:* Cycle 1 (2026-12-19T18:59:41.267Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 2 (2026-12-19T19:00:21.990Z) reported: sonar-gate:ERROR(issues=3)\n- *Cycle Degraded:* Cycle 3 (2026-12-19T19:01:04.723Z) reported: sonar-gate:ERROR(issues=3)\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 2"
       }
     },
     {
@@ -48,7 +48,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Voice Briefing: _\"Morning. Nightwatch completed 1 of 1 autonomous cycles. Shift verdict is AMBER. Main branch is OK on SonarCloud with 0 open issues at commit 6647d3fd55f0. Primary patch engine ran openrouter-llama inside an isolated git worktree with test-seal and diff-budget enforced. One thing went sideways overnight: Local CPU tirion-cli (qwen2.5-coder:7b) exceeded 300s multi-file budget. Logged honest timeout and failed over cleanly to openrouter-llama inside the same isolated worktree (verified) without corrupting main. Coffee first, then check Decision Item 1 in your Observatory queue.\"_"
+          "text": "Voice Note: _\"Morning. Nightwatch completed 0 of 3 Omega graph cycles over 0.04 hours. Shift verdict is RED. SonarCloud on main is OK with 0 open issues at commit 6647d3fd55f0. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was none. Honest note from the log: tirion-cli failed (status=1, durationMs=3123): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-2.5-flash' not found\"} |   next: pick another model and run it again . Routed cleanly to none inside isolated worktree without mutating main. Coffee first, then review Decision 1 in your Observatory queue.\"_"
         }
       ]
     }

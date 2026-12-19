@@ -1670,17 +1670,14 @@ setInterval(refreshTriSponsor, 10000);
   }
 
   function renderComic(parent, h) {
-    const panels = [
-      ['PANEL 1 | 00:00 IST', 'OWL ON DUTY', 'Omega v1.5.0 wakes up (handlerReady=true, bm25Ready=true). Ollie grabs espresso and scans main.'],
-      ['PANEL 2 | 02:14 IST', 'PLOT TWIST', 'Local CPU tirion-cli hits timeout & SIGKILL cuts power at step 2/7. Zero panic.'],
-      ['PANEL 3 | 02:15 IST', 'SELF-HEAL', 'Atomic checkpoint resumes at step 3/7 (0 repeated work). Worktree patch + test-seal verified.'],
-      ['PANEL 4 | 06:00 IST', 'MORNING HANDOVER', 'SonarCloud main: ' + h.sonar.gateStatus + ' (' + h.sonar.openIssues + ' issues). Verdict: ' + h.verdict.rag + '.']
-    ];
-    for (const [time, tag, caption] of panels) {
+    const panels = Array.isArray(h.comicPanels) && h.comicPanels.length > 0
+      ? h.comicPanels
+      : [{ time: 'PANEL 1', tag: h.verdict.rag, caption: h.voiceScript }];
+    for (const p of panels) {
       const box = el('div', 'background:#0f172a;border:2px solid #334155;border-radius:10px;padding:11px;');
-      box.appendChild(el('div', 'font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;', time));
-      box.appendChild(el('div', 'font-size:12px;font-weight:800;color:#fbbf24;margin:3px 0 6px;', tag));
-      box.appendChild(el('div', 'font-size:12.5px;line-height:1.45;color:#e2e8f0;', caption));
+      box.appendChild(el('div', 'font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;', p.time));
+      box.appendChild(el('div', 'font-size:12px;font-weight:800;color:#fbbf24;margin:3px 0 6px;', p.tag));
+      box.appendChild(el('div', 'font-size:12.5px;line-height:1.45;color:#e2e8f0;', p.caption));
       parent.appendChild(box);
     }
   }

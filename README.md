@@ -1,21 +1,3 @@
-﻿<!-- JUDGE-QUICKSTART-BLOCK -->
-## 60-Second Judge Verification (Zero-Config, Fresh Clone)
-
-Run the **Pull-the-Plug (`SIGKILL` + Resume)** test directly—no API keys or hidden env vars required:
-
-```bash
-# 1. Automated hard-kill (SIGKILL at step 2/7) -> checkpoint resume -> verifies 0 repeated steps
-node scripts/verify-pull-the-plug.mjs
-
-# 2. Full 5-Tier Tri-Sponsor Verification (Omega v1.5.0 + Tirion Worktree + SonarCloud Gate + Live HTTP)
-npm run verify:master
-```
-
-* **Live 6+ Hour Unattended Shift Log:** `runs/shift-6h-proof/shift.log`
-* **Executive Morning Report:** `MORNING_HANDOVER.md`
-* **Cryptographic Audit Report (SHA-256 receipts):** `docs/JUDGE_AUDIT_REPORT.md`
-
----
 # Nightwatch Autonomous
 
 **An audit-grade, crash-proof autonomous overnight engineering system integrating SonarCloud, Omega, and Tirion with cryptographic provenance.**
@@ -24,24 +6,33 @@ Nightwatch runs unattended maintenance shifts, triages static-analysis issues wi
 
 ---
 
-## One-Command Judge Audit
+## 60-Second Judge Verification (Zero-Config, Fresh Clone)
 
-Verify the entire system—all 6 tiers of hardening tests, live HTTP Observatory security & telemetry endpoints, all 3 SHA-256 core engine receipts, and the auto-generated audit report—in **one command**:
+Verify the entire tri-sponsor system - all hardening tests, live HTTP Observatory + Ollie 5/5 Morning Report, Pull-the-Plug `SIGKILL` recovery, and SHA-256 receipts - without hidden env vars:
 
 ```bash
+# 1. Automated Pull-the-Plug (SIGKILL mid-shift -> checkpoint resume -> verifies 0 repeated steps)
+npm run pull-the-plug
+
+# 2. Full Judge Audit (11 hardening tests + SonarCloud/Omega/Tirion receipts + Live HTTP test)
 npm run judge:audit
+
+# 3. Launch Live Observatory UI + Ollie Animated Morning Handover (Voice + Email Digest + Slack + Comic)
+npm run observatory
 ```
 
 | Command | What It Verifies |
 | :--- | :--- |
-| npm run judge:audit | **Full release gate:** Tier 1–6 tests + verify:all + live HTTP Observatory test + docs/JUDGE_AUDIT_REPORT.md |
-| npm run ship:check | All 10 hardening & 3-way integration tests + verify:all |
-| npm run verify:all | All 3 zero-subprocess SHA-256 core engine proofs (SonarCloud + Omega + Tirion) |
-| npm run verify:sonar | SonarCloud main gate (0 open issues, 5/OK conditions) |
-| npm run verify:omega | Omega 3-PID cross-process memory lifecycle (ATTEMPT_PATCH -> SKIP_BY_MEMORY -> ATTEMPT_PATCH) |
-| npm run verify:tirion | Tirion isolated worktree ACCEPTED, test-seal hash integrity, tamper & scope-creep blocking |
+| `npm run pull-the-plug` | Hard `SIGKILL` mid-shift -> atomic checkpoint `--resume` -> **0 repeated work** |
+| `npm run judge:audit` | **Full release gate:** 11 tests + `verify:all` + Live HTTP Observatory test + `docs/JUDGE_AUDIT_REPORT.md` |
+| `npm run verify:master` | End-to-end 5-tier verification (Omega v1.5.0 + Tirion Worktree + SonarCloud Gate + Live HTTP) |
+| `npm run shift:omega:6h` | Unattended 6h 15m Omega v1.5.0 DAG shift with cross-cycle episodic memory (`shift:omega:resume` to resume) |
+| `npm run observatory` | Regenerates 5/5 SRE Morning Handover + boots Owl Observatory UI (`/api/handover/sre`, `/api/handover/email`) |
+| `npm run sonar:refresh` | Pulls live SonarCloud API gate/issues and verifies SHA-256 proof |
 
-See the auto-generated receipt summary in [docs/JUDGE_AUDIT_REPORT.md](docs/JUDGE_AUDIT_REPORT.md).
+* **Executive Morning Handover (Markdown / JSON / Email HTML / Slack Card):** [MORNING_HANDOVER.md](MORNING_HANDOVER.md) ? [docs/MORNING_EMAIL_DIGEST.html](docs/MORNING_EMAIL_DIGEST.html)
+* **Cryptographic Audit Report (SHA-256 receipts):** [docs/JUDGE_AUDIT_REPORT.md](docs/JUDGE_AUDIT_REPORT.md)
+* **Unattended Omega Shift Log & Telemetry:** `runs/shift-6h-proof/shift.log` ? `runs/shift-6h-proof/telemetry.jsonl`
 
 ---
 

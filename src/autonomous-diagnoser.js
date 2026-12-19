@@ -218,33 +218,67 @@ function runOfflineFallback(files) {
   return { findings, edits };
 }
 
+function tryParseJsonSlice(s, start, end) {
+  try {
+    return JSON.parse(s.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+function skipJsonString(s, quoteIdx) {
+  let i = quoteIdx + 1;
+  while (i < s.length) {
+    if (s[i] === '\\') { i += 2; continue; }
+    if (s[i] === '"') return i;
+    i++;
+  }
+  return s.length;
+}
+
+function findJsonEndIndex(s, start) {
+  let depth = 0;
+  for (let i = start; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '"') { i = skipJsonString(s, i); continue; }
+    if (ch === '{') depth++;
+    if (ch === '}') depth--;
+    if (depth === 0) return i;
+  }
+  return -1;
+}
+
 function extractFirstJsonObject(text) {
   const s = String(text || '');
-  let start = -1;
-  let depth = 0;
-  let inStr = false;
-  let escaped = false;
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (inStr) {
-      if (escaped) { escaped = false; }
-      else if (ch === '\\') { escaped = true; }
-      else if (ch === '"') { inStr = false; }
-      continue;
-    }
-    if (ch === '"') { inStr = true; continue; }
-    if (ch === '{') {
-      if (depth === 0) start = i;
-      depth++;
-    } else if (ch === '}' && depth > 0) {
-      depth--;
-      if (depth === 0 && start !== -1) {
-        try { return JSON.parse(s.slice(start, i + 1)); }
-        catch { start = -1; }
-      }
-    }
+  let idx = s.indexOf('{');
+  while (idx !== -1) {
+    const end = findJsonEndIndex(s, idx);
+    if (end === -1) return null;
+    const parsed = tryParseJsonSlice(s, idx, end);
+    if (parsed) return parsed;
+    idx = s.indexOf('{', idx + 1);
   }
   return null;
+}
+
+function recordDiagnoserTelemetry(result) {
+  try {
+    const dir = path.join(process.cwd(), '.nightwatch');
+    fs.mkdirSync(dir, { recursive: true });
+    const record = {
+      capturedAt: new Date().toISOString(),
+      mode: result.mode,
+      usedLiveLLM: Boolean(result.usedLiveLLM),
+      provider: result.provider,
+      model: result.model,
+      durationMs: result.durationMs ?? 0,
+      editsCount: Array.isArray(result.edits) ? result.edits.length : 0,
+      failoverAttempts: result.failoverAttempts || []
+    };
+    fs.writeFileSync(path.join(dir, 'last-diagnoser-telemetry.json'), JSON.stringify(record, null, 2) + '\n', 'utf8');
+  } catch {
+    // Non-fatal telemetry write
+  }
 }
 
 export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', memoryHints = [] } = {}) {
@@ -258,17 +292,32 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
   const tirionBin = process.env.TIRION_BIN || defaultTirionBin;
   if (fs.existsSync(tirionBin) && process.env.NIGHTWATCH_SKIP_TIRION !== '1') {
     candidates.push(async () => {
-      const args = ['--prompt', prompt];
-      if (process.env.TIRION_MODEL) args.push('--build-base-model', process.env.TIRION_MODEL);
-      const timeoutMs = Number(process.env.TIRION_TIMEOUT_MS || 300000);
+      const tirionProvider = process.env.TIRION_BUILD_PROVIDER_PROFILE || 'google';
+      const tirionModel = process.env.TIRION_MODEL || 'gemini-2.5-flash';
+      const timeoutMs = Number(process.env.TIRION_TIMEOUT_MS || 120000);
+      const args = [
+        '--ephemeral',
+        '--quiet',
+        '--no-subagents',
+        '--no-memory-auto-save',
+        '--timeout', String(Math.max(30, Math.floor(timeoutMs / 1000)))
+      ];
+      if (tirionProvider !== 'auto') args.push('--build-provider-profile', tirionProvider);
+      if (tirionModel !== 'auto') args.push('--build-base-model', tirionModel);
+      args.push('--prompt', prompt);
+      const t0 = Date.now();
       const res = spawnSync(tirionBin, args, { cwd: repoDir, encoding: 'utf8', timeout: timeoutMs });
+      const elapsed = Date.now() - t0;
       const parsed = extractFirstJsonObject(res.stdout);
       if (res.status !== 0 || !parsed) {
-        throw new Error('tirion-cli returned no JSON edits (status=' + res.status + ')');
+        const errLines = String(res.stderr || res.error?.message || '').trim().split(/\r?\n/).filter(Boolean);
+        const errHint = errLines.slice(-2).join(' | ') || 'no valid JSON output';
+        throw new Error('tirion-cli failed (status=' + res.status + ', durationMs=' + elapsed + '): ' + errHint.slice(0, 140));
       }
       return {
         provider: 'tirion-cli',
-        model: process.env.TIRION_MODEL || 'tirion-cli',
+        model: tirionModel,
+        durationMs: elapsed,
         parsed
       };
     });
@@ -329,12 +378,15 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
     }));
   }
 
+  const activeCandidates = process.env.NIGHTWATCH_TIRION_ONLY === '1' ? candidates.slice(0, 1) : candidates;
   const failoverAttempts = [];
-  for (const tryProvider of candidates) {
+  const diagStart = Date.now();
+  for (const tryProvider of activeCandidates) {
     try {
       const res = await tryProvider();
       if (Array.isArray(res.parsed?.edits) && res.parsed.edits.length > 0) {
-        return {
+        const liveResult = {
+          durationMs: res.durationMs ?? (Date.now() - diagStart),
           mode: `live-llm:${res.provider}`,
           usedLiveLLM: true,
           provider: res.provider,
@@ -346,6 +398,8 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
           findings: Array.isArray(res.parsed.findings) ? res.parsed.findings : [],
           edits: res.parsed.edits
         };
+        recordDiagnoserTelemetry(liveResult);
+        return liveResult;
       }
       failoverAttempts.push({ provider: res.provider, status: 'EMPTY_EDITS' });
     } catch (err) {
@@ -354,7 +408,8 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
   }
 
   const fallback = runOfflineFallback(retrieval.files);
-  return {
+  const fallbackResult = {
+    durationMs: Date.now() - diagStart,
     mode: 'offline-deterministic-fallback',
     usedLiveLLM: false,
     provider: 'none',
@@ -366,4 +421,6 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
     findings: fallback.findings,
     edits: fallback.edits
   };
+  recordDiagnoserTelemetry(fallbackResult);
+  return fallbackResult;
 }
