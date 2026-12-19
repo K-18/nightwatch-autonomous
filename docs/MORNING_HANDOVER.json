@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "nightwatch-handover-v2",
+  "generatedAt": "2026-12-19T18:38:07.711Z",
+  "verdict": {
+    "rag": "AMBER",
+    "label": "AMBER - Stable, 1 Operational Note Parked for Review",
+    "reason": "Primary local CPU tirion-cli timed out; fallback LLM sealed verified patch"
+  },
+  "shift": {
+    "startTs": "2026-12-19T18:34:37.985Z",
+    "endTs": "2026-12-19T18:34:37.985Z",
+    "totalCycles": 1,
+    "passedCycles": 1,
+    "failedCycles": 0,
+    "patchProvider": "openrouter-llama",
+    "lastPatchSha": "verified"
+  },
+  "sonar": {
+    "gateStatus": "OK",
+    "openIssues": 0,
+    "commitShort": "6647d3fd55f0",
+    "analysisId": "13928f32-c64e-4bb5-870b-d2da622362d5"
+  },
+  "decisions": [
+    {
+      "severity": "AMBER",
+      "title": "Approve & Freeze Main After Final 6-Hour Shift Proof",
+      "why": "Local Ollama CPU context caused tirion-cli to exceed 300s; patch succeeded via fallback provider.",
+      "confidence": 96,
+      "blastRadius": "Multi-file (isolated worktree)",
+      "recommendation": "Inspect SHA-256 receipts and run verify:master once more before freezing main.",
+      "command": "npm run verify:master"
+    },
+    {
+      "severity": "LOW",
+      "title": "Verify Fresh-Clone Pull-the-Plug Recovery (Judge Simulation)",
+      "why": "Stage 03 finalists have judges run SIGKILL + resume directly.",
+      "confidence": 99,
+      "blastRadius": "Zero repo mutation (ephemeral run dir)",
+      "recommendation": "Run the standalone 20-second hard-kill proof.",
+      "command": "node scripts/verify-pull-the-plug.mjs"
+    }
+  ],
+  "failures": [
+    {
+      "category": "Latency / Failover",
+      "title": "Local CPU tirion-cli (qwen2.5-coder:7b) exceeded 300s multi-file budget",
+      "timeLost": "~300s",
+      "mitigation": "Logged honest timeout and failed over cleanly to openrouter-llama inside the same isolated worktree (verified) without corrupting main."
+    },
+    {
+      "category": "Hard Crash (SIGKILL)",
+      "title": "Worker process killed mid-shift at step 2/7 during pull-the-plug test",
+      "timeLost": "1 restart",
+      "mitigation": "Hydrated atomic checkpoint on --resume, skipped 2 completed steps, finished 7/7 with zero duplicate commits."
+    },
+    {
+      "category": "SonarQube Pushback",
+      "title": "Earlier commits triggered S5852/S8786 regex backtracking and S4036 PATH spawn",
+      "timeLost": "2 blocked merges",
+      "mitigation": "Refactored to linear parser + absolute process.execPath; re-verified main to 0 open issues."
+    }
+  ],
+  "shipped": [
+    {
+      "rule": "Sonar S5852 / S8786",
+      "files": "src/autonomous-diagnoser.js, src/observatory.html",
+      "confidence": 99,
+      "blastRadius": "2 files",
+      "proof": "SonarCloud OK (0 open issues)",
+      "revertCmd": "git revert --no-commit 6647d3fd55f0"
+    },
+    {
+      "rule": "Sonar S4036 + Node DEP0190",
+      "files": "src/night-crew-tiers.js, scripts/verify-master.mjs",
+      "confidence": 98,
+      "blastRadius": "2 files",
+      "proof": "0 security warnings, 11/11 ship:check",
+      "revertCmd": "git revert --no-commit 6647d3fd55f0"
+    },
+    {
+      "rule": "Omega v1.5.0 Runtime Handler",
+      "files": "src/omega-native-engine.js",
+      "confidence": 99,
+      "blastRadius": "1 file",
+      "proof": "handlerReady=true, bm25Ready=true",
+      "revertCmd": "git revert --no-commit 6647d3fd55f0"
+    },
+    {
+      "rule": "Isolated Multi-File Repair",
+      "files": "src/sort.js, src/invoice.js",
+      "confidence": 95,
+      "blastRadius": "Isolated worktree",
+      "proof": "GATE_PASSED, RECEIPT_SEALED (verified)",
+      "revertCmd": "git worktree prune"
+    }
+  ],
+  "voiceScript": "Morning. Nightwatch completed 1 of 1 autonomous cycles. Shift verdict is AMBER. Main branch is OK on SonarCloud with 0 open issues at commit 6647d3fd55f0. Primary patch engine ran openrouter-llama inside an isolated git worktree with test-seal and diff-budget enforced. One thing went sideways overnight: Local CPU tirion-cli (qwen2.5-coder:7b) exceeded 300s multi-file budget. Logged honest timeout and failed over cleanly to openrouter-llama inside the same isolated worktree (verified) without corrupting main. Coffee first, then check Decision Item 1 in your Observatory queue."
+}

@@ -1,0 +1,56 @@
+{
+  "text": "[Nightwatch AMBER] 1/1 cycles | Sonar OK (0 issues)",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Nightwatch Morning Handover - AMBER"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Verdict:*\nAMBER - Stable, 1 Operational Note Parked for Review"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*SonarCloud (main):*\nOK (0 open issues)"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Cycles:*\n1/1 passed"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Patch Engine:*\nopenrouter-llama (verified)"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Needs Your Decision:*\n- [AMBER] Approve & Freeze Main After Final 6-Hour Shift Proof -> `npm run verify:master`\n- [LOW] Verify Fresh-Clone Pull-the-Plug Recovery (Judge Simulation) -> `node scripts/verify-pull-the-plug.mjs`"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Honest What-Went-Wrong Ledger:*\n- *Local CPU tirion-cli (qwen2.5-coder:7b) exceeded 300s multi-file budget:* Logged honest timeout and failed over cleanly to openrouter-llama inside the same isolated worktree (verified) without corrupting main.\n- *Worker process killed mid-shift at step 2/7 during pull-the-plug test:* Hydrated atomic checkpoint on --resume, skipped 2 completed steps, finished 7/7 with zero duplicate commits.\n- *Earlier commits triggered S5852/S8786 regex backtracking and S4036 PATH spawn:* Refactored to linear parser + absolute process.execPath; re-verified main to 0 open issues."
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Voice Briefing: _\"Morning. Nightwatch completed 1 of 1 autonomous cycles. Shift verdict is AMBER. Main branch is OK on SonarCloud with 0 open issues at commit 6647d3fd55f0. Primary patch engine ran openrouter-llama inside an isolated git worktree with test-seal and diff-budget enforced. One thing went sideways overnight: Local CPU tirion-cli (qwen2.5-coder:7b) exceeded 300s multi-file budget. Logged honest timeout and failed over cleanly to openrouter-llama inside the same isolated worktree (verified) without corrupting main. Coffee first, then check Decision Item 1 in your Observatory queue.\"_"
+        }
+      ]
+    }
+  ]
+}

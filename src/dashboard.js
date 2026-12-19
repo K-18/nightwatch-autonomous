@@ -18,6 +18,30 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+function handleSreHandoverRequest(res) {
+  const repoRoot = path.resolve(__dirname, '..');
+  const readJson = (rel) => {
+    try { return JSON.parse(fs.readFileSync(path.join(repoRoot, rel), 'utf8')); }
+    catch { return null; }
+  };
+  let markdown = '';
+  try { markdown = fs.readFileSync(path.join(repoRoot, 'MORNING_HANDOVER.md'), 'utf8'); }
+  catch { markdown = ''; }
+  let telemetry = [];
+  try {
+    telemetry = fs.readFileSync(path.join(repoRoot, 'runs/shift-6h-proof/telemetry.jsonl'), 'utf8')
+      .split('\n').map((s) => s.trim()).filter(Boolean).map((l) => JSON.parse(l));
+  } catch { telemetry = []; }
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({
+    ok: true,
+    handover: readJson('docs/MORNING_HANDOVER.json'),
+    slack: readJson('docs/MORNING_SLACK_PAYLOAD.json'),
+    markdown,
+    telemetry
+  }));
+}
+
 const HTML_PATH = path.join(__dirname, 'observatory.html');
 const REPO_ROOT = path.resolve(__dirname, '..');
 
@@ -206,6 +230,10 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     const body = await readBody(req);
     const result = await runRealAutonomousPR({ repoDir: REPO_ROOT, pushBranch: body?.pushBranch !== false, openPr: body?.openPr !== false });
     return json(res, result.ok ? 200 : 422, result);
+  }
+  if (req.method === 'GET' && url.pathname === '/api/handover/sre') {
+    handleSreHandoverRequest(res);
+    return;
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {
       return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });

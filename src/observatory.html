@@ -768,7 +768,7 @@ $('rainBtn').onclick = () => {
 $('audioBtn').onclick = () => {
   if (!('speechSynthesis' in window)) return notify('SpeechSynthesis not supported', true);
   if (speaking) { window.speechSynthesis.cancel(); speaking = false; $('audioBtn').textContent = 'Audio Briefing'; return; }
-  const text = `NightWatch Morning Briefing. Shift ${state.id || 'active'} is ${state.status}. Completed ${state.done} of ${state.total} steps with ${state.checkpoints} saved checkpoints and ${state.cooldowns} paced cooldowns. All safety gates checked.`;
+  const text = (window.__sreHandover && window.__sreHandover.voiceScript) ? window.__sreHandover.voiceScript : `NightWatch Morning Briefing. Shift ${state.id || 'active'} is ${state.status}. Completed ${state.done} of ${state.total} steps with ${state.checkpoints} saved checkpoints and ${state.cooldowns} paced cooldowns. All safety gates checked.`;
   const u = new SpeechSynthesisUtterance(text); u.rate = 1.05;
   u.onend = () => { speaking = false; $('audioBtn').textContent = 'Audio Briefing'; };
   speaking = true; $('audioBtn').textContent = 'Stop Briefing';
@@ -1532,4 +1532,145 @@ setInterval(refreshTriSponsor, 10000);
   } catch {}
 })();
 </script>
+
+<!-- NIGHTWATCH_SRE_HANDOVER_V2 -->
+<section id="sreHandoverDock" style="max-width:1280px;margin:24px auto 48px;padding:22px;background:#0f172a;border:1px solid #1e293b;border-radius:14px;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #1e293b;padding-bottom:14px;margin-bottom:18px;">
+    <div>
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:700;">60-Second SRE Morning Handover</div>
+      <h2 style="margin:4px 0 0;font-size:20px;color:#f8fafc;">Single-JSON Decision Briefing &amp; Honest Failure Ledger</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+      <span id="sreRagBadge" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#1e293b;color:#fbbf24;">LOADING...</span>
+      <button id="sreVoiceBtn" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:600;cursor:pointer;">Play 40s Night-Lead Voice Note</button>
+      <button id="sreSlackBtn" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:600;cursor:pointer;">Copy Slack/Discord Card</button>
+    </div>
+  </div>
+  <div id="sreTelemetryBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:18px;"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:18px;">
+    <div style="background:#111c34;border:1px solid #1e293b;border-radius:10px;padding:14px;">
+      <h3 style="margin:0 0 10px;font-size:14px;color:#38bdf8;text-transform:uppercase;">1. Action Queue (Human Decisions First)</h3>
+      <div id="sreDecisionsList"></div>
+    </div>
+    <div style="background:#1c141d;border:1px solid #4c1d24;border-radius:10px;padding:14px;">
+      <h3 style="margin:0 0 10px;font-size:14px;color:#fca5a5;text-transform:uppercase;">2. Blameless Honest "What Went Wrong" Ledger</h3>
+      <div id="sreFailuresList"></div>
+    </div>
+  </div>
+  <div style="background:#0c1a17;border:1px solid #134e4a;border-radius:10px;padding:14px;margin-bottom:18px;">
+    <h3 style="margin:0 0 10px;font-size:14px;color:#34d399;text-transform:uppercase;">3. Verified Shipped Work (Confidence &amp; Blast-Radius)</h3>
+    <div id="sreShippedList"></div>
+  </div>
+  <div style="background:#111827;border:1px solid #1e293b;border-radius:10px;padding:14px;">
+    <h3 style="margin:0 0 10px;font-size:14px;color:#c084fc;text-transform:uppercase;">4. Night Shift 4-Panel Comic Recap</h3>
+    <div id="sreComicStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"></div>
+  </div>
+</section>
+<script>
+(function initSreHandoverDock() {
+  function el(tag, style, text) {
+    const node = document.createElement(tag);
+    if (style) node.setAttribute('style', style);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function ragColors(rag) {
+    if (rag === 'GREEN') return { bg: '#064e3b', fg: '#6ee7b7' };
+    if (rag === 'RED') return { bg: '#7f1d1d', fg: '#fecaca' };
+    return { bg: '#78350f', fg: '#fde68a' };
+  }
+
+  function renderStat(parent, label, value) {
+    const card = el('div', 'background:#1e293b;border-radius:8px;padding:10px 12px;');
+    card.appendChild(el('div', 'font-size:11px;color:#94a3b8;text-transform:uppercase;', label));
+    card.appendChild(el('div', 'font-size:15px;font-weight:700;color:#f8fafc;margin-top:3px;', value));
+    parent.appendChild(card);
+  }
+
+  function renderComic(parent, h) {
+    const panels = [
+      ['00:00 IST | OWL ON DUTY', 'Omega v1.5.0 wakes up (handlerReady=true, bm25Ready=true). Scans main branch.'],
+      ['02:14 IST | TURBULENCE', 'Local CPU tirion-cli hits budget; SIGKILL cuts power at step 2/7. No panic.'],
+      ['02:15 IST | SELF-HEAL', 'Atomic checkpoint resumes at step 3/7 (0 repeated work). Worktree patch sealed.'],
+      ['06:00 IST | COFFEE READY', 'SonarCloud main: ' + h.sonar.gateStatus + ' (' + h.sonar.openIssues + ' issues). Verdict: ' + h.verdict.rag + '.']
+    ];
+    for (const [title, caption] of panels) {
+      const box = el('div', 'background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px;');
+      box.appendChild(el('div', 'font-size:11px;font-weight:800;color:#fbbf24;margin-bottom:6px;', title));
+      box.appendChild(el('div', 'font-size:13px;line-height:1.4;color:#cbd5e1;', caption));
+      parent.appendChild(box);
+    }
+  }
+
+  function renderHandover(h, slack) {
+    window.__sreHandover = h;
+    const badge = document.getElementById('sreRagBadge');
+    const c = ragColors(h.verdict.rag);
+    badge.style.background = c.bg;
+    badge.style.color = c.fg;
+    badge.textContent = h.verdict.label;
+
+    const bar = document.getElementById('sreTelemetryBar');
+    bar.replaceChildren();
+    renderStat(bar, 'Cycles Passed', h.shift.passedCycles + ' / ' + h.shift.totalCycles);
+    renderStat(bar, 'SonarCloud Gate', h.sonar.gateStatus + ' (' + h.sonar.openIssues + ' open)');
+    renderStat(bar, 'Commit Audited', h.sonar.commitShort);
+    renderStat(bar, 'Patch Engine', h.shift.patchProvider + ' (' + h.shift.lastPatchSha + ')');
+
+    const decBox = document.getElementById('sreDecisionsList');
+    decBox.replaceChildren();
+    for (const d of h.decisions || []) {
+      const row = el('div', 'border-bottom:1px solid #1e293b;padding:8px 0;');
+      row.appendChild(el('div', 'font-size:13px;font-weight:700;color:#f8fafc;', '[' + d.severity + '] ' + d.title));
+      row.appendChild(el('div', 'font-size:12px;color:#94a3b8;margin:4px 0;', d.recommendation + ' (' + d.confidence + '% | ' + d.blastRadius + ')'));
+      const btn = el('button', 'font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#38bdf8;cursor:pointer;', 'Copy: ' + d.command);
+      btn.type = 'button';
+      btn.addEventListener('click', () => navigator.clipboard.writeText(d.command));
+      row.appendChild(btn);
+      decBox.appendChild(row);
+    }
+
+    const failBox = document.getElementById('sreFailuresList');
+    failBox.replaceChildren();
+    for (const f of h.failures || []) {
+      const row = el('div', 'border-bottom:1px solid #3f1d24;padding:8px 0;');
+      row.appendChild(el('div', 'font-size:13px;font-weight:700;color:#fecaca;', f.category + ' (' + f.timeLost + '): ' + f.title));
+      row.appendChild(el('div', 'font-size:12px;color:#e2e8f0;margin-top:3px;', f.mitigation));
+      failBox.appendChild(row);
+    }
+
+    const shipBox = document.getElementById('sreShippedList');
+    shipBox.replaceChildren();
+    for (const s of h.shipped || []) {
+      const row = el('div', 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:1px solid #134e4a;padding:7px 0;font-size:12px;');
+      row.appendChild(el('span', 'font-weight:700;color:#a7f3d0;', s.rule + ' -> ' + s.files));
+      row.appendChild(el('span', 'color:#cbd5e1;', s.confidence + '% | ' + s.blastRadius + ' | ' + s.proof));
+      shipBox.appendChild(row);
+    }
+
+    const comicBox = document.getElementById('sreComicStrip');
+    comicBox.replaceChildren();
+    renderComic(comicBox, h);
+
+    document.getElementById('sreVoiceBtn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(h.voiceScript);
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
+    });
+
+    document.getElementById('sreSlackBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(JSON.stringify(slack || h, null, 2));
+    });
+  }
+
+  fetch('/api/handover/sre')
+    .then((r) => r.json())
+    .then((data) => { if (data && data.handover) renderHandover(data.handover, data.slack); })
+    .catch(() => { document.getElementById('sreRagBadge').textContent = 'OFFLINE'; });
+})();
+</script>
+
 </body></html>

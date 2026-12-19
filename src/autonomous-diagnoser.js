@@ -218,6 +218,35 @@ function runOfflineFallback(files) {
   return { findings, edits };
 }
 
+function extractFirstJsonObject(text) {
+  const s = String(text || '');
+  let start = -1;
+  let depth = 0;
+  let inStr = false;
+  let escaped = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inStr) {
+      if (escaped) { escaped = false; }
+      else if (ch === '\\') { escaped = true; }
+      else if (ch === '"') { inStr = false; }
+      continue;
+    }
+    if (ch === '"') { inStr = true; continue; }
+    if (ch === '{') {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === '}' && depth > 0) {
+      depth--;
+      if (depth === 0 && start !== -1) {
+        try { return JSON.parse(s.slice(start, i + 1)); }
+        catch { start = -1; }
+      }
+    }
+  }
+  return null;
+}
+
 export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', memoryHints = [] } = {}) {
   const retrieval = retrieveRelevantFiles(repoDir, testOutput);
   const prompt = buildRepairPrompt(retrieval.files, testOutput, memoryHints);
@@ -231,17 +260,16 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
     candidates.push(async () => {
       const args = ['--prompt', prompt];
       if (process.env.TIRION_MODEL) args.push('--build-base-model', process.env.TIRION_MODEL);
-      const res = spawnSync(tirionBin, args, { cwd: repoDir, encoding: 'utf8', timeout: 90000 });
-      const raw = String(res.stdout || '').trim();
-      const start = raw.indexOf('{');
-      const end = raw.lastIndexOf('}');
-      if (res.status !== 0 || start === -1 || end <= start) {
-        throw new Error('tirion-cli returned no JSON edits');
+      const timeoutMs = Number(process.env.TIRION_TIMEOUT_MS || 300000);
+      const res = spawnSync(tirionBin, args, { cwd: repoDir, encoding: 'utf8', timeout: timeoutMs });
+      const parsed = extractFirstJsonObject(res.stdout);
+      if (res.status !== 0 || !parsed) {
+        throw new Error('tirion-cli returned no JSON edits (status=' + res.status + ')');
       }
       return {
         provider: 'tirion-cli',
         model: process.env.TIRION_MODEL || 'tirion-cli',
-        parsed: JSON.parse(raw.slice(start, end + 1))
+        parsed
       };
     });
   }

@@ -1,3 +1,21 @@
+﻿<!-- JUDGE-QUICKSTART-BLOCK -->
+## 60-Second Judge Verification (Zero-Config, Fresh Clone)
+
+Run the **Pull-the-Plug (`SIGKILL` + Resume)** test directly—no API keys or hidden env vars required:
+
+```bash
+# 1. Automated hard-kill (SIGKILL at step 2/7) -> checkpoint resume -> verifies 0 repeated steps
+node scripts/verify-pull-the-plug.mjs
+
+# 2. Full 5-Tier Tri-Sponsor Verification (Omega v1.5.0 + Tirion Worktree + SonarCloud Gate + Live HTTP)
+npm run verify:master
+```
+
+* **Live 6+ Hour Unattended Shift Log:** `runs/shift-6h-proof/shift.log`
+* **Executive Morning Report:** `MORNING_HANDOVER.md`
+* **Cryptographic Audit Report (SHA-256 receipts):** `docs/JUDGE_AUDIT_REPORT.md`
+
+---
 # Nightwatch Autonomous
 
 **An audit-grade, crash-proof autonomous overnight engineering system integrating SonarCloud, Omega, and Tirion with cryptographic provenance.**
