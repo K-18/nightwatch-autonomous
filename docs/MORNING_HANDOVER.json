@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v3-dynamic",
-  "generatedAt": "2026-12-19T20:12:57.370Z",
+  "generatedAt": "2026-12-19T20:29:40.543Z",
   "verdict": {
     "rag": "AMBER",
     "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",
@@ -16,7 +16,7 @@
     "restarts": 1,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "4a2e9d8f1247"
+    "lastPatchSha": "c3f14613dbf3"
   },
   "omega": {
     "handlerReady": true,
@@ -28,8 +28,8 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "4a2e9d8f1247",
-    "analysisId": "7d7bd5ef-0e84-442f-8479-2731a0053b29"
+    "commitShort": "c3f14613dbf3",
+    "analysisId": "fc3adaa6-576b-4548-b0c7-82ad03d767cf"
   },
   "decisions": [
     {
@@ -65,8 +65,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, 4a2e9d8f1247)",
-      "revertCmd": "git show --stat 4a2e9d8f1247"
+      "proof": "OK (0 open issues, c3f14613dbf3)",
+      "revertCmd": "git show --stat c3f14613dbf3"
     },
     {
       "rule": "Omega v1.5.0 Shift Graph & Memory",
@@ -78,7 +78,7 @@
     },
     {
       "rule": "Isolated Worktree Patch (tirion-cli)",
-      "files": "2 synthesized edit(s)",
+      "files": "1 synthesized edit(s)",
       "confidence": 97,
       "blastRadius": "Isolated git worktree (main untouched)",
       "proof": "GATE_PASSED, RECEIPT_SEALED (worktree-ver)",
@@ -104,8 +104,8 @@
     {
       "time": "PANEL 4 | HANDOVER",
       "tag": "VERDICT: AMBER",
-      "caption": "SonarCloud main: OK (0 open issues at 4a2e9d8f1247). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open issues at c3f14613dbf3). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 4a2e9d8f1247. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue."
+  "voiceScript": "Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit c3f14613dbf3. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue."
 }

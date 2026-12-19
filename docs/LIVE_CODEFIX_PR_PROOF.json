@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-19T20:29:09.400Z",
+  "ok": true,
+  "usedLiveLLM": true,
+  "provider": "tirion-cli",
+  "model": "google-2/gemini-3.5-flash-lite",
+  "baseBranch": "nightwatch/incident-base-2026-12-19T20-28-47-180Z",
+  "fixBranch": "nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1",
+  "commitSha": "f8dfaab",
+  "touchedFiles": [
+    "src/shift-metrics.js"
+  ],
+  "prStatus": "API_HTTP_401",
+  "prNumber": null,
+  "prUrl": null,
+  "compareUrl": "https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1",
+  "graphSha256": "57b74e3b398b512a03fbad882fa3b22b60ae201eb80b636e4c673b6b8c93a6ad"
+}
