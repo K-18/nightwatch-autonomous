@@ -1,3 +1,4 @@
+import { runAllNightCrewTiers } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
 import crypto from 'node:crypto';
 import http from 'node:http';
@@ -151,7 +152,11 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       return;
     }
 
-    if (req.method === 'GET' && url.pathname === '/api/shifts') {
+    if (req.method === 'GET' && url.pathname === '/api/tiers/scan') {
+    const report = runAllNightCrewTiers({ targetDir: REPO_ROOT, flakyRuns: 1 });
+    return json(res, 200, { ok: true, ...report });
+  }
+  if (req.method === 'GET' && url.pathname === '/api/shifts') {
       return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });
     }
 
