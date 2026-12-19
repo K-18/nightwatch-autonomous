@@ -85,7 +85,8 @@ export function executeNativeOmegaRuntime({ shiftId = `shift-${Date.now()}`, wor
   const providerConfig = {
     providerId: `nightwatch-${shiftId}`,
     workspaceRoot: workspaceDir,
-    serviceName: 'nightwatch-autonomous'
+    serviceName: 'nightwatch-autonomous',
+    workflow: { id: `nightwatch-${shiftId}`, nodes: [], edges: [] }
   };
 
   let adapterConfig = null;

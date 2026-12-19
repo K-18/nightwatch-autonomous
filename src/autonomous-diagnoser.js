@@ -2,6 +2,8 @@ import { loadLocalEnv } from './env-loader.js';
 loadLocalEnv();
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 
 const MAX_CONTEXT_FILES = 8;
 const MAX_CONTEXT_CHARS = 24000;
@@ -221,6 +223,28 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
   const prompt = buildRepairPrompt(retrieval.files, testOutput, memoryHints);
 
   const candidates = [];
+  const defaultTirionBin = process.platform === 'win32'
+    ? path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'tirion', 'tirion.exe')
+    : '/usr/local/bin/tirion';
+  const tirionBin = process.env.TIRION_BIN || defaultTirionBin;
+  if (fs.existsSync(tirionBin) && process.env.NIGHTWATCH_SKIP_TIRION !== '1') {
+    candidates.push(async () => {
+      const args = ['--prompt', prompt];
+      if (process.env.TIRION_MODEL) args.push('--build-base-model', process.env.TIRION_MODEL);
+      const res = spawnSync(tirionBin, args, { cwd: repoDir, encoding: 'utf8', timeout: 90000 });
+      const raw = String(res.stdout || '').trim();
+      const start = raw.indexOf('{');
+      const end = raw.lastIndexOf('}');
+      if (res.status !== 0 || start === -1 || end <= start) {
+        throw new Error('tirion-cli returned no JSON edits');
+      }
+      return {
+        provider: 'tirion-cli',
+        model: process.env.TIRION_MODEL || 'tirion-cli',
+        parsed: JSON.parse(raw.slice(start, end + 1))
+      };
+    });
+  }
   const geminiKeys = [
     ...(process.env.GEMINI_API_KEYS ? process.env.GEMINI_API_KEYS.split(',') : []),
     process.env.GEMINI_API_KEY,

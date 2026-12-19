@@ -55,9 +55,8 @@ export function runFlakyTestHunter({
  * Runs live `npm audit --json` and `npm outdated --json` and classifies safe updates.
  */
 export function runDependencyWatch({ targetDir = process.cwd() } = {}) {
-  const runNpm = (args) => process.platform === 'win32'
-    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm', ...args], { cwd: targetDir, encoding: 'utf8', timeout: 30000 })
-    : spawnSync('npm', args, { cwd: targetDir, encoding: 'utf8', timeout: 30000 });
+  const npmCli = process.env.npm_execpath || path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  const runNpm = (args) => spawnSync(process.execPath, [npmCli, ...args], { cwd: targetDir, encoding: 'utf8', timeout: 30000 });
 
   const auditRes = runNpm(['audit', '--json']);
 
