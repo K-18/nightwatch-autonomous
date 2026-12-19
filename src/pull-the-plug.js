@@ -71,7 +71,14 @@ export async function runResumableShift({
   if (existsSync(checkpointPath)) {
     state = JSON.parse(readFileSync(checkpointPath, 'utf8'));
     state.restartsCount = (state.restartsCount || 0) + 1;
+    /* NIGHTWATCH_DEEP_PTP_V2 */
+    const prevInFlight = state.inFlightStep || null;
+    if (prevInFlight) {
+      appendShiftLog(logPath, `CRASH_RECOVERY shift=${resolvedShiftId} interrupted_step=${prevInFlight} skipping_completed=${(state.completedStepIds || []).length}`);
+    }
+    state.inFlightStep = null;
     state.status = 'RUNNING';
+    state.totalSteps = steps.length;
     state.lastUpdatedAt = new Date().toISOString();
     resumed = true;
     appendShiftLog(
@@ -100,6 +107,11 @@ export async function runResumableShift({
     const step = steps[i];
     const stepId = step.id || `step-${i + 1}`;
     const label = `${i + 1}/${steps.length}`;
+    if (!state.completedStepIds.includes(stepId)) {
+      state.inFlightStep = stepId;
+      state.lastUpdatedAt = new Date().toISOString();
+      atomicWriteJson(checkpointPath, state);
+    }
 
     if (state.completedStepIds.includes(stepId)) {
       appendShiftLog(logPath, `SKIPPED step=${stepId} (${label}) already_completed=true`);
@@ -114,6 +126,7 @@ export async function runResumableShift({
     state.results[stepId] = result ?? { ok: true };
     state.lastUpdatedAt = new Date().toISOString();
     atomicWriteJson(checkpointPath, state);
+    state.inFlightStep = null;
     appendShiftLog(logPath, `COMPLETED step=${stepId} (${label}) saved_checkpoint=true`);
   }
 

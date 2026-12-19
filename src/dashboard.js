@@ -49,7 +49,7 @@ function listShifts(runsDir) {
 
   return dirs.map((s, idx) => ({
     ...s,
-    status: s.finished || s.hasReport ? 'COMPLETED' : (lock.active && idx === 0 ? 'RUNNING' : 'STOPPED')
+    status: s.finished || s.hasReport ? 'COMPLETED' : ((lock.active || activeChild) && (idx === 0 || s.status === 'RUNNING') ? 'RUNNING' : 'STOPPED')
   }));
 }
 

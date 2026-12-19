@@ -173,7 +173,22 @@ export async function runNightShiftCli(argv = process.argv.slice(2), env = proce
     };
 
     const steps = [];
-    for (let c = 1; c <= opts.maxCycles; c += 1) {
+    /* NIGHTWATCH_RESUME_CYCLE_LOCK */
+  if (opts.resume) {
+    try {
+      const dirs = fs.readdirSync(opts.runsDir).filter((d) => d.startsWith('shift-')).sort().reverse();
+      for (const d of dirs) {
+        const cpFile = join(opts.runsDir, d, 'checkpoint.json');
+        if (!fs.existsSync(cpFile)) continue;
+        const cp = JSON.parse(fs.readFileSync(cpFile, 'utf8'));
+        if (cp && cp.status !== 'COMPLETED' && Number(cp.totalSteps) > 1) {
+          opts.maxCycles = Math.max(1, Math.round((Number(cp.totalSteps) - 1) / 3));
+          break;
+        }
+      }
+    } catch {}
+  }
+  for (let c = 1; c <= opts.maxCycles; c += 1) {
       steps.push({ id: `cycle-${c}-omega-triage`, agent: 'omega-triage', cycle: c });
       steps.push({ id: `cycle-${c}-tirion-patch`, agent: 'tirion-patch', cycle: c });
       steps.push({ id: `cycle-${c}-sonarqube-gate`, agent: 'sonarqube-gate', cycle: c });
