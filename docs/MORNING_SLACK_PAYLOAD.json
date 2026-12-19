@@ -1,5 +1,5 @@
 {
-  "text": "[Nightwatch AMBER] 3/3 cycles (0.04h) | Sonar OK (0 issues)",
+  "text": "[Nightwatch AMBER] 2/2 cycles (0.03h) | Sonar OK (0 issues)",
   "blocks": [
     {
       "type": "header",
@@ -12,7 +12,7 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 3/3 Omega cycles over 0.04h (2.3m active work, 0.2m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit d7ec800197b9.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (6 cross-cycle hits) verified inside isolated git worktrees.\n• 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).\n• What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 -> Omega durable checkpoint skipped 1 completed cycle(s) with 0 repeated work.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1."
+        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit 9ece0c6d854c.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.\n• Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).\n• What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/compare/nightwatch/incident-base-2026-12-19T20-28-47-180Z...nightwatch%2Ftirion-codefix-2026-12-19T20-28-47-180Z-t1?expand=1."
       }
     },
     {
@@ -28,11 +28,11 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Work vs Watch:*\n2.3m active / 0.2m watch"
+          "text": "*Work vs Watch:*\n2m active / 0.1m watch"
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\ntirion-cli (d7ec800197b9)"
+          "text": "*Patch Engine:*\ntirion-cli (9ece0c6d854c)"
         }
       ]
     },
@@ -47,7 +47,7 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Honest Ledger:*\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 1"
+        "text": "*Honest Ledger:*\n- *Honest Bottleneck Note:* Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed)"
       }
     },
     {
@@ -55,7 +55,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 3 of 3 Omega cycles across 0.04 hours — 2.3 minutes of active work and 0.2 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit d7ec800197b9. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1. Omega durable checkpoint skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
+          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 9ece0c6d854c. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
         }
       ]
     }
