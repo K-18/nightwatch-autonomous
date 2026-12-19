@@ -260,11 +260,19 @@ export function appendTelemetryIdempotent(telemetryFile, record) {
 }
 
 export function verifyTelemetryChain(telemetryFile) {
-  if (!fs.existsSync(telemetryFile)) {
+  const raw = String(telemetryFile || '');
+  if (!raw || raw.includes('\0')) {
+    return { ok: false, status: 'TAMPERED', count: 0, headHash: TELEMETRY_CHAIN_GENESIS, brokenAt: 0, reason: 'INVALID_TELEMETRY_PATH' };
+  }
+  const safePath = path.resolve(raw);
+  if (path.basename(safePath) !== 'telemetry.jsonl') {
+    return { ok: false, status: 'TAMPERED', count: 0, headHash: TELEMETRY_CHAIN_GENESIS, brokenAt: 0, reason: 'INVALID_TELEMETRY_FILENAME' };
+  }
+  if (!fs.existsSync(safePath)) {
     return { ok: true, status: 'EMPTY', count: 0, headHash: TELEMETRY_CHAIN_GENESIS, brokenAt: null };
   }
 
-  const lines = fs.readFileSync(telemetryFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = fs.readFileSync(safePath, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
   if (lines.length === 0) {
     return { ok: true, status: 'EMPTY', count: 0, headHash: TELEMETRY_CHAIN_GENESIS, brokenAt: null };
   }
