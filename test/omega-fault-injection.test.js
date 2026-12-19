@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import {
   createOmega,
   defineWorkflow,
@@ -299,6 +300,102 @@ test('SonarCloud API HTTP 429 rate-limit degrades honestly to OFFLINE and blocks
     assert.equal(wfRes.status, 'succeeded');
     assert.equal(wfRes.handoff?.sonarLive?.gate, 'OFFLINE');
     assert.equal(wfRes.handoff?.ok, false, 'ollie_reporter must never seal ok=true when SonarCloud is OFFLINE');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+test('Cross-process OS SIGKILL mid-Step-3 recovers from encrypted FileWorkflowRunStore with 0 repeated steps', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-os-sigkill-'));
+  try {
+    const workflowStorePath = path.join(tmp, 'omega-workflow-runs.json');
+    const memoryPath = path.join(tmp, 'omega-memory.json');
+    const eventsLog = path.join(tmp, 'events.log');
+    const marker = path.join(tmp, 'step3-entered');
+    const threadId = 'shift-sigkill-cycle-1';
+
+    const childCode = [
+      "import fs from 'node:fs';",
+      "import { OmegaCrewMemory } from './src/omega-crew/memory.js';",
+      "import { runOrResumeCycleWorkflow } from './src/omega-crew/workflow.js';",
+      "const logEvent = (e) => fs.appendFileSync(process.env.NW_EVENTS, e + '\\n', 'utf8');",
+      "await runOrResumeCycleWorkflow({",
+      "  cycle: 1,",
+      "  threadId: process.env.NW_THREAD,",
+      "  targetRepo: process.env.NW_TMP,",
+      "  runLiveRepair: true,",
+      "  crewMemory: new OmegaCrewMemory(process.env.NW_MEM),",
+      "  workflowStorePath: process.env.NW_WF,",
+      "  adapters: {",
+      "    pollLiveSonar: async () => { logEvent('sonar'); return { ok: true, gate: 'OK', openIssues: 0, durationMs: 2 }; },",
+      "    inspectTargetRepo: (repoDir) => ({ ok: true, targetRepo: repoDir, dirtyFiles: 0, durationMs: 1 }),",
+      "    runNodeScript: async (rel) => {",
+      "      if (rel.includes('multifile')) {",
+      "        logEvent('repair');",
+      "        fs.writeFileSync(process.env.NW_MARKER, 'entered', 'utf8');",
+      "        await new Promise((r) => setTimeout(r, 15000));",
+      "      }",
+      "      return { ok: true, status: 0, durationMs: 1, summary: rel };",
+      "    }",
+      "  }",
+      "});"
+    ].join('\n');
+
+    const child = spawn(process.execPath, ['--input-type=module', '-e', childCode], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        NW_TMP: tmp,
+        NW_WF: workflowStorePath,
+        NW_MEM: memoryPath,
+        NW_EVENTS: eventsLog,
+        NW_MARKER: marker,
+        NW_THREAD: threadId
+      },
+      stdio: 'ignore'
+    });
+
+    const exitPromise = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
+    const deadline = Date.now() + 10000;
+    while (!fs.existsSync(marker) && child.exitCode === null && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    assert.equal(fs.existsSync(marker), true, 'Child process should have entered Step 3 (tirion_fixer)');
+    child.kill('SIGKILL');
+    const exitInfo = await exitPromise;
+    assert.equal(exitInfo.signal, 'SIGKILL');
+
+    const logEvent = (e) => fs.appendFileSync(eventsLog, e + '\n', 'utf8');
+    const resumed = await runOrResumeCycleWorkflow({
+      cycle: 1,
+      threadId,
+      targetRepo: tmp,
+      runLiveRepair: true,
+      crewMemory: new OmegaCrewMemory(memoryPath),
+      workflowStorePath,
+      adapters: {
+        pollLiveSonar: async () => { logEvent('sonar'); return { ok: true, gate: 'OK', openIssues: 0, durationMs: 2 }; },
+        inspectTargetRepo: (repoDir) => ({ ok: true, targetRepo: repoDir, dirtyFiles: 0, durationMs: 1 }),
+        runNodeScript: async (rel) => {
+          if (rel.includes('multifile')) { logEvent('repair'); return { ok: true, status: 0, durationMs: 4, summary: 'repaired' }; }
+          if (rel.includes('night-crew')) { logEvent('nightCrew'); return { ok: true, status: 0, durationMs: 3, summary: 'tiers-ok' }; }
+          logEvent('tirion');
+          return { ok: true, status: 0, durationMs: 3, summary: 'sealed' };
+        }
+      }
+    });
+
+    assert.equal(resumed.status, 'succeeded');
+    assert.equal(resumed.resumedMidCycle, true);
+    assert.equal(resumed.handoff?.schemaVersion, HANDOFF_SCHEMA_VERSION);
+    assert.equal(resumed.handoff?.ok, true);
+    assert.equal(resumed.handoff?.memStats?.uniqueSignals, 2);
+
+    const events = fs.readFileSync(eventsLog, 'utf8').trim().split('\n');
+    assert.deepEqual(events, ['sonar', 'repair', 'repair', 'nightCrew', 'tirion']);
+
+    const store = new FileWorkflowRunStore(workflowStorePath);
+    const saved = await store.listByThread(threadId);
+    assert.equal(saved[0]?.status, 'succeeded');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

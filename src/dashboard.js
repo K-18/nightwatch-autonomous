@@ -4,6 +4,7 @@ import { runRealAutonomousPR } from './autonomous-pr-engine.js';
 import { getCapabilityMeshStatus } from './capability-mesh.js';
 import { runAsyncTestGate, pollGitHubActionsGate } from './async-ci-gate.js';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
+import { getOmegaCrewDescriptor } from './omega-crew/state-authority.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { runAllNightCrewTiers, remediateNightCrewFindings, executeNightCrewAutoPR } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
@@ -208,7 +209,8 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     return json(res, 200, {
       ok: true,
       telemetry: getOmegaNativeTelemetry(),
-      workflow: createNightwatchOmegaWorkflow({ shiftId: 'live-observatory' })
+      workflow: createNightwatchOmegaWorkflow({ shiftId: 'live-observatory' }),
+      nativeCrew: getOmegaCrewDescriptor()
     });
   }
   if (req.method === 'POST' && url.pathname === '/api/tiers/remediate') {

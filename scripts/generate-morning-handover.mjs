@@ -116,11 +116,15 @@ function collectDynamicFailures(diagTel, trace, cycles, ckpt, openIssues) {
   }
 
   if ((ckpt?.restarts || 0) > 0) {
+    const events = Array.isArray(ckpt.resumeEvents) ? ckpt.resumeEvents : [];
+    const lastEvt = events.at(-1);
+    const tsNote = lastEvt?.resumedAt ? (' (last resumed ' + lastEvt.resumedAt + ')') : '';
+    const midResumes = cycles.filter((c) => c?.omega?.resumedMidCycle).length;
     items.push({
       category: 'Crash / Resume Event',
-      title: 'Shift interrupted and resumed ' + ckpt.restarts + ' time(s) from cycle ' + ckpt.resumedFromCycle,
-      timeLost: ckpt.restarts + ' restart(s)',
-      mitigation: 'Omega durable checkpoint skipped ' + ckpt.resumedFromCycle + ' completed cycle(s) with 0 repeated work.'
+      title: 'Shift interrupted and resumed ' + ckpt.restarts + ' time(s) from cycle ' + ckpt.resumedFromCycle + tsNote,
+      timeLost: ckpt.restarts + ' restart(s), ' + midResumes + ' mid-cycle resume(s)',
+      mitigation: 'Omega FileDurableRunStore + FileWorkflowRunStore skipped ' + ckpt.resumedFromCycle + ' completed cycle(s) with 0 repeated work.'
     });
   }
 
@@ -485,6 +489,11 @@ const payload = {
     handlerReady: Boolean(lastOmega.handlerReady),
     bm25Ready: Boolean(lastOmega.bm25Ready),
     durableStoreReady: Boolean(lastOmega.durableStoreReady || ckpt.omegaDurableRunId),
+    handoffSchema: lastOmega.handoffSchema || 'nightwatch-handoff-v1',
+    stateAuthority: ckpt.authority || 'nightwatch-state-authority-v1',
+    memoryBackend: lastOmega.memoryBackend || mem.backend || 'unknown',
+    midCycleResumes: cycles.filter((c) => c?.omega?.resumedMidCycle).length,
+    resumeEvents: Array.isArray(ckpt.resumeEvents) ? ckpt.resumeEvents : [],
     toolJournalEntries: Number(lastOmega.toolJournalEntries || ckpt.toolJournalEntries || 0),
     totalLookups: mem.totalLookups || 0,
     totalHits: mem.totalHits || 0,

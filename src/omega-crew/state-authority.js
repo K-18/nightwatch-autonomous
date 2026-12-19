@@ -10,6 +10,29 @@ export const STATE_AUTHORITY_CONTRACT = Object.freeze({
   ]
 });
 
+export function getOmegaCrewDescriptor() {
+  return {
+    workflowId: 'nightwatch-6h-autonomous-shift',
+    agentCount: 5,
+    stepIds: [
+      'sonar-live-poll',
+      'omega-memory-triage',
+      'tirion-fixer',
+      'worktree-sonar-verifier',
+      'ollie-handover-seal'
+    ],
+    handoffSchema: 'nightwatch-handoff-v1',
+    stateAuthority: STATE_AUTHORITY_CONTRACT,
+    durableWorkflowStore: true,
+    stores: {
+      workflowRunStore: 'FileWorkflowRunStore (AES-256-GCM sync checkpoints)',
+      durableRunStore: 'FileDurableRunStore',
+      toolJournal: 'workflowRunStoreToolJournal',
+      memoryStore: 'OmegaCrewMemory (FileMemoryStore + win32 EPERM atomic fallback)'
+    }
+  };
+}
+
 export function writeJsonAtomic(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const tmp = filePath + '.' + process.pid + '.tmp';
@@ -84,6 +107,15 @@ function buildResumedState(authoritativeRun, proj, totalCycles, targetRepo) {
   const splitBrainReconciled = proj.corrupt || !proj.exists || !sameRun || !sameCycleList(completedCycles, prevProjectionCycles);
   const priorRestarts = sameRun && Number.isInteger(proj.data?.restarts) ? proj.data.restarts : 0;
   const priorJournal = sameRun ? proj.data?.toolJournalEntries : 0;
+  const priorEvents = sameRun && Array.isArray(proj.data?.resumeEvents) ? proj.data.resumeEvents : [];
+  const resumedAt = new Date().toISOString();
+  const nextEvent = {
+    resumedAt,
+    fromCycle: completedCycles.length,
+    omegaDurableRunId: authoritativeRun.id,
+    splitBrainReconciled,
+    ckptCorrupt: proj.corrupt
+  };
 
   const state = {
     shiftId: authoritativeRun.input?.sessionId || proj.data?.shiftId || ('shift-' + Date.now()),
@@ -91,13 +123,14 @@ function buildResumedState(authoritativeRun, proj, totalCycles, targetRepo) {
     workflowId: authoritativeRun.metadata?.workflowId || 'nightwatch-6h-autonomous-shift',
     targetRepo: authoritativeRun.metadata?.targetRepo || targetRepo,
     status: 'RUNNING',
-    startedAt: authoritativeRun.createdAt || proj.data?.startedAt || new Date().toISOString(),
-    lastResumedAt: new Date().toISOString(),
+    startedAt: authoritativeRun.createdAt || proj.data?.startedAt || resumedAt,
+    lastResumedAt: resumedAt,
     totalCycles,
     completedCycles,
     toolJournalEntries: extractToolJournalTotal(authoritativeRun, priorJournal),
     restarts: priorRestarts + 1,
     resumedFromCycle: completedCycles.length,
+    resumeEvents: [...priorEvents.slice(-19), nextEvent],
     authority: STATE_AUTHORITY_CONTRACT.schemaVersion
   };
   return { state, splitBrainReconciled };
@@ -153,6 +186,7 @@ export async function reconcileShiftState({
     toolJournalEntries: 0,
     restarts: 0,
     resumedFromCycle: 0,
+    resumeEvents: [],
     authority: STATE_AUTHORITY_CONTRACT.schemaVersion
   };
 

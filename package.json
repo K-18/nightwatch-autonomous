@@ -33,7 +33,9 @@
     "handover:generate": "node scripts/generate-morning-handover.mjs",
     "sonar:refresh": "node scripts/refresh-sonar-proof.mjs && node scripts/verify-sonar-proof.mjs",
     "shift:omega:6h": "node scripts/run-6h-shift.mjs",
-    "shift:omega:resume": "node scripts/run-6h-shift.mjs --resume"
+    "shift:omega:resume": "node scripts/run-6h-shift.mjs --resume",
+    "pr:sync": "node scripts/sync-live-pr-proof.mjs",
+    "verify:sigkill": "node --test test/omega-fault-injection.test.js"
   },
   "engines": {
     "node": ">=20.0.0"
