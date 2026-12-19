@@ -76,16 +76,27 @@ function initOmegaShiftRuntime(shiftId) {
   };
 }
 
+async function fetchJsonWithRetry(url) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } catch (err) {
+      if (attempt === 2) throw err;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}
+
 async function pollLiveSonar() {
   const started = Date.now();
   try {
     const key = 'K-18_nightwatch-autonomous';
-    const [gRes, iRes] = await Promise.all([
-      fetch('https://sonarcloud.io/api/qualitygates/project_status?projectKey=' + key + '&branch=main'),
-      fetch('https://sonarcloud.io/api/issues/search?componentKeys=' + key + '&branch=main&resolved=false&ps=1')
+    const [g, i] = await Promise.all([
+      fetchJsonWithRetry('https://sonarcloud.io/api/qualitygates/project_status?projectKey=' + key + '&branch=main'),
+      fetchJsonWithRetry('https://sonarcloud.io/api/issues/search?componentKeys=' + key + '&branch=main&resolved=false&ps=1')
     ]);
-    const g = await gRes.json();
-    const i = await iRes.json();
     const rawGate = String(g.projectStatus?.status || 'UNKNOWN');
     const gate = ['OK', 'ERROR', 'WARN', 'NONE'].includes(rawGate) ? rawGate : 'UNKNOWN';
     const openIssues = Number.isFinite(Number(i.total)) ? Math.trunc(Number(i.total)) : -1;

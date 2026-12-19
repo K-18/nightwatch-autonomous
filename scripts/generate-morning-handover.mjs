@@ -339,7 +339,7 @@ function renderMarkdown(payload) {
     '| **Omega Graph Cycles** | **' + shift.passedCycles + '/' + shift.totalCycles + '** passed (`' + shift.failedCycles + '` failed, `' + shift.restarts + '` checkpoint restarts) |',
     '| **Omega Native Runtime** | `@future-agi/omega-*` v1.5.0 (`handlerReady=' + omega.handlerReady + '`, `bm25Ready=' + omega.bm25Ready + '`, `memoryHits=' + omega.totalHits + '`) |',
     '| **SonarCloud Gate (`main`)** | **' + sonar.gateStatus + '** - **' + sonar.openIssues + ' open issues** on `' + sonar.commitShort + '` (Analysis `' + sonar.analysisId + '`) |',
-    '| **Latest Patch Engine** | `' + shift.patchProvider + '` (isolated git worktree, test-seal + diff-budget verified) |',
+    '| **Latest Patch Engine** | `' + shift.patchProvider + (shift.patchModel ? ' (' + shift.patchModel + ')' : '') + '` (isolated git worktree, test-seal + diff-budget verified) |',
     '',
     '---',
     '',
@@ -385,6 +385,7 @@ const passedCycles = cycles.filter((c) => c.ok).length;
 const failedCycles = cycles.length - passedCycles;
 const openIssues = Number(sig.openIssuesCount ?? 0);
 const patchProvider = diagTel?.provider || trace?.provider || 'not-run-yet';
+const patchModel = diagTel?.model || trace?.model || '';
 const usedFallback = patchProvider !== 'tirion-cli';
 const commitShort = String(sonarRaw.gitHeadShaAtCapture || 'HEAD').slice(0, 12);
 const lastPatchSha = String(trace?.patch?.commitSha || commitShort).slice(0, 12);
@@ -411,6 +412,7 @@ const payload = {
     failedCycles,
     restarts: ckpt.restarts || 0,
     patchProvider,
+    patchModel,
     lastPatchSha
   },
   omega: {

@@ -317,6 +317,63 @@ function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, mod
   };
 }
 
+function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, model, timeoutMs }) {
+  const args = [
+    '--ephemeral',
+    '--quiet',
+    '--no-subagents',
+    '--no-memory-auto-save',
+    '--timeout', String(Math.max(30, Math.floor(timeoutMs / 1000))),
+    '--build-provider-profile', providerProfile,
+    '--build-base-model', model,
+    '--prompt', prompt
+  ];
+  const childEnv = { ...process.env };
+  delete childEnv.TIRION_BUILD_PROVIDER_PROFILE;
+  delete childEnv.TIRION_BUILD_BASE_MODEL;
+  const t0 = Date.now();
+  const res = spawnSync(tirionBin, args, { cwd: repoDir, env: childEnv, encoding: 'utf8', timeout: timeoutMs });
+  const elapsed = Date.now() - t0;
+  const parsed = extractFirstJsonObject(res.stdout);
+  if (res.status !== 0 || !parsed) {
+    const errLines = String(res.stderr || res.error?.message || '').trim().split(/\r?\n/).filter(Boolean);
+    const errHint = errLines.slice(-2).join(' | ') || 'no valid JSON output';
+    throw new Error('tirion-cli[' + providerProfile + '/' + model + '] failed (status=' + res.status + ', durationMs=' + elapsed + '): ' + errHint.slice(0, 140));
+  }
+  return {
+    provider: 'tirion-cli',
+    model: providerProfile + '/' + model,
+    durationMs: elapsed,
+    parsed
+  };
+}
+
+function buildTirionCandidates({ tirionBin, repoDir, prompt }) {
+  if (!fs.existsSync(tirionBin) || process.env.NIGHTWATCH_SKIP_TIRION === '1') {
+    return [];
+  }
+  const cloudTimeoutMs = Number(process.env.TIRION_CLOUD_TIMEOUT_MS || 90000);
+  const ollamaTimeoutMs = Number(process.env.TIRION_OLLAMA_TIMEOUT_MS || 240000);
+  const tiers = [
+    {
+      providerProfile: process.env.NIGHTWATCH_TIRION_PROVIDER || 'google-2',
+      model: process.env.NIGHTWATCH_TIRION_MODEL || 'gemini-3.5-flash-lite',
+      timeoutMs: cloudTimeoutMs
+    },
+    {
+      providerProfile: process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER || 'google',
+      model: process.env.NIGHTWATCH_TIRION_BACKUP_MODEL || 'gemini-3.5-flash',
+      timeoutMs: cloudTimeoutMs
+    },
+    {
+      providerProfile: 'ollama',
+      model: process.env.NIGHTWATCH_TIRION_OLLAMA_MODEL || 'qwen2.5-coder:7b',
+      timeoutMs: ollamaTimeoutMs
+    }
+  ];
+  return tiers.map((tier) => async () => runTirionWithProfile({ tirionBin, repoDir, prompt, ...tier }));
+}
+
 export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', memoryHints = [] } = {}) {
   const retrieval = retrieveRelevantFiles(repoDir, testOutput);
   const prompt = buildRepairPrompt(retrieval.files, testOutput, memoryHints);
@@ -326,30 +383,8 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
     ? path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'tirion', 'tirion.exe')
     : '/usr/local/bin/tirion';
   const tirionBin = process.env.TIRION_BIN || defaultTirionBin;
-    let tirionCandidateCount = 0;
-  if (fs.existsSync(tirionBin) && process.env.NIGHTWATCH_SKIP_TIRION !== '1') {
-    const tirionTiers = [
-      {
-        providerProfile: process.env.NIGHTWATCH_TIRION_PROVIDER || 'google-2',
-        model: process.env.NIGHTWATCH_TIRION_MODEL || 'gemini-3.5-flash-lite',
-        timeoutMs: Number(process.env.TIRION_CLOUD_TIMEOUT_MS || 90000)
-      },
-      {
-        providerProfile: process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER || 'google',
-        model: process.env.NIGHTWATCH_TIRION_BACKUP_MODEL || 'gemini-3.5-flash',
-        timeoutMs: Number(process.env.TIRION_CLOUD_TIMEOUT_MS || 90000)
-      },
-      {
-        providerProfile: 'ollama',
-        model: process.env.NIGHTWATCH_TIRION_OLLAMA_MODEL || 'qwen2.5-coder:7b',
-        timeoutMs: Number(process.env.TIRION_OLLAMA_TIMEOUT_MS || 240000)
-      }
-    ];
-    for (const tier of tirionTiers) {
-      candidates.push(async () => runTirionWithProfile({ tirionBin, repoDir, prompt, ...tier }));
-    }
-    tirionCandidateCount = tirionTiers.length;
-  }
+      const tirionCandidates = buildTirionCandidates({ tirionBin, repoDir, prompt });
+  candidates.push(...tirionCandidates);
   const geminiKeys = [
     ...(process.env.GEMINI_API_KEYS ? process.env.GEMINI_API_KEYS.split(',') : []),
     process.env.GEMINI_API_KEY,
@@ -406,7 +441,7 @@ export async function diagnoseAndSynthesizeEdits({ repoDir, testOutput = '', mem
     }));
   }
 
-  const activeCandidates = process.env.NIGHTWATCH_TIRION_ONLY === '1' ? candidates.slice(0, tirionCandidateCount) : candidates;
+  const activeCandidates = process.env.NIGHTWATCH_TIRION_ONLY === '1' ? candidates.slice(0, tirionCandidates.length) : candidates;
   const failoverAttempts = [];
   const diagStart = Date.now();
   for (const tryProvider of activeCandidates) {
