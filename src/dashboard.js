@@ -1,3 +1,4 @@
+import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { runAllNightCrewTiers } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
 import crypto from 'node:crypto';
@@ -155,6 +156,11 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     if (req.method === 'GET' && url.pathname === '/api/tiers/scan') {
     const report = runAllNightCrewTiers({ targetDir: REPO_ROOT, flakyRuns: 1 });
     return json(res, 200, { ok: true, ...report });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/patch/multifile') {
+    const body = await readBody(req);
+    const result = applyMultiFilePatch({ repoDir: REPO_ROOT, ...body });
+    return json(res, result.ok ? 200 : 422, result);
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {
       return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });
