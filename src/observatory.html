@@ -1388,7 +1388,13 @@ setInterval(refreshTriSponsor, 10000);
 
       // Fix stale "guarded · idle" when a shift is actually RUNNING
       if (hasRunning && txt.toLowerCase().includes('guarded') && txt.toLowerCase().includes('idle')) {
-        el.textContent = '● RUNNING (Guarded)';
+        const _statusText = (document.body.innerText.match(/Shift Status\s*\n+\s*(RUNNING|COMPLETED|STOPPED|IDLE)/i)?.[1] || '').toUpperCase();
+        const _lockIdle = /Lock:\s*Idle/i.test(document.body.innerText);
+        if (_statusText === 'COMPLETED' || (_lockIdle && _statusText !== 'RUNNING')) {
+          el.textContent = _statusText === 'COMPLETED' ? '● COMPLETED (Guarded)' : '● IDLE (Guarded)';
+        } else {
+          el.textContent = '● RUNNING (Guarded)';
+        }
         el.style.color = '#6ee7b7';
       }
     });
