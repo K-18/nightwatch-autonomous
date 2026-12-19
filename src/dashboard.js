@@ -1,3 +1,4 @@
+import { runRealAutonomousPR } from './autonomous-pr-engine.js';
 import { getCapabilityMeshStatus } from './capability-mesh.js';
 import { runAsyncTestGate, pollGitHubActionsGate } from './async-ci-gate.js';
 import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-native-engine.js';
@@ -196,6 +197,11 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   }
   if (req.method === 'GET' && url.pathname === '/api/mesh/status') {
     return json(res, 200, { ok: true, ...getCapabilityMeshStatus() });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/pr/autonomous') {
+    const body = await readBody(req);
+    const result = await runRealAutonomousPR({ repoDir: REPO_ROOT, pushBranch: body?.pushBranch !== false, openPr: body?.openPr !== false });
+    return json(res, result.ok ? 200 : 422, result);
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {
       return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });
