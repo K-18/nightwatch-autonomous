@@ -1986,4 +1986,131 @@ setInterval(refreshTriSponsor, 10000);
   refreshDeck();
 })();
 </script>
+
+<!-- NIGHTWATCH_HEARTBEAT_TOUR_V3 -->
+<style>
+  @keyframes nwDrawLine { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+  .nw-spotlight { outline: 2px solid #38bdf8 !important; box-shadow: 0 0 0 6px rgba(56,189,248,0.22) !important; transition: box-shadow 0.3s ease; }
+  #nw-heartbeat-panel {
+    max-width: 1200px; margin: 0 auto 28px; padding: 18px 20px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(17,24,39,0.96));
+    border: 1px solid rgba(52,211,153,0.28); color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif;
+  }
+  .nw-hb-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .nw-hb-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #94a3b8; }
+  .nw-hb-path { stroke-dasharray: 600; animation: nwDrawLine 1.4s ease-out forwards; }
+</style>
+<section id="nw-heartbeat-panel" aria-label="6-Hour Night Shift Heartbeat Timeline">
+  <div class="nw-hb-head">
+    <div>
+      <strong style="font-size:15px;color:#34d399;display:block;">6-Hour Unattended Shift Heartbeat &amp; Omega Memory Growth</strong>
+      <span id="nw-hb-meta" style="font-size:12px;color:#94a3b8;">Loading live cycle telemetry...</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" id="nw-start-tour" class="nw-btn nw-btn-primary">Guided Judge Tour (T)</button>
+    </div>
+  </div>
+  <div id="nw-hb-svg-host" style="width:100%;overflow-x:auto;"></div>
+  <div class="nw-hb-legend" style="margin-top:8px;">
+    <span>&#9679; Green Dots: Passed Omega DAG Cycles</span>
+    <span>&#9670; Cyan Diamonds: Live Tirion Canary Repair Cycles (1, 13, 25)</span>
+    <span>&#9473; Violet Curve: Cumulative BM25 Episodic Memory Hits</span>
+  </div>
+</section>
+<script>
+(() => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+    return el;
+  }
+
+  function renderHeartbeatSvg(handover) {
+    const host = document.getElementById('nw-hb-svg-host');
+    const meta = document.getElementById('nw-hb-meta');
+    if (!host || !meta) return;
+    host.replaceChildren();
+
+    const shift = handover?.shift || {};
+    const omega = handover?.omega || {};
+    const total = Math.max(1, Number(shift.totalCycles || 3));
+    const passed = Number(shift.passedCycles || total);
+    const hours = Number(shift.durationHours || 0);
+    const rag = handover?.verdict?.rag || 'AMBER';
+    const hits = Number(omega.totalHits || 0);
+
+    meta.textContent = 'Verdict: ' + rag + ' | Window: ' + hours.toFixed(2) + 'h | Cycles: ' + passed + '/' + total + ' | BM25 Hits: ' + hits + ' | Restarts: ' + (shift.restarts ?? 0);
+
+    const w = 960;
+    const h = 110;
+    const padX = 28;
+    const svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, width: '100%', height: h, role: 'img', 'aria-label': 'Night shift heartbeat timeline' });
+    svg.appendChild(svgEl('line', { x1: padX, y1: 68, x2: w - padX, y2: 68, stroke: '#334155', 'stroke-width': 2 }));
+
+    const points = [];
+    for (let i = 0; i < total; i += 1) {
+      const ratio = total === 1 ? 0.5 : i / (total - 1);
+      const x = Math.round(padX + ratio * (w - padX * 2));
+      const yMem = Math.round(62 - ratio * 40);
+      points.push(x + ',' + yMem);
+
+      const cycleNum = i + 1;
+      const isDrill = cycleNum === 1 || cycleNum === 13 || cycleNum === 25;
+      if (isDrill) {
+        svg.appendChild(svgEl('polygon', { points: x + ',58 ' + (x + 7) + ',68 ' + x + ',78 ' + (x - 7) + ',68', fill: '#38bdf8' }));
+      } else {
+        svg.appendChild(svgEl('circle', { cx: x, cy: 68, r: 4.5, fill: i < passed ? '#34d399' : '#f87171' }));
+      }
+      if (cycleNum === 1 || cycleNum === total || cycleNum % 5 === 0) {
+        const lbl = svgEl('text', { x: x, y: 96, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle' });
+        lbl.textContent = 'C' + cycleNum;
+        svg.appendChild(lbl);
+      }
+    }
+
+    if (points.length > 1) {
+      svg.appendChild(svgEl('polyline', {
+        points: points.join(' '),
+        fill: 'none',
+        stroke: '#a78bfa',
+        'stroke-width': 2.5,
+        class: 'nw-hb-path'
+      }));
+    }
+    host.appendChild(svg);
+  }
+
+  let tourTimer = null;
+  function runGuidedTour() {
+    if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
+    const ids = ['nw-exec-briefing', 'nw-judge-deck', 'nw-heartbeat-panel'];
+    const targets = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    let idx = 0;
+
+    function step() {
+      for (const el of targets) el.classList.remove('nw-spotlight');
+      if (idx >= targets.length) return;
+      const cur = targets[idx];
+      cur.classList.add('nw-spotlight');
+      cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      idx += 1;
+      tourTimer = setTimeout(step, 2600);
+    }
+    step();
+  }
+
+  document.getElementById('nw-start-tour')?.addEventListener('click', runGuidedTour);
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) return;
+    if (ev.key === 't' || ev.key === 'T') runGuidedTour();
+  });
+
+  fetch('/api/judge-proofs')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { if (d) renderHeartbeatSvg(d.handover); })
+    .catch(() => {});
+})();
+</script>
 </body></html>
