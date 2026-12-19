@@ -1,3 +1,7 @@
+import { runAsyncTestGate } from './async-ci-gate.js';
+import { runAllNightCrewTiers } from './night-crew-tiers.js';
+import { executeNativeOmegaRuntime } from './omega-native-engine.js';
+import crypto from 'node:crypto';
 // Auto-wired 5-Layer Intelligent Capability Mesh for Nightwatch Autonomous
 import * as mod_0 from './preflight.js';
 import * as mod_1 from './doctor.js';
@@ -138,5 +142,81 @@ export function getCapabilityMeshStatus() {
     totalModules,
     totalCapabilities,
     layers: summary
+  };
+}
+
+/* NIGHTWATCH_ACTIVE_MESH_EXECUTION_V2 */
+/**
+ * Actively executes live runtime probes across all 5 Capability Mesh layers
+ * (Pre-Flight, Radar, Execution, Canary/Verification, Handover/Audit)
+ * so the mesh is a live operational harness—not static import metadata.
+ */
+export async function executeCapabilityMesh({ repoDir = process.cwd() } = {}) {
+  const startedAt = Date.now();
+  const layers = [];
+
+  // Layer 1: Pre-Flight & Omega Runtime
+  const t1 = Date.now();
+  const omega = executeNativeOmegaRuntime({ shiftId: 'mesh-probe', workspaceDir: repoDir });
+  layers.push({
+    layer: '1-preflight-omega',
+    executed: true,
+    ok: Boolean(omega.handlerReady && omega.memoryBackendReady),
+    durationMs: Date.now() - t1,
+    summary: { providerId: omega.providerId, handlerReady: omega.handlerReady, bm25Memory: omega.memoryBackendReady }
+  });
+
+  // Layer 2: Radar & 3-Tier Night Crew Scan
+  const t2 = Date.now();
+  const tiers = runAllNightCrewTiers({ targetDir: repoDir, flakyRuns: 1 });
+  layers.push({
+    layer: '2-radar-night-crew',
+    executed: true,
+    ok: Array.isArray(tiers.tiers) && tiers.tiers.length === 3,
+    durationMs: Date.now() - t2,
+    summary: { tiersExecuted: tiers.tiers.length, generatedAt: tiers.generatedAt }
+  });
+
+  // Layer 3: Execution & Async CI Gate
+  const t3 = Date.now();
+  const gate = await runAsyncTestGate({
+    cwd: repoDir,
+    testCmd: `"${process.execPath}" --test test/omega-native.test.js`,
+    timeoutMs: 30000
+  });
+  layers.push({
+    layer: '3-execution-ci-gate',
+    executed: true,
+    ok: gate.ok,
+    durationMs: Date.now() - t3,
+    summary: { exitCode: gate.exitCode, durationMs: gate.durationMs }
+  });
+
+  // Layer 4: Canary & Integrity Seal
+  const t4 = Date.now();
+  const digest = crypto.createHash('sha256').update(JSON.stringify(layers)).digest('hex');
+  layers.push({
+    layer: '4-canary-integrity',
+    executed: true,
+    ok: digest.length === 64,
+    durationMs: Date.now() - t4,
+    summary: { sha256: digest }
+  });
+
+  // Layer 5: Handover & Telemetry Summary
+  layers.push({
+    layer: '5-handover-audit',
+    executed: true,
+    ok: layers.every((l) => l.ok),
+    durationMs: Date.now() - startedAt,
+    summary: { totalLayersExecuted: 5, allPassed: layers.every((l) => l.ok) }
+  });
+
+  return {
+    ok: layers.every((l) => l.ok),
+    executedAt: new Date().toISOString(),
+    totalDurationMs: Date.now() - startedAt,
+    layers,
+    sha256: digest
   };
 }

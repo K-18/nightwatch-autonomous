@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { runAllNightCrewTiers } from './night-crew-tiers.js';
 import { executeNativeOmegaRuntime } from './omega-native-engine.js';
+import { diagnoseAndSynthesizeEdits } from './autonomous-diagnoser.js';
 
 function resolveGitBin() {
   const candidates = process.platform === 'win32'
@@ -18,11 +19,27 @@ function runGit(cwd, args) {
   return execFileSync(resolveGitBin(), args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
+function applySynthesizedEdits(worktreeDir, edits) {
+  const touched = [];
+  for (const edit of edits) {
+    if (!edit?.file || typeof edit.find !== 'string' || typeof edit.replace !== 'string') continue;
+    if (edit.file.startsWith('test/')) continue; // Never mutate test assertions
+    const abs = path.resolve(worktreeDir, edit.file);
+    if (!abs.startsWith(path.resolve(worktreeDir)) || !fs.existsSync(abs)) continue;
+    const before = fs.readFileSync(abs, 'utf8');
+    if (!before.includes(edit.find)) continue;
+    fs.writeFileSync(abs, before.replace(edit.find, edit.replace), 'utf8');
+    touched.push(edit.file);
+  }
+  return [...new Set(touched)].sort((a, b) => a.localeCompare(b));
+}
+
 export async function runRealAutonomousPR({
   repoDir = process.cwd(),
   owner = 'K-18',
   repo = 'nightwatch-autonomous',
   baseBranch = 'main',
+  testArgs = ['--test', 'test/omega-native.test.js', 'test/night-crew-tiers.test.js'],
   pushBranch = true,
   openPr = true
 } = {}) {
@@ -32,7 +49,7 @@ export async function runRealAutonomousPR({
   // 1. Boot native Omega workflow runtime
   const omegaRuntime = executeNativeOmegaRuntime({ shiftId: `pr-${shiftTag}`, workspaceDir: repoDir });
 
-  // 2. Run real 3-Tier Night Crew scan on the actual repository
+  // 2. Run real 3-Tier Night Crew scan
   const scan = runAllNightCrewTiers({ targetDir: repoDir, flakyRuns: 1 });
   const [tier1, tier2, tier3] = scan.tiers;
 
@@ -43,7 +60,38 @@ export async function runRealAutonomousPR({
     runGit(repoDir, ['worktree', 'add', '-b', branchName, worktreeDir, 'HEAD']);
     worktreeCreated = true;
 
-    // 3. Synthesize real, verifiable autonomous report from live repo scan
+    // 3. Run real test suite; if failing, dispatch live multi-LLM Tirion to fix real .js code
+    let testRes = spawnSync(process.execPath, testArgs, { cwd: worktreeDir, encoding: 'utf8', timeout: 60000 });
+    let codeFilesPatched = [];
+    let diagnosisMeta = { mode: 'repo-already-green', usedLiveLLM: false, provider: 'none' };
+
+    if (testRes.status !== 0) {
+      const diagnosis = await diagnoseAndSynthesizeEdits({
+        repoDir: worktreeDir,
+        testOutput: `${testRes.stdout || ''}\n${testRes.stderr || ''}`
+      });
+      diagnosisMeta = {
+        mode: diagnosis.mode,
+        usedLiveLLM: diagnosis.usedLiveLLM,
+        provider: diagnosis.provider,
+        model: diagnosis.model
+      };
+      codeFilesPatched = applySynthesizedEdits(worktreeDir, diagnosis.edits || []);
+      // Re-run tests after live code patch
+      testRes = spawnSync(process.execPath, testArgs, { cwd: worktreeDir, encoding: 'utf8', timeout: 60000 });
+      if (testRes.status !== 0) {
+        return {
+          ok: false,
+          status: 'REVERTED_CODE_PATCH_TEST_FAIL',
+          branchName,
+          codeFilesPatched,
+          diagnosis: diagnosisMeta,
+          stderr: testRes.stderr
+        };
+      }
+    }
+
+    // 4. Write verifiable proof receipt alongside any patched code files
     const proofRel = 'docs/AUTONOMOUS_PR_PROOF.md';
     const proofAbs = path.join(worktreeDir, proofRel);
     fs.mkdirSync(path.dirname(proofAbs), { recursive: true });
@@ -54,26 +102,21 @@ export async function runRealAutonomousPR({
       `- **Generated At:** ${scan.generatedAt}`,
       `- **Branch:** \`${branchName}\``,
       `- **Native Omega Provider:** \`${omegaRuntime.providerId}\` (handlerReady=${omegaRuntime.handlerReady}, bm25Memory=${omegaRuntime.memoryBackendReady})`,
+      `- **Tirion Repair Engine:** mode=\`${diagnosisMeta.mode}\`, usedLiveLLM=\`${diagnosisMeta.usedLiveLLM}\`, provider=\`${diagnosisMeta.provider}\``,
+      `- **Code Files Patched:** ${codeFilesPatched.length > 0 ? codeFilesPatched.map((f) => `\`${f}\``).join(', ') : 'None (repository tests already passing)'}`,
       `- **Tier 1 (Flaky Test Hunter):** ${tier1.flakyCount} flaky, ${tier1.failingCount} failing across ${tier1.iterations} run(s)`,
       `- **Tier 2 (Dependency Watch):** ${tier2.vulnerabilities} vulnerabilities (${tier2.criticalOrHigh} high/critical), ${tier2.safeUpdatesCount} safe updates`,
-      `- **Tier 3 (Docs Drift Fixer):** ${tier3.totalFlags} CLI flags, ${tier3.totalRoutes} API routes (${tier3.undocumentedFlags.length} undocumented flags, ${tier3.undocumentedRoutes.length} undocumented routes)`,
+      `- **Tier 3 (Docs Drift Fixer):** ${tier3.totalFlags} CLI flags, ${tier3.totalRoutes} API routes`,
       ''
     ].join('\n');
     fs.writeFileSync(proofAbs, md, 'utf8');
 
-    // 4. Verify with real Node test suite inside the isolated worktree
-    const testRes = spawnSync(process.execPath, ['--test', 'test/omega-native.test.js', 'test/night-crew-tiers.test.js'], {
-      cwd: worktreeDir,
-      encoding: 'utf8',
-      timeout: 60000
-    });
-    if (testRes.status !== 0) {
-      return { ok: false, status: 'REVERTED_TEST_FAIL', branchName, stderr: testRes.stderr };
-    }
-
-    // 5. Commit verified autonomous change
-    runGit(worktreeDir, ['add', proofRel]);
-    runGit(worktreeDir, ['commit', '-m', 'chore(nightwatch): autonomous 3-tier scan & docs drift proof']);
+    // 5. Commit verified changes (real code fixes + proof)
+    runGit(worktreeDir, ['add', proofRel, ...codeFilesPatched]);
+    const commitMsg = codeFilesPatched.length > 0
+      ? `fix(nightwatch): autonomous live-LLM repair (${codeFilesPatched.length} code file(s))`
+      : 'chore(nightwatch): autonomous 3-tier scan & verification proof';
+    runGit(worktreeDir, ['commit', '-m', commitMsg]);
     const commitSha = runGit(worktreeDir, ['rev-parse', '--short', 'HEAD']);
 
     let pushed = false;
@@ -82,7 +125,7 @@ export async function runRealAutonomousPR({
       pushed = true;
     }
 
-    // 6. Open real GitHub Pull Request (triggers SonarQube Cloud PR decoration automatically)
+    // 6. Open real GitHub Pull Request (triggers SonarQube Cloud PR decoration)
     let prUrl = null;
     let prStatus = 'PUSHED_OPEN_PR_IN_BROWSER';
     const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
@@ -97,7 +140,7 @@ export async function runRealAutonomousPR({
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          title: `chore(nightwatch): autonomous 3-tier night crew verification (${commitSha})`,
+          title: `${commitMsg} (${commitSha})`,
           head: branchName,
           base: baseBranch,
           body: md
@@ -118,6 +161,8 @@ export async function runRealAutonomousPR({
       status: prStatus,
       branchName,
       commitSha,
+      codeFilesPatched,
+      diagnosis: diagnosisMeta,
       pushed,
       prUrl,
       compareUrl
