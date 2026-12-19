@@ -112,7 +112,14 @@ function buildRepairPrompt(files, testOutput, memoryHints = []) {
 }
 
 function extractJsonObject(rawText) {
-  const cleaned = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  let cleaned = String(rawText || '').trim();
+  if (cleaned.startsWith('```')) {
+    const nl = cleaned.indexOf('\n');
+    cleaned = nl === -1 ? cleaned.slice(3) : cleaned.slice(nl + 1);
+  }
+  if (cleaned.endsWith('```')) {
+    cleaned = cleaned.slice(0, -3).trim();
+  }
   const start = cleaned.indexOf('{');
   const end = cleaned.lastIndexOf('}');
   if (start === -1 || end === -1 || end <= start) {
@@ -187,7 +194,7 @@ function runOfflineFallback(files) {
   const findings = [];
   for (const file of files) {
     if (!file.relPath.startsWith('src/')) continue;
-    const sortMatch = file.content.match(/return\s+([^\n;]+)\.sort\(\s*\)\s*;/);
+    const sortMatch = file.content.match(/return ([^\n;]+)\.sort\(\);/);
     if (sortMatch) {
       edits.push({
         file: file.relPath,

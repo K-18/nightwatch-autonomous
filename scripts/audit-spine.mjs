@@ -11,7 +11,7 @@ function collectReachable(entryFile, visited = new Set()) {
   visited.add(entryFile);
 
   const code = fs.readFileSync(fullPath, 'utf8');
-  const importRegex = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+  const importRegex = /['"](\.[^'"\r\n]+\.m?js)['"]/g;
   for (const match of code.matchAll(importRegex)) {
     const raw = match[1] || match[2];
     if (!raw) continue;
