@@ -1,10 +1,8 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { applyMultiFilePatch } from '../src/multi-file-patcher.js';
-import { diagnoseAndSynthesizeEdits } from '../src/autonomous-diagnoser.js';
-import { executeNativeOmegaRuntime } from '../src/omega-native-engine.js';
+import { runNightwatchOmegaGraph } from '../src/omega-native-engine.js';
 
 const tmpRepo = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-real-repo-'));
 const gitCandidates = process.platform === 'win32'
@@ -15,11 +13,6 @@ if (!GIT_BIN) throw new Error('Fixed git binary not found');
 const git = (...args) => execFileSync(GIT_BIN, args, { cwd: tmpRepo, encoding: 'utf8' }).trim();
 
 try {
-  // 1. Boot native @future-agi/omega-workflow-graph-provider runtime
-  const omegaRuntime = executeNativeOmegaRuntime({ shiftId: 'live-multifile', workspaceDir: tmpRepo });
-  console.log(`[OMEGA] Native runtime booted | handlerReady=${omegaRuntime.handlerReady} | bm25Memory=${omegaRuntime.memoryBackendReady}`);
-
-  // 2. Initialize target repo with coordinated cross-file bugs
   git('init');
   git('config', 'user.email', 'nightwatch@local');
   git('config', 'user.name', 'NightWatch Autonomous');
@@ -64,37 +57,32 @@ test('summarizeInvoice sorts numerically and computes tax accurately', () => {
   git('add', '-A');
   git('commit', '-m', 'chore: initial target repo with cross-file bugs');
 
-  // Dirty main working tree to prove isolated worktree bypasses dirty-tree skips
+  // Deliberately dirty main working tree
   fs.writeFileSync(path.join(tmpRepo, 'src/invoice.js'), fs.readFileSync(path.join(tmpRepo, 'src/invoice.js'), 'utf8') + '\n// uncommitted dev edit\n');
 
-  const beforeTest = spawnSync(process.execPath, ['--test', 'test/pricing.test.js'], { cwd: tmpRepo, encoding: 'utf8' });
-  console.log(`[BEFORE] test exit=${beforeTest.status} | main tree dirty=true`);
-
-  // 3. Autonomous diagnosis (ZERO hardcoded find/replace pairs)
-  const diagnosis = await diagnoseAndSynthesizeEdits({
+  // Execute the LIVE 4-node Omega graph (omega-triage -> tirion-patch -> sonarqube-gate -> morning-handover)
+  const graphRun = await runNightwatchOmegaGraph({
+    shiftId: 'live-multifile',
     repoDir: tmpRepo,
-    testOutput: (beforeTest.stdout || '') + '\n' + (beforeTest.stderr || '')
-  });
-  console.log(`[DIAGNOSE] mode=${diagnosis.mode} | findings=${diagnosis.findings.length} | synthesizedEdits=${diagnosis.edits.length}`);
-
-  if (diagnosis.edits.length < 2) {
-    throw new Error('Autonomous diagnoser failed to synthesize multi-file edits');
-  }
-
-  // 4. Apply synthesized edits atomically in isolated git worktree
-  const result = applyMultiFilePatch({
-    repoDir: tmpRepo,
-    branchName: 'nightwatch/fix-autonomous-multifile',
-    commitMessage: 'fix(tirion): autonomous multi-file repair synthesized from failing tests',
     testCmd: `"${process.execPath}" --test test/pricing.test.js`,
-    edits: diagnosis.edits
+    branchName: 'nightwatch/fix-omega-tirion-live',
+    dryRun: false
   });
 
-  console.log('[AFTER] Multi-file repair result:', JSON.stringify(result, null, 2));
-  if (!result.ok || result.filesChanged !== 2) {
-    throw new Error('Autonomous multi-file repair failed verification');
+  console.log('[OMEGA->TIRION GRAPH TRACE]', JSON.stringify({
+    ok: graphRun.ok,
+    usedLiveLLM: graphRun.state.diagnosis?.usedLiveLLM,
+    provider: graphRun.state.diagnosis?.provider,
+    model: graphRun.state.diagnosis?.model,
+    patch: graphRun.state.patch,
+    trace: graphRun.trace,
+    sha256: graphRun.sha256
+  }, null, 2));
+
+  if (!graphRun.ok || graphRun.state.patch?.filesChanged !== 2) {
+    throw new Error('Live Omega->Tirion multi-file graph run failed');
   }
-  console.log(`PASS: Autonomously diagnosed & fixed ${result.filesChanged} files in isolated worktree -> ${result.branchName} (${result.commitSha})`);
+  console.log(`PASS: Omega executed Tirion (${graphRun.state.diagnosis.mode}) -> fixed 2 files in isolated worktree (${graphRun.state.patch.commitSha})`);
 } finally {
   fs.rmSync(tmpRepo, { recursive: true, force: true });
 }

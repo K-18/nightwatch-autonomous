@@ -4,7 +4,7 @@ import { executeNativeOmegaRuntime } from './omega-native-engine.js';
 import crypto from 'node:crypto';
 // Auto-wired 5-Layer Intelligent Capability Mesh for Nightwatch Autonomous
 import * as mod_0 from './preflight.js';
-import * as mod_1 from './doctor.js';
+import * as mod_1 from './subsystems/doctor.js';
 import * as mod_2 from './defense-guard.js';
 import * as mod_3 from './sentinel.js';
 import * as mod_4 from './shift-guard.js';
