@@ -29,7 +29,7 @@ function extractSeedFilesFromStack(repoDir, testOutput) {
 function extractLocalImports(repoDir, relFile, content) {
   const deps = [];
   const dir = path.dirname(relFile);
-  const regex = /(?:import\s+[\s\S]*?from\s+|import\s*\(|require\s*\()\s*['"](\.[^'"]+)['"]/g;
+  const regex = /(?:from\s+|import\s+|require\(\s*)['"](\.[^'"]+)['"]/g;
   for (const m of content.matchAll(regex)) {
     const raw = m[1];
     const resolved = path.posix.normalize(path.posix.join(dir, raw));

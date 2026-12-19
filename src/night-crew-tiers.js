@@ -55,14 +55,11 @@ export function runFlakyTestHunter({
  * Runs live `npm audit --json` and `npm outdated --json` and classifies safe updates.
  */
 export function runDependencyWatch({ targetDir = process.cwd() } = {}) {
-  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const runNpm = (args) => process.platform === 'win32'
+    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm', ...args], { cwd: targetDir, encoding: 'utf8', timeout: 30000 })
+    : spawnSync('npm', args, { cwd: targetDir, encoding: 'utf8', timeout: 30000 });
 
-  const auditRes = spawnSync(npmCmd, ['audit', '--json'], {
-    cwd: targetDir,
-    encoding: 'utf8',
-    shell: process.platform === 'win32',
-    timeout: 30000
-  });
+  const auditRes = runNpm(['audit', '--json']);
 
   let vulnerabilities = 0;
   let criticalOrHigh = 0;
@@ -75,12 +72,7 @@ export function runDependencyWatch({ targetDir = process.cwd() } = {}) {
     // Offline or no lockfile — report cleanly without crashing
   }
 
-  const outdatedRes = spawnSync(npmCmd, ['outdated', '--json'], {
-    cwd: targetDir,
-    encoding: 'utf8',
-    shell: process.platform === 'win32',
-    timeout: 30000
-  });
+  const outdatedRes = runNpm(['outdated', '--json']);
 
   const safeUpdates = [];
   const majorUpdates = [];

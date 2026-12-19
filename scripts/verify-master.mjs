@@ -4,10 +4,10 @@ import path from 'node:path';
 
 function runStep(label, cmd, args) {
   console.log(`\n=== [MASTER] ${label} ===`);
-  const res = spawnSync(cmd, args, {
+  const isWinNpm = process.platform === 'win32' && cmd === 'npm';
+  const res = spawnSync(isWinNpm ? (process.env.ComSpec || 'cmd.exe') : cmd, isWinNpm ? ['/d', '/s', '/c', 'npm', ...args] : args, {
     cwd: process.cwd(),
-    stdio: 'inherit',
-    shell: process.platform === 'win32' && cmd === 'npm'
+    stdio: 'inherit'
   });
   if (res.status !== 0) {
     throw new Error(`Step failed (${res.status}): ${label}`);
