@@ -758,7 +758,11 @@ $('startBtn').onclick = async () => {
 };
 
 $('resumeBtn').onclick = async () => {
-  const r = await fetch('/api/control/resume', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ dryRun: $('modeSel').value === 'dry' }) }).then((x) => x.json());
+  const _cycEl = document.getElementById('cyclesInput') || document.getElementById('cycles') || document.querySelector('input[aria-label*="cycle" i], input[type="number"]');
+  const _coolEl = document.getElementById('cooldownInput') || document.getElementById('cooldown') || document.querySelectorAll('input[type="number"]')[1];
+  const _cycles = Math.max(1, Number(_cycEl?.value || 2));
+  const _coolSec = Math.max(1, Number(_coolEl?.value || 15));
+  const r = await fetch('/api/control/resume', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ cycles: _cycles, maxCycles: _cycles, cooldownSec: _coolSec, cooldownMs: _coolSec * 1000, dryRun: $('modeSel').value === 'dry' }) }).then((x) => x.json());
   if (!r.ok) return notify(r.error, true);
   notify(`Resumed from last checkpoint (PID ${r.pid})`);
   connectLive('', true);
@@ -1100,7 +1104,7 @@ document.getElementById('saveReviewNoteBtn')?.addEventListener('click', async ()
         const res = await fetch('/api/control/resume', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cycles, maxCycles: cycles, dryRun })
+          body: JSON.stringify({ cycles, maxCycles: cycles, cooldownSec: Number(document.querySelectorAll('input[type="number"]')[1]?.value || 15), cooldownMs: Number(document.querySelectorAll('input[type="number"]')[1]?.value || 15) * 1000, dryRun })
         });
         const data = await res.json();
         if (!res.ok) alert('Resume failed: ' + (data.error || res.status));
