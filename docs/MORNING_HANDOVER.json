@@ -1,10 +1,10 @@
 {
   "schemaVersion": "nightwatch-handover-v3-dynamic",
-  "generatedAt": "2026-12-19T19:32:50.305Z",
+  "generatedAt": "2026-12-19T19:47:57.962Z",
   "verdict": {
     "rag": "RED",
     "label": "RED - Gate Blocked, Action Required",
-    "reason": "Measured openIssues=1, failedCycles=3"
+    "reason": "Measured openIssues=0, failedCycles=3"
   },
   "shift": {
     "startTs": "2026-12-19T18:58:57.862Z",
@@ -15,7 +15,7 @@
     "failedCycles": 3,
     "restarts": 1,
     "patchProvider": "none",
-    "lastPatchSha": "f7bcca6c64e1"
+    "lastPatchSha": "cf8d8c249deb"
   },
   "omega": {
     "handlerReady": true,
@@ -26,20 +26,11 @@
   },
   "sonar": {
     "gateStatus": "OK",
-    "openIssues": 1,
-    "commitShort": "f7bcca6c64e1",
-    "analysisId": "a44cacc3-b114-4b7b-84c9-f85ba1c54e51"
+    "openIssues": 0,
+    "commitShort": "cf8d8c249deb",
+    "analysisId": "62aac5a0-87cc-4312-b6f0-394e029734dc"
   },
   "decisions": [
-    {
-      "severity": "RED",
-      "title": "Resolve 1 Open SonarCloud Issue(s) Before Freeze",
-      "why": "SonarCloud API reported openIssues=1 on commit f7bcca6c64e1.",
-      "confidence": 99,
-      "blastRadius": "Main branch quality gate",
-      "recommendation": "Inspect SonarCloud issues, patch in isolated worktree, and refresh proof.",
-      "command": "node scripts/refresh-sonar-proof.mjs && node scripts/verify-sonar-proof.mjs"
-    },
     {
       "severity": "AMBER",
       "title": "Tune Tirion CLI Provider/Context to Eliminate none Fallback",
@@ -71,8 +62,20 @@
   "failures": [
     {
       "category": "Provider Failover",
-      "title": "tirion-cli failed (status=1, durationMs=2857): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-3.5-flash-lite' not found\"} |   next: pick another model and run it a",
-      "timeLost": "3s total",
+      "title": "tirion-cli returned EMPTY_EDITS",
+      "timeLost": "358s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "tirion-cli[google/gemini-3.5-flash] failed (status=null, durationMs=90028): tirion: session sess_136e1e0518e9b647",
+      "timeLost": "358s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "tirion-cli[ollama/qwen2.5-coder:7b] failed (status=null, durationMs=240070): tirion: session sess_6bf4b23602366f0e",
+      "timeLost": "358s total",
       "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
     },
     {
@@ -94,12 +97,6 @@
       "mitigation": "Gate blocked merge automatically; checkpoint sealed for audit."
     },
     {
-      "category": "SonarCloud Gate",
-      "title": "1 open SonarCloud issue(s) detected on main",
-      "timeLost": "merge blocked",
-      "mitigation": "SonarCloud gate enforced merge freeze until resolved to 0."
-    },
-    {
       "category": "Crash / Resume Event",
       "title": "Shift interrupted and resumed 1 time(s) from cycle 2",
       "timeLost": "1 restart(s)",
@@ -110,10 +107,10 @@
     {
       "rule": "SonarCloud Quality Gate",
       "files": "K-18_nightwatch-autonomous@main",
-      "confidence": 60,
+      "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (1 open issues, f7bcca6c64e1)",
-      "revertCmd": "git show --stat f7bcca6c64e1"
+      "proof": "OK (0 open issues, cf8d8c249deb)",
+      "revertCmd": "git show --stat cf8d8c249deb"
     },
     {
       "rule": "Omega v1.5.0 Shift Graph & Memory",
@@ -122,14 +119,6 @@
       "blastRadius": "3 cycle(s) audited",
       "proof": "handlerReady=true, hits=6/9",
       "revertCmd": "node scripts/verify-omega-native.mjs"
-    },
-    {
-      "rule": "Isolated Worktree Patch (none)",
-      "files": "2 synthesized edit(s)",
-      "confidence": 90,
-      "blastRadius": "Isolated git worktree (main untouched)",
-      "proof": "GATE_PASSED, RECEIPT_SEALED (worktree-ver)",
-      "revertCmd": "git worktree prune"
     }
   ],
   "comicPanels": [
@@ -141,7 +130,7 @@
     {
       "time": "PANEL 2 | TELEMETRY",
       "tag": "HONEST EVENT",
-      "caption": "Provider Failover: tirion-cli failed (status=1, durationMs=2857): error: provider request failed: 404 Not Found: {"
+      "caption": "Provider Failover: tirion-cli returned EMPTY_EDITS"
     },
     {
       "time": "PANEL 3 | MEMORY",
@@ -151,8 +140,8 @@
     {
       "time": "PANEL 4 | HANDOVER",
       "tag": "VERDICT: RED",
-      "caption": "SonarCloud main: OK (1 open issues at f7bcca6c64e1). Engine: none."
+      "caption": "SonarCloud main: OK (0 open issues at cf8d8c249deb). Engine: none."
     }
   ],
-  "voiceScript": "Morning. Nightwatch completed 0 of 3 Omega graph cycles over 0.04 hours. Shift verdict is RED. SonarCloud on main is OK with 1 open issues at commit f7bcca6c64e1. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was none. Honest note from the log: tirion-cli failed (status=1, durationMs=2857): error: provider request failed: 404 Not Found: {\"error\":\"model 'gemini-3.5-flash-lite' not found\"} |   next: pick another model and run it a. Routed cleanly to none inside isolated worktree without mutating main. Coffee first, then review Decision 1 in your Observatory queue."
+  "voiceScript": "Morning. Nightwatch completed 0 of 3 Omega graph cycles over 0.04 hours. Shift verdict is RED. SonarCloud on main is OK with 0 open issues at commit cf8d8c249deb. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was none. Honest note from the log: tirion-cli returned EMPTY_EDITS. Routed cleanly to none inside isolated worktree without mutating main. Coffee first, then review Decision 1 in your Observatory queue."
 }
