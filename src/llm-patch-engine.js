@@ -1,14 +1,38 @@
+function matchTrimmedLines(normContent, normSearch, normReplace) {
+  const cLines = normContent.split('\n');
+  const sLines = normSearch.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
+  if (sLines.length === 0) return null;
+  for (let i = 0; i <= cLines.length - sLines.length; i++) {
+    let allMatch = true;
+    for (let j = 0; j < sLines.length; j++) {
+      if (cLines[i + j].trim() !== sLines[j]) {
+        allMatch = false;
+        break;
+      }
+    }
+    if (allMatch) {
+      const updatedLines = [...cLines.slice(0, i), ...normReplace.split('\n'), ...cLines.slice(i + sLines.length)];
+      return updatedLines.join('\n');
+    }
+  }
+  return null;
+}
+
 function applyAnchorReplacement(content, search, replace) {
-  if (content.includes(search)) {
+  if (search && content.includes(search)) {
     return { matched: true, updated: content.replace(search, replace) };
   }
+  const usesCrlf = content.includes('\r\n');
   const normContent = content.replace(/\r\n/g, '\n');
   const normSearch = String(search || '').replace(/\r\n/g, '\n');
   const normReplace = String(replace || '').replace(/\r\n/g, '\n');
   if (normSearch && normContent.includes(normSearch)) {
-    const usesCrlf = content.includes('\r\n');
     const replaced = normContent.replace(normSearch, normReplace);
     return { matched: true, updated: usesCrlf ? replaced.replace(/\n/g, '\r\n') : replaced };
+  }
+  const trimmedHit = matchTrimmedLines(normContent, normSearch, normReplace);
+  if (trimmedHit !== null) {
+    return { matched: true, updated: usesCrlf ? trimmedHit.replace(/\n/g, '\r\n') : trimmedHit };
   }
   return { matched: false, updated: content };
 }

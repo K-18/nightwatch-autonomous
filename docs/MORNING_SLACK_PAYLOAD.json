@@ -25,7 +25,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\ntirion-cli (dfa6bf49ec1e)"
+          "text": "*Patch Engine:*\ntirion-cli (4a2e9d8f1247)"
         }
       ]
     },
@@ -48,7 +48,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Voice Note: _\"Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit dfa6bf49ec1e. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue.\"_"
+          "text": "Voice Note: _\"Morning. Nightwatch completed 3 of 3 Omega graph cycles over 0.04 hours. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 4a2e9d8f1247. Omega episodic memory logged 6 cross-cycle hits and 1 checkpoint restarts. Latest patch engine was tirion-cli. Honest note from the log: Shift interrupted and resumed 1 time(s) from cycle 2. Omega atomic checkpoint skipped 2 completed cycle(s) with 0 repeated work. Coffee first, then review Decision 1 in your Observatory queue.\"_"
         }
       ]
     }

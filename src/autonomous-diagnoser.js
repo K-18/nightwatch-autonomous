@@ -286,6 +286,26 @@ function recordDiagnoserTelemetry(result) {
   }
 }
 
+const TIRION_PATCH_SCHEMA = JSON.stringify({
+  type: 'object',
+  required: ['edits'],
+  properties: {
+    diagnosis: { type: 'string' },
+    edits: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['file', 'search', 'replace'],
+        properties: {
+          file: { type: 'string' },
+          search: { type: 'string' },
+          replace: { type: 'string' }
+        }
+      }
+    }
+  }
+});
+
 function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, model, timeoutMs }) {
   const args = [
     '--ephemeral',
@@ -293,6 +313,8 @@ function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, mod
     '--no-subagents',
     '--no-memory-auto-save',
     '--deny-tool', '*',
+    '--output-schema', TIRION_PATCH_SCHEMA,
+    '--output-schema-retries', '2',
     '--timeout', String(Math.max(30, Math.floor(timeoutMs / 1000))),
     '--build-provider-profile', providerProfile,
     '--build-base-model', model,
