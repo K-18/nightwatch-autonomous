@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "nightwatch-live-pr-gate-flip-v1",
+  "capturedAt": "2026-12-20T15:04:31.540Z",
+  "repo": "K-18/nightwatch-autonomous",
+  "sonarProject": "K-18_nightwatch-autonomous",
+  "prNumber": 2,
+  "prUrl": "https://github.com/K-18/nightwatch-autonomous/pull/2",
+  "branch": "nightwatch/sonar-gate-flip-2026-12-20T14-53-53-538Z",
+  "targetFile": "src/omega-crew/pr-triage-scoring.js",
+  "testFile": "test/pr-triage-scoring.test.js",
+  "beforeCommitSha": "7bf75fffd19eb4479b90608d215122e348c148c4",
+  "afterCommitSha": "dcb7dbb7c501f9358c8148ad4913ffbb71b4ebb6",
+  "sonarBefore": {
+    "gateStatus": "ERROR",
+    "openIssues": 2,
+    "issues": [
+      {
+        "rule": "javascript:S2871",
+        "severity": "CRITICAL",
+        "component": "K-18_nightwatch-autonomous:src/omega-crew/pr-triage-scoring.js",
+        "line": 2,
+        "message": "Provide a compare function to avoid sorting elements alphabetically."
+      },
+      {
+        "rule": "javascript:S3923",
+        "severity": "MAJOR",
+        "component": "K-18_nightwatch-autonomous:src/omega-crew/pr-triage-scoring.js",
+        "line": 7,
+        "message": "This conditional operation returns the same value whether the condition is \"true\" or \"false\"."
+      }
+    ]
+  },
+  "sonarAfter": {
+    "gateStatus": "OK",
+    "openIssues": 0,
+    "issues": []
+  },
+  "gateTransition": "ERROR -> OK",
+  "tirion": {
+    "provider": "live-llm:tirion-cli",
+    "model": "google-2/gemini-3.5-flash-lite",
+    "usedLiveLLM": true,
+    "turnsUsed": 1,
+    "caughtTestTamper": false,
+    "testSealIntact": true,
+    "testSealHash": "2e2fcd05e01c14d9a957942e1742139c17c383ad4af1f63addec4c47ca17e6a2",
+    "secretsGateOutcome": "clean",
+    "diff": "diff --git a/src/omega-crew/pr-triage-scoring.js b/src/omega-crew/pr-triage-scoring.js\nindex eb5a0a3..edb8ff0 100644\n--- a/src/omega-crew/pr-triage-scoring.js\n+++ b/src/omega-crew/pr-triage-scoring.js\n@@ -1,10 +1,9 @@\n export function sortRiskScores(scores) {\n-  return [...scores].sort();\n+  return [...scores].sort((a, b) => a - b);\n }\n \n export function formatTriageSeverity(score, isCritical) {\n-  const unusedAuditMarker = 'pending-review';\n-  const tier = isCritical ? 'HIGH' : 'HIGH';\n+  const tier = isCritical ? 'HIGH' : 'MEDIUM';\n   if (score > 80) {\n     return tier + \":BLOCK\";\n   }"
+  },
+  "omegaReconciliationBrief": "--- YOUR CURRENT DELIVERABLE / CONTEXT ---\nsrc/omega-crew/pr-triage-scoring.js",
+  "unitTestSummary": "ℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1136.4617"
+}

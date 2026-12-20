@@ -13,3 +13,6 @@ NightWatch Autonomous uses **Tirion CLI** both as its headless overnight remedia
 4. **SonarCloud-Gated Promotion & Rollback Immunity:**
    - **Clean Promotion Proof:** `PR #1` (autonomous isolated-branch fix verified by tests and SonarCloud) + `docs/SONARCLOUD_LIVE_PROOF.json` (`Gate=OK`, `0` open issues on `main`, `0` rules weakened).
    - **Fail-Closed Rejection Proof:** `docs/ROLLBACK_IMMUNE_PROOF.json` (SHA-256 sealed proof that a degraded candidate is routed around `tirion-fixer` via Omega `decisionStep` into `quarantine-guard`, rejected by `decidePromotion()`, rolled back via `decideRollback()`, and compiled into a `TrajectDB` regression eval).
+
+5. **Live Multi-Issue SonarCloud PR Gate Flip (`PR #2` — `ERROR -> OK`):**
+   - Live headless `tirion-cli` (`google-2/gemini-3.5-flash-lite`) ingested real SonarCloud `PR #2` issues (`javascript:S2871` CRITICAL + `javascript:S3923` MAJOR), authored the fix inside an isolated git worktree under `computeTestSeal` + `tirion secrets scan`, and flipped SonarCloud's PR Quality Gate from **`ERROR` -> `OK` (0 open issues)** (`docs/LIVE_PR_GATE_FLIP_PROOF.json`, SHA-256 sealed).
