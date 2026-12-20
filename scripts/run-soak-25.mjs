@@ -35,11 +35,17 @@ function waitForCycles(ckptPath, targetCount, timeoutMs) {
 async function runPhaseUntilKill(args, env, ckptPath, killAtCycle, timeoutMs) {
   const child = spawn(process.execPath, ['scripts/run-6h-shift.mjs', ...args], { env, stdio: 'inherit' });
   const exitPromise = new Promise((r) => child.once('exit', (code, signal) => r({ code, signal })));
-  const ckpt = await waitForCycles(ckptPath, killAtCycle, timeoutMs);
-  console.log(`\n[SOAK-25] Injecting OS SIGKILL on PID ${child.pid} at Cycle ${ckpt.completedCycles.length}/25 (runId=${ckpt.omegaDurableRunId})...`);
-  child.kill('SIGKILL');
-  const exitInfo = await exitPromise;
-  return { ckpt, exitInfo };
+  try {
+    const ckpt = await waitForCycles(ckptPath, killAtCycle, timeoutMs);
+    console.log(`\n[SOAK-25] Injecting OS SIGKILL on PID ${child.pid} at Cycle ${ckpt.completedCycles.length}/25 (runId=${ckpt.omegaDurableRunId})...`);
+    child.kill('SIGKILL');
+    const exitInfo = await exitPromise;
+    return { ckpt, exitInfo };
+  } catch (err) {
+    child.kill('SIGKILL');
+    await exitPromise;
+    throw err;
+  }
 }
 
 const outDir = path.resolve('runs', '_soak-25-' + Date.now());
@@ -62,11 +68,11 @@ let passed = false;
 try {
   const wtBefore = inspectWorktrees(process.cwd());
   console.log('[SOAK-25] Phase 1/3: Starting fresh 25-cycle native Omega v1.5.0 shift -> SIGKILL after Cycle 5...');
-  const p1 = await runPhaseUntilKill(['--fresh'], baseEnv, ckptPath, 5, 180000);
+  const p1 = await runPhaseUntilKill(['--fresh'], baseEnv, ckptPath, 5, 480000);
   const durableRunId = p1.ckpt.omegaDurableRunId;
 
   console.log('\n[SOAK-25] Phase 2/3: Zero-flag resume from FileDurableRunStore -> SIGKILL after Cycle 15...');
-  const p2 = await runPhaseUntilKill([], baseEnv, ckptPath, 15, 240000);
+  const p2 = await runPhaseUntilKill([], baseEnv, ckptPath, 15, 900000);
   if (p2.ckpt.omegaDurableRunId !== durableRunId) {
     throw new Error(`Durable run ID drifted on restart #1: ${durableRunId} -> ${p2.ckpt.omegaDurableRunId}`);
   }

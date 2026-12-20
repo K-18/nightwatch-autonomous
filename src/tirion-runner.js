@@ -36,6 +36,64 @@ function findTestFilesInRepo(repoPath) {
  * @param {object} options
  * @returns {object} Execution result.
  */
+function buildTirionWaterfallAttempts(taskDescription) {
+  const primaryProfile = process.env.NIGHTWATCH_TIRION_PROVIDER || 'google-2';
+  const primaryModel = process.env.NIGHTWATCH_TIRION_MODEL || process.env.TIRION_MODEL || 'gemini-3.5-flash-lite';
+  const backupProfile = process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER || 'google';
+  const backupModel = process.env.NIGHTWATCH_TIRION_BACKUP_MODEL || 'gemini-3.5-flash';
+  const ollamaModel = process.env.NIGHTWATCH_TIRION_OLLAMA_MODEL || 'qwen2.5-coder:7b';
+  const baseFlags = ['--ephemeral', '--quiet', '--no-subagents', '--no-memory-auto-save', '--timeout', '45'];
+  return [
+    {
+      label: primaryProfile + '/' + primaryModel,
+      args: [...baseFlags, '--build-provider-profile', primaryProfile, '--build-base-model', primaryModel, '--prompt', taskDescription],
+      timeout: 55_000
+    },
+    {
+      label: backupProfile + '/' + backupModel,
+      args: [...baseFlags, '--build-provider-profile', backupProfile, '--build-base-model', backupModel, '--prompt', taskDescription],
+      timeout: 55_000
+    },
+    {
+      label: 'ollama/' + ollamaModel,
+      args: [...baseFlags, '--build-provider-profile', 'ollama', '--build-base-model', ollamaModel, '--prompt', taskDescription],
+      timeout: 90_000
+    }
+  ];
+}
+
+function executeTirionWaterfall(taskDescription, worktreePath) {
+  if (process.env.NIGHTWATCH_SKIP_TIRION === '1') {
+    return { ranSuccessfully: false, executionOutput: 'Tirion CLI skipped via NIGHTWATCH_SKIP_TIRION', lastCliErr: null };
+  }
+  const attempts = buildTirionWaterfallAttempts(taskDescription);
+  const childEnv = { ...process.env };
+  delete childEnv.TIRION_BUILD_PROVIDER_PROFILE;
+  delete childEnv.TIRION_BUILD_BASE_MODEL;
+  let lastCliErr = null;
+  for (const attempt of attempts) {
+    try {
+      const res = runSafeBin('tirion', attempt.args, {
+        cwd: worktreePath,
+        encoding: 'utf8',
+        timeout: attempt.timeout,
+        env: childEnv
+      });
+      return { ranSuccessfully: true, executionOutput: res, lastCliErr: null };
+    } catch (cliErr) {
+      lastCliErr = cliErr;
+    }
+  }
+  return { ranSuccessfully: false, executionOutput: '', lastCliErr };
+}
+
+function resolveProviderUsed(executionOutput, ranSuccessfully) {
+  if (executionOutput.includes('local applyFix')) return 'local-fixer';
+  if (executionOutput.includes('Tirion CLI not present')) return 'validation-only';
+  if (!ranSuccessfully || executionOutput.includes('fallback triggered')) return 'tirion-fallback';
+  return 'llm_live';
+}
+
 export async function runTirionTaskInWorktree(options = {}) {
   const repoPath = resolve(options.repoPath || process.cwd());
   const taskDescription = options.taskDescription || 'Resolve issue';
@@ -85,61 +143,23 @@ export async function runTirionTaskInWorktree(options = {}) {
         }
       })();
 
-      let tirionArgs = ['--prompt', taskDescription];
-      if (process.env.TIRION_MODEL) {
-        tirionArgs.push('--build-base-model', process.env.TIRION_MODEL);
-      }
-
       let ranSuccessfully = false;
       if (hasTirionCli) {
-        const apiKeys = (process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || '')
-          .split(',')
-          .map(k => k.trim())
-          .filter(Boolean);
-        const attempts = apiKeys.length > 0 ? apiKeys : [null];
-        let lastCliErr = null;
-
-        for (let i = 0; i < attempts.length; i++) {
-          const activeKey = attempts[i];
-          const childEnv = activeKey
-            ? { ...process.env, GEMINI_API_KEY: activeKey }
-            : process.env;
-          try {
-            const res = runSafeBin('tirion', tirionArgs, {
-              cwd: worktreePath,
-              encoding: 'utf8',
-              timeout: 60_000,
-              env: childEnv
-            });
-            executionOutput = res;
-            ranSuccessfully = true;
-            lastCliErr = null;
-            break;
-          } catch (cliErr) {
-            lastCliErr = cliErr;
-            const errOutput = (cliErr.stdout || '') + '\n' + (cliErr.stderr || '') + '\n' + (cliErr.message || '');
-            const isQuotaError = /RESOURCE_EXHAUSTED|429|quota|rate limit/i.test(errOutput);
-            if (isQuotaError && i < attempts.length - 1) {
-              console.warn(`[NightWatch] Tirion quota/rate limit on key #${i + 1}; rotating to key #${i + 2}...`);
-              continue;
-            }
-            break;
-          }
-        }
-
-        if (!ranSuccessfully && lastCliErr) {
-          const errOutput = (lastCliErr.stdout || '') + '\n' + (lastCliErr.stderr || '') + '\n' + (lastCliErr.message || '');
-          if (errOutput.includes('RESOURCE_EXHAUSTED') || (lastCliErr.status !== undefined && lastCliErr.status !== 0)) {
-            if (options.issue) {
-              const fixResult = await applyFix(options.issue, worktreePath);
-              executionOutput = `Tirion CLI exited non-zero or RESOURCE_EXHAUSTED; fell back to local applyFix.\n` + fixResult.message;
-              ranSuccessfully = fixResult.fixed;
-            } else {
-              executionOutput = `Tirion CLI exited non-zero or RESOURCE_EXHAUSTED; fallback triggered.`;
-              ranSuccessfully = false;
-            }
+        const wf = executeTirionWaterfall(taskDescription, worktreePath);
+        ranSuccessfully = wf.ranSuccessfully;
+        executionOutput = wf.executionOutput;
+        if (!ranSuccessfully && wf.lastCliErr) {
+          const errOutput = (wf.lastCliErr.stdout || '') + '\n' + (wf.lastCliErr.stderr || '') + '\n' + (wf.lastCliErr.message || '');
+          const isRecoverable = errOutput.includes('RESOURCE_EXHAUSTED') || (wf.lastCliErr.status !== undefined && wf.lastCliErr.status !== 0);
+          if (isRecoverable && options.issue) {
+            const fixResult = await applyFix(options.issue, worktreePath);
+            executionOutput = 'Tirion CLI exited non-zero or RESOURCE_EXHAUSTED; fell back to local applyFix.\n' + fixResult.message;
+            ranSuccessfully = fixResult.fixed;
+          } else if (isRecoverable) {
+            executionOutput = 'Tirion CLI exited non-zero or RESOURCE_EXHAUSTED; fallback triggered.';
+            ranSuccessfully = false;
           } else {
-            throw lastCliErr;
+            throw wf.lastCliErr;
           }
         }
       } else {
@@ -266,11 +286,7 @@ export async function runTirionTaskInWorktree(options = {}) {
     };
   }
 
-  const providerUsed = executionOutput.includes('local applyFix')
-    ? 'local-fixer'
-    : executionOutput.includes('Tirion CLI not present')
-      ? 'validation-only'
-      : 'llm_live';
+  const providerUsed = resolveProviderUsed(executionOutput, ranSuccessfully);
 
   return {
     success: true,

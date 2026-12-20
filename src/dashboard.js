@@ -226,6 +226,19 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       morningComicUrl: '/api/morning-comic'
     });
   }
+  if (req.method === 'GET' && url.pathname === '/api/morning-comic') {
+    const comicPath = path.join(REPO_ROOT, 'docs', 'MORNING_COMIC.svg');
+    if (!fs.existsSync(comicPath)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('Morning comic SVG not generated yet');
+    }
+    const svg = fs.readFileSync(comicPath, 'utf8');
+    res.writeHead(200, {
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Cache-Control': 'no-store'
+    });
+    return res.end(svg);
+  }
   if (req.method === 'POST' && url.pathname === '/api/tiers/remediate') {
     const body = await readBody(req);
     const result = await executeNightCrewAutoPR({

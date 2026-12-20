@@ -1533,6 +1533,22 @@ setInterval(refreshTriSponsor, 10000);
 })();
 </script>
 
+
+<!-- NIGHTWATCH_MORNING_COMIC_PANEL -->
+<section id="nwMorningComicPanel" style="max-width:1180px;margin:18px auto;padding:16px 18px;border:1px solid rgba(148,163,184,0.22);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+    <div>
+      <div style="font-size:15px;font-weight:700;letter-spacing:0.01em;">Night Shift 4-Panel Morning Comic</div>
+      <div style="font-size:12px;color:#94a3b8;">Auto-generated from live Omega telemetry, SonarCloud gate status, and honest night-shift confessions</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" onclick="const el=document.getElementById('nwMorningComicImg');if(el){el.src='/api/morning-comic?t='+Date.now();}" style="padding:6px 11px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;">Refresh Comic</button>
+      <a href="/api/morning-comic" target="_blank" rel="noopener" style="padding:6px 11px;border-radius:8px;border:1px solid rgba(56,189,248,0.4);background:rgba(14,165,233,0.15);color:#7dd3fc;text-decoration:none;font-size:12px;">Open Full SVG</a>
+    </div>
+  </div>
+  <img id="nwMorningComicImg" src="/api/morning-comic" alt="NightWatch Autonomous 4-Panel Morning Shift Comic" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(148,163,184,0.18);display:block;background:#0b1120;" />
+</section>
+
 <!-- NIGHTWATCH_SRE_HANDOVER_V2 -->
 <style>
   @keyframes ollieBob { 0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-6px) rotate(-1.5deg);} }
