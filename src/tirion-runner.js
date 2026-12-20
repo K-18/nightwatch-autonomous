@@ -42,22 +42,22 @@ function buildTirionWaterfallAttempts(taskDescription) {
   const backupProfile = process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER || 'google';
   const backupModel = process.env.NIGHTWATCH_TIRION_BACKUP_MODEL || 'gemini-3.5-flash';
   const ollamaModel = process.env.NIGHTWATCH_TIRION_OLLAMA_MODEL || 'qwen2.5-coder:7b';
-  const baseFlags = ['--ephemeral', '--quiet', '--no-subagents', '--no-memory-auto-save', '--timeout', '45'];
+  const baseFlags = ['--ephemeral', '--quiet', '--no-subagents', '--no-memory-auto-save', '--timeout', '18'];
   return [
     {
       label: primaryProfile + '/' + primaryModel,
       args: [...baseFlags, '--build-provider-profile', primaryProfile, '--build-base-model', primaryModel, '--prompt', taskDescription],
-      timeout: 55_000
+      timeout: 22_000
     },
     {
       label: backupProfile + '/' + backupModel,
       args: [...baseFlags, '--build-provider-profile', backupProfile, '--build-base-model', backupModel, '--prompt', taskDescription],
-      timeout: 55_000
+      timeout: 22_000
     },
     {
       label: 'ollama/' + ollamaModel,
       args: [...baseFlags, '--build-provider-profile', 'ollama', '--build-base-model', ollamaModel, '--prompt', taskDescription],
-      timeout: 90_000
+      timeout: 35_000
     }
   ];
 }
@@ -128,6 +128,7 @@ export async function runTirionTaskInWorktree(options = {}) {
   // Execute task (either via tirion CLI if available, or autonomous patch/fixer simulation)
   let executionSuccess = true;
   let executionOutput = '';
+  let ranSuccessfully = false;
   try {
     // If an issue object was passed and it's a SonarQube issue, apply fix via applyFix if applicable
     if (options.issue && typeof applyFix === 'function') {
@@ -143,7 +144,7 @@ export async function runTirionTaskInWorktree(options = {}) {
         }
       })();
 
-      let ranSuccessfully = false;
+      ranSuccessfully = false;
       if (hasTirionCli) {
         const wf = executeTirionWaterfall(taskDescription, worktreePath);
         ranSuccessfully = wf.ranSuccessfully;
