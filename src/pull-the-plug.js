@@ -87,6 +87,9 @@ export async function runResumableShift({
     }
     if (state.inFlightStep && Array.isArray(state.completedStepIds)) {
       state.completedStepIds = state.completedStepIds.filter((id) => id !== state.inFlightStep);
+      if (state.results && Object.hasOwn(state.results, state.inFlightStep)) {
+        delete state.results[state.inFlightStep];
+      }
     }
     state.restartsCount = (state.restartsCount || 0) + 1;
     /* NIGHTWATCH_DEEP_PTP_V2 */
@@ -142,9 +145,9 @@ export async function runResumableShift({
     executedThisRun.push(stepId);
     state.completedStepIds.push(stepId);
     state.results[stepId] = result ?? { ok: true };
+    state.inFlightStep = null;
     state.lastUpdatedAt = new Date().toISOString();
     state.checkpointHash = computeCheckpointHash(state); atomicWriteJson(checkpointPath, state);
-    state.inFlightStep = null;
     appendShiftLog(logPath, `COMPLETED step=${stepId} (${label}) saved_checkpoint=true`);
   }
 

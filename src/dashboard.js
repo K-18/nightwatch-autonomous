@@ -75,7 +75,7 @@ function readLogLines(runsDir, shiftId) {
   return fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
 }
 
-function listShifts(runsDir) {
+function listShifts(runsDir, hasActiveChild = false) {
   if (!fs.existsSync(runsDir)) return [];
   const lock = readLock(runsDir);
   const dirs = fs.readdirSync(runsDir, { withFileTypes: true })
@@ -92,10 +92,15 @@ function listShifts(runsDir) {
     })
     .sort((a, b) => b.mtime - a.mtime);
 
-  return dirs.map((s, idx) => ({
-    ...s,
-    status: s.finished || s.hasReport ? 'COMPLETED' : ((lock.active || activeChild) && (idx === 0 || s.status === 'RUNNING') ? 'RUNNING' : 'STOPPED')
-  }));
+  return dirs.map((s, idx) => {
+    let status = 'STOPPED';
+    if (s.finished || s.hasReport) {
+      status = 'COMPLETED';
+    } else if ((lock.active || hasActiveChild) && idx === 0) {
+      status = 'RUNNING';
+    }
+    return { ...s, status };
+  });
 }
 
 async function readJsonBody(req) {
@@ -255,12 +260,12 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     return;
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {
-      return json(res, 200, { shifts: listShifts(runsDir), lock: readLock(runsDir), branches: await listFixBranches() });
+      return json(res, 200, { shifts: listShifts(runsDir, Boolean(activeChild)), lock: readLock(runsDir), branches: await listFixBranches() });
     }
 
     if (req.method === 'GET' && url.pathname.startsWith('/api/shift/')) {
       const id = path.basename(url.pathname.slice('/api/shift/'.length));
-      const shifts = listShifts(runsDir);
+      const shifts = listShifts(runsDir, Boolean(activeChild));
       const meta = shifts.find((s) => s.id === id) || { id, status: 'STOPPED', hasReport: false, hasHandover: false };
       const mdPath = path.join(runsDir, id, 'MORNING_HANDOVER.md');
       const handover = fs.existsSync(mdPath) ? fs.readFileSync(mdPath, 'utf8') : '';
@@ -453,7 +458,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
 
   if (req.method === 'POST' && url.pathname === '/api/control/resume') {
     /* NIGHTWATCH_RESUME_GUARD_V3 */
-    const incomplete = listShifts(runsDir).find((s) => s.status !== 'COMPLETED');
+    const incomplete = listShifts(runsDir, Boolean(activeChild)).find((s) => s.status !== 'COMPLETED');
     if (!incomplete) {
       return json(res, 409, { ok: false, error: 'All shifts are already COMPLETED. Start a new shift before testing Pull-the-Plug resume.' });
     }
@@ -529,7 +534,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       const autoFollow = url.searchParams.get('follow') === '1' || !currentId;
       let sent = 0;
       const push = () => {
-        const shifts = listShifts(runsDir);
+        const shifts = listShifts(runsDir, Boolean(activeChild));
         const lock = readLock(runsDir);
         if (autoFollow && shifts[0] && shifts[0].id !== currentId) {
           currentId = shifts[0].id;
