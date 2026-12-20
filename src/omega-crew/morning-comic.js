@@ -45,7 +45,7 @@ function renderOllieOwl(cx, cy, mood) {
   const bodyFill = mood === 'blackout' ? '#1e293b' : '#475569';
   const bellyFill = mood === 'blackout' ? '#334155' : '#e2e8f0';
   const eyeFill = mood === 'blackout' ? '#fbbf24' : '#ffffff';
-  const pupilFill = mood === 'blackout' ? '#0f172a' : '#0f172a';
+  const pupilFill = '#0f172a';
   const hat = mood === 'hardhat'
     ? `<path d="M${cx - 26} ${cy - 26} Q${cx} ${cy - 48} ${cx + 26} ${cy - 26} Z" fill="#f59e0b" stroke="#1c1917" stroke-width="2"/><rect x="${cx - 30}" y="${cy - 27}" width="60" height="6" rx="3" fill="#d97706" stroke="#1c1917" stroke-width="1.5"/>`
     : '';

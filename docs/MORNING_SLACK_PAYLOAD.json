@@ -1,18 +1,18 @@
 {
-  "text": "[Nightwatch AMBER] 2/2 cycles (0.03h) | Sonar OK (0 issues)",
+  "text": "[Nightwatch RED] 2/2 cycles (0.03h) | Sonar ERROR (1 issues)",
   "blocks": [
     {
       "type": "header",
       "text": {
         "type": "plain_text",
-        "text": "Good Morning from Nightwatch — AMBER"
+        "text": "Good Morning from Nightwatch — RED"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit 35122eb2cafd.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.\n• Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).\n• What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1."
+        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: ERROR with 1 open issues at commit f8f17c441b42.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.\n• Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).\n• What went wrong / honest caveat: 1 open SonarCloud issue(s) detected on main -> SonarCloud gate enforced merge freeze until resolved to 0.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1."
       }
     },
     {
@@ -20,11 +20,11 @@
       "fields": [
         {
           "type": "mrkdwn",
-          "text": "*Verdict:*\nAMBER - Gates Green, 1 Operational Item(s) Parked"
+          "text": "*Verdict:*\nRED - Gate Blocked, Action Required"
         },
         {
           "type": "mrkdwn",
-          "text": "*SonarCloud (main):*\nOK (0 open issues)"
+          "text": "*SonarCloud (main):*\nERROR (1 open issues)"
         },
         {
           "type": "mrkdwn",
@@ -32,7 +32,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\ntirion-cli (35122eb2cafd)"
+          "text": "*Patch Engine:*\ntirion-cli (f8f17c441b42)"
         },
         {
           "type": "mrkdwn",
@@ -40,7 +40,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Merkle & Secrets:*\n737b85d1f33b / clean-pending-shift"
+          "text": "*Merkle & Secrets:*\ndbe3e0ec11fb / clean-pending-shift"
         }
       ]
     },
@@ -48,14 +48,14 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Action Queue:*\n- [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
+        "text": "*Action Queue:*\n- [RED] Resolve 1 Open SonarCloud Issue(s) Before Freeze\n- [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR\n- [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Honest Ledger:*\n- *Honest Bottleneck Note:* Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed)"
+        "text": "*Honest Ledger:*\n- *SonarCloud Gate:* 1 open SonarCloud issue(s) detected on main"
       }
     },
     {
@@ -63,7 +63,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 35122eb2cafd. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
+          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is RED. SonarCloud on main is ERROR with 1 open issues at commit f8f17c441b42. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: 1 open SonarCloud issue(s) detected on main. SonarCloud gate enforced merge freeze until resolved to 0. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
         }
       ]
     }
