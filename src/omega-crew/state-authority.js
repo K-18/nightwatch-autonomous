@@ -135,6 +135,8 @@ function buildResumedState(authoritativeRun, proj, totalCycles, targetRepo) {
     totalCycles,
     completedCycles,
     toolJournalEntries: extractToolJournalTotal(authoritativeRun, priorJournal),
+    circuitBreaker: sameRun ? (proj.data?.circuitBreaker || null) : null,
+    lastPromotedDecisionId: sameRun ? (proj.data?.lastPromotedDecisionId || null) : null,
     restarts: priorRestarts + 1,
     resumedFromCycle: completedCycles.length,
     resumeEvents: [...priorEvents.slice(-19), nextEvent],

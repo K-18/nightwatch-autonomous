@@ -62,7 +62,8 @@ try {
     'test/shift-timeline.test.js',
     'test/omega-conditional-routing.test.js',
     'test/god-level-4track.test.js',
-    'test/deep-loopholes-sre.test.js'
+    'test/deep-loopholes-sre.test.js',
+    'test/six-hour-runtime-hardening.test.js'
   ], cloneDir, judgeEnv);
   runStep('pull-the-plug (zero .env)', ['scripts/verify-pull-the-plug.mjs'], cloneDir, judgeEnv);
 

@@ -42,6 +42,7 @@ const TRAJECT_DB_FILE = path.join(OUT_DIR, 'omega-trajectdb.jsonl');
 const EVIDENCE_PROOF_FILE = path.join(OUT_DIR, 'omega-evidence-proof.json');
 const PROMOTION_LEDGER_FILE = path.join(OUT_DIR, 'omega-promotion-ledger.jsonl');
 const PROMOTION_DECISION_FILE = path.join(OUT_DIR, 'omega-promotion-decision.json');
+const HEARTBEAT_FILE = path.join(OUT_DIR, 'heartbeat.json');
 
 const TOTAL_CYCLES = Number(process.env.NIGHTWATCH_CYCLES || 25);
 const INTERVAL_MS = Number(process.env.NIGHTWATCH_INTERVAL_MS || 15 * 60 * 1000);
@@ -112,7 +113,75 @@ async function executeCycleWithBoundary(params) {
   }
 }
 
+function hydrateLastPromotedDecisionId(ledgerPath, fallbackId) {
+  if (!fs.existsSync(ledgerPath)) return fallbackId || null;
+  let found = fallbackId || null;
+  try {
+    const lines = fs.readFileSync(ledgerPath, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      const rec = JSON.parse(line);
+      if (rec?.decision?.decision === 'promote' && rec?.decision?.id) {
+        found = rec.decision.id;
+      }
+    }
+  } catch {
+    return found;
+  }
+  return found;
+}
+
+function resetFreshShiftArtifacts(filesToRemove) {
+  for (const fp of filesToRemove) {
+    try {
+      fs.rmSync(fp, { force: true });
+    } catch {
+      // Ignore cleanup race
+    }
+  }
+}
+
+function writeLiveShiftHeartbeat(payload) {
+  writeJsonAtomic(HEARTBEAT_FILE, {
+    schemaVersion: 'nightwatch-heartbeat-v1',
+    updatedAt: new Date().toISOString(),
+    pid: process.pid,
+    ...payload
+  });
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function watchPaceWithHeartbeats({ totalMs, nextCycle, totalCycles, durableRunId, getHealth, isInterrupted }) {
+  const pulseEveryMs = Number(process.env.NIGHTWATCH_HEARTBEAT_MS || 5 * 60 * 1000);
+  const startedAt = Date.now();
+  const targetAt = startedAt + totalMs;
+  let nextPulseAt = startedAt + Math.min(pulseEveryMs, Math.max(1000, totalMs));
+
+  while (!isInterrupted()) {
+    const remaining = targetAt - Date.now();
+    if (remaining <= 0) break;
+    const chunk = Math.min(remaining, 1000);
+    await sleep(chunk);
+    if (isInterrupted()) break;
+    const now = Date.now();
+    if (totalMs >= 30000 && now >= nextPulseAt && targetAt - now > 10000) {
+      const h = getHealth();
+      const remSec = Math.max(0, Math.round((targetAt - now) / 1000));
+      log('[WATCH_HEARTBEAT] nextCycle=' + nextCycle + '/' + totalCycles + ' remainingSec=' + remSec + ' rssMb=' + h.rssMb + ' freeDiskMb=' + (h.freeDiskMb ?? 'n/a'));
+      writeLiveShiftHeartbeat({
+        phase: 'WATCH_PACING',
+        durableRunId,
+        nextCycle,
+        totalCycles,
+        remainingSec: remSec,
+        rssMb: h.rssMb,
+        freeDiskMb: h.freeDiskMb ?? null
+      });
+      nextPulseAt = now + pulseEveryMs;
+    }
+  }
+}
+
 let interrupted = false;
 for (const sigName of ['SIGINT', 'SIGTERM']) {
   process.on(sigName, () => {
@@ -134,6 +203,15 @@ const boot = await reconcileShiftState({
 const { state } = boot;
 
 if (boot.mode === 'fresh') {
+  resetFreshShiftArtifacts([
+    MEMORY_FILE,
+    MEMORY_FILE.replace(/\.json$/, '.omega-store.json'),
+    WORKFLOW_STORE_FILE,
+    MERKLE_SEAL_FILE,
+    EVIDENCE_PROOF_FILE,
+    PROMOTION_DECISION_FILE,
+    HEARTBEAT_FILE
+  ]);
   fs.writeFileSync(LOG_FILE, '', 'utf8');
   fs.writeFileSync(TELEMETRY_FILE, '', 'utf8');
   fs.writeFileSync(TRAJECT_DB_FILE, '', 'utf8');
@@ -150,7 +228,19 @@ const breaker = ShiftCircuitBreaker.fromJSON(state.circuitBreaker, {
 });
 const bootHeal = runBootSelfHeal({ outDir: OUT_DIR, targetRepo: state.targetRepo });
 const bootHealth = collectRuntimeHealth(state.targetRepo);
-let lastPromotedDecisionId = null;
+let lastPromotedDecisionId = hydrateLastPromotedDecisionId(PROMOTION_LEDGER_FILE, state.lastPromotedDecisionId);
+const baselineRssMb = bootHealth.rssMb;
+let baselineTodoDebt = null;
+writeLiveShiftHeartbeat({
+  phase: 'BOOTED',
+  mode: boot.mode,
+  durableRunId: state.omegaDurableRunId,
+  completedCycles: state.completedCycles.length,
+  totalCycles: TOTAL_CYCLES,
+  restarts: state.restarts,
+  rssMb: bootHealth.rssMb,
+  freeDiskMb: bootHealth.freeDiskMb ?? null
+});
 
 log('[HYGIENE] prunedWorktrees=' + bootHeal.prunedWorktrees + ' activeWorktrees=' + bootHeal.activeWorktrees + ' healedCorruptLines=' + bootHeal.totalRemovedCorruptLines + ' staleLockRecovered=' + shiftLock.staleLockRecovered + ' rssMb=' + bootHealth.rssMb + ' freeDiskMb=' + (bootHealth.freeDiskMb ?? 'n/a') + ' breaker=' + breaker.state);
 log('[SHIFT_START] engine=native-omega-workflow-runner durableRunId=' + state.omegaDurableRunId + ' target=' + state.targetRepo + ' totalCycles=' + TOTAL_CYCLES);
@@ -236,7 +326,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
       reason: anomalies.join(',')
     });
   }
-  const { sonarLive, targetAudit, hotspotRadar, tirionRepoProfile, memStats, promotionPreflight, liveRepair, nightCrew, tirion, tirionSecrets, invariantFuzz, shadowCanary } = wfRes.handoff || {};
+  const { sonarLive, targetAudit, hotspotRadar, tirionRepoProfile, sreBacklog, memStats, promotionPreflight, priorFailureCount, reconciliationPrompt, liveRepair, nightCrew, tirion, tirionSecrets, invariantFuzz, shadowCanary } = wfRes.handoff || {};
 
   const promotionAnchor = computePromotionLedgerAnchor(PROMOTION_LEDGER_FILE);
   state.toolJournalEntries = (state.toolJournalEntries || 0) + wfRes.stepCount;
@@ -296,6 +386,19 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     tirionSecrets: tirionSecrets || { available: false, ok: true, outcome: 'unavailable', findingsCount: 0 },
     tirionRepoProfile: tirionRepoProfile || { available: false, ok: true, status: 'unavailable' },
     hotspotRadar: hotspotRadar || { ok: true, hotspotCount: 0, topHotspots: [], topFile: 'none' },
+    sreBacklog: sreBacklog ? {
+      filesScanned: sreBacklog.filesScanned || 0,
+      exportCoveragePct: sreBacklog.exportCoveragePct ?? 100,
+      untestedExportsCount: sreBacklog.untestedExportsCount || 0,
+      complexityWarningsCount: sreBacklog.complexityWarningsCount || 0,
+      todoDebtCount: sreBacklog.todoDebtCount || 0,
+      supplyChainOk: Boolean(sreBacklog.supplyChain?.ok ?? true)
+    } : null,
+    causalSteering: {
+      priorLessonsRecalled: Number(priorFailureCount || 0),
+      reconciliationBriefInjected: Boolean(reconciliationPrompt && reconciliationPrompt.length > 0),
+      reconciliationBriefChars: String(reconciliationPrompt || '').length
+    },
     invariantFuzz: invariantFuzz || { ok: true, normalizeOk: true, sortOk: true, casesTested: 0 },
     shadowCanary: shadowCanary || { ok: true, passed: true, matched: 0, total: 0, mutationDetected: false },
     promotionPreflight: promotionPreflight || { wouldPromote: true, blockingReasons: [] },
@@ -328,18 +431,52 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   };
 
   appendTelemetryIdempotent(TELEMETRY_FILE, record);
+  if (baselineTodoDebt === null && record.sreBacklog) {
+    baselineTodoDebt = record.sreBacklog.todoDebtCount;
+  }
+  const rssDeltaMb = Number((runtimeHealth.rssMb - baselineRssMb).toFixed(1));
+  const todoDelta = record.sreBacklog && baselineTodoDebt !== null ? (record.sreBacklog.todoDebtCount - baselineTodoDebt) : 0;
+
   state.completedCycles.push(i);
   state.circuitBreaker = breaker.toJSON();
+  state.lastPromotedDecisionId = lastPromotedDecisionId;
   state.promotionAnchor = promotionAnchor;
   state.lastUpdatedAt = record.timestamp;
   writeJsonAtomic(CKPT_FILE, state);
 
+  writeLiveShiftHeartbeat({
+    phase: 'CYCLE_COMPLETE',
+    durableRunId: state.omegaDurableRunId,
+    cycle: i,
+    totalCycles: TOTAL_CYCLES,
+    ok,
+    restarts: state.restarts,
+    rssMb: runtimeHealth.rssMb,
+    rssDeltaMb,
+    freeDiskMb: runtimeHealth.freeDiskMb ?? null,
+    sonarGate: sonarLive?.gate || 'UNKNOWN',
+    sreExportCoveragePct: record.sreBacklog?.exportCoveragePct ?? null,
+    todoDelta
+  });
+
   logAgentHandoffTranscript(i, TOTAL_CYCLES, wfRes, omegaPromotion, omegaTraject, omegaEvidence, promotionAnchor);
+  log('[6H_HEALTH_TREND] cycle=' + i + '/' + TOTAL_CYCLES + ' rssMb=' + runtimeHealth.rssMb + ' (delta=' + (rssDeltaMb >= 0 ? '+' : '') + rssDeltaMb + 'MB) sreExportCov=' + (record.sreBacklog?.exportCoveragePct ?? 'n/a') + '% s3776Warn=' + (record.sreBacklog?.complexityWarningsCount ?? 0) + ' todoDelta=' + todoDelta + ' causalBriefChars=' + record.causalSteering.reconciliationBriefChars);
   log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] OMEGA_WORKFLOW_COMPLETE runId=' + wfRes.runId + ' resumedMidCycle=' + wfRes.resumedMidCycle + ' steps=' + wfRes.stepCount + ' ckpts=' + wfRes.checkpointCount + ' ok=' + ok + ' breaker=' + breaker.state + ' rssMb=' + runtimeHealth.rssMb + ' drift=' + docsDrift.driftCount + ' activeWorkMs=' + activeWorkMs + ' sonar=' + (sonarLive?.gate || 'UNKNOWN') + '(' + (sonarLive?.openIssues ?? -1) + ') memHits=' + (memStats?.hits || 0));
+
+  if (!SKIP_HANDOVER && i < TOTAL_CYCLES && i % 5 === 0) {
+    spawnSync(process.execPath, ['scripts/generate-morning-handover.mjs'], { stdio: 'ignore' });
+  }
 
   if (i < TOTAL_CYCLES) {
     log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] WATCH_PACING: sleeping ' + Math.round(INTERVAL_MS / 1000) + 's until next cycle...');
-    await sleep(INTERVAL_MS);
+    await watchPaceWithHeartbeats({
+      totalMs: INTERVAL_MS,
+      nextCycle: i + 1,
+      totalCycles: TOTAL_CYCLES,
+      durableRunId: state.omegaDurableRunId,
+      getHealth: () => collectRuntimeHealth(state.targetRepo),
+      isInterrupted: () => interrupted
+    });
   }
 }
 
@@ -379,6 +516,14 @@ await durableStore.checkpoint(state.omegaDurableRunId, {
 await durableStore.update(state.omegaDurableRunId, { status: 'completed' });
 
 log('[SHIFT_COMPLETE] Completed ' + state.completedCycles.length + '/' + TOTAL_CYCLES + ' native Omega workflow cycles | durableRunId=' + state.omegaDurableRunId + ' | restarts=' + state.restarts + ' | totalMemoryHits=' + crewMemory.state.totalHits + ' | chain=' + chainAudit.status + '(' + String(chainAudit.headHash || '').slice(0, 12) + ') | merkle=' + merkleBundle.root.slice(0, 12));
+writeLiveShiftHeartbeat({
+  phase: 'COMPLETED',
+  durableRunId: state.omegaDurableRunId,
+  completedCycles: state.completedCycles.length,
+  totalCycles: TOTAL_CYCLES,
+  restarts: state.restarts,
+  merkleRoot: merkleBundle.root
+});
 if (!SKIP_HANDOVER) {
   spawnSync(process.execPath, ['scripts/generate-morning-handover.mjs'], { stdio: 'inherit' });
 }

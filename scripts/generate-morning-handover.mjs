@@ -3,6 +3,7 @@ import { verifyTelemetryChain } from '../src/omega-crew/state-authority.js';
 import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
 import { runDocsDriftPatrol } from '../src/omega-crew/overnight-patrol.js';
 import { buildNightShiftConfessions, renderMorningComicSvg } from '../src/omega-crew/morning-comic.js';
+import { runPracticalSreBacklog } from '../src/omega-crew/practical-sre-backlog.js';
 
 function readJsonSafe(filePath, fallback) {
   try {
@@ -10,6 +11,28 @@ function readJsonSafe(filePath, fallback) {
   } catch {
     return fallback;
   }
+}
+
+function buildPr2AndSreEnrichment() {
+  const livePrGateFlip = readJsonSafe('docs/LIVE_PR_GATE_FLIP_PROOF.json', null);
+  const sreSnapshot = runPracticalSreBacklog(process.cwd());
+  return {
+    prGateFlip: livePrGateFlip ? {
+      prNumber: livePrGateFlip.prNumber,
+      prUrl: livePrGateFlip.prUrl,
+      gateTransition: livePrGateFlip.gateTransition,
+      model: livePrGateFlip.tirion?.model || null,
+      testSealIntact: Boolean(livePrGateFlip.tirion?.testSealIntact)
+    } : null,
+    sreBacklog: {
+      filesScanned: sreSnapshot.filesScanned,
+      exportCoveragePct: sreSnapshot.exportCoveragePct,
+      untestedExportsCount: sreSnapshot.untestedExportsCount,
+      complexityWarningsCount: sreSnapshot.complexityWarningsCount,
+      todoDebtCount: sreSnapshot.todoDebtCount,
+      supplyChainOk: Boolean(sreSnapshot.supplyChain?.ok)
+    }
+  };
 }
 
 function readJsonlSafe(filePath) {
@@ -199,6 +222,18 @@ function collectDynamicDecisions(openIssues, usedFallback, patchProvider, durati
     recommendation: 'Run both judge verification commands before freezing main.',
     command: 'npm run judge:audit && npm run pull-the-plug'
   });
+  const livePrGateFlip = readJsonSafe('docs/LIVE_PR_GATE_FLIP_PROOF.json', null);
+  if (livePrGateFlip?.gateTransition === 'ERROR -> OK') {
+    decisions.unshift({
+      severity: 'ACTION',
+      title: 'Verify Live Headless Tirion PR #' + livePrGateFlip.prNumber + ' (' + livePrGateFlip.gateTransition + ')',
+      why: 'Headless tirion-cli (' + (livePrGateFlip.tirion?.model || 'tirion-cli') + ') fixed live SonarCloud PR issues under test-seal + secrets scan.',
+      confidence: 99,
+      blastRadius: livePrGateFlip.targetFile || 'src/omega-crew/pr-triage-scoring.js',
+      recommendation: 'Inspect before/after diff and SonarCloud OK decoration: ' + (livePrGateFlip.prUrl || ''),
+      command: 'npm run verify:tirion'
+    });
+  }
   return decisions;
 }
 
@@ -527,6 +562,7 @@ const payload = {
   schemaVersion: 'nightwatch-handover-v4-dynamic',
   generatedAt: new Date().toISOString(),
   verdict,
+  ...buildPr2AndSreEnrichment(),
   workSplit,
   livePr,
   shift: {
