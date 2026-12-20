@@ -96,6 +96,17 @@ test('Tier 1 Live HTTP: Observatory serves verified tri-sponsor receipts and enf
     assert.equal(adv.workflowGraph.takenBranch, 'quarantine-guard');
     assert.equal(adv.tamperLab.caughtCount, 7);
 
+    // 7. Live Practical Overnight SRE Backlog & Verified PR #2 Gate-Flip endpoints
+    const sreRes = await fetch(`${baseUrl}/api/omega/sre-backlog`);
+    assert.equal(sreRes.status, 200);
+    const sre = await sreRes.json();
+    assert.ok(sre.filesScanned >= 10);
+
+    const pr2Res = await fetch(`${baseUrl}/api/proof/pr-gate-flip`);
+    assert.equal(pr2Res.status, 200);
+    const pr2 = await pr2Res.json();
+    assert.equal(pr2.gateTransition, 'ERROR -> OK');
+
     // 6. Live GET /api/omega/cycles (cross-joined cycle timeline + anchor audit)
     const cycRes = await fetch(`${baseUrl}/api/omega/cycles`);
     assert.equal(cycRes.status, 200);

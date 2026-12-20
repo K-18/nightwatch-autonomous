@@ -143,7 +143,9 @@ export async function runNightwatchOmegaGraph({
   testCmd = `"${process.execPath}" --test`,
   branchName = `nightwatch/omega-tirion-${Date.now()}`,
   dryRun = false,
-  maxRepairTurns = 2
+  maxRepairTurns = 2,
+  reconciliationBrief = '',
+  avoidedLessons = []
 } = {}) {
   const runtime = executeNativeOmegaRuntime({ shiftId, workspaceDir: repoDir });
   const memory = createEpisodicMemory(process.cwd());
@@ -181,7 +183,14 @@ export async function runNightwatchOmegaGraph({
       next: () => 'sonarqube-gate',
       async run() {
         let attempt = 0;
-        let lastFeedback = ctx.lastTestOutput;
+        const causalHints = Array.isArray(avoidedLessons)
+          ? avoidedLessons.map((txt) => ({ rule: 'omega-avoidance', summary: String(txt), score: 10 }))
+          : [];
+        const mergedHints = [...causalHints, ...ctx.memoryHits];
+        const briefHeader = reconciliationBrief
+          ? `\n\n[OMEGA RECONCILIATION BRIEF]:\n${String(reconciliationBrief).slice(0, 1000)}\n`
+          : '';
+        let lastFeedback = ctx.lastTestOutput + briefHeader;
         const accumulatedEdits = [];
 
         while (attempt < maxRepairTurns) {
@@ -189,7 +198,7 @@ export async function runNightwatchOmegaGraph({
           ctx.diagnosis = await diagnoseAndSynthesizeEdits({
             repoDir,
             testOutput: lastFeedback,
-            memoryHints: ctx.memoryHits
+            memoryHints: mergedHints
           });
 
           if (dryRun || ctx.diagnosis.edits.length === 0) {
@@ -222,6 +231,8 @@ export async function runNightwatchOmegaGraph({
           usedLiveLLM: Boolean(ctx.diagnosis?.usedLiveLLM),
           provider: ctx.diagnosis?.provider || 'none',
           retrieval: ctx.diagnosis?.retrieval || null,
+          reconciliationInjected: Boolean(reconciliationBrief),
+          avoidedLessonsCount: causalHints.length,
           filesChanged: ctx.patch?.filesChanged || 0
         };
       }

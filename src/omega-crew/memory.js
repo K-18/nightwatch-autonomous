@@ -130,4 +130,70 @@ export class OmegaCrewMemory {
     if (!targetFile) return lessons;
     return lessons.filter((l) => l.targetFile === targetFile || l.targetFile === 'repo');
   }
+
+  async recordHumanDirective({ targetFile = 'repo', decision = 'REJECT', rule = 'human:review', summary = '' } = {}) {
+    const normDecision = String(decision || 'REJECT').toUpperCase();
+    const detail = String(targetFile) + '|' + normDecision + '|' + String(rule);
+    const fp = fingerprintSignal('human_directive', detail);
+    const saved = await this.putOmegaRecord({
+      scope: 'global',
+      kind: 'fact',
+      content: 'human_directive: ' + detail + ' summary=' + String(summary || ''),
+      tags: ['nightwatch', 'human_directive', normDecision.toLowerCase()],
+      importance: 1.0
+    });
+    if (!this.state.humanDirectives) this.state.humanDirectives = {};
+    this.state.humanDirectives[fp] = {
+      omegaMemoryId: saved.id,
+      targetFile: String(targetFile),
+      decision: normDecision,
+      rule: String(rule),
+      summary: String(summary || ''),
+      recordedAt: new Date().toISOString()
+    };
+    this.state.lastUpdatedAt = new Date().toISOString();
+    writeJsonAtomic(this.snapshotPath, this.state);
+    return this.state.humanDirectives[fp];
+  }
+
+  getHumanDirectivesForTarget(targetFile, repoRoot = process.cwd()) {
+    const combined = [...Object.values(this.state.humanDirectives || {})];
+    const sharedPath = path.join(repoRoot, 'memory', 'omega-human-directives.json');
+    const shared = readJsonSafe(sharedPath, { directives: [] });
+    if (Array.isArray(shared?.directives)) {
+      combined.push(...shared.directives);
+    }
+    const seen = new Set();
+    const out = [];
+    for (const d of combined) {
+      if (!d || String(d.decision || '').toUpperCase() !== 'REJECT') continue;
+      if (targetFile && d.targetFile !== targetFile) continue;
+      const key = d.targetFile + '|' + d.rule + '|' + d.summary;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(d);
+    }
+    return out;
+  }
+}
+
+export function persistSharedHumanDirective(repoRoot, { targetFile = 'src/worker.js', decision = 'REJECT', rule = 'human:review', summary = '' } = {}) {
+  const sharedPath = path.join(repoRoot, 'memory', 'omega-human-directives.json');
+  const current = readJsonSafe(sharedPath, { schema: 'omega-human-directives-v1', directives: [] });
+  const list = Array.isArray(current.directives) ? current.directives : [];
+  const entry = {
+    id: 'hd_' + crypto.createHash('sha256').update(targetFile + '|' + decision + '|' + Date.now()).digest('hex').slice(0, 12),
+    targetFile: String(targetFile),
+    decision: String(decision).toUpperCase(),
+    rule: String(rule),
+    summary: String(summary || ''),
+    recordedAt: new Date().toISOString()
+  };
+  list.push(entry);
+  writeJsonAtomic(sharedPath, {
+    schema: 'omega-human-directives-v1',
+    updatedAt: entry.recordedAt,
+    directives: list.slice(-100)
+  });
+  return entry;
 }

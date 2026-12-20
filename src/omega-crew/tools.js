@@ -5,6 +5,7 @@ import { runTirionSecretsGate, runTirionRepoProfile, runHotspotRadarScan, runInv
 import { runShadowCanary } from '../canary.js';
 import { runPromotionPreflight } from './omega-promotion-ledger.js';
 import { buildOmegaHandoffReceipt, buildOmegaVerifiedEnvelope, buildOmegaReconciliationBrief } from './handoff-receipts.js';
+import { runPracticalSreBacklog } from './practical-sre-backlog.js';
 
 export const HANDOFF_SCHEMA_VERSION = 'nightwatch-handoff-v1';
 
@@ -63,9 +64,10 @@ export function inspectTargetRepo(repoDir) {
   }
 }
 
-export function runNodeScript(scriptRelPath, timeoutMs) {
+export function runNodeScript(scriptRelPath, timeoutMs, extraEnv = {}) {
   const started = Date.now();
-  const res = spawnSync(process.execPath, [scriptRelPath], { encoding: 'utf8', timeout: timeoutMs });
+  const env = extraEnv && Object.keys(extraEnv).length > 0 ? { ...process.env, ...extraEnv } : process.env;
+  const res = spawnSync(process.execPath, [scriptRelPath], { encoding: 'utf8', timeout: timeoutMs, env });
   const lines = String(res.stdout || res.stderr || '').trim().split('\n').map((l) => l.trim()).filter(Boolean);
   return {
     ok: res.status === 0,
@@ -151,6 +153,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
   const runFuzzGate = adapters.runInvariantFuzzGate || runInvariantFuzzGate;
   const runCanaryGate = adapters.runShadowCanaryGate || runShadowCanaryGate;
   const runPreflight = adapters.runPromotionPreflight || runPromotionPreflight;
+  const runSreBacklog = adapters.runPracticalSreBacklog || runPracticalSreBacklog;
   const baseCtx = { cycle, targetRepo };
 
   const sonarScout = tool({
@@ -164,6 +167,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const targetAudit = inspectRepo(prev.targetRepo);
       const hotspotRadar = runHotspot(prev.targetRepo);
       const tirionRepoProfile = runRepoProfile(prev.targetRepo);
+      const sreBacklog = runSreBacklog(prev.targetRepo);
       const receipt = buildOmegaHandoffReceipt({
         fromAgent: 'sonar_scout',
         toAgent: 'omega_memory_triage',
@@ -177,6 +181,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         targetAudit,
         hotspotRadar,
         tirionRepoProfile,
+        sreBacklog,
         handoffReceipts: appendHandoffReceipt(prev, receipt)
       };
     }
@@ -200,9 +205,16 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const priorFailureLessons = typeof crewMemory?.getFailureLessonsForTarget === 'function'
         ? crewMemory.getFailureLessonsForTarget(topHotspot)
         : [];
+      const humanRejectDirectives = typeof crewMemory?.getHumanDirectivesForTarget === 'function'
+        ? crewMemory.getHumanDirectivesForTarget(topHotspot, prev.targetRepo)
+        : [];
       const routeMode = resolveTriageRouteMode({ breakerState, promotionPreflight, sonarLive: prev.sonarLive });
       const nextAgent = routeMode === 'quarantine' ? 'quarantine_guard' : 'tirion_fixer';
-      const priorLessonsList = priorFailureLessons.map((l) => l.targetFile + ':' + l.reason).slice(0, 5);
+      const humanLessons = humanRejectDirectives.map((d) => 'HUMAN_REJECT:' + d.targetFile + ':' + (d.summary || d.rule));
+      const priorLessonsList = [
+        ...humanLessons,
+        ...priorFailureLessons.map((l) => l.targetFile + ':' + l.reason)
+      ].slice(0, 6);
       const triageEnvelope = buildOmegaVerifiedEnvelope({
         verified: priorLessonsList.length === 0 && routeMode === 'execute',
         summary: priorLessonsList.length > 0
@@ -244,8 +256,12 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats'], 'tirion_fixer');
       const avoidedFailurePatterns = Array.isArray(prev.priorFailureLessons) ? prev.priorFailureLessons : [];
+      const causalRepairEnv = {
+        NIGHTWATCH_RECONCILIATION_BRIEF: String(prev.reconciliationPrompt || '').slice(0, 1200),
+        NIGHTWATCH_AVOIDED_LESSONS: JSON.stringify(avoidedFailurePatterns)
+      };
       const liveRepair = runLiveRepair
-        ? await runScript('scripts/run-live-multifile-shift.mjs', 180000)
+        ? await runScript('scripts/run-live-multifile-shift.mjs', 180000, causalRepairEnv)
         : { ok: true, status: 0, durationMs: 0, summary: 'scheduled-skip' };
       const receipt = buildOmegaHandoffReceipt({
         fromAgent: 'tirion_fixer',

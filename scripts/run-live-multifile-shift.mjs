@@ -61,12 +61,21 @@ test('summarizeInvoice sorts numerically and computes tax accurately', () => {
   fs.writeFileSync(path.join(tmpRepo, 'src/invoice.js'), fs.readFileSync(path.join(tmpRepo, 'src/invoice.js'), 'utf8') + '\n// uncommitted dev edit\n');
 
   // Execute the LIVE 4-node Omega graph (omega-triage -> tirion-patch -> sonarqube-gate -> morning-handover)
+  let avoidedLessons = [];
+  try {
+    const raw = JSON.parse(process.env.NIGHTWATCH_AVOIDED_LESSONS || '[]');
+    if (Array.isArray(raw)) avoidedLessons = raw;
+  } catch {
+    avoidedLessons = [];
+  }
   const graphRun = await runNightwatchOmegaGraph({
     shiftId: 'live-multifile',
     repoDir: tmpRepo,
     testCmd: `"${process.execPath}" --test test/pricing.test.js`,
     branchName: 'nightwatch/fix-omega-tirion-live',
-    dryRun: false
+    dryRun: false,
+    reconciliationBrief: process.env.NIGHTWATCH_RECONCILIATION_BRIEF || '',
+    avoidedLessons
   });
 
   console.log('[OMEGA->TIRION GRAPH TRACE]', JSON.stringify({

@@ -60,3 +60,37 @@ if (!ok) {
 console.log(
   `PASS: tirion worktree=${tp.worktreeStatus} provider=${tp.providerUsed} sealVerified=${tp.testSealVerified} tamperBlocked=${tp.sealTamperDetected} scopeBlocked=${tp.scopeCreepBlocked}`
 );
+
+const flipJsonPath = 'docs/LIVE_PR_GATE_FLIP_PROOF.json';
+const flipShaPath = 'docs/LIVE_PR_GATE_FLIP_PROOF.sha256';
+if (!fs.existsSync(flipJsonPath) || !fs.existsSync(flipShaPath)) {
+  console.error('FAIL: Missing live headless Tirion PR gate-flip proof artifacts');
+  process.exit(1);
+}
+const flipRaw = fs.readFileSync(flipJsonPath);
+const flipActual = crypto.createHash('sha256').update(flipRaw).digest('hex');
+const [flipExpected] = fs.readFileSync(flipShaPath, 'utf8').trim().split(/\s+/);
+if (flipActual !== flipExpected) {
+  console.error(`FAIL: PR gate-flip SHA-256 mismatch expected=${flipExpected} actual=${flipActual}`);
+  process.exit(1);
+}
+const flip = JSON.parse(flipRaw.toString('utf8'));
+const flipOk =
+  flip.gateTransition === 'ERROR -> OK' &&
+  flip.sonarBefore?.gateStatus === 'ERROR' &&
+  flip.sonarAfter?.gateStatus === 'OK' &&
+  flip.sonarAfter?.openIssues === 0 &&
+  flip.tirion?.usedLiveLLM === true &&
+  flip.tirion?.testSealIntact === true;
+if (!flipOk) {
+  console.error('FAIL: Live PR gate-flip audit checks did not pass', {
+    prNumber: flip.prNumber,
+    gateTransition: flip.gateTransition,
+    usedLiveLLM: flip.tirion?.usedLiveLLM,
+    testSealIntact: flip.tirion?.testSealIntact
+  });
+  process.exit(1);
+}
+console.log(
+  `PASS: tirion-pr-gate-flip PR#${flip.prNumber} transition="${flip.gateTransition}" model=${flip.tirion.model} testSealIntact=${flip.tirion.testSealIntact}`
+);

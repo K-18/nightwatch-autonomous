@@ -298,6 +298,7 @@
       <button type="button" class="tab-btn" data-tab="comic">3. 4-Panel Ollie Comic</button>
       <button type="button" class="tab-btn" data-tab="channels">4. Slack &amp; Email Channels</button>
       <button type="button" class="tab-btn" data-tab="voice">5. Ollie&rsquo;s 6 AM Voicemail</button>
+      <button type="button" class="tab-btn" data-tab="sre">6. Live PR #2 &amp; Overnight SRE Backlog</button>
     </nav>
 
     <!-- PANE 1: FRONT PAGE -->
@@ -447,6 +448,22 @@
         <div id="nwVoicemailText" style="margin-top:18px;padding:16px 18px;border-radius:8px;background:#292524;color:#fef3c7;font-size:15px;line-height:1.65;">Loading Ollie&rsquo;s morning briefing transcript...</div>
       </div>
     </section>
+    <!-- PANE 6: LIVE PR #2 & OVERNIGHT SRE BACKLOG -->
+    <section id="pane-sre" class="pane">
+      <div class="grid-2 sans">
+        <div class="card">
+          <h3>Verified Live Headless Tirion PR #2 (ERROR &rarr; OK)</h3>
+          <div id="nwPr2Meta" class="mono" style="color:#065f46;font-weight:700;">Loading signed LIVE_PR_GATE_FLIP_PROOF.json...</div>
+          <div id="nwPr2LinkWrap" style="margin:8px 0;"></div>
+          <pre id="nwPr2Diff" class="console">Loading real headless Tirion diff...</pre>
+        </div>
+        <div class="card">
+          <h3>Practical Overnight SRE Backlog (Any Node/JS Repo)</h3>
+          <div id="nwSreMeta" class="mono" style="color:#57534e;">Scanning untested exports, S3776 complexity drift &amp; supply chain...</div>
+          <pre id="nwSreOutput" class="console">Loading /api/omega/sre-backlog...</pre>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -478,10 +495,15 @@
         const res = await fetch('/api/control/review', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: decisionTitle, decision: action, reason: 'Human morning coffee review' })
+          body: JSON.stringify({
+            targetFile: 'src/dashboard.js',
+            decision: String(action || '').toUpperCase(),
+            rule: 'human:morning-broadsheet',
+            summary: decisionTitle + ' (6 AM human review)'
+          })
         });
         const data = await res.json();
-        if (statusEl) statusEl.textContent = res.ok ? ('Recorded: ' + action + ' (' + (data.status || 'saved') + ')') : ('Review response: ' + res.status);
+        if (statusEl) statusEl.textContent = res.ok ? ('Synced to OmegaCrewMemory: ' + data.decision + ' on ' + data.targetFile) : ('Review error: ' + res.status);
       } catch {
         if (statusEl) statusEl.textContent = 'Unable to reach /api/control/review.';
       }
@@ -729,8 +751,58 @@
       if (img) img.src = '/api/morning-comic?t=' + Date.now();
     });
     nwSetupVoicemail();
+    async function nwLoadPr2AndSreBacklog() {
+      try {
+        const pr2 = await fetch('/api/proof/pr-gate-flip').then((r) => (r.ok ? r.json() : null));
+        const meta = document.getElementById('nwPr2Meta');
+        const diffEl = document.getElementById('nwPr2Diff');
+        const linkWrap = document.getElementById('nwPr2LinkWrap');
+        if (pr2 && meta && diffEl) {
+          meta.textContent = 'PR #' + pr2.prNumber + ' | ' + pr2.gateTransition + ' | Model: ' + (pr2.tirion?.model || 'tirion-cli') + ' | TestSealIntact: ' + Boolean(pr2.tirion?.testSealIntact);
+          diffEl.textContent = pr2.tirion?.diff || 'No diff recorded';
+          if (linkWrap && pr2.prUrl) {
+            linkWrap.replaceChildren();
+            const a = document.createElement('a');
+            a.href = pr2.prUrl;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.className = 'action-btn teal';
+            a.style.textDecoration = 'none';
+            a.textContent = 'Inspect Live GitHub PR #' + pr2.prNumber + ' (ERROR -> OK)';
+            linkWrap.appendChild(a);
+          }
+        }
+      } catch {
+        // Ignore if proof unavailable
+      }
+      try {
+        const sre = await fetch('/api/omega/sre-backlog').then((r) => (r.ok ? r.json() : null));
+        const meta = document.getElementById('nwSreMeta');
+        const out = document.getElementById('nwSreOutput');
+        if (sre && meta && out) {
+          meta.textContent = 'Scanned ' + sre.filesScanned + ' src files | Export Test Coverage: ' + sre.exportCoveragePct + '% | S3776 Warnings: ' + sre.complexityWarningsCount + ' | TODOs: ' + sre.todoDebtCount + ' | Supply Chain: ' + (sre.supplyChain?.ok ? 'CLEAN' : 'REVIEW');
+          const lines = [
+            '=== TOP UNTESTED EXPORTS (READY FOR OVERNIGHT TEST GEN) ===',
+            ...(sre.topUntestedExports || []).map((u) => '- ' + u.file + ':' + u.line + ' -> ' + u.symbol + ' (' + u.kind + ')'),
+            '',
+            '=== PRE-SONAR S3776 COMPLEXITY RADAR ===',
+            ...(sre.topComplexityWarnings || []).map((c) => '- [' + c.status + '] ' + c.file + ':' + c.line + ' ' + c.symbol + ' (est=' + c.estimatedComplexity + '/15)'),
+            '',
+            '=== SUPPLY-CHAIN & HYGIENE ===',
+            ...((sre.supplyChain?.findings || []).length > 0
+              ? sre.supplyChain.findings.map((f) => '- [' + f.severity + '] ' + f.code + ': ' + f.detail)
+              : ['- Zero high-severity supply-chain issues detected.'])
+          ];
+          out.textContent = lines.join('\n');
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
     nwLoadSparkline();
     nwLoadHandoverAndChannels();
+    nwLoadPr2AndSreBacklog();
   </script>
 </body>
 </html>

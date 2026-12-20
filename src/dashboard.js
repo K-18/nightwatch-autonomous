@@ -10,6 +10,8 @@ import { collectRuntimeHealth } from './omega-crew/worktree-hygiene.js';
 import { runDocsDriftPatrol } from './omega-crew/overnight-patrol.js';
 import { runSevenLayerTamperLab } from './omega-crew/tamper-lab.js';
 import { runLiveAdversarialSimulation } from './omega-crew/adversarial-sim.js';
+import { runPracticalSreBacklog } from './omega-crew/practical-sre-backlog.js';
+import { persistSharedHumanDirective } from './omega-crew/memory.js';
 import { buildShiftCycleTimeline } from './omega-crew/shift-timeline.js';
 import { describeNightwatchWorkflowGraph } from './omega-crew/workflow.js';
 import { verifyPromotionLedgerFile } from './omega-crew/omega-promotion-ledger.js';
@@ -359,6 +361,18 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       .catch((err) => json(res, 500, { ok: false, error: err?.message || String(err) }));
     return;
   }
+  if (req.method === 'GET' && url.pathname === '/api/omega/sre-backlog') {
+    return json(res, 200, runPracticalSreBacklog(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/proof/pr-gate-flip') {
+    const flipFile = path.join(REPO_ROOT, 'docs', 'LIVE_PR_GATE_FLIP_PROOF.json');
+    if (!fs.existsSync(flipFile)) return json(res, 404, { ok: false, error: 'LIVE_PR_GATE_FLIP_PROOF.json not found' });
+    try {
+      return json(res, 200, JSON.parse(fs.readFileSync(flipFile, 'utf8')));
+    } catch {
+      return json(res, 500, { ok: false, error: 'Failed to parse LIVE_PR_GATE_FLIP_PROOF.json' });
+    }
+  }
   if (req.method === 'GET' && url.pathname === '/api/omega/cycles') {
     return json(res, 200, buildShiftCycleTimeline(path.join(REPO_ROOT, 'runs', 'shift-6h-proof')));
   }
@@ -488,8 +502,14 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
             });
           }
 
+          const omegaDirective = persistSharedHumanDirective(REPO_ROOT, {
+            targetFile,
+            decision,
+            rule,
+            summary
+          });
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ ok: true, decision, lesson }));
+          res.end(JSON.stringify({ ok: true, decision, targetFile, lesson, omegaDirective, omegaMemorySynced: true }));
         } catch (err) {
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ ok: false, error: err.message }));
