@@ -7,6 +7,7 @@ import { getOmegaNativeTelemetry, createNightwatchOmegaWorkflow } from './omega-
 import { getOmegaCrewDescriptor, verifyTelemetryChain } from './omega-crew/state-authority.js';
 import { buildShiftEvidenceBundle } from './omega-crew/merkle-proof.js';
 import { collectRuntimeHealth } from './omega-crew/worktree-hygiene.js';
+import { runDocsDriftPatrol } from './omega-crew/overnight-patrol.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { runAllNightCrewTiers, remediateNightCrewFindings, executeNightCrewAutoPR } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
@@ -220,7 +221,9 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       nativeCrew: getOmegaCrewDescriptor(),
       telemetryChain: verifyTelemetryChain(path.join(repoRoot, 'runs/shift-6h-proof/telemetry.jsonl')),
       merkleEvidence: buildShiftEvidenceBundle({ shiftDir: path.join(repoRoot, 'runs/shift-6h-proof'), repoRoot }),
-      runtimeHealth: collectRuntimeHealth(repoRoot)
+      runtimeHealth: collectRuntimeHealth(repoRoot),
+      docsDrift: runDocsDriftPatrol(repoRoot),
+      morningComicUrl: '/api/morning-comic'
     });
   }
   if (req.method === 'POST' && url.pathname === '/api/tiers/remediate') {

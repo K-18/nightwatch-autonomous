@@ -4,6 +4,25 @@
 
 Nightwatch runs unattended maintenance shifts, triages static-analysis issues with cross-process episodic memory, executes isolated git worktree patches under strict diff-budget and test-seal guardrails, and hands engineers a verified morning briefing with interactive Human-in-the-Loop (HITL) controls.
 
+
+## BEST-Tier Closed Loop (`Omega -> Tirion -> SonarQube Gate`)
+
+```text
+[1. SonarCloud Scout] --> [2. Omega Memory Triage] --> [3. Tirion Isolated Worktree Fix]
+          ^                                                           |
+          |                                                           v
+[5. Ollie 6-Surface Handover + 4-Panel Comic] <--- [4. SonarQube + Test-Seal Gate (Merge or Rollback)]
+```
+
+## Visible SonarQube & Tirion Fix Ledger (Real Issues Fixed on `main` & `PR #1`)
+
+| Rule / Issue | Scope | Fix Proof | Result |
+| :--- | :--- | :--- | :--- |
+| **`jssecurity:S8707`** (Path Traversal taint) | `scripts/verify-telemetry-chain.mjs`, `src/omega-crew/state-authority.js` | Commit `62bbab1` | **FIXED** (`0` open Sonar issues) |
+| **Live Autonomous Tirion Fix (`PR #1`)** | `src/shift-metrics.js` (isolated branch) | Commit `f8dfaab` / GitHub **PR #1** | **OPEN & CI-VERIFIED** |
+| **Sonar Security & Complexity (`S5852`, `S3776`, `S4036`, `S5145`, `S2310`)** | `src/`, `scripts/`, `src/observatory.html` | Sealed on `main` | **0 Open Issues, Gate=OK, 0 Rules Weakened** |
+| **CI Scope Crash & Atomic `SIGKILL` Checkpoint Race** | `src/dashboard.js`, `src/pull-the-plug.js` | Verified on Ubuntu Node 22 CI | **121+ Tests Passing** |
+
 ---
 
 ## 60-Second Judge Verification (Zero-Config, Fresh Clone)

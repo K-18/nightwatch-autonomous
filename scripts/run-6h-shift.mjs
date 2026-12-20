@@ -7,6 +7,7 @@ import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
 import { ShiftCircuitBreaker } from '../src/omega-crew/circuit-breaker.js';
 import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
 import { collectRuntimeHealth, pruneOrphanWorktrees } from '../src/omega-crew/worktree-hygiene.js';
+import { runDocsDriftPatrol } from '../src/omega-crew/overnight-patrol.js';
 import {
   reconcileShiftState,
   writeJsonAtomic,
@@ -161,6 +162,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   const activeWorkMs = Date.now() - cycleStartMs;
   const watchWaitMs = i < TOTAL_CYCLES ? INTERVAL_MS : 0;
   const runtimeHealth = collectRuntimeHealth(state.targetRepo);
+  const docsDrift = runDocsDriftPatrol(state.targetRepo);
   const { sonarLive, targetAudit, memStats, liveRepair, nightCrew, tirion } = wfRes.handoff || {};
 
   state.toolJournalEntries = (state.toolJournalEntries || 0) + wfRes.stepCount;
@@ -187,6 +189,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     activeWorkMs,
     watchWaitMs,
     runtimeHealth,
+    docsDrift,
     circuitBreaker: breaker.toJSON(),
     targetAudit,
     omega: {
@@ -220,7 +223,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   state.lastUpdatedAt = record.timestamp;
   writeJsonAtomic(CKPT_FILE, state);
 
-  log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] OMEGA_WORKFLOW_COMPLETE runId=' + wfRes.runId + ' resumedMidCycle=' + wfRes.resumedMidCycle + ' steps=' + wfRes.stepCount + ' ckpts=' + wfRes.checkpointCount + ' ok=' + ok + ' breaker=' + breaker.state + ' rssMb=' + runtimeHealth.rssMb + ' activeWorkMs=' + activeWorkMs + ' sonar=' + (sonarLive?.gate || 'UNKNOWN') + '(' + (sonarLive?.openIssues ?? -1) + ') memHits=' + (memStats?.hits || 0));
+  log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] OMEGA_WORKFLOW_COMPLETE runId=' + wfRes.runId + ' resumedMidCycle=' + wfRes.resumedMidCycle + ' steps=' + wfRes.stepCount + ' ckpts=' + wfRes.checkpointCount + ' ok=' + ok + ' breaker=' + breaker.state + ' rssMb=' + runtimeHealth.rssMb + ' drift=' + docsDrift.driftCount + ' activeWorkMs=' + activeWorkMs + ' sonar=' + (sonarLive?.gate || 'UNKNOWN') + '(' + (sonarLive?.openIssues ?? -1) + ') memHits=' + (memStats?.hits || 0));
 
   if (i < TOTAL_CYCLES) {
     log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] WATCH_PACING: sleeping ' + Math.round(INTERVAL_MS / 1000) + 's until next cycle...');

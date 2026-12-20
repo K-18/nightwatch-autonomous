@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import { verifyTelemetryChain } from '../src/omega-crew/state-authority.js';
 import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
+import { runDocsDriftPatrol } from '../src/omega-crew/overnight-patrol.js';
+import { buildNightShiftConfessions, renderMorningComicSvg } from '../src/omega-crew/morning-comic.js';
 
 function readJsonSafe(filePath, fallback) {
   try {
@@ -449,6 +451,7 @@ const trace = readJsonSafe('.nightwatch/last-omega-trace.json', {});
 const cycles = readJsonlSafe('runs/shift-6h-proof/telemetry.jsonl');
 const telemetryChain = verifyTelemetryChain('runs/shift-6h-proof/telemetry.jsonl');
 const merkleSeal = buildShiftEvidenceBundle({ shiftDir: 'runs/shift-6h-proof', repoRoot: process.cwd(), includeSponsorReceipts: true });
+const docsDrift = runDocsDriftPatrol(process.cwd());
 const ckpt = readJsonSafe('runs/shift-6h-proof/checkpoint.json', { restarts: 0, resumedFromCycle: 0 });
 const mem = readJsonSafe('runs/shift-6h-proof/omega-episodic-memory.json', { totalLookups: 0, totalHits: 0, entries: {} });
 
@@ -499,6 +502,8 @@ const payload = {
     merkleRoot: merkleSeal.root,
     merkleLeafCount: merkleSeal.leafCount,
     circuitBreaker: ckpt.circuitBreaker || { state: 'CLOSED', consecutiveFailures: 0 },
+    docsDrift,
+    comicPath: 'docs/MORNING_COMIC.svg',
     memoryBackend: lastOmega.memoryBackend || mem.backend || 'unknown',
     midCycleResumes: cycles.filter((c) => c?.omega?.resumedMidCycle).length,
     resumeEvents: Array.isArray(ckpt.resumeEvents) ? ckpt.resumeEvents : [],
@@ -525,6 +530,21 @@ payload.coffeeBullets = buildCoffeeSipBullets(payload);
 payload.comicPanels = buildDynamicComic(payload);
 payload.voiceScript = buildVoiceScript(payload);
 
+const confessions = buildNightShiftConfessions({
+  shift: payload.shift,
+  sonar: { gate: sig.qualityGateStatus || 'OK', openIssues },
+  patrol: docsDrift,
+  livePr
+});
+payload.confessions = confessions;
+const comicSvg = renderMorningComicSvg({
+  shift: payload.shift,
+  sonar: { gate: sig.qualityGateStatus || 'OK', openIssues },
+  merkleRoot: merkleSeal.root,
+  patrol: docsDrift,
+  confessions
+});
+fs.writeFileSync('docs/MORNING_COMIC.svg', comicSvg, 'utf8');
 fs.writeFileSync('docs/MORNING_HANDOVER.json', JSON.stringify(payload, null, 2) + '\n', 'utf8');
 const slackPayload = buildSlackBlocks(payload);
 fs.writeFileSync('docs/MORNING_SLACK_PAYLOAD.json', JSON.stringify(slackPayload, null, 2) + '\n', 'utf8');
