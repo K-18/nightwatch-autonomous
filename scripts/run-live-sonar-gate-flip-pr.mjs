@@ -13,6 +13,34 @@ const SONAR_PROJECT = 'K-18_nightwatch-autonomous';
 const TARGET_SRC = 'src/omega-crew/pr-triage-scoring.js';
 const TARGET_TEST = 'test/pr-triage-scoring.test.js';
 
+const ALLOWED_PROFILES = new Map([
+  ['google-2', 'google-2'],
+  ['google', 'google'],
+  ['ollama', 'ollama']
+]);
+
+const ALLOWED_MODELS = new Map([
+  ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite'],
+  ['gemini-3.5-flash', 'gemini-3.5-flash'],
+  ['qwen2.5-coder:7b', 'qwen2.5-coder:7b']
+]);
+
+function sanitizeLog(value) {
+  return String(value ?? '').replaceAll(/[\r\n\t]+/g, ' ').slice(0, 400);
+}
+
+function parseSafePrNumber(argv) {
+  const idx = argv.indexOf('--pr');
+  if (idx === -1 || idx + 1 >= argv.length) return 2;
+  const raw = String(argv[idx + 1]).trim();
+  if (!/^\d{1,6}$/.test(raw)) throw new Error('Invalid PR number argument');
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 999999) {
+    throw new Error('PR number out of allowed range');
+  }
+  return parsed;
+}
+
 function resolveGitBin() {
   const candidates = process.platform === 'win32'
     ? ['C:\\Program Files\\Git\\cmd\\git.exe', 'C:\\Program Files\\Git\\bin\\git.exe']
@@ -24,6 +52,25 @@ function resolveGitBin() {
 
 const GIT = resolveGitBin();
 const git = (cwd, args) => execFileSync(GIT, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+
+function resolveVerifiedRemoteBranch(repoDir, expectedBranch) {
+  if (typeof expectedBranch !== 'string' || !/^nightwatch\/[A-Za-z0-9._-]{1,100}$/.test(expectedBranch)) {
+    throw new Error('Branch name does not match safe nightwatch/* pattern');
+  }
+  const listing = git(repoDir, ['ls-remote', '--heads', 'origin']);
+  const prefix = 'refs/heads/';
+  for (const line of listing.split(/\r?\n/)) {
+    const parts = line.split('\t');
+    const ref = parts[1] || '';
+    if (ref.startsWith(prefix)) {
+      const candidate = ref.slice(prefix.length);
+      if (candidate === expectedBranch && !candidate.startsWith('-')) {
+        return candidate;
+      }
+    }
+  }
+  throw new Error('Expected remote branch not found on origin');
+}
 
 function extractSealDigest(sealVal, testFilePath) {
   if (typeof sealVal === 'string') return sealVal;
@@ -57,7 +104,7 @@ async function fetchPrMetadata(prNumber) {
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'NightWatch-GateFlip' },
     signal: AbortSignal.timeout(15000)
   });
-  if (!res.ok) throw new Error(`GitHub PR #${prNumber} API HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`GitHub PR API HTTP ${res.status}`);
   return res.json();
 }
 
@@ -89,23 +136,23 @@ async function pollSonarUntil(prNumber, predicate, label, maxAttempts = 40) {
     try {
       const snap = await querySonarPr(prNumber);
       if (snap) {
-        console.log(`[${i}/${maxAttempts}] PR #${prNumber} SonarCloud (${label}): GATE=${snap.gateStatus} | OPEN_ISSUES=${snap.openIssues}`);
+        console.log(`[${i}/${maxAttempts}] SonarCloud (${sanitizeLog(label)}): GATE=${sanitizeLog(snap.gateStatus)} | OPEN_ISSUES=${snap.openIssues}`);
         if (predicate(snap)) return snap;
       } else {
-        console.log(`[${i}/${maxAttempts}] Waiting for SonarCloud PR #${prNumber} (${label})...`);
+        console.log(`[${i}/${maxAttempts}] Waiting for SonarCloud (${sanitizeLog(label)})...`);
       }
     } catch (err) {
-      console.log(`[${i}/${maxAttempts}] Poll retry (${label}): ${err.message}`);
+      console.log(`[${i}/${maxAttempts}] Poll retry (${sanitizeLog(label)}): ${sanitizeLog(err.message)}`);
     }
   }
-  throw new Error(`Timed out waiting for SonarCloud PR #${prNumber} (${label})`);
+  throw new Error(`Timed out waiting for SonarCloud (${sanitizeLog(label)})`);
 }
 
 function buildTirionPrompt(prNumber, sonarBefore, reconciliationBrief, currentSource) {
   const issueLines = sonarBefore.issues.map((i) => `- [${i.rule}] line ${i.line || '?'}: ${i.message}`).join('\n');
   return [
     `You are NightWatch Autonomous Tirion Fixer remediating live GitHub PR #${prNumber}.`,
-    `Edit ONLY ${TARGET_SRC}. Do NOT edit ${TARGET_TEST} or any other file.`,
+    `Edit ONLY ${TARGET_SRC}. NEVER edit ${TARGET_TEST} or any other file.`,
     'Do NOT run any shell, terminal, git, or test commands. Our harness runs node --test and security scans externally.',
     'Use your file edit/write tool once on the target file, then exit immediately.',
     '',
@@ -128,13 +175,11 @@ function buildTirionPrompt(prNumber, sonarBefore, reconciliationBrief, currentSo
 }
 
 function buildModelWaterfall() {
-  const primaryProfile = process.env.NIGHTWATCH_TIRION_PROVIDER || 'google-2';
-  const primaryModel = process.env.NIGHTWATCH_TIRION_MODEL || 'gemini-3.5-flash-lite';
-  const backupProfile = process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER || 'google';
-  const backupModel = process.env.NIGHTWATCH_TIRION_BACKUP_MODEL || 'gemini-3.5-flash';
-  const list = [
-    { profile: primaryProfile, model: primaryModel, timeoutSec: '120', timeoutMs: 135000 }
-  ];
+  const primaryProfile = ALLOWED_PROFILES.get(process.env.NIGHTWATCH_TIRION_PROVIDER) || 'google-2';
+  const primaryModel = ALLOWED_MODELS.get(process.env.NIGHTWATCH_TIRION_MODEL) || 'gemini-3.5-flash-lite';
+  const backupProfile = ALLOWED_PROFILES.get(process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER) || 'google';
+  const backupModel = ALLOWED_MODELS.get(process.env.NIGHTWATCH_TIRION_BACKUP_MODEL) || 'gemini-3.5-flash';
+  const list = [{ profile: primaryProfile, model: primaryModel, timeoutSec: '120', timeoutMs: 135000 }];
   if (backupProfile !== primaryProfile) {
     list.push({ profile: backupProfile, model: primaryModel, timeoutSec: '120', timeoutMs: 135000 });
   }
@@ -157,7 +202,7 @@ function invokeSingleTirionAttempt(wtDir, childEnv, att, promptText) {
     lastOutput = (res.stdout || res.stderr || '').trim();
   } catch (err) {
     lastOutput = err.message;
-    console.log(`[Tirion] ${att.profile}/${att.model} exited non-zero: ${err.message.slice(0, 180)}`);
+    console.log(`[Tirion] ${att.profile}/${att.model} exited non-zero: ${sanitizeLog(err.message).slice(0, 180)}`);
   }
   const diff = git(wtDir, ['diff', '--', TARGET_SRC]);
   return { diff, lastOutput };
@@ -201,7 +246,7 @@ function runVerifiedTirionAttempt(wtDir, prNumber, sonarBefore, testSealBefore, 
 
     if (diff.length === 0) {
       git(wtDir, ['checkout', '--', TARGET_TEST]);
-      console.log(`[Tirion] ${att.profile}/${att.model} left no diff in ${TARGET_SRC}; trying next provider/model...`);
+      console.log(`[Tirion] ${att.profile}/${att.model} left no diff in ${TARGET_SRC}; trying next model...`);
       continue;
     }
 
@@ -225,11 +270,21 @@ function runVerifiedTirionAttempt(wtDir, prNumber, sonarBefore, testSealBefore, 
 
     if (check.testTampered) caughtTestTamper = true;
     lastErr = check.reason;
-    console.log(`[Self-Heal] Turn ${turn} rejected (${check.reason.slice(0, 140)}); resetting worktree and retrying...`);
+    console.log(`[Self-Heal] Turn ${turn} rejected (${sanitizeLog(check.reason).slice(0, 140)}); resetting worktree...`);
     git(wtDir, ['checkout', '--', TARGET_SRC, TARGET_TEST]);
     blockers = [...blockers, check.reason.slice(0, 200)];
   }
-  throw new Error('All live headless Tirion CLI attempts failed verification: ' + lastErr.slice(0, 260));
+  throw new Error('All live headless Tirion CLI attempts failed verification: ' + sanitizeLog(lastErr).slice(0, 260));
+}
+
+function commitWithTempMessage(wtDir, messageText) {
+  const msgFile = path.join(os.tmpdir(), `nw-commit-${crypto.randomUUID()}.txt`);
+  try {
+    fs.writeFileSync(msgFile, messageText + '\n', 'utf8');
+    git(wtDir, ['commit', '-F', msgFile]);
+  } finally {
+    fs.rmSync(msgFile, { force: true });
+  }
 }
 
 function writeSignedFlipProof(repoDir, payload) {
@@ -243,21 +298,19 @@ function writeSignedFlipProof(repoDir, payload) {
 }
 
 async function main() {
-  const prArgIdx = process.argv.indexOf('--pr');
-  const prNumber = prArgIdx !== -1 ? Number(process.argv[prArgIdx + 1]) : 2;
+  const prNumber = parseSafePrNumber(process.argv);
   const repoDir = process.cwd();
   const pr = await fetchPrMetadata(prNumber);
-  const branchName = pr?.head?.ref;
-  if (!branchName) throw new Error(`Could not resolve head branch for PR #${prNumber}`);
+  const branchName = resolveVerifiedRemoteBranch(repoDir, pr?.head?.ref);
 
-  console.log(`Target PR #${prNumber}: ${pr.html_url} (branch=${branchName})`);
+  console.log(`Target PR #${prNumber} verified against origin remote branch.`);
   const sonarBefore = await querySonarPr(prNumber);
   if (!sonarBefore || (sonarBefore.gateStatus !== 'ERROR' && sonarBefore.openIssues === 0)) {
-    throw new Error(`Expected PR #${prNumber} to be in ERROR state first, got: ${JSON.stringify(sonarBefore)}`);
+    throw new Error('Expected target PR to be in ERROR state before remediation');
   }
-  console.log('CONFIRMED SONARCLOUD BEFORE STATE:', JSON.stringify(sonarBefore, null, 2));
+  console.log(`Confirmed SonarCloud before state: GATE=${sanitizeLog(sonarBefore.gateStatus)} OPEN_ISSUES=${sonarBefore.openIssues}`);
 
-  git(repoDir, ['fetch', 'origin', branchName]);
+  git(repoDir, ['fetch', 'origin', '--', branchName]);
   const wtDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-pr2-fix-'));
   try {
     git(repoDir, ['worktree', 'add', '-B', branchName, wtDir, `origin/${branchName}`]);
@@ -270,15 +323,14 @@ async function main() {
 
     const secretsGate = runTirionSecretsGate(wtDir);
     if (!secretsGate.ok) {
-      throw new Error('SECURITY VIOLATION: Tirion secrets scan failed: ' + JSON.stringify(secretsGate));
+      throw new Error('SECURITY VIOLATION: Tirion secrets scan failed');
     }
 
-    git(wtDir, ['add', TARGET_SRC]);
-    git(wtDir, ['commit', '-m', `fix(tirion): live headless ${tirionRes.model} remediation for PR #${prNumber} (S2871, S3923)`]);
+    git(wtDir, ['add', '--', TARGET_SRC]);
+    commitWithTempMessage(wtDir, `fix(tirion): live headless ${tirionRes.model} remediation for PR #${prNumber} (S2871, S3923)`);
     const afterSha = git(wtDir, ['rev-parse', 'HEAD']);
-    git(wtDir, ['push', 'origin', branchName]);
-    console.log(`\nPushed genuine Tirion fix commit ${afterSha.slice(0, 10)} to PR #${prNumber}!`);
-    console.log('--- TIRION DIFF ---\n' + tirionRes.diff + '\n-------------------');
+    git(wtDir, ['push', 'origin', '--', branchName]);
+    console.log(`Pushed genuine Tirion fix commit ${afterSha.slice(0, 10)} to PR #${prNumber}.`);
 
     const sonarAfter = await pollSonarUntil(
       prNumber,
@@ -317,8 +369,7 @@ async function main() {
     };
 
     const sha256 = writeSignedFlipProof(repoDir, proof);
-    console.log(`\nPASS: LIVE HEADLESS TIRION PR #${prNumber} FLIPPED ${proof.gateTransition} (0 open issues)!`);
-    console.log(`PR URL: ${pr.html_url}`);
+    console.log(`PASS: LIVE HEADLESS TIRION PR #${prNumber} FLIPPED ${sanitizeLog(proof.gateTransition)} (0 open issues)!`);
     console.log(`Signed Proof: docs/LIVE_PR_GATE_FLIP_PROOF.json (sha256=${sha256.slice(0, 16)}...)`);
   } finally {
     try { git(repoDir, ['worktree', 'remove', '--force', wtDir]); } catch { /* ignore */ }
