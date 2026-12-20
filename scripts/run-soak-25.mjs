@@ -1,9 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { verifyOmegaEvidenceIntegrity } from '@future-agi/omega-core';
 import { verifyTelemetryChain } from '../src/omega-crew/state-authority.js';
 import { verifyShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
 import { inspectWorktrees } from '../src/omega-crew/worktree-hygiene.js';
+import { verifyPromotionLedgerFile } from '../src/omega-crew/omega-promotion-ledger.js';
+
+function assertSoak(condition, message) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
 
 function readJsonSafe(filePath) {
   if (!fs.existsSync(filePath)) return null;
@@ -48,12 +56,45 @@ async function runPhaseUntilKill(args, env, ckptPath, killAtCycle, timeoutMs) {
   }
 }
 
+function verifyAllSoakArtifacts({ outDir, durableRunId, wtBeforeCount }) {
+  const ckpt = readJsonSafe(path.join(outDir, 'checkpoint.json'));
+  const logText = fs.readFileSync(path.join(outDir, 'shift.log'), 'utf8');
+  const chain = verifyTelemetryChain(path.join(outDir, 'telemetry.jsonl'));
+  const merkleSeal = readJsonSafe(path.join(outDir, 'merkle-seal.json'));
+  const merkleCheck = verifyShiftEvidenceBundle(merkleSeal);
+  const promoCheck = verifyPromotionLedgerFile(path.join(outDir, 'omega-promotion-ledger.jsonl'));
+  const evidenceDoc = readJsonSafe(path.join(outDir, 'omega-evidence-proof.json'));
+  const evidenceIntegrity = evidenceDoc ? verifyOmegaEvidenceIntegrity(evidenceDoc) : { state: 'missing' };
+  const trajectPath = path.join(outDir, 'omega-trajectdb.jsonl');
+  const trajectLines = fs.existsSync(trajectPath)
+    ? fs.readFileSync(trajectPath, 'utf8').split(/\r?\n/).filter((l) => l.trim().length > 0)
+    : [];
+  const wtAfter = inspectWorktrees(process.cwd());
+  const expectedCycles = Array.from({ length: 25 }, (_, i) => i + 1);
+
+  assertSoak(ckpt?.status === 'COMPLETED', `Expected COMPLETED, got ${ckpt?.status}`);
+  assertSoak(ckpt.omegaDurableRunId === durableRunId, 'Durable run ID drifted on restart #2');
+  assertSoak(JSON.stringify(ckpt.completedCycles) === JSON.stringify(expectedCycles), `Cycle ledger mismatch: ${JSON.stringify(ckpt.completedCycles)}`);
+  assertSoak(ckpt.restarts === 2, `Expected restarts=2, got ${ckpt.restarts}`);
+  assertSoak(logText.includes('SKIPPED_BY_OMEGA_DURABLE_STORE'), 'Missing durable-store skip logs');
+  assertSoak(chain.ok && chain.status === 'VERIFIED' && chain.count === 25, `Telemetry chain verification failed: ${JSON.stringify(chain)}`);
+  assertSoak(promoCheck.ok && promoCheck.chainValid && promoCheck.entries >= 25, `PromotionLedger verification failed: ${JSON.stringify(promoCheck)}`);
+  assertSoak(evidenceIntegrity.state === 'verified', `OmegaEvidenceProof verification failed: ${JSON.stringify(evidenceIntegrity)}`);
+  assertSoak(trajectLines.length > 0, 'TrajectDB JSONL is empty after 25-cycle soak');
+  assertSoak(merkleCheck.ok, `Merkle seal verification failed: ${JSON.stringify(merkleCheck)}`);
+
+  const merkleLabels = new Set((merkleSeal?.leaves || []).map((l) => l.label));
+  for (const requiredLeaf of ['omega-evidence-proof', 'omega-trajectdb', 'omega-promotion-ledger']) {
+    assertSoak(merkleLabels.has(requiredLeaf), `Merkle bundle missing required Tier 2A/2B leaf: ${requiredLeaf}`);
+  }
+  assertSoak(wtAfter.activeCount <= wtBeforeCount, `Worktree leak detected: ${wtBeforeCount} -> ${wtAfter.activeCount}`);
+
+  return { chain, merkleCheck, promoCheck, trajectLines: trajectLines.length, activeWorktrees: wtAfter.activeCount };
+}
+
 const outDir = path.resolve('runs', '_soak-25-' + Date.now());
 fs.mkdirSync(outDir, { recursive: true });
 const ckptPath = path.join(outDir, 'checkpoint.json');
-const logPath = path.join(outDir, 'shift.log');
-const telemetryPath = path.join(outDir, 'telemetry.jsonl');
-const merklePath = path.join(outDir, 'merkle-seal.json');
 
 const baseEnv = {
   ...process.env,
@@ -73,44 +114,18 @@ try {
 
   console.log('\n[SOAK-25] Phase 2/3: Zero-flag resume from FileDurableRunStore -> SIGKILL after Cycle 15...');
   const p2 = await runPhaseUntilKill([], baseEnv, ckptPath, 15, 900000);
-  if (p2.ckpt.omegaDurableRunId !== durableRunId) {
-    throw new Error(`Durable run ID drifted on restart #1: ${durableRunId} -> ${p2.ckpt.omegaDurableRunId}`);
-  }
+  assertSoak(p2.ckpt.omegaDurableRunId === durableRunId, `Durable run ID drifted on restart #1: ${durableRunId} -> ${p2.ckpt.omegaDurableRunId}`);
 
   console.log('\n[SOAK-25] Phase 3/3: Second zero-flag resume -> completing Cycles 16..25...');
   const exit3 = await new Promise((resolve) => {
     const child3 = spawn(process.execPath, ['scripts/run-6h-shift.mjs'], { env: baseEnv, stdio: 'inherit' });
     child3.once('exit', resolve);
   });
-  if (exit3 !== 0) {
-    throw new Error(`Phase 3 exited with status ${exit3}`);
-  }
+  assertSoak(exit3 === 0, `Phase 3 exited with status ${exit3}`);
 
-  const finalCkpt = readJsonSafe(ckptPath);
-  const logText = fs.readFileSync(logPath, 'utf8');
-  const chain = verifyTelemetryChain(telemetryPath);
-  const merkleSeal = readJsonSafe(merklePath);
-  const merkleCheck = verifyShiftEvidenceBundle(merkleSeal);
-  const wtAfter = inspectWorktrees(process.cwd());
-
-  const expectedCycles = Array.from({ length: 25 }, (_, i) => i + 1);
-  if (finalCkpt?.status !== 'COMPLETED') throw new Error(`Expected COMPLETED, got ${finalCkpt?.status}`);
-  if (finalCkpt.omegaDurableRunId !== durableRunId) throw new Error('Durable run ID drifted on restart #2');
-  if (JSON.stringify(finalCkpt.completedCycles) !== JSON.stringify(expectedCycles)) {
-    throw new Error(`Cycle ledger mismatch: ${JSON.stringify(finalCkpt.completedCycles)}`);
-  }
-  if (finalCkpt.restarts !== 2) throw new Error(`Expected restarts=2, got ${finalCkpt.restarts}`);
-  if (!logText.includes('SKIPPED_BY_OMEGA_DURABLE_STORE')) throw new Error('Missing durable-store skip logs');
-  if (!chain.ok || chain.status !== 'VERIFIED' || chain.count !== 25) {
-    throw new Error(`Telemetry chain verification failed: ${JSON.stringify(chain)}`);
-  }
-  if (!merkleCheck.ok) throw new Error(`Merkle seal verification failed: ${JSON.stringify(merkleCheck)}`);
-  if (wtAfter.activeCount > wtBefore.activeCount) {
-    throw new Error(`Worktree leak detected: ${wtBefore.activeCount} -> ${wtAfter.activeCount}`);
-  }
-
+  const summary = verifyAllSoakArtifacts({ outDir, durableRunId, wtBeforeCount: wtBefore.activeCount });
   passed = true;
-  console.log(`\n[SOAK-25] PASS: 25/25 cycles | restarts=2 | runId=${durableRunId} | chain=VERIFIED(${chain.headHash.slice(0, 12)}) | merkle=${merkleCheck.root.slice(0, 12)} | worktrees=${wtAfter.activeCount}`);
+  console.log(`\n[SOAK-25] PASS: 25/25 cycles | restarts=2 | runId=${durableRunId} | chain=VERIFIED(${summary.chain.headHash.slice(0, 12)}) | promo=VERIFIED(${summary.promoCheck.entries}) | evidence=verified | trajectLines=${summary.trajectLines} | merkle=${summary.merkleCheck.root.slice(0, 12)} | worktrees=${summary.activeWorktrees}`);
 } finally {
   if (passed) {
     fs.rmSync(outDir, { recursive: true, force: true });

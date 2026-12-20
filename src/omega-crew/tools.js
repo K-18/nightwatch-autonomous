@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tool } from '@future-agi/omega-core';
 import { runTirionSecretsGate, runTirionRepoProfile, runHotspotRadarScan, runInvariantFuzzGate } from './tirion-native-gates.js';
+import { runShadowCanary } from '../canary.js';
+import { runPromotionPreflight } from './omega-promotion-ledger.js';
 
 export const HANDOFF_SCHEMA_VERSION = 'nightwatch-handoff-v1';
 
@@ -106,6 +108,26 @@ export function extractFinalHandoffFromSteps(steps) {
   return null;
 }
 
+
+export function runShadowCanaryGate() {
+  const normalizeRef = (s) => String(s ?? '').trim().replaceAll(/\s+/g, ' ').toLowerCase();
+  const normalizeCandidate = (s) => String(s ?? '').trim().replaceAll(/\s+/g, ' ').toLowerCase();
+  const res = runShadowCanary(normalizeRef, normalizeCandidate, [
+    '  NightWatch   Autonomous  ',
+    'SONAR\t\tGATE\nOK',
+    '',
+    null
+  ]);
+  return {
+    ok: res.passed,
+    passed: res.passed,
+    total: res.total,
+    matched: res.matched,
+    mutationDetected: res.mutationDetected,
+    summary: res.summary
+  };
+}
+
 export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLiveRepair, adapters = {} }) {
   const pollSonar = adapters.pollLiveSonar || pollLiveSonar;
   const inspectRepo = adapters.inspectTargetRepo || inspectTargetRepo;
@@ -114,6 +136,8 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
   const runRepoProfile = adapters.runTirionRepoProfile || runTirionRepoProfile;
   const runSecretsGate = adapters.runTirionSecretsGate || runTirionSecretsGate;
   const runFuzzGate = adapters.runInvariantFuzzGate || runInvariantFuzzGate;
+  const runCanaryGate = adapters.runShadowCanaryGate || runShadowCanaryGate;
+  const runPreflight = adapters.runPromotionPreflight || runPromotionPreflight;
   const baseCtx = { cycle, targetRepo };
 
   const sonarScout = tool({
@@ -151,11 +175,13 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         { category: 'sonar-gate', detail: prev.sonarLive.gate + ':' + prev.sonarLive.openIssues },
         { category: 'target-repo', detail: prev.targetRepo + ':dirty=' + (prev.targetAudit.dirtyFiles ?? 0) + ':hotspot=' + (prev.hotspotRadar?.topFile || 'none') }
       ]);
+      const promotionPreflight = runPreflight({ cycle: prev.cycle, sonarLive: prev.sonarLive, hotspotRadar: prev.hotspotRadar });
       return {
         ...prev,
         role: 'omega_memory_triage',
         triageDurationMs: Date.now() - started,
-        memStats
+        memStats,
+        promotionPreflight
       };
     }
   });
@@ -192,13 +218,15 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const tirion = await runScript('scripts/verify-tirion-proof.mjs', 60000);
       const tirionSecrets = runSecretsGate(prev.targetRepo);
       const invariantFuzz = runFuzzGate();
+      const shadowCanary = runCanaryGate();
       return {
         ...prev,
         role: 'worktree_sonar_verifier',
         nightCrew,
         tirion,
         tirionSecrets,
-        invariantFuzz
+        invariantFuzz,
+        shadowCanary
       };
     }
   });
@@ -215,7 +243,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         ...prev,
         role: 'ollie_reporter',
         sealedAt: new Date().toISOString(),
-        ok: Boolean(prev.sonarLive.ok && prev.nightCrew.ok && prev.tirion.ok && prev.tirionSecrets?.ok !== false && prev.invariantFuzz?.ok !== false)
+        ok: Boolean(prev.sonarLive.ok && prev.nightCrew.ok && prev.tirion.ok && prev.tirionSecrets?.ok !== false && prev.invariantFuzz?.ok !== false && prev.shadowCanary?.passed !== false)
       };
     }
   });

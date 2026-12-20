@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-function resolveGitBin() {
+export function resolveGitBin() {
   const candidates = process.platform === 'win32'
     ? [
         'C:\\Program Files\\Git\\cmd\\git.exe',

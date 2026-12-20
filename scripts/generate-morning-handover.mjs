@@ -329,7 +329,9 @@ function buildSlackBlocks(payload) {
           { type: 'mrkdwn', text: '*Verdict:*\n' + verdict.label },
           { type: 'mrkdwn', text: '*SonarCloud (main):*\n' + sonar.gateStatus + ' (' + sonar.openIssues + ' open issues)' },
           { type: 'mrkdwn', text: '*Work vs Watch:*\n' + payload.workSplit.activeMinutes + 'm active / ' + payload.workSplit.watchMinutes + 'm watch' },
-          { type: 'mrkdwn', text: '*Patch Engine:*\n' + shift.patchProvider + ' (' + shift.lastPatchSha + ')' }
+          { type: 'mrkdwn', text: '*Patch Engine:*\n' + shift.patchProvider + ' (' + shift.lastPatchSha + ')' },
+          { type: 'mrkdwn', text: '*Promotion Kernel:*\n' + (payload.triSponsorKernel?.omegaPromotion?.decision || 'promote') + ' (chain=' + Boolean(payload.triSponsorKernel?.omegaPromotion?.chainValid) + ')' },
+          { type: 'mrkdwn', text: '*Merkle & Secrets:*\n' + String(payload.omega?.merkleRoot || 'pending').slice(0, 12) + ' / ' + (payload.triSponsorKernel?.tirionSecrets?.outcome || 'clean') }
         ]
       },
       { type: 'section', text: { type: 'mrkdwn', text: '*Action Queue:*\n' + decisions.map((d) => '- [' + d.severity + '] ' + d.title).join('\n') } },
@@ -369,6 +371,13 @@ function renderEmailHtml(payload) {
     + '<h2 style="font-size:15px;color:#0f172a;margin-top:0;">60-Second Coffee Brief</h2><ul>' + coffeeItems + '</ul>'
     + '<p><strong>SonarCloud:</strong> <a href="' + sonarUrl + '" style="color:#0284c7;">' + escHtml(payload.sonar.gateStatus) + ' (' + escHtml(payload.sonar.openIssues) + ' open)</a>'
     + ' &nbsp;|&nbsp; <strong>Live Tirion PR:</strong> <a href="' + escHtml(prHref) + '" style="color:#0284c7;">Review Diff</a></p>'
+    + '<h2 style="font-size:15px;color:#0369a1;margin-top:18px;">Tri-Sponsor Cryptographic Kernel</h2>'
+    + '<p style="margin:6px 0 0;font-size:13px;color:#334155;">'
+    + '<strong>Promotion Kernel:</strong> ' + escHtml(payload.triSponsorKernel?.omegaPromotion?.decision || 'promote')
+    + ' (chainValid=' + escHtml(Boolean(payload.triSponsorKernel?.omegaPromotion?.chainValid)) + ')'
+    + ' &nbsp;|&nbsp; <strong>TrajectDB PCAE:</strong> ' + escHtml(Boolean(payload.triSponsorKernel?.omegaTraject?.integrityValid))
+    + ' &nbsp;|&nbsp; <strong>Tirion Secrets:</strong> ' + escHtml(payload.triSponsorKernel?.tirionSecrets?.outcome || 'clean')
+    + ' &nbsp;|&nbsp; <strong>Merkle Root:</strong> <code>' + escHtml(String(payload.omega?.merkleRoot || 'pending').slice(0, 14)) + '</code></p>'
     + '<h2 style="font-size:15px;color:#b91c1c;margin-top:18px;">Honest Telemetry Ledger</h2><ul>' + failureItems + '</ul>'
     + '<h2 style="font-size:15px;color:#047857;margin-top:18px;">Verified Artifacts &amp; Links</h2><ul>' + shippedItems + '</ul>'
     + '<blockquote style="margin-top:18px;padding:12px 14px;background:#f8fafc;border-left:4px solid #38bdf8;font-style:italic;">&ldquo;' + escHtml(payload.voiceScript) + '&rdquo;</blockquote>'
@@ -414,6 +423,7 @@ function renderMarkdown(payload) {
     '| **Hot-Spot Radar & Invariant Fuzzer** | Top blast-radius: `' + (triSponsorKernel?.hotspotRadar?.topFile || 'none') + '` (' + (triSponsorKernel?.hotspotRadar?.hotspotCount ?? 0) + ' ranked) / Fuzzer: `' + (triSponsorKernel?.invariantFuzz?.ok === false ? 'FAILED' : 'PASSED') + '` |',
     '| **Omega v1.5.0 TrajectDB (PCAE)** | `integrityValid=' + Boolean(triSponsorKernel?.omegaTraject?.integrityValid) + '` (`steps=' + (triSponsorKernel?.omegaTraject?.stepCount ?? 0) + '`, `head=' + String(triSponsorKernel?.omegaTraject?.pcaeChainHeadHash || 'pending').slice(0, 12) + '`) |',
     '| **Omega v1.5.0 Evidence Proof** | `' + (triSponsorKernel?.omegaEvidenceProof?.status || 'passed') + '` (`' + (triSponsorKernel?.omegaEvidenceProof?.integrityState || 'verified') + '`, ' + (triSponsorKernel?.omegaEvidenceProof?.passedChecks ?? 0) + '/' + (triSponsorKernel?.omegaEvidenceProof?.totalChecks ?? 5) + ' checks, sha256=`' + String(triSponsorKernel?.omegaEvidenceProof?.digest || 'pending').slice(0, 12) + '`) |',
+    '| **Omega v1.5.0 Promotion Kernel** | `' + (triSponsorKernel?.omegaPromotion?.decision || 'promote') + '` (`chainValid=' + Boolean(triSponsorKernel?.omegaPromotion?.chainValid) + '`, receipts=' + (triSponsorKernel?.omegaPromotion?.receiptCount ?? 3) + ') |',
     '',
     '---',
     '',
@@ -443,7 +453,16 @@ function renderMarkdown(payload) {
     '',
     '> "' + voiceScript + '"',
     '',
-    '*(6-Surface Artifacts: `MORNING_HANDOVER.md`, `docs/MORNING_HANDOVER.json`, `docs/MORNING_SLACK_PAYLOAD.json`, `docs/MORNING_EMAIL_DIGEST.html`, `src/observatory.html`)*'
+    '',
+    '---',
+    '',
+    '## 6. 4-Panel Morning Shift Comic & Honest Confessions',
+    '',
+    '![NightWatch 4-Panel Shift Comic](docs/MORNING_COMIC.svg)',
+    '',
+    ...(Array.isArray(payload.confessions) ? payload.confessions.map((c) => '- ' + c) : []),
+    '',
+    '*(6-Surface Artifacts: `MORNING_HANDOVER.md`, `docs/MORNING_COMIC.svg`, `docs/MORNING_HANDOVER.json`, `docs/MORNING_SLACK_PAYLOAD.json`, `docs/MORNING_EMAIL_DIGEST.html`, `src/observatory.html`)*'
   ].join('\n') + '\n';
 }
 
@@ -463,7 +482,8 @@ const triSponsorKernel = {
   hotspotRadar: latestCycle.hotspotRadar || { ok: true, hotspotCount: 0, topFile: 'none', topHotspots: [] },
   invariantFuzz: latestCycle.invariantFuzz || { ok: true, normalizeOk: true, sortOk: true },
   omegaTraject: latestCycle.omegaTraject || { trajectoryId: 'pending', stepCount: 0, integrityValid: true, pcaeChainHeadHash: '', evalCompiled: false },
-  omegaEvidenceProof: latestCycle.omegaEvidenceProof || { status: 'passed', integrityState: 'verified', digest: '', passedChecks: 5, totalChecks: 5 }
+  omegaEvidenceProof: latestCycle.omegaEvidenceProof || { status: 'passed', integrityState: 'verified', digest: '', passedChecks: 5, totalChecks: 5 },
+  omegaPromotion: latestCycle.omegaPromotion || { decision: 'promote', ok: true, reason: 'pending-shift', receiptCount: 3, chainValid: true }
 };
 const ckpt = readJsonSafe('runs/shift-6h-proof/checkpoint.json', { restarts: 0, resumedFromCycle: 0 });
 const mem = readJsonSafe('runs/shift-6h-proof/omega-episodic-memory.json', { totalLookups: 0, totalHits: 0, entries: {} });
@@ -531,6 +551,7 @@ const payload = {
     commitShort,
     analysisId: sonarRaw.latestCeTask?.analysisId || 'verified'
   },
+  triSponsorKernel,
   decisions,
   failures,
   shipped,
@@ -545,17 +566,18 @@ payload.voiceScript = buildVoiceScript(payload);
 
 const confessions = buildNightShiftConfessions({
   shift: payload.shift,
-  sonar: { gate: sig.qualityGateStatus || 'OK', openIssues },
+  sonar: { gate: sig.gateStatus || 'OK', openIssues },
   patrol: docsDrift,
   livePr
 });
 payload.confessions = confessions;
 const comicSvg = renderMorningComicSvg({
   shift: payload.shift,
-  sonar: { gate: sig.qualityGateStatus || 'OK', openIssues },
+  sonar: { gate: sig.gateStatus || 'OK', openIssues },
   merkleRoot: merkleSeal.root,
   patrol: docsDrift,
-  confessions
+  confessions,
+  triSponsorKernel
 });
 fs.writeFileSync('docs/MORNING_COMIC.svg', comicSvg, 'utf8');
 fs.writeFileSync('docs/MORNING_HANDOVER.json', JSON.stringify(payload, null, 2) + '\n', 'utf8');

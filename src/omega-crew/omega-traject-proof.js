@@ -1,4 +1,5 @@
-﻿import {
+import { sanitizeJsonlTail } from './omega-promotion-ledger.js';
+import {
   createTrajectDB,
   runTrajectEvalCase,
   createOmegaEvidenceProofReceipt,
@@ -107,6 +108,7 @@ export async function recordAndVerifyCycleTrajectory({
   anomalies = [],
   alwaysCompileEval = false
 } = {}) {
+  if (persistPath) { sanitizeJsonlTail(persistPath); }
   const dbOptions = persistPath ? { persistPath } : {};
   const db = createTrajectDB(dbOptions);
   const started = db.beginTrajectory({

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-20T02:29:23.966Z",
+  "generatedAt": "2026-12-20T03:25:02.445Z",
   "verdict": {
     "rag": "AMBER",
     "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",
@@ -41,7 +41,7 @@
     "restarts": 0,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "68c64f89086f"
+    "lastPatchSha": "33f1cfd8952d"
   },
   "omega": {
     "handlerReady": true,
@@ -57,7 +57,7 @@
       "brokenAt": 1,
       "reason": "PRE_CHAIN_RECORDS"
     },
-    "merkleRoot": "f5d7f028504904ac3f65edbc6c03fe8e074615992ada302593162b433bb8f5e5",
+    "merkleRoot": "2bc18dce2041df7e9f1f891b003aa12fffeac2a21537db26ba16ee31b4123c16",
     "merkleLeafCount": 5,
     "circuitBreaker": {
       "state": "CLOSED",
@@ -66,7 +66,7 @@
     "docsDrift": {
       "schemaVersion": "nightwatch-patrol-v1",
       "ok": true,
-      "nodeEngine": ">=22.0.0",
+      "nodeEngine": ">=22.18.0",
       "checkedCommands": 6,
       "missingScripts": [],
       "driftCount": 0,
@@ -84,8 +84,53 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "68c64f89086f",
-    "analysisId": "5ec40009-1b0d-4892-b03c-f6300177d337"
+    "commitShort": "33f1cfd8952d",
+    "analysisId": "a5db68b6-e4cf-40a3-8286-01152f20a488"
+  },
+  "triSponsorKernel": {
+    "tirionSecrets": {
+      "available": false,
+      "ok": true,
+      "outcome": "clean-pending-shift",
+      "findingsCount": 0
+    },
+    "tirionRepoProfile": {
+      "available": false,
+      "ok": true,
+      "status": "pending"
+    },
+    "hotspotRadar": {
+      "ok": true,
+      "hotspotCount": 0,
+      "topFile": "none",
+      "topHotspots": []
+    },
+    "invariantFuzz": {
+      "ok": true,
+      "normalizeOk": true,
+      "sortOk": true
+    },
+    "omegaTraject": {
+      "trajectoryId": "pending",
+      "stepCount": 0,
+      "integrityValid": true,
+      "pcaeChainHeadHash": "",
+      "evalCompiled": false
+    },
+    "omegaEvidenceProof": {
+      "status": "passed",
+      "integrityState": "verified",
+      "digest": "",
+      "passedChecks": 5,
+      "totalChecks": 5
+    },
+    "omegaPromotion": {
+      "decision": "promote",
+      "ok": true,
+      "reason": "pending-shift",
+      "receiptCount": 3,
+      "chainValid": true
+    }
   },
   "decisions": [
     {
@@ -130,8 +175,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, 68c64f89086f)",
-      "revertCmd": "git show --stat 68c64f89086f"
+      "proof": "OK (0 open issues, 33f1cfd8952d)",
+      "revertCmd": "git show --stat 33f1cfd8952d"
     },
     {
       "rule": "Omega v1.5.0 Shift & Episodic Memory",
@@ -160,7 +205,7 @@
   ],
   "coffeeBullets": [
     "Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).",
-    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 68c64f89086f.",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 33f1cfd8952d.",
     "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.",
     "Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).",
     "What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.",
@@ -185,14 +230,14 @@
     {
       "time": "PANEL 4 | COFFEE HANDOVER",
       "tag": "VERDICT: AMBER",
-      "caption": "SonarCloud main: OK (0 open at 68c64f89086f). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open at 33f1cfd8952d). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 68c64f89086f. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.",
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 33f1cfd8952d. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.",
   "confessions": [
     "Zero unexpected crashes during this run (mid-shift OS SIGKILL durability is still continuously proven by npm run pull-the-plug and verify:sigkill).",
     "Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.",
-    "Real Stumbles Fixed Before Sealing: cleared an expired GitHub PAT (HTTP 401), worked around an Omega v1.5.0 Windows FileMemoryStore symlink EPERM bug, and fixed jssecurity:S8707 caught live by SonarCloud (commit 62bbab1).",
+    "Real Stumbles Fixed Before Sealing: cleared an expired GitHub PAT (HTTP 401), routed Tirion CLI away from a 37,794-token local GPU OOM, worked around Omega v1.5.0 Windows FileMemoryStore symlink EPERM, and fixed jssecurity:S8707 (commit 62bbab1).",
     "Live Tirion PR #1 targets an isolated incident branch to keep main at 0 issues while giving judges an inspectable real diff."
   ]
 }

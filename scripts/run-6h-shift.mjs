@@ -6,9 +6,11 @@ import { OmegaCrewMemory } from '../src/omega-crew/memory.js';
 import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
 import { ShiftCircuitBreaker } from '../src/omega-crew/circuit-breaker.js';
 import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
-import { collectRuntimeHealth, pruneOrphanWorktrees } from '../src/omega-crew/worktree-hygiene.js';
+import { collectRuntimeHealth } from '../src/omega-crew/worktree-hygiene.js';
+import { acquireShiftLock, releaseShiftLock, runBootSelfHeal, runCycleFailureHeal } from '../src/omega-crew/self-healer.js';
 import { runDocsDriftPatrol } from '../src/omega-crew/overnight-patrol.js';
 import { recordAndVerifyCycleTrajectory, sealCycleEvidenceProofReceipt } from '../src/omega-crew/omega-traject-proof.js';
+import { evaluateAndRecordCyclePromotion } from '../src/omega-crew/omega-promotion-ledger.js';
 import {
   reconcileShiftState,
   writeJsonAtomic,
@@ -38,6 +40,8 @@ const WORKFLOW_STORE_FILE = path.join(OUT_DIR, 'omega-workflow-runs.json');
 const MERKLE_SEAL_FILE = path.join(OUT_DIR, 'merkle-seal.json');
 const TRAJECT_DB_FILE = path.join(OUT_DIR, 'omega-trajectdb.jsonl');
 const EVIDENCE_PROOF_FILE = path.join(OUT_DIR, 'omega-evidence-proof.json');
+const PROMOTION_LEDGER_FILE = path.join(OUT_DIR, 'omega-promotion-ledger.jsonl');
+const PROMOTION_DECISION_FILE = path.join(OUT_DIR, 'omega-promotion-decision.json');
 
 const TOTAL_CYCLES = Number(process.env.NIGHTWATCH_CYCLES || 25);
 const INTERVAL_MS = Number(process.env.NIGHTWATCH_INTERVAL_MS || 15 * 60 * 1000);
@@ -45,6 +49,8 @@ const SKIP_HANDOVER = process.env.NIGHTWATCH_SKIP_HANDOVER === '1';
 const SKIP_LIVE_REPAIR = process.env.NIGHTWATCH_SKIP_LIVE_REPAIR === '1';
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
+const shiftLock = acquireShiftLock(OUT_DIR);
+process.on('exit', () => releaseShiftLock(shiftLock));
 
 function log(msg) {
   const cleanMsg = String(msg ?? '').replaceAll('\r', ' ').replaceAll('\n', ' ');
@@ -56,7 +62,7 @@ function log(msg) {
 function collectCycleAnomalies(wfRes) {
   const anomalies = [];
   const handoff = wfRes.handoff || {};
-  const { sonarLive, nightCrew, tirion, tirionSecrets, invariantFuzz } = handoff;
+  const { sonarLive, nightCrew, tirion, tirionSecrets, invariantFuzz, shadowCanary } = handoff;
   if (wfRes.runtimeError) anomalies.push('cycle-runtime-error:' + wfRes.runtimeError);
   if (wfRes.journalRefused) anomalies.push('omega-journal-refused-' + (wfRes.refusedNodeId || 'unknown'));
   if (wfRes.status !== 'succeeded') anomalies.push('omega-workflow-' + wfRes.status);
@@ -65,6 +71,7 @@ function collectCycleAnomalies(wfRes) {
   if (!tirion?.ok) anomalies.push('tirion-guardrail-exit-' + (tirion?.status ?? -1));
   if (tirionSecrets?.ok === false) anomalies.push('tirion-secrets-' + (tirionSecrets.outcome || 'failed'));
   if (invariantFuzz?.ok === false) anomalies.push('invariant-fuzzer-failed');
+  if (shadowCanary?.passed === false) anomalies.push('shadow-canary-drift');
   return anomalies;
 }
 
@@ -118,6 +125,7 @@ if (boot.mode === 'fresh') {
   fs.writeFileSync(LOG_FILE, '', 'utf8');
   fs.writeFileSync(TELEMETRY_FILE, '', 'utf8');
   fs.writeFileSync(TRAJECT_DB_FILE, '', 'utf8');
+  fs.writeFileSync(PROMOTION_LEDGER_FILE, '', 'utf8');
 } else {
   log('[RESUME] Authoritative ' + boot.authoritativeSource + ' hydrated: runId=' + state.omegaDurableRunId + ' restarts=' + state.restarts + ' skipped=' + state.completedCycles.length + '/' + TOTAL_CYCLES + ' splitBrainReconciled=' + boot.splitBrainReconciled + ' ckptCorrupt=' + boot.ckptCorrupt);
 }
@@ -127,10 +135,11 @@ const breaker = ShiftCircuitBreaker.fromJSON(state.circuitBreaker, {
   failureThreshold: 3,
   cooldownMs: Math.max(INTERVAL_MS, 60000)
 });
-const bootHygiene = pruneOrphanWorktrees(state.targetRepo);
+const bootHeal = runBootSelfHeal({ outDir: OUT_DIR, targetRepo: state.targetRepo });
 const bootHealth = collectRuntimeHealth(state.targetRepo);
+let lastPromotedDecisionId = null;
 
-log('[HYGIENE] prunedWorktrees=' + bootHygiene.prunedCount + ' activeWorktrees=' + bootHygiene.activeCount + ' rssMb=' + bootHealth.rssMb + ' freeDiskMb=' + (bootHealth.freeDiskMb ?? 'n/a') + ' breaker=' + breaker.state);
+log('[HYGIENE] prunedWorktrees=' + bootHeal.prunedWorktrees + ' activeWorktrees=' + bootHeal.activeWorktrees + ' healedCorruptLines=' + bootHeal.totalRemovedCorruptLines + ' staleLockRecovered=' + shiftLock.staleLockRecovered + ' rssMb=' + bootHealth.rssMb + ' freeDiskMb=' + (bootHealth.freeDiskMb ?? 'n/a') + ' breaker=' + breaker.state);
 log('[SHIFT_START] engine=native-omega-workflow-runner durableRunId=' + state.omegaDurableRunId + ' target=' + state.targetRepo + ' totalCycles=' + TOTAL_CYCLES);
 
 for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
@@ -158,13 +167,6 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   });
 
   const anomalies = collectCycleAnomalies(wfRes);
-  const ok = anomalies.length === 0;
-  if (ok) {
-    breaker.recordSuccess();
-  } else {
-    breaker.recordFailure(anomalies.join(','));
-  }
-
   const activeWorkMs = Date.now() - cycleStartMs;
   const watchWaitMs = i < TOTAL_CYCLES ? INTERVAL_MS : 0;
   const runtimeHealth = collectRuntimeHealth(state.targetRepo);
@@ -183,7 +185,39 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     docsDrift
   });
   writeJsonAtomic(EVIDENCE_PROOF_FILE, omegaEvidence.receipt);
-  const { sonarLive, targetAudit, hotspotRadar, tirionRepoProfile, memStats, liveRepair, nightCrew, tirion, tirionSecrets, invariantFuzz } = wfRes.handoff || {};
+  const omegaPromotion = evaluateAndRecordCyclePromotion({
+    ledgerPath: PROMOTION_LEDGER_FILE,
+    cycle: i,
+    durableRunId: state.omegaDurableRunId,
+    handoff: wfRes.handoff || {},
+    docsDrift,
+    evidenceProof: omegaEvidence.integrity
+  });
+  writeJsonAtomic(PROMOTION_DECISION_FILE, omegaPromotion);
+
+  if (!omegaTraject.integrityValid) anomalies.push('omega-traject-pcae-invalid');
+  if (omegaEvidence.integrity?.state !== 'verified') anomalies.push('omega-evidence-proof-unverified');
+  if (omegaPromotion.decision !== 'promote' || !omegaPromotion.chainValid) {
+    anomalies.push('omega-promotion-' + (omegaPromotion.decision || 'rejected'));
+  }
+
+  const ok = anomalies.length === 0;
+  let selfHealAction = null;
+  if (ok) {
+    breaker.recordSuccess();
+    if (omegaPromotion.ledgerEntryId) lastPromotedDecisionId = omegaPromotion.ledgerEntryId;
+  } else {
+    breaker.recordFailure(anomalies.join(','));
+    selfHealAction = runCycleFailureHeal({
+      ledgerPath: PROMOTION_LEDGER_FILE,
+      cycle: i,
+      durableRunId: state.omegaDurableRunId,
+      targetRepo: state.targetRepo,
+      previousPromotedDecisionId: lastPromotedDecisionId,
+      reason: anomalies.join(',')
+    });
+  }
+  const { sonarLive, targetAudit, hotspotRadar, tirionRepoProfile, memStats, promotionPreflight, liveRepair, nightCrew, tirion, tirionSecrets, invariantFuzz, shadowCanary } = wfRes.handoff || {};
 
   state.toolJournalEntries = (state.toolJournalEntries || 0) + wfRes.stepCount;
   await durableStore.checkpoint(state.omegaDurableRunId, {
@@ -238,6 +272,9 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     tirionRepoProfile: tirionRepoProfile || { available: false, ok: true, status: 'unavailable' },
     hotspotRadar: hotspotRadar || { ok: true, hotspotCount: 0, topHotspots: [], topFile: 'none' },
     invariantFuzz: invariantFuzz || { ok: true, normalizeOk: true, sortOk: true, casesTested: 0 },
+    shadowCanary: shadowCanary || { ok: true, passed: true, matched: 0, total: 0, mutationDetected: false },
+    promotionPreflight: promotionPreflight || { wouldPromote: true, blockingReasons: [] },
+    selfHealAction,
     omegaTraject: {
       trajectoryId: omegaTraject.trajectoryId,
       stepCount: omegaTraject.stepCount,
@@ -251,6 +288,14 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
       digest: omegaEvidence.integrity.digest || '',
       passedChecks: omegaEvidence.passedChecks,
       totalChecks: omegaEvidence.totalChecks
+    },
+    omegaPromotion: {
+      decision: omegaPromotion.decision,
+      ok: omegaPromotion.ok,
+      reason: omegaPromotion.reason,
+      reasonCodes: omegaPromotion.reasonCodes,
+      receiptCount: omegaPromotion.receiptCount,
+      chainValid: omegaPromotion.chainValid
     },
     liveRepair: { executed: runLiveRepair, suppressedByBreaker: scheduledRepair && !breakerDecision.allowLiveRepair, ok: Boolean(liveRepair?.ok), durationMs: liveRepair?.durationMs || 0, summary: liveRepair?.summary || '' }
   };

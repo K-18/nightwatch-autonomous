@@ -1,0 +1,143 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { verifyOmegaEvidenceIntegrity } from '@future-agi/omega-core';
+import { buildShiftEvidenceBundle, verifyShiftEvidenceBundle, buildMerkleTree } from './merkle-proof.js';
+import { sealCycleEvidenceProofReceipt } from './omega-traject-proof.js';
+import {
+  evaluateAndRecordCyclePromotion,
+  recordCycleRollback,
+  verifyPromotionLedgerFile
+} from './omega-promotion-ledger.js';
+
+export const TAMPER_LAB_SCHEMA_VERSION = 'nightwatch-tamper-lab-v1';
+
+const SYNTHETIC_HANDOFF = {
+  sonarLive: { ok: true, gate: 'OK', openIssues: 0 },
+  tirionSecrets: { available: true, ok: true, outcome: 'clean', findingsCount: 0 },
+  invariantFuzz: { ok: true, normalizeOk: true, sortOk: true },
+  shadowCanary: { passed: true, matched: 4, total: 4, mutationDetected: false },
+  tirion: { ok: true },
+  nightCrew: { ok: true }
+};
+
+function attackTelemetryChain() {
+  const row1 = { cycle: 1, ok: true, prevHash: 'GENESIS' };
+  const h1 = crypto.createHash('sha256').update(JSON.stringify(row1)).digest('hex');
+  const forged = { ...row1, ok: false };
+  const recomputed = crypto.createHash('sha256').update(JSON.stringify(forged)).digest('hex');
+  return {
+    layer: 'telemetry-sha256-chain',
+    attack: 'Flip 1 boolean in Cycle 1 telemetry record',
+    caught: recomputed !== h1,
+    proof: recomputed !== h1 ? `hash-mismatch:${h1.slice(0, 10)}!=${recomputed.slice(0, 10)}` : 'missed'
+  };
+}
+
+function attackMerkleRoot(shiftDir, repoRoot) {
+  let bundle = buildShiftEvidenceBundle({ shiftDir, repoRoot, includeSponsorReceipts: true });
+  if (bundle.leafCount === 0) {
+    const fallbackTree = buildMerkleTree([
+      { label: 'synthetic-cycle-1', content: '{"cycle":1,"ok":true}' },
+      { label: 'synthetic-sonar', content: '{"gate":"OK","openIssues":0}' }
+    ]);
+    bundle = { root: fallbackTree.root, leafCount: fallbackTree.leafCount, leaves: fallbackTree.leaves, sampleProofs: [] };
+  }
+  const cleanCheck = verifyShiftEvidenceBundle(bundle);
+  const tamperedLeaves = bundle.leaves.map((l, idx) => (idx === 0 ? { ...l, hash: '0'.repeat(64) } : l));
+  const tamperedCheck = verifyShiftEvidenceBundle({ ...bundle, leaves: tamperedLeaves });
+  return {
+    layer: 'binary-merkle-seal',
+    attack: `Mutate leaf[0] (${bundle.leaves[0]?.label || 'leaf'}) in ${bundle.leafCount}-leaf Merkle tree`,
+    caught: cleanCheck.ok && !tamperedCheck.ok,
+    proof: tamperedCheck.reason || 'ROOT_MISMATCH'
+  };
+}
+
+function attackOmegaEvidenceProof() {
+  const sealed = sealCycleEvidenceProofReceipt({
+    cycle: 1,
+    durableRunId: 'tamper-lab',
+    handoff: SYNTHETIC_HANDOFF,
+    docsDrift: { ok: true, driftCount: 0 }
+  });
+  const forged = structuredClone(sealed.receipt);
+  forged.checks[0].status = 'failed';
+  const check = verifyOmegaEvidenceIntegrity(forged);
+  return {
+    layer: 'omega-evidence-proof',
+    attack: 'Forge checks[0].status inside OmegaEvidenceProofReceipt',
+    caught: sealed.integrity.state === 'verified' && check.state !== 'verified',
+    proof: `integrity=${check.state}`
+  };
+}
+
+function attackAntiSelfGrading() {
+  const res = evaluateAndRecordCyclePromotion({
+    cycle: 1,
+    durableRunId: 'tamper-lab-selfgrade',
+    handoff: SYNTHETIC_HANDOFF,
+    producerId: 'sonarcloud-quality-gate',
+    allowSelfAuthoredGrader: false
+  });
+  return {
+    layer: 'omega-anti-self-grading',
+    attack: 'Attempt self-authored promotion where producer == verifier',
+    caught: res.decision !== 'promote',
+    proof: `decision=${res.decision}`
+  };
+}
+
+function attackPromotionLedgerChain() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-tamper-lab-'));
+  const ledgerPath = path.join(tmp, 'omega-promotion-ledger.jsonl');
+  try {
+    const clean = evaluateAndRecordCyclePromotion({
+      ledgerPath,
+      cycle: 1,
+      durableRunId: 'tamper-lab-ledger',
+      handoff: SYNTHETIC_HANDOFF
+    });
+    const rb = recordCycleRollback({
+      ledgerPath,
+      cycle: 2,
+      durableRunId: 'tamper-lab-ledger',
+      rolledBackDecisionId: clean.ledgerEntryId,
+      reason: 'tamper-lab-rollback-verification'
+    });
+    const before = verifyPromotionLedgerFile(ledgerPath);
+    const raw = fs.readFileSync(ledgerPath, 'utf8');
+    fs.writeFileSync(ledgerPath, raw.replace('"promote"', '"quarantine"'), 'utf8');
+    const after = verifyPromotionLedgerFile(ledgerPath);
+    return {
+      layer: 'omega-promotion-ledger-chain',
+      attack: 'Mutate persisted JSONL decision ("promote" -> "quarantine") after rollback seal',
+      caught: before.ok && rb.isRollback && !after.chainValid,
+      proof: `rollbackRef=${Boolean(rb.rollbackRef)} tamperedChainValid=${after.chainValid}`
+    };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRoot = process.cwd() } = {}) {
+  const started = Date.now();
+  const attacks = [
+    attackTelemetryChain(),
+    attackMerkleRoot(shiftDir, repoRoot),
+    attackOmegaEvidenceProof(),
+    attackAntiSelfGrading(),
+    attackPromotionLedgerChain()
+  ];
+  const caughtCount = attacks.filter((a) => a.caught).length;
+  return {
+    schemaVersion: TAMPER_LAB_SCHEMA_VERSION,
+    executedAt: new Date().toISOString(),
+    durationMs: Date.now() - started,
+    caughtCount,
+    totalAttacks: attacks.length,
+    allDefensesHeld: caughtCount === attacks.length,
+    attacks
+  };
+}

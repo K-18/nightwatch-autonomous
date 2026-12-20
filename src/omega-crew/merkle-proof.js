@@ -145,6 +145,18 @@ export function buildShiftEvidenceBundle({
     }
   }
 
+  const shiftCryptoArtifacts = [
+    ['omega-evidence-proof', path.join(resolvedShiftDir, 'omega-evidence-proof.json')],
+    ['omega-trajectdb', path.join(resolvedShiftDir, 'omega-trajectdb.jsonl')],
+    ['omega-promotion-ledger', path.join(resolvedShiftDir, 'omega-promotion-ledger.jsonl')]
+  ];
+  for (const [label, artifactPath] of shiftCryptoArtifacts) {
+    const raw = readExistingUtf8(artifactPath);
+    if (raw && raw.trim().length > 0) {
+      leaves.push({ label, content: raw.trim() });
+    }
+  }
+
   if (includeSponsorReceipts) {
     const fixedReceipts = [
       ['sponsor-sonarcloud', path.join(repoRoot, 'docs', 'SONARCLOUD_LIVE_PROOF.json')],

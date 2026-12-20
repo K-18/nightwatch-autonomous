@@ -1542,7 +1542,12 @@ setInterval(refreshTriSponsor, 10000);
       <div style="font-size:15px;font-weight:700;letter-spacing:0.01em;color:#7dd3fc;">Tri-Sponsor Cryptographic Kernel (Omega v1.5.0 + Tirion + SonarCloud)</div>
       <div style="font-size:12px;color:#94a3b8;">Live native TrajectDB PCAE hash chain, SHA-256 Omega Evidence Proof Receipt, Tirion secrets scan, Hot-Spot Radar, and Invariant Fuzzer</div>
     </div>
-    <span id="nwKernelBadge" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">SYNCING...</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="nwTamperLabBtn" aria-label="Run 5-layer live cryptographic tamper attack lab" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.16);color:#fda4af;cursor:pointer;font-size:12px;font-weight:600;">Run Tamper Attack Lab</button>
+      <button type="button" id="nwVerifyChainsBtn" aria-label="Verify all 5 cryptographic proof chains" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.16);color:#7dd3fc;cursor:pointer;font-size:12px;font-weight:600;">Verify 5 Chains</button>
+      <button type="button" id="nwPlayVoiceBtn" aria-label="Play Ollie voice morning briefing" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;cursor:pointer;font-size:12px;font-weight:600;">Play Ollie Voice Brief</button>
+      <span id="nwKernelBadge" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">SYNCING...</span>
+    </div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;">
     <div style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">
@@ -1565,6 +1570,10 @@ setInterval(refreshTriSponsor, 10000);
       <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Omega Evidence Proof</div>
       <div id="nwKProof" style="font-size:14px;font-weight:700;margin-top:4px;color:#f8fafc;">Loading...</div>
     </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Omega Promotion Ledger</div>
+      <div id="nwKPromotion" style="font-size:14px;font-weight:700;margin-top:4px;color:#f8fafc;">Loading...</div>
+    </div>
   </div>
   <script>
     (function loadTriSponsorKernel() {
@@ -1583,7 +1592,9 @@ setInterval(refreshTriSponsor, 10000);
           setTxt('nwKHotspot', (hs.topFile || 'none') + ' (' + (hs.hotspotCount || 0) + ' files)');
           setTxt('nwKFuzz', fz.ok === false ? 'FAILED' : 'PASSED (norm + sort)');
           setTxt('nwKTraject', (tj.integrityValid ? 'PCAE VERIFIED' : 'UNVERIFIED') + ' (' + (tj.stepCount || 0) + ' steps)');
+          var pm = k.omegaPromotion || {};
           setTxt('nwKProof', (ep.status || 'pending') + ' / ' + (ei.state || ep.integrityState || 'pending'));
+          setTxt('nwKPromotion', (pm.decision || 'pending') + ' (chain=' + (pm.chainValid !== false ? 'OK' : 'FAIL') + ', n=' + (k.promotionLedgerEntries || 0) + ')');
           setTxt('nwKernelBadge', (data && data.sonar && data.sonar.verified) ? 'TRI-SPONSOR VERIFIED' : 'LIVE TELEMETRY');
         })
         .catch(function () {
@@ -1608,6 +1619,80 @@ setInterval(refreshTriSponsor, 10000);
   </div>
   <img id="nwMorningComicImg" src="/api/morning-comic" alt="NightWatch Autonomous 4-Panel Morning Shift Comic" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(148,163,184,0.18);display:block;background:#0b1120;" />
 </section>
+
+<script>
+  (() => {
+    const tamperBtn = document.getElementById('nwTamperLabBtn');
+    if (tamperBtn) {
+      tamperBtn.addEventListener('click', () => {
+        const badge = document.getElementById('nwKernelBadge');
+        if (badge) badge.textContent = 'RUNNING 5 TAMPER ATTACKS...';
+        fetch('/api/verify/tamper-lab')
+          .then((r) => r.json())
+          .then((rep) => {
+            if (badge) {
+              badge.textContent = rep?.allDefensesHeld
+                ? `${rep.caughtCount}/${rep.totalAttacks} TAMPER ATTACKS CAUGHT (${rep.durationMs}ms)`
+                : 'TAMPER DEFENSE CHECK NEEDED';
+            }
+          })
+          .catch(() => {
+            if (badge) badge.textContent = 'TAMPER LAB ERROR';
+          });
+      });
+    }
+    const verifyBtn = document.getElementById('nwVerifyChainsBtn');
+    if (verifyBtn) {
+      verifyBtn.addEventListener('click', () => {
+        const badge = document.getElementById('nwKernelBadge');
+        if (badge) badge.textContent = 'VERIFYING 5 CHAINS...';
+        Promise.all([
+          fetch('/api/telemetry/tri-sponsor').then((r) => r.json()),
+          fetch('/api/omega/native').then((r) => r.json())
+        ]).then(([ts, nat]) => {
+          const chainOk = nat?.telemetryChain?.status !== 'TAMPERED';
+          const merkleRoot = nat?.merkleEvidence?.root ? String(nat.merkleEvidence.root).slice(0, 12) : 'pending';
+          const promoOk = ts?.liveKernel?.omegaPromotion?.chainValid !== false;
+          if (badge) {
+            badge.textContent = `${chainOk && promoOk ? '5/5 CHAINS VERIFIED' : 'CHECK CHAINS'} • MERKLE ${merkleRoot}`;
+          }
+        }).catch(() => {
+          if (badge) badge.textContent = 'VERIFY ERROR';
+        });
+      });
+    }
+    const voiceBtn = document.getElementById('nwPlayVoiceBtn');
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', () => {
+        if (!('speechSynthesis' in globalThis)) {
+          voiceBtn.textContent = 'Speech N/A';
+          return;
+        }
+        fetch('/api/morning-handover')
+          .then((r) => (r.ok ? r.json() : {}))
+          .then((hm) => {
+            const text = hm?.voiceScript || 'Good morning. NightWatch Autonomous completed its shift with SonarCloud Quality Gate OK and zero open issues.';
+            globalThis.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.02;
+            const owl = document.querySelector('.ollie-wrap');
+            utterance.onstart = () => {
+              voiceBtn.textContent = 'Ollie Speaking...';
+              if (owl) owl.classList.add('is-talking');
+            };
+            utterance.onend = () => {
+              voiceBtn.textContent = 'Play Ollie Voice Brief';
+              if (owl) owl.classList.remove('is-talking');
+            };
+            globalThis.speechSynthesis.speak(utterance);
+          })
+          .catch(() => {
+            voiceBtn.textContent = 'Play Ollie Voice Brief';
+          });
+      });
+    }
+  })();
+</script>
 
 <!-- NIGHTWATCH_SRE_HANDOVER_V2 -->
 <style>

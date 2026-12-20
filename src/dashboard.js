@@ -8,6 +8,7 @@ import { getOmegaCrewDescriptor, verifyTelemetryChain } from './omega-crew/state
 import { buildShiftEvidenceBundle } from './omega-crew/merkle-proof.js';
 import { collectRuntimeHealth } from './omega-crew/worktree-hygiene.js';
 import { runDocsDriftPatrol } from './omega-crew/overnight-patrol.js';
+import { runFiveLayerTamperLab } from './omega-crew/tamper-lab.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { runAllNightCrewTiers, remediateNightCrewFindings, executeNightCrewAutoPR } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
@@ -192,6 +193,7 @@ function readLiveKernelTelemetry(repoRoot) {
   const shiftDir = path.join(repoRoot, 'runs', 'shift-6h-proof');
   const telPath = path.join(shiftDir, 'telemetry.jsonl');
   const proofPath = path.join(shiftDir, 'omega-evidence-proof.json');
+  const ledgerPath = path.join(shiftDir, 'omega-promotion-ledger.jsonl');
   let latest = null;
   if (fs.existsSync(telPath)) {
     const lines = fs.readFileSync(telPath, 'utf8').trim().split(/\r?\n/).filter(Boolean);
@@ -209,12 +211,18 @@ function readLiveKernelTelemetry(repoRoot) {
       evidenceIntegrity = { state: 'error', digest: '' };
     }
   }
+  let ledgerEntries = 0;
+  if (fs.existsSync(ledgerPath)) {
+    ledgerEntries = fs.readFileSync(ledgerPath, 'utf8').trim().split(/\r?\n/).filter(Boolean).length;
+  }
   return {
     tirionSecrets: latest?.tirionSecrets || { outcome: 'pending', findingsCount: 0, ok: true },
     hotspotRadar: latest?.hotspotRadar || { topFile: 'pending', hotspotCount: 0 },
     invariantFuzz: latest?.invariantFuzz || { ok: true },
     omegaTraject: latest?.omegaTraject || { integrityValid: true, stepCount: 0, pcaeChainHeadHash: '' },
     omegaEvidenceProof: latest?.omegaEvidenceProof || { status: 'pending', passedChecks: 0, totalChecks: 5 },
+    omegaPromotion: latest?.omegaPromotion || { decision: 'pending', ok: true, chainValid: true },
+    promotionLedgerEntries: ledgerEntries,
     evidenceIntegrity
   };
 }
@@ -310,6 +318,19 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   if (req.method === 'GET' && url.pathname === '/api/handover/email') {
     handleEmailDigestRequest(res);
     return;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/verify/tamper-lab') {
+    const report = runFiveLayerTamperLab({ shiftDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof'), repoRoot: REPO_ROOT });
+    return json(res, report.allDefensesHeld ? 200 : 500, report);
+  }
+  if (req.method === 'GET' && url.pathname === '/api/morning-handover') {
+    const hmFile = path.join(REPO_ROOT, 'docs', 'MORNING_HANDOVER.json');
+    if (!fs.existsSync(hmFile)) return json(res, 404, { ok: false, error: 'MORNING_HANDOVER.json not generated yet' });
+    try {
+      return json(res, 200, JSON.parse(fs.readFileSync(hmFile, 'utf8')));
+    } catch {
+      return json(res, 500, { ok: false, error: 'Failed to parse MORNING_HANDOVER.json' });
+    }
   }
   if (req.method === 'GET' && url.pathname === '/api/shifts') {
       return json(res, 200, { shifts: listShifts(runsDir, Boolean(activeChild)), lock: readLock(runsDir), branches: await listFixBranches() });
