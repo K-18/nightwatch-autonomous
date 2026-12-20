@@ -558,17 +558,35 @@
       }
     }
 
-    async function nwLoadHandoverAndChannels() {
+    function nwApplyVerdictStamp(rag) {
+      const stamp = document.getElementById('nwVerdictStamp');
+      if (!stamp) return;
+      let label = 'SIP & VERIFY';
+      let color = '#b45309';
+      if (rag === 'GREEN') {
+        label = 'COFFEE SAFE';
+        color = '#15803d';
+      } else if (rag === 'RED') {
+        label = 'ESPRESSO REQUIRED';
+        color = '#b91c1c';
+      }
+      stamp.textContent = label;
+      stamp.style.color = color;
+      stamp.style.borderColor = color;
+    }
+
+    function nwExtractConfessions(hm) {
+      if (Array.isArray(hm?.confessions) && hm.confessions.length > 0) return hm.confessions;
+      if (Array.isArray(hm?.failures) && hm.failures.length > 0) {
+        return hm.failures.map((f) => f.title + ' -> ' + f.mitigation);
+      }
+      return ['Zero hidden failures.'];
+    }
+
+    async function nwLoadMorningJson() {
       try {
         const hm = await fetch('/api/morning-handover').then((r) => (r.ok ? r.json() : {}));
-        const rag = hm?.verdict?.rag || 'AMBER';
-        const stamp = document.getElementById('nwVerdictStamp');
-        if (stamp) {
-          stamp.textContent = rag === 'GREEN' ? 'COFFEE SAFE' : (rag === 'RED' ? 'ESPRESSO REQUIRED' : 'SIP & VERIFY');
-          const col = rag === 'GREEN' ? '#15803d' : (rag === 'RED' ? '#b91c1c' : '#b45309');
-          stamp.style.color = col;
-          stamp.style.borderColor = col;
-        }
+        nwApplyVerdictStamp(hm?.verdict?.rag || 'AMBER');
         const act = Number(hm?.workSplit?.activeMinutes || 0);
         const wat = Number(hm?.workSplit?.watchMinutes || 0);
         const pct = Math.min(100, Math.max(4, Math.round((act / Math.max(1, act + wat)) * 100)));
@@ -581,8 +599,7 @@
         if (sSum) sSum.textContent = 'SonarCloud (main): ' + (hm?.sonar?.gateStatus || 'OK') + ' (' + (hm?.sonar?.openIssues ?? 0) + ' open)';
         if (hMeta) hMeta.textContent = 'Merkle: ' + String(hm?.omega?.merkleRoot || 'pending').slice(0, 12);
         nwPopulateList('nwFrontBullets', Array.isArray(hm?.coffeeBullets) ? hm.coffeeBullets : ['Run npm run handover:generate']);
-        const confs = Array.isArray(hm?.confessions) ? hm.confessions : (Array.isArray(hm?.failures) ? hm.failures.map((f) => f.title + ' -> ' + f.mitigation) : []);
-        nwPopulateList('nwFrontConfessions', confs.length > 0 ? confs : ['Zero hidden failures.']);
+        nwPopulateList('nwFrontConfessions', nwExtractConfessions(hm));
         nwRenderDecisions(Array.isArray(hm?.decisions) ? hm.decisions : []);
         if (hm?.voiceScript) nwCachedVoice = hm.voiceScript;
         const vt = document.getElementById('nwVoicemailText');
@@ -590,7 +607,9 @@
       } catch {
         // Keep fallback copy
       }
+    }
 
+    async function nwLoadSlackAndDag() {
       try {
         const sl = await fetch('/api/handover/slack').then((r) => (r.ok ? r.json() : null));
         const sb = document.getElementById('nwSlackRender');
@@ -604,7 +623,6 @@
       } catch {
         // Ignore missing slack payload
       }
-
       try {
         const nat = await fetch('/api/omega/native').then((r) => r.json());
         const fp = document.getElementById('nwDagFingerprint');
@@ -612,6 +630,11 @@
       } catch {
         // Ignore
       }
+    }
+
+    async function nwLoadHandoverAndChannels() {
+      await nwLoadMorningJson();
+      await nwLoadSlackAndDag();
     }
 
     function nwHighlightQuarantineDag() {

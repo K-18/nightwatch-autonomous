@@ -83,6 +83,19 @@ test('Tier 1 Live HTTP: Observatory serves verified tri-sponsor receipts and enf
     assert.equal(lab.caughtCount, 7);
     assert.equal(lab.totalAttacks, 7);
 
+    // 6. Live standalone /morning broadsheet & POST /api/omega/simulate-adversarial
+    const morningRes = await fetch(`${baseUrl}/morning`);
+    assert.equal(morningRes.status, 200);
+    const morningHtml = await morningRes.text();
+    assert.ok(morningHtml.includes('The NightWatch Daily'));
+    assert.ok(morningHtml.includes('Simulate Adversarial Attack'));
+
+    const advRes = await fetch(`${baseUrl}/api/omega/simulate-adversarial`, { method: 'POST' });
+    assert.equal(advRes.status, 200);
+    const adv = await advRes.json();
+    assert.equal(adv.workflowGraph.takenBranch, 'quarantine-guard');
+    assert.equal(adv.tamperLab.caughtCount, 7);
+
     // 6. Live GET /api/omega/cycles (cross-joined cycle timeline + anchor audit)
     const cycRes = await fetch(`${baseUrl}/api/omega/cycles`);
     assert.equal(cycRes.status, 200);

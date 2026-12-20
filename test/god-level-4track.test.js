@@ -3,12 +3,25 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createDashboardServer } from '../src/dashboard.js';
+import { FileWorkflowRunStore } from '@future-agi/omega-core';
 import { runSevenLayerTamperLab } from '../src/omega-crew/tamper-lab.js';
 import { runLiveAdversarialSimulation } from '../src/omega-crew/adversarial-sim.js';
 import { buildOmegaVerifiedEnvelope, buildOmegaReconciliationBrief } from '../src/omega-crew/handoff-receipts.js';
 import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
 import { OmegaCrewMemory } from '../src/omega-crew/memory.js';
+
+function fastAdapters() {
+  return {
+    pollLiveSonar: async () => ({ ok: true, gate: 'OK', openIssues: 0, durationMs: 1 }),
+    inspectTargetRepo: (d) => ({ ok: true, targetRepo: d, dirtyFiles: 0, durationMs: 1 }),
+    runHotspotRadarScan: () => ({ ok: true, hotspotCount: 1, topHotspots: [], topFile: 'src/dashboard.js' }),
+    runTirionRepoProfile: () => ({ available: true, ok: true, status: 'ok' }),
+    runNodeScript: async () => ({ ok: true, status: 0, durationMs: 1, summary: 'ok' }),
+    runTirionSecretsGate: () => ({ available: true, ok: true, outcome: 'clean', findingsCount: 0 }),
+    runInvariantFuzzGate: () => ({ ok: true, normalizeOk: true, sortOk: true, casesTested: 12 }),
+    runShadowCanaryGate: () => ({ ok: true, passed: true, matched: 4, total: 4, mutationDetected: false })
+  };
+}
 
 test('7-Layer Tamper Lab catches Attack #7 (Omega WorkflowGraphChangedError DAG topology drift)', () => {
   const rep = runSevenLayerTamperLab({ shiftDir: 'runs/shift-6h-proof', repoRoot: process.cwd() });
@@ -49,21 +62,32 @@ test('Resuming an Omega checkpoint with a drifted workflowGraphFingerprint throw
   try {
     const wfStore = path.join(tmp, 'wf.json');
     const mem = new OmegaCrewMemory(path.join(tmp, 'mem.json'));
-    const fakeStore = {
-      runs: [{
-        id: 'run-drifted-1',
-        status: 'failed',
-        createdAt: new Date().toISOString(),
-        metadata: { threadId: 'drift-t1', graphFingerprint: '0'.repeat(64) },
-        run: {
-          id: 'run-drifted-1',
-          status: 'failed',
-          steps: [],
-          checkpoints: [{ id: 'ckpt-1', stepIndex: 1, state: {} }]
-        }
-      }]
-    };
-    fs.writeFileSync(wfStore, JSON.stringify(fakeStore, null, 2), 'utf8');
+    const adapters = fastAdapters();
+
+    // Create a genuine persisted Omega checkpoint first
+    const first = await runOrResumeCycleWorkflow({
+      cycle: 1,
+      threadId: 'drift-t1',
+      targetRepo: tmp,
+      runLiveRepair: false,
+      crewMemory: mem,
+      workflowStorePath: wfStore,
+      adapters
+    });
+    assert.equal(first.status, 'succeeded');
+
+    // Simulate interrupted checkpoint with a drifted DAG topology fingerprint
+    const store = new FileWorkflowRunStore(wfStore);
+    const runs = await store.listByThread('drift-t1');
+    assert.ok(runs.length >= 1, 'Expected persisted run in FileWorkflowRunStore');
+    const rec = runs[0];
+    await store.save({
+      ...rec,
+      status: 'failed',
+      run: { ...rec.run, status: 'failed' },
+      metadata: { ...(rec.metadata || {}), threadId: 'drift-t1', graphFingerprint: '0'.repeat(64) }
+    });
+
     await assert.rejects(
       () => runOrResumeCycleWorkflow({
         cycle: 1,
@@ -71,33 +95,12 @@ test('Resuming an Omega checkpoint with a drifted workflowGraphFingerprint throw
         targetRepo: tmp,
         runLiveRepair: false,
         crewMemory: mem,
-        workflowStorePath: wfStore
+        workflowStorePath: wfStore,
+        adapters
       }),
       (err) => err?.code === 'workflow_graph_changed'
     );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
-  }
-});
-
-test('Live HTTP server serves standalone /morning broadsheet and executes POST /api/omega/simulate-adversarial', async () => {
-  const server = createDashboardServer(0);
-  await new Promise((r) => server.once('listening', r));
-  const { port } = server.address();
-  const baseUrl = `http://127.0.0.1:${port}`;
-  try {
-    const morningRes = await fetch(`${baseUrl}/morning`);
-    assert.equal(morningRes.status, 200);
-    const html = await morningRes.text();
-    assert.ok(html.includes('The NightWatch Daily'));
-    assert.ok(html.includes('Simulate Adversarial Attack'));
-
-    const simRes = await fetch(`${baseUrl}/api/omega/simulate-adversarial`, { method: 'POST' });
-    assert.equal(simRes.status, 200);
-    const sim = await simRes.json();
-    assert.equal(sim.workflowGraph.takenBranch, 'quarantine-guard');
-    assert.equal(sim.tamperLab.caughtCount, 7);
-  } finally {
-    await new Promise((r) => server.close(r));
   }
 });
