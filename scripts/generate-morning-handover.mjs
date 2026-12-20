@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { verifyTelemetryChain } from '../src/omega-crew/state-authority.js';
+import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
 
 function readJsonSafe(filePath, fallback) {
   try {
@@ -447,6 +448,7 @@ const diagTel = readJsonSafe('.nightwatch/last-diagnoser-telemetry.json', null);
 const trace = readJsonSafe('.nightwatch/last-omega-trace.json', {});
 const cycles = readJsonlSafe('runs/shift-6h-proof/telemetry.jsonl');
 const telemetryChain = verifyTelemetryChain('runs/shift-6h-proof/telemetry.jsonl');
+const merkleSeal = buildShiftEvidenceBundle({ shiftDir: 'runs/shift-6h-proof', repoRoot: process.cwd(), includeSponsorReceipts: true });
 const ckpt = readJsonSafe('runs/shift-6h-proof/checkpoint.json', { restarts: 0, resumedFromCycle: 0 });
 const mem = readJsonSafe('runs/shift-6h-proof/omega-episodic-memory.json', { totalLookups: 0, totalHits: 0, entries: {} });
 
@@ -494,6 +496,9 @@ const payload = {
     handoffSchema: lastOmega.handoffSchema || 'nightwatch-handoff-v1',
     stateAuthority: ckpt.authority || 'nightwatch-state-authority-v1',
     telemetryChain,
+    merkleRoot: merkleSeal.root,
+    merkleLeafCount: merkleSeal.leafCount,
+    circuitBreaker: ckpt.circuitBreaker || { state: 'CLOSED', consecutiveFailures: 0 },
     memoryBackend: lastOmega.memoryBackend || mem.backend || 'unknown',
     midCycleResumes: cycles.filter((c) => c?.omega?.resumedMidCycle).length,
     resumeEvents: Array.isArray(ckpt.resumeEvents) ? ckpt.resumeEvents : [],
