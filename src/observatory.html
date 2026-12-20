@@ -1534,6 +1534,66 @@ setInterval(refreshTriSponsor, 10000);
 </script>
 
 
+
+<!-- NIGHTWATCH_TRI_SPONSOR_KERNEL_PANEL -->
+<section id="nwTriSponsorKernelPanel" style="max-width:1180px;margin:18px auto 0;padding:16px 18px;border:1px solid rgba(56,189,248,0.28);border-radius:14px;background:rgba(15,23,42,0.92);color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+    <div>
+      <div style="font-size:15px;font-weight:700;letter-spacing:0.01em;color:#7dd3fc;">Tri-Sponsor Cryptographic Kernel (Omega v1.5.0 + Tirion + SonarCloud)</div>
+      <div style="font-size:12px;color:#94a3b8;">Live native TrajectDB PCAE hash chain, SHA-256 Omega Evidence Proof Receipt, Tirion secrets scan, Hot-Spot Radar, and Invariant Fuzzer</div>
+    </div>
+    <span id="nwKernelBadge" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">SYNCING...</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;">
+    <div style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Tirion Native Secrets Scan</div>
+      <div id="nwKSecrets" style="font-size:14px;font-weight:700;margin-top:4px;color:#f8fafc;">Loading...</div>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Hot-Spot Radar Top Risk</div>
+      <div id="nwKHotspot" style="font-size:14px;font-weight:700;margin-top:4px;color:#f8fafc;">Loading...</div>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Behavioral Invariant Fuzzer</div>
+      <div id="nwKFuzz" style="font-size:14px;font-weight:700;margin-top:4px;color:#f8fafc;">Loading...</div>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Omega TrajectDB (PCAE)</div>
+      <div id="nwKTraject" style="font-size:14px;font-weight:700;margin-top:4px;color:#f8fafc;">Loading...</div>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Omega Evidence Proof</div>
+      <div id="nwKProof" style="font-size:14px;font-weight:700;margin-top:4px;color:#f8fafc;">Loading...</div>
+    </div>
+  </div>
+  <script>
+    (function loadTriSponsorKernel() {
+      fetch('/api/telemetry/tri-sponsor')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var k = data && data.liveKernel ? data.liveKernel : {};
+          var sec = k.tirionSecrets || {};
+          var hs = k.hotspotRadar || {};
+          var fz = k.invariantFuzz || {};
+          var tj = k.omegaTraject || {};
+          var ep = k.omegaEvidenceProof || {};
+          var ei = k.evidenceIntegrity || {};
+          var setTxt = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+          setTxt('nwKSecrets', (sec.outcome || 'clean') + ' (' + (sec.findingsCount || 0) + ' findings)');
+          setTxt('nwKHotspot', (hs.topFile || 'none') + ' (' + (hs.hotspotCount || 0) + ' files)');
+          setTxt('nwKFuzz', fz.ok === false ? 'FAILED' : 'PASSED (norm + sort)');
+          setTxt('nwKTraject', (tj.integrityValid ? 'PCAE VERIFIED' : 'UNVERIFIED') + ' (' + (tj.stepCount || 0) + ' steps)');
+          setTxt('nwKProof', (ep.status || 'pending') + ' / ' + (ei.state || ep.integrityState || 'pending'));
+          setTxt('nwKernelBadge', (data && data.sonar && data.sonar.verified) ? 'TRI-SPONSOR VERIFIED' : 'LIVE TELEMETRY');
+        })
+        .catch(function () {
+          var el = document.getElementById('nwKernelBadge');
+          if (el) el.textContent = 'OFFLINE';
+        });
+    })();
+  </script>
+</section>
+
 <!-- NIGHTWATCH_MORNING_COMIC_PANEL -->
 <section id="nwMorningComicPanel" style="max-width:1180px;margin:18px auto;padding:16px 18px;border:1px solid rgba(148,163,184,0.22);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">

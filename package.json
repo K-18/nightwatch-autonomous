@@ -24,7 +24,7 @@
     "verify:omega": "node scripts/verify-omega-proof.mjs",
     "verify:tirion": "node scripts/verify-tirion-proof.mjs",
     "verify:all": "node scripts/verify-sonar-proof.mjs && node scripts/verify-omega-proof.mjs && node scripts/verify-tirion-proof.mjs",
-    "ship:check": "node --test test/tier123-deep-upgrade.test.js test/llm-patch-engine.test.js test/tier456-deep-upgrade.test.js test/tri-sponsor-integration.test.js test/tirion-hardening.test.js test/omega-lifecycle.test.js test/resume-handover.test.js test/omega-step-resume.test.js test/omega-fault-injection.test.js test/omega-advanced-hardening.test.js test/morning-comic-and-patrol.test.js test/tirion-native-gates.test.js && npm run verify:all",
+    "ship:check": "node --test test/tier123-deep-upgrade.test.js test/llm-patch-engine.test.js test/tier456-deep-upgrade.test.js test/tri-sponsor-integration.test.js test/tirion-hardening.test.js test/omega-lifecycle.test.js test/resume-handover.test.js test/omega-step-resume.test.js test/omega-fault-injection.test.js test/omega-advanced-hardening.test.js test/morning-comic-and-patrol.test.js test/tirion-native-gates.test.js test/omega-traject-proof.test.js && npm run verify:all",
     "judge:audit": "npm run ship:check && node --test test/live-http-judge.test.js && node scripts/generate-judge-audit.mjs",
     "briefing:generate": "node scripts/generate-morning-briefing.mjs",
     "observatory": "node scripts/generate-morning-briefing.mjs && node scripts/generate-morning-handover.mjs && node src/dashboard.js",

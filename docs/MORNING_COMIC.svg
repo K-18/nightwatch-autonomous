@@ -7,7 +7,7 @@
   </defs>
   <rect width="1200" height="680" fill="url(#bg)" rx="16"/>
   <text x="40" y="46" fill="#38bdf8" font-family="monospace" font-size="22" font-weight="bold">NIGHTWATCH AUTONOMOUS // 6-HOUR SHIFT COMIC RECAP</text>
-  <text x="1160" y="46" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="14">MERKLE: b706c59d87cfc4 | SONAR: OK (0)</text>
+  <text x="1160" y="46" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="14">MERKLE: f5d7f028504904 | SONAR: OK (0)</text>
 
   <!-- Panel 1: Shift Start -->
   <rect x="40" y="70" width="545" height="240" rx="12" fill="#162033" stroke="#38bdf8" stroke-width="2"/>
@@ -44,7 +44,7 @@
   <text x="635" y="360" fill="#fbbf24" font-family="monospace" font-size="15" font-weight="bold">PANEL 4 // 6:00 AM — MERKLE-SEALED COFFEE HANDOVER</text>
   <rect x="635" y="378" width="505" height="90" rx="8" fill="#1a160c" stroke="#453513"/>
   <text x="653" y="408" fill="#fde68a" font-family="monospace" font-size="14">Cycles: 2/2 passed | Duration: 0.03h</text>
-  <text x="653" y="434" fill="#4ade80" font-family="monospace" font-size="14">SonarCloud: OK (0 issues) | Merkle: b706c59d87cfc4</text>
+  <text x="653" y="434" fill="#4ade80" font-family="monospace" font-size="14">SonarCloud: OK (0 issues) | Merkle: f5d7f028504904</text>
   <text x="653" y="458" fill="#94a3b8" font-family="monospace" font-size="13">6 Surfaces Synced: MD + SVG + JSON + Slack + Email + Observatory</text>
   <text x="635" y="508" fill="#fef3c7" font-family="sans-serif" font-size="15">"Coffee is hot, main is green, and PR #1 is ready to review."</text>
   <text x="635" y="542" fill="#fbbf24" font-family="monospace" font-size="12">Zero secrets committed | Zero quality-gate weakening</text>

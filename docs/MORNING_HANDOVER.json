@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-20T00:34:16.769Z",
+  "generatedAt": "2026-12-20T02:29:23.966Z",
   "verdict": {
     "rag": "AMBER",
     "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",
@@ -41,7 +41,7 @@
     "restarts": 0,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "1214e7e5ab34"
+    "lastPatchSha": "68c64f89086f"
   },
   "omega": {
     "handlerReady": true,
@@ -57,7 +57,7 @@
       "brokenAt": 1,
       "reason": "PRE_CHAIN_RECORDS"
     },
-    "merkleRoot": "b706c59d87cfc420c0b14984f98361f4cf63c10df2ef6119a481a3e214598165",
+    "merkleRoot": "f5d7f028504904ac3f65edbc6c03fe8e074615992ada302593162b433bb8f5e5",
     "merkleLeafCount": 5,
     "circuitBreaker": {
       "state": "CLOSED",
@@ -84,8 +84,8 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "1214e7e5ab34",
-    "analysisId": "e35ba120-a260-420c-8b65-461b9c89b084"
+    "commitShort": "68c64f89086f",
+    "analysisId": "5ec40009-1b0d-4892-b03c-f6300177d337"
   },
   "decisions": [
     {
@@ -130,8 +130,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, 1214e7e5ab34)",
-      "revertCmd": "git show --stat 1214e7e5ab34"
+      "proof": "OK (0 open issues, 68c64f89086f)",
+      "revertCmd": "git show --stat 68c64f89086f"
     },
     {
       "rule": "Omega v1.5.0 Shift & Episodic Memory",
@@ -160,7 +160,7 @@
   ],
   "coffeeBullets": [
     "Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).",
-    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 1214e7e5ab34.",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 68c64f89086f.",
     "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.",
     "Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).",
     "What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.",
@@ -185,10 +185,10 @@
     {
       "time": "PANEL 4 | COFFEE HANDOVER",
       "tag": "VERDICT: AMBER",
-      "caption": "SonarCloud main: OK (0 open at 1214e7e5ab34). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open at 68c64f89086f). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 1214e7e5ab34. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.",
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 68c64f89086f. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.",
   "confessions": [
     "Zero unexpected crashes during this run (mid-shift OS SIGKILL durability is still continuously proven by npm run pull-the-plug and verify:sigkill).",
     "Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.",

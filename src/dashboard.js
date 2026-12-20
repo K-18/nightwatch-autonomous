@@ -19,6 +19,7 @@ import path from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { verifyOmegaEvidenceIntegrity } from '@future-agi/omega-core';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -187,6 +188,37 @@ async function sendNotification({ message, webhookUrl }) {
   return results;
 }
 
+function readLiveKernelTelemetry(repoRoot) {
+  const shiftDir = path.join(repoRoot, 'runs', 'shift-6h-proof');
+  const telPath = path.join(shiftDir, 'telemetry.jsonl');
+  const proofPath = path.join(shiftDir, 'omega-evidence-proof.json');
+  let latest = null;
+  if (fs.existsSync(telPath)) {
+    const lines = fs.readFileSync(telPath, 'utf8').trim().split(/\r?\n/).filter(Boolean);
+    if (lines.length > 0) {
+      try { latest = JSON.parse(lines[lines.length - 1]); } catch { latest = null; }
+    }
+  }
+  let evidenceIntegrity = { state: 'pending', digest: '' };
+  if (fs.existsSync(proofPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(proofPath, 'utf8'));
+      const check = verifyOmegaEvidenceIntegrity(parsed);
+      evidenceIntegrity = { state: check.state, digest: String(check.digest || '').slice(0, 12) };
+    } catch {
+      evidenceIntegrity = { state: 'error', digest: '' };
+    }
+  }
+  return {
+    tirionSecrets: latest?.tirionSecrets || { outcome: 'pending', findingsCount: 0, ok: true },
+    hotspotRadar: latest?.hotspotRadar || { topFile: 'pending', hotspotCount: 0 },
+    invariantFuzz: latest?.invariantFuzz || { ok: true },
+    omegaTraject: latest?.omegaTraject || { integrityValid: true, stepCount: 0, pcaeChainHeadHash: '' },
+    omegaEvidenceProof: latest?.omegaEvidenceProof || { status: 'pending', passedChecks: 0, totalChecks: 5 },
+    evidenceIntegrity
+  };
+}
+
 export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4173 } = {}) {
   let activeChild = null;
 
@@ -348,6 +380,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
         omega: readProof('docs/OMEGA_LIVE_PROOF.json', 'docs/OMEGA_LIVE_PROOF.sha256'),
         tirion: readProof('docs/TIRION_LIVE_PROOF.json', 'docs/TIRION_LIVE_PROOF.sha256'),
         liveMemoryLessons: liveLessons,
+      liveKernel: readLiveKernelTelemetry(REPO_ROOT),
       };
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(payload));

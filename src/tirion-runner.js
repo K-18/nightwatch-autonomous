@@ -7,15 +7,33 @@ import { computeTestSeal, checkDiffBudget } from './security.js';
 import { applyFix } from './fixer.js';
 import { selectTargetedTests } from './targeted-test-runner.js';
 
+const TIRION_ENV_EXACT = new Set([
+  'PATH', 'Path', 'SYSTEMROOT', 'SystemRoot', 'COMSPEC', 'ComSpec',
+  'WINDIR', 'windir', 'TEMP', 'TMP', 'USERPROFILE', 'LOCALAPPDATA',
+  'APPDATA', 'HOME', 'PATHEXT', 'PROGRAMFILES', 'ProgramFiles',
+  'PROGRAMDATA', 'ProgramData', 'OS', 'COMPUTERNAME', 'USERNAME',
+  'HOMEDRIVE', 'HOMEPATH', 'NUMBER_OF_PROCESSORS', 'NODE_ENV',
+  'SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS', 'TIRION_HOME'
+]);
+const TIRION_ENV_PREFIXES = [
+  'GEMINI_', 'GOOGLE_', 'OPENAI_', 'OPENROUTER_', 'GROQ_',
+  'ANTHROPIC_', 'OLLAMA_', 'SONAR_', 'GITHUB_', 'NIGHTWATCH_', 'TIRION_CONFIG_'
+];
+
+function isAllowedTirionEnvKey(key) {
+  if (TIRION_ENV_EXACT.has(key)) return true;
+  if (key === 'TIRION_BUILD_PROVIDER_PROFILE' || key === 'TIRION_BUILD_BASE_MODEL') return false;
+  return TIRION_ENV_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
 function sanitizeTirionChildEnv(baseEnv = process.env) {
   const clean = {};
   for (const [k, v] of Object.entries(baseEnv)) {
     if (v === undefined) continue;
-    const lower = k.toLowerCase();
-    if (lower.startsWith('npm_') || k === 'TIRION_BUILD_PROVIDER_PROFILE' || k === 'TIRION_BUILD_BASE_MODEL') {
-      continue;
-    }
-    clean[k] = v;
+    if (!isAllowedTirionEnvKey(k)) continue;
+    const strVal = String(v);
+    if (strVal.length > 8192) continue;
+    clean[k] = strVal;
   }
   return clean;
 }

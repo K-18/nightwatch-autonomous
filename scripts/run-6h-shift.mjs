@@ -8,6 +8,7 @@ import { ShiftCircuitBreaker } from '../src/omega-crew/circuit-breaker.js';
 import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
 import { collectRuntimeHealth, pruneOrphanWorktrees } from '../src/omega-crew/worktree-hygiene.js';
 import { runDocsDriftPatrol } from '../src/omega-crew/overnight-patrol.js';
+import { recordAndVerifyCycleTrajectory, sealCycleEvidenceProofReceipt } from '../src/omega-crew/omega-traject-proof.js';
 import {
   reconcileShiftState,
   writeJsonAtomic,
@@ -35,6 +36,8 @@ const MEMORY_FILE = path.join(OUT_DIR, 'omega-episodic-memory.json');
 const DURABLE_STORE_FILE = path.join(OUT_DIR, 'omega-durable-runs.json');
 const WORKFLOW_STORE_FILE = path.join(OUT_DIR, 'omega-workflow-runs.json');
 const MERKLE_SEAL_FILE = path.join(OUT_DIR, 'merkle-seal.json');
+const TRAJECT_DB_FILE = path.join(OUT_DIR, 'omega-trajectdb.jsonl');
+const EVIDENCE_PROOF_FILE = path.join(OUT_DIR, 'omega-evidence-proof.json');
 
 const TOTAL_CYCLES = Number(process.env.NIGHTWATCH_CYCLES || 25);
 const INTERVAL_MS = Number(process.env.NIGHTWATCH_INTERVAL_MS || 15 * 60 * 1000);
@@ -114,6 +117,7 @@ const { state } = boot;
 if (boot.mode === 'fresh') {
   fs.writeFileSync(LOG_FILE, '', 'utf8');
   fs.writeFileSync(TELEMETRY_FILE, '', 'utf8');
+  fs.writeFileSync(TRAJECT_DB_FILE, '', 'utf8');
 } else {
   log('[RESUME] Authoritative ' + boot.authoritativeSource + ' hydrated: runId=' + state.omegaDurableRunId + ' restarts=' + state.restarts + ' skipped=' + state.completedCycles.length + '/' + TOTAL_CYCLES + ' splitBrainReconciled=' + boot.splitBrainReconciled + ' ckptCorrupt=' + boot.ckptCorrupt);
 }
@@ -165,6 +169,20 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   const watchWaitMs = i < TOTAL_CYCLES ? INTERVAL_MS : 0;
   const runtimeHealth = collectRuntimeHealth(state.targetRepo);
   const docsDrift = runDocsDriftPatrol(state.targetRepo);
+  const omegaTraject = await recordAndVerifyCycleTrajectory({
+    persistPath: TRAJECT_DB_FILE,
+    runId: wfRes.runId || ('cycle-' + i),
+    cycle: i,
+    handoff: wfRes.handoff || {},
+    anomalies
+  });
+  const omegaEvidence = sealCycleEvidenceProofReceipt({
+    cycle: i,
+    durableRunId: state.omegaDurableRunId,
+    handoff: wfRes.handoff || {},
+    docsDrift
+  });
+  writeJsonAtomic(EVIDENCE_PROOF_FILE, omegaEvidence.receipt);
   const { sonarLive, targetAudit, hotspotRadar, tirionRepoProfile, memStats, liveRepair, nightCrew, tirion, tirionSecrets, invariantFuzz } = wfRes.handoff || {};
 
   state.toolJournalEntries = (state.toolJournalEntries || 0) + wfRes.stepCount;
@@ -220,6 +238,20 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     tirionRepoProfile: tirionRepoProfile || { available: false, ok: true, status: 'unavailable' },
     hotspotRadar: hotspotRadar || { ok: true, hotspotCount: 0, topHotspots: [], topFile: 'none' },
     invariantFuzz: invariantFuzz || { ok: true, normalizeOk: true, sortOk: true, casesTested: 0 },
+    omegaTraject: {
+      trajectoryId: omegaTraject.trajectoryId,
+      stepCount: omegaTraject.stepCount,
+      integrityValid: omegaTraject.integrityValid,
+      pcaeChainHeadHash: omegaTraject.pcaeChainHeadHash,
+      evalCompiled: omegaTraject.evalCompiled
+    },
+    omegaEvidenceProof: {
+      status: omegaEvidence.status,
+      integrityState: omegaEvidence.integrity.state,
+      digest: omegaEvidence.integrity.digest || '',
+      passedChecks: omegaEvidence.passedChecks,
+      totalChecks: omegaEvidence.totalChecks
+    },
     liveRepair: { executed: runLiveRepair, suppressedByBreaker: scheduledRepair && !breakerDecision.allowLiveRepair, ok: Boolean(liveRepair?.ok), durationMs: liveRepair?.durationMs || 0, summary: liveRepair?.summary || '' }
   };
 

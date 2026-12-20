@@ -5,6 +5,38 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 
+const TIRION_ENV_EXACT = new Set([
+  'PATH', 'Path', 'SYSTEMROOT', 'SystemRoot', 'COMSPEC', 'ComSpec',
+  'WINDIR', 'windir', 'TEMP', 'TMP', 'USERPROFILE', 'LOCALAPPDATA',
+  'APPDATA', 'HOME', 'PATHEXT', 'PROGRAMFILES', 'ProgramFiles',
+  'PROGRAMDATA', 'ProgramData', 'OS', 'COMPUTERNAME', 'USERNAME',
+  'HOMEDRIVE', 'HOMEPATH', 'NUMBER_OF_PROCESSORS', 'NODE_ENV',
+  'SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS', 'TIRION_HOME'
+]);
+const TIRION_ENV_PREFIXES = [
+  'GEMINI_', 'GOOGLE_', 'OPENAI_', 'OPENROUTER_', 'GROQ_',
+  'ANTHROPIC_', 'OLLAMA_', 'SONAR_', 'GITHUB_', 'NIGHTWATCH_', 'TIRION_CONFIG_'
+];
+
+function isAllowedTirionEnvKey(key) {
+  if (TIRION_ENV_EXACT.has(key)) return true;
+  if (key === 'TIRION_BUILD_PROVIDER_PROFILE' || key === 'TIRION_BUILD_BASE_MODEL') return false;
+  return TIRION_ENV_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
+function sanitizeTirionChildEnv(baseEnv = process.env) {
+  const clean = {};
+  for (const [k, v] of Object.entries(baseEnv)) {
+    if (v === undefined) continue;
+    if (!isAllowedTirionEnvKey(k)) continue;
+    const strVal = String(v);
+    if (strVal.length > 8192) continue;
+    clean[k] = strVal;
+  }
+  return clean;
+}
+
+
 const MAX_CONTEXT_FILES = 8;
 const MAX_CONTEXT_CHARS = 24000;
 
@@ -320,9 +352,7 @@ function runTirionWithProfile({ tirionBin, repoDir, prompt, providerProfile, mod
     '--build-base-model', model,
     '--prompt', prompt
   ];
-  const childEnv = { ...process.env };
-  delete childEnv.TIRION_BUILD_PROVIDER_PROFILE;
-  delete childEnv.TIRION_BUILD_BASE_MODEL;
+  const childEnv = sanitizeTirionChildEnv(process.env);
   const t0 = Date.now();
   const res = spawnSync(tirionBin, args, { cwd: repoDir, env: childEnv, encoding: 'utf8', timeout: timeoutMs });
   const elapsed = Date.now() - t0;
