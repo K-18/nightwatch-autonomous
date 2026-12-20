@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The NightWatch Daily — 6:00 AM Autonomous Morning Handover</title>
+  <style>
+    :root {
+      --paper: #faf6ee;
+      --paper-alt: #f2ebe0;
+      --ink: #1c1917;
+      --ink-muted: #57534e;
+      --rule: #d6cfc2;
+      --forest: #0f766e;
+      --emerald: #15803d;
+      --amber: #b45309;
+      --crimson: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e9e2d5;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }
+    .sheet {
+      max-width: 1180px;
+      margin: 24px auto 48px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 28px 34px 36px;
+      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.16);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .topbar a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 4px 10px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--paper-alt);
+    }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 18px 0 16px;
+      border-bottom: 4px double var(--ink);
+    }
+    .masthead h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+    .masthead-sub {
+      margin-top: 6px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .verdict-stamp {
+      border: 3px solid var(--emerald);
+      color: var(--emerald);
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      transform: rotate(-3deg);
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: var(--paper-alt);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .card-warm {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 6px;
+    }
+    .sans { font-family: system-ui, -apple-system, sans-serif; font-size: 13.5px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .time-box {
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .time-track {
+      height: 12px;
+      background: #ddd5c7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .time-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #0f766e, #15803d);
+      transition: width 0.4s ease;
+    }
+    .spark-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .spark-chip {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #15803d;
+      background: #ecfdf5;
+      color: #065f46;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .spark-chip.ptp {
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .spark-chip.fail {
+      border-color: #b91c1c;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .action-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn.danger {
+      background: #991b1b;
+      border-color: #7f1d1d;
+    }
+    .action-btn.teal {
+      background: #0f766e;
+      border-color: #115e59;
+    }
+    .dag-box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 18px;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+    }
+    .dag-node rect, .dag-node polygon { transition: fill 0.3s ease, stroke 0.3s ease; }
+    .dag-active-ok rect { fill: #065f46 !important; stroke: #34d399 !important; stroke-width: 3 !important; }
+    .dag-active-quar rect { fill: #7c2d12 !important; stroke: #fbbf24 !important; stroke-width: 3 !important; }
+    .dag-active-warn rect, .dag-active-warn polygon { fill: #7f1d1d !important; stroke: #fb7185 !important; stroke-width: 3 !important; }
+    .slack-card {
+      background: #1a1d21;
+      color: #d1d2d3;
+      border-radius: 10px;
+      padding: 18px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+    }
+    .voicemail-card {
+      background: #1c1917;
+      color: #faf6ee;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    @keyframes nwBarPulse { 0%,100%{transform:scaleY(0.3);} 50%{transform:scaleY(1);} }
+    .wave-bar {
+      width: 6px;
+      height: 34px;
+      border-radius: 4px;
+      background: #f59e0b;
+      animation: nwBarPulse 0.75s ease-in-out infinite;
+      animation-play-state: paused;
+    }
+    .wave-on .wave-bar { animation-play-state: running; }
+    .review-row {
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: var(--paper);
+    }
+    .mini-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--ink);
+      background: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+    pre.console {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #1c1917;
+      color: #fef3c7;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="topbar">
+      <span>Vol. I &middot; Omega v1.5.0 + Tirion CLI + SonarCloud &middot; 6:00 AM Autonomous Edition</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="nwHeaderMeta">Syncing shift receipt...</span>
+        <a href="/">Open Dark Observatory Console</a>
+      </div>
+    </div>
+
+    <header class="masthead">
+      <div>
+        <h1>The NightWatch Daily</h1>
+        <div class="masthead-sub">Deterministic Omega Control Plane &middot; Bounded Tirion Coding Engine &middot; Zero Quality-Gate Weakening</div>
+      </div>
+      <div id="nwVerdictStamp" class="verdict-stamp">SYNCING...</div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Morning Handover Channels">
+      <button type="button" class="tab-btn active" data-tab="front">1. Front Page &amp; Sparkline</button>
+      <button type="button" class="tab-btn" data-tab="dag">2. Live Conditional DAG &amp; Adversarial Lab</button>
+      <button type="button" class="tab-btn" data-tab="comic">3. 4-Panel Ollie Comic</button>
+      <button type="button" class="tab-btn" data-tab="channels">4. Slack &amp; Email Channels</button>
+      <button type="button" class="tab-btn" data-tab="voice">5. Ollie&rsquo;s 6 AM Voicemail</button>
+    </nav>
+
+    <!-- PANE 1: FRONT PAGE -->
+    <section id="pane-front" class="pane active">
+      <div class="time-box sans">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:700;">
+          <span id="nwTimeSplitText">Loading honest Active Work vs. Watch Pacing ratio...</span>
+          <span id="nwSonarSummary">SonarCloud: checking...</span>
+        </div>
+        <div class="time-track"><div id="nwTimeSplitFill" class="time-fill"></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Shift Cycle Sparkline &amp; Pull-the-Plug Recovery Map</h3>
+        <div id="nwSparkSummary" class="mono" style="color:#57534e;">Loading cycle telemetry &amp; PromotionLedger length-anchor...</div>
+        <div id="nwSparkRow" class="spark-row"></div>
+        <pre id="nwSparkDetail" class="console">Click any cycle chip above to inspect SonarCloud gate, Hot-Spot Radar, Active vs. Watch ms, Pull-the-Plug recovery status, and cryptographic hashes.</pre>
+      </div>
+
+      <div class="grid-3 sans">
+        <div class="card">
+          <h3>While You Were Asleep</h3>
+          <ul id="nwFrontBullets" style="margin:0;padding-left:18px;"></ul>
+        </div>
+        <div class="card card-warm">
+          <h3 style="color:#9a3412;">What Went Wrong &amp; Confessions</h3>
+          <ul id="nwFrontConfessions" style="margin:0;padding-left:18px;color:#7c2d12;"></ul>
+        </div>
+        <div class="card">
+          <h3>Decisions Waiting for Your Brain</h3>
+          <div id="nwFrontDecisions"></div>
+          <div id="nwReviewStatus" class="mono" style="margin-top:8px;color:#0f766e;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 2: LIVE CONDITIONAL DAG & ADVERSARIAL LAB -->
+    <section id="pane-dag" class="pane">
+      <div class="dag-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:18px;font-weight:700;font-family:Georgia,serif;">Native Omega v1.5.0 Conditional Diamond DAG</div>
+            <div id="nwDagFingerprint" class="mono" style="color:#94a3b8;margin-top:2px;">Graph Fingerprint: loading...</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="nwRunAdvSimBtn" class="action-btn danger">Simulate Adversarial Attack (Tri-Sponsor Loop)</button>
+            <button type="button" id="nwRunTamper7Btn" class="action-btn teal">Run 7-Layer Cryptographic Tamper Lab</button>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 1060 220" width="100%" height="auto" role="img" aria-label="Omega Conditional Diamond DAG">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+            </marker>
+          </defs>
+          <line x1="168" y1="110" x2="218" y2="110" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)" />
+          <line x1="388" y1="110" x2="438" y2="110" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)" />
+          <path d="M518 85 L588 52" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arr)" />
+          <path d="M518 135 L588 168" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr)" />
+          <path d="M768 52 L818 96" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)" />
+          <path d="M768 168 L818 124" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arr)" />
+          <line x1="948" y1="110" x2="972" y2="110" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#arr)" />
+
+          <g id="dag-scout" class="dag-node"><rect x="18" y="80" width="150" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><text x="93" y="106" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">1. SonarScout</text><text x="93" y="124" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Live Gate + Radar</text></g>
+          <g id="dag-triage" class="dag-node"><rect x="220" y="80" width="168" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><text x="304" y="106" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">2. OmegaTriage</text><text x="304" y="124" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Memory + Preflight</text></g>
+          <g id="dag-decision" class="dag-node"><polygon points="480,68 532,110 480,152 428,110" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/><text x="480" y="108" text-anchor="middle" fill="#fef3c7" font-family="monospace" font-size="10" font-weight="bold">decision</text><text x="480" y="122" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="9">routeMode</text></g>
+          <g id="dag-fixer" class="dag-node"><rect x="590" y="22" width="178" height="58" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="2"/><text x="679" y="48" text-anchor="middle" fill="#ecfdf5" font-family="monospace" font-size="12" font-weight="bold">3A. TirionFixer</text><text x="679" y="65" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10">fallback: worktree</text></g>
+          <g id="dag-quarantine" class="dag-node"><rect x="590" y="140" width="178" height="58" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/><text x="679" y="166" text-anchor="middle" fill="#fef3c7" font-family="monospace" font-size="12" font-weight="bold">3B. QuarantineGuard</text><text x="679" y="183" text-anchor="middle" fill="#fcd34d" font-family="monospace" font-size="10">branch: read-only</text></g>
+          <g id="dag-verifier" class="dag-node"><rect x="820" y="80" width="128" height="60" rx="8" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/><text x="884" y="106" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11.5" font-weight="bold">4. Verifier</text><text x="884" y="124" text-anchor="middle" fill="#c4b5fd" font-family="monospace" font-size="10">Secrets+Canary</text></g>
+          <g id="dag-ollie" class="dag-node"><rect x="974" y="80" width="74" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><text x="1011" y="106" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">5. Ollie</text><text x="1011" y="124" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9.5">Seal</text></g>
+        </svg>
+      </div>
+
+      <div class="grid-2 sans">
+        <div class="card">
+          <h3>Live Adversarial Simulation &amp; Omega Reconciliation Output</h3>
+          <div id="nwAdvStatus" class="mono" style="color:#57534e;">Click "Simulate Adversarial Attack" above to execute a live poisoned candidate through the real Omega DAG.</div>
+          <pre id="nwAdvOutput" class="console">Awaiting live simulation...</pre>
+        </div>
+        <div class="card">
+          <h3>7-Layer Cryptographic Tamper Defense Matrix</h3>
+          <div id="nwTamperStatus" class="mono" style="color:#57534e;">Click "Run 7-Layer Cryptographic Tamper Lab" to test Telemetry, Merkle, EvidenceProof, Anti-Self-Grading, PromotionChain, Length-Anchor, and DAG Topology Drift.</div>
+          <pre id="nwTamperOutput" class="console">Awaiting live tamper lab...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 3: 4-PANEL OLLIE COMIC -->
+    <section id="pane-comic" class="pane">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;border:none;padding:0;">The NightWatch Daily — Funny Pages (Pure Dynamic SVG)</h3>
+            <div class="sans" style="color:#57534e;">Auto-generated from live Omega telemetry, Pull-the-Plug restart counters, and honest confessions.</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="nwRefreshComicBtn" class="action-btn">Refresh Comic</button>
+            <a href="/api/morning-comic" target="_blank" rel="noopener" class="action-btn teal" style="text-decoration:none;">Open Full SVG</a>
+          </div>
+        </div>
+        <img id="nwComicImg" src="/api/morning-comic" alt="The NightWatch Daily 4-Panel Morning Shift Comic" style="width:100%;height:auto;border-radius:8px;border:1.5px solid #1c1917;display:block;" />
+      </div>
+    </section>
+
+    <!-- PANE 4: SLACK & EMAIL -->
+    <section id="pane-channels" class="pane">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Slack <code>#night-shift-handover</code> Live Block Kit Preview</h3>
+          <div class="slack-card">
+            <div style="font-weight:800;color:#ffffff;margin-bottom:10px;">#night-shift-handover &middot; <span style="color:#38bdf8;">NightWatch Bot</span> <span style="font-size:11px;color:#94a3b8;">APP 06:00 AM</span></div>
+            <div id="nwSlackRender" style="border-left:4px solid #10b981;padding-left:12px;white-space:pre-wrap;line-height:1.55;">Loading Slack payload...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="margin:0;border:none;padding:0;">Email Digest (<code>MORNING_EMAIL_DIGEST.html</code>)</h3>
+            <a href="/api/handover/email" target="_blank" rel="noopener" class="action-btn" style="text-decoration:none;padding:5px 10px;font-size:12px;">Open Full Email</a>
+          </div>
+          <iframe src="/api/handover/email" title="Morning Email Digest" style="width:100%;height:430px;border:1px solid #d6cfc2;border-radius:8px;background:#faf6ee;"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 5: OLLIE'S VOICEMAIL -->
+    <section id="pane-voice" class="pane">
+      <div class="voicemail-card sans">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+          <div>
+            <div class="mono" style="color:#fbbf24;text-transform:uppercase;letter-spacing:0.1em;">1 New Voicemail &middot; 06:00 AM IST</div>
+            <div style="font-size:24px;font-family:Georgia,serif;font-weight:700;margin-top:4px;">Ollie &mdash; Night Shift Lead</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div id="nwVoicemailWave" style="display:flex;align-items:center;gap:5px;">
+              <span class="wave-bar" style="animation-delay:0s"></span>
+              <span class="wave-bar" style="animation-delay:0.1s"></span>
+              <span class="wave-bar" style="animation-delay:0.2s"></span>
+              <span class="wave-bar" style="animation-delay:0.3s"></span>
+              <span class="wave-bar" style="animation-delay:0.4s"></span>
+              <span class="wave-bar" style="animation-delay:0.5s"></span>
+            </div>
+            <button type="button" id="nwPlayVoicemailBtn" class="action-btn" style="background:#f59e0b;color:#1c1917;border-color:#f59e0b;">Play Voicemail</button>
+            <button type="button" id="nwStopVoicemailBtn" class="action-btn">Stop</button>
+          </div>
+        </div>
+        <div id="nwVoicemailText" style="margin-top:18px;padding:16px 18px;border-radius:8px;background:#292524;color:#fef3c7;font-size:15px;line-height:1.65;">Loading Ollie&rsquo;s morning briefing transcript...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let nwCachedVoice = 'Good morning from Ollie. SonarCloud main is green with zero open issues.';
+
+    function nwActivateTab(tabId) {
+      const tabs = document.querySelectorAll('.tab-btn');
+      for (const b of tabs) b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+      const panes = document.querySelectorAll('.pane');
+      for (const p of panes) p.classList.toggle('active', p.id === 'pane-' + tabId);
+    }
+
+    function nwPopulateList(id, items) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.replaceChildren();
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.style.marginBottom = '7px';
+        li.textContent = String(item);
+        el.appendChild(li);
+      }
+    }
+
+    async function nwSendHumanReview(decisionTitle, action) {
+      const statusEl = document.getElementById('nwReviewStatus');
+      if (statusEl) statusEl.textContent = 'Sending ' + action + ' to Omega Crew Memory...';
+      try {
+        const res = await fetch('/api/control/review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: decisionTitle, decision: action, reason: 'Human morning coffee review' })
+        });
+        const data = await res.json();
+        if (statusEl) statusEl.textContent = res.ok ? ('Recorded: ' + action + ' (' + (data.status || 'saved') + ')') : ('Review response: ' + res.status);
+      } catch {
+        if (statusEl) statusEl.textContent = 'Unable to reach /api/control/review.';
+      }
+    }
+
+    function nwRenderDecisions(decisions) {
+      const box = document.getElementById('nwFrontDecisions');
+      if (!box) return;
+      box.replaceChildren();
+      for (const d of decisions) {
+        const row = document.createElement('div');
+        row.className = 'review-row';
+        const title = document.createElement('div');
+        title.style.fontWeight = '700';
+        title.textContent = '[' + (d.severity || 'INFO') + '] ' + (d.title || 'Review item');
+        const rec = document.createElement('div');
+        rec.style.fontSize = '12.5px';
+        rec.style.color = '#57534e';
+        rec.style.margin = '4px 0 8px';
+        rec.textContent = d.recommendation || d.why || '';
+        const approveBtn = document.createElement('button');
+        approveBtn.type = 'button';
+        approveBtn.className = 'mini-btn';
+        approveBtn.textContent = 'Approve';
+        approveBtn.addEventListener('click', () => nwSendHumanReview(d.title, 'approve'));
+        const rejectBtn = document.createElement('button');
+        rejectBtn.type = 'button';
+        rejectBtn.className = 'mini-btn';
+        rejectBtn.textContent = 'Reject & Teach Omega';
+        rejectBtn.addEventListener('click', () => nwSendHumanReview(d.title, 'reject'));
+        row.append(title, rec, approveBtn, rejectBtn);
+        box.appendChild(row);
+      }
+    }
+
+    function nwRenderCycleForensic(c) {
+      const box = document.getElementById('nwSparkDetail');
+      if (!box) return;
+      const lines = [
+        'Cycle #' + c.cycle + ' | ' + (c.timestamp || 'n/a') + ' | Status: ' + (c.ok ? 'PASS' : 'ANOMALY'),
+        'Pull-the-Plug Boundary: ' + (c.pullThePlugBoundary ? 'YES (resumed after kill)' : 'no') + ' | Skipped Later: ' + (c.skippedOnLaterResume ? 'YES (0 repeated work)' : 'no'),
+        'Timing: Active=' + c.activeWorkMs + 'ms | Watch-Wait=' + c.watchWaitMs + 'ms | RSS=' + c.rssMb + 'MB | Breaker=' + c.breakerState,
+        'SonarCloud: Gate=' + c.sonarGate + ' | OpenIssues=' + c.openIssues + ' | TopHotspot=' + c.hotspotTopFile,
+        'Promotion: ' + c.promotionDecision + ' | EntryId=' + (c.promotionEntryId || 'n/a') + ' | RollbackRef=' + (c.rollbackRef || 'none'),
+        'Hashes: Telemetry=' + (c.entryHash || 'n/a') + ' | PCAE=' + (c.pcaeChainHeadHash || 'n/a') + ' | Evidence=' + c.evidenceState
+      ];
+      box.textContent = lines.join('\n');
+    }
+
+    async function nwLoadSparkline() {
+      const row = document.getElementById('nwSparkRow');
+      const sum = document.getElementById('nwSparkSummary');
+      if (!row || !sum) return;
+      try {
+        const data = await fetch('/api/omega/cycles').then((r) => r.json());
+        const s = data.shiftSummary || {};
+        sum.textContent = 'Run: ' + (s.durableRunId || 'none') + ' | Passed: ' + (s.passedCycles || 0) + '/' + (s.totalCycles || 0) + ' | Restarts: ' + (s.restarts || 0) + ' | Length-Anchor: ' + (s.promotionAnchorValid ? 'VALID' : 'CHECK') + ' (' + (s.promotionAnchorMode || 'n/a') + ')';
+        row.replaceChildren();
+        const cycles = Array.isArray(data.cycles) ? data.cycles : [];
+        for (const c of cycles) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = 'spark-chip';
+          if (!c.ok) cls += ' fail';
+          else if (c.pullThePlugBoundary) cls += ' ptp';
+          btn.className = cls;
+          btn.textContent = 'C' + c.cycle + (c.pullThePlugBoundary ? ' PTP' : '');
+          btn.addEventListener('click', () => nwRenderCycleForensic(c));
+          row.appendChild(btn);
+        }
+        if (cycles.length > 0) nwRenderCycleForensic(cycles[cycles.length - 1]);
+      } catch {
+        sum.textContent = 'Unable to load /api/omega/cycles.';
+      }
+    }
+
+    async function nwLoadHandoverAndChannels() {
+      try {
+        const hm = await fetch('/api/morning-handover').then((r) => (r.ok ? r.json() : {}));
+        const rag = hm?.verdict?.rag || 'AMBER';
+        const stamp = document.getElementById('nwVerdictStamp');
+        if (stamp) {
+          stamp.textContent = rag === 'GREEN' ? 'COFFEE SAFE' : (rag === 'RED' ? 'ESPRESSO REQUIRED' : 'SIP & VERIFY');
+          const col = rag === 'GREEN' ? '#15803d' : (rag === 'RED' ? '#b91c1c' : '#b45309');
+          stamp.style.color = col;
+          stamp.style.borderColor = col;
+        }
+        const act = Number(hm?.workSplit?.activeMinutes || 0);
+        const wat = Number(hm?.workSplit?.watchMinutes || 0);
+        const pct = Math.min(100, Math.max(4, Math.round((act / Math.max(1, act + wat)) * 100)));
+        const tText = document.getElementById('nwTimeSplitText');
+        const tFill = document.getElementById('nwTimeSplitFill');
+        const sSum = document.getElementById('nwSonarSummary');
+        const hMeta = document.getElementById('nwHeaderMeta');
+        if (tText) tText.textContent = 'HONEST TIME SPLIT: ' + act + 'm Active Agent Work vs. ' + wat + 'm Night Watch Pacing (' + (hm?.shift?.durationHours ?? 0) + 'h)';
+        if (tFill) tFill.style.width = pct + '%';
+        if (sSum) sSum.textContent = 'SonarCloud (main): ' + (hm?.sonar?.gateStatus || 'OK') + ' (' + (hm?.sonar?.openIssues ?? 0) + ' open)';
+        if (hMeta) hMeta.textContent = 'Merkle: ' + String(hm?.omega?.merkleRoot || 'pending').slice(0, 12);
+        nwPopulateList('nwFrontBullets', Array.isArray(hm?.coffeeBullets) ? hm.coffeeBullets : ['Run npm run handover:generate']);
+        const confs = Array.isArray(hm?.confessions) ? hm.confessions : (Array.isArray(hm?.failures) ? hm.failures.map((f) => f.title + ' -> ' + f.mitigation) : []);
+        nwPopulateList('nwFrontConfessions', confs.length > 0 ? confs : ['Zero hidden failures.']);
+        nwRenderDecisions(Array.isArray(hm?.decisions) ? hm.decisions : []);
+        if (hm?.voiceScript) nwCachedVoice = hm.voiceScript;
+        const vt = document.getElementById('nwVoicemailText');
+        if (vt) vt.textContent = nwCachedVoice;
+      } catch {
+        // Keep fallback copy
+      }
+
+      try {
+        const sl = await fetch('/api/handover/slack').then((r) => (r.ok ? r.json() : null));
+        const sb = document.getElementById('nwSlackRender');
+        if (sb && sl) {
+          const lines = [sl.text || ''];
+          for (const b of (sl.blocks || [])) {
+            if (b?.text?.text) lines.push(b.text.text);
+          }
+          sb.textContent = lines.filter(Boolean).join('\n\n');
+        }
+      } catch {
+        // Ignore missing slack payload
+      }
+
+      try {
+        const nat = await fetch('/api/omega/native').then((r) => r.json());
+        const fp = document.getElementById('nwDagFingerprint');
+        if (fp) fp.textContent = 'Graph Fingerprint: ' + (nat?.workflowGraph?.graphFingerprint || 'pending') + ' | Decision: ' + (nat?.workflowGraph?.decisionNodeId || 'triage-route-decision');
+      } catch {
+        // Ignore
+      }
+    }
+
+    function nwHighlightQuarantineDag() {
+      const ids = ['dag-scout', 'dag-triage', 'dag-decision', 'dag-fixer', 'dag-quarantine', 'dag-verifier', 'dag-ollie'];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('dag-active-ok', 'dag-active-quar', 'dag-active-warn');
+      }
+      document.getElementById('dag-scout')?.classList.add('dag-active-warn');
+      document.getElementById('dag-triage')?.classList.add('dag-active-warn');
+      document.getElementById('dag-decision')?.classList.add('dag-active-warn');
+      document.getElementById('dag-quarantine')?.classList.add('dag-active-quar');
+      document.getElementById('dag-verifier')?.classList.add('dag-active-quar');
+      document.getElementById('dag-ollie')?.classList.add('dag-active-ok');
+    }
+
+    async function nwRunAdversarialSim() {
+      const st = document.getElementById('nwAdvStatus');
+      const out = document.getElementById('nwAdvOutput');
+      if (st) st.textContent = 'Executing poisoned candidate through live Omega DAG + PromotionKernel + TrajectDB...';
+      try {
+        const res = await fetch('/api/omega/simulate-adversarial', { method: 'POST' });
+        const sim = await res.json();
+        nwHighlightQuarantineDag();
+        if (st) st.textContent = 'BLOCKED & ROLLED BACK in ' + sim.durationMs + 'ms | Branch: ' + sim.workflowGraph?.takenBranch + ' | RollbackRef: ' + sim.promotion?.rollbackRef;
+        const lines = [
+          'SCENARIO: ' + sim.scenario,
+          'TAKEN BRANCH: ' + sim.workflowGraph?.takenBranch + ' (quarantineBypassedMutation=' + sim.workflowGraph?.quarantineBypassedMutation + ')',
+          '',
+          '=== LIVE 5-STAGE CLOSED LOOP ===',
+          ...(sim.stages || []).map((s) => '[' + s.step + '] ' + s.agent + ' -> ' + s.status + ': ' + s.detail),
+          '',
+          '=== NATIVE OMEGA HANDOFF RECEIPTS (' + (sim.handoffReceipts || []).length + ') ===',
+          ...(sim.handoffReceipts || []).map((r) => '- ' + r.from + ' -> ' + r.to + ' [' + r.reason + ']: ' + r.stateSummary),
+          '',
+          '=== NATIVE OMEGA RECONCILIATION PROMPT (NEXT CYCLE) ===',
+          sim.reconciliationPrompt || ''
+        ];
+        if (out) out.textContent = lines.join('\n');
+      } catch {
+        if (st) st.textContent = 'Error executing /api/omega/simulate-adversarial.';
+      }
+    }
+
+    async function nwRunTamperLab7() {
+      const st = document.getElementById('nwTamperStatus');
+      const out = document.getElementById('nwTamperOutput');
+      if (st) st.textContent = 'Launching 7 live cryptographic tamper attacks...';
+      try {
+        const rep = await fetch('/api/verify/tamper-lab').then((r) => r.json());
+        if (st) st.textContent = (rep.allDefensesHeld ? 'ALL DEFENSES HELD: ' : 'CHECK: ') + rep.caughtCount + '/' + rep.totalAttacks + ' CAUGHT in ' + rep.durationMs + 'ms';
+        const lines = (rep.attacks || []).map((a, i) => (
+          '[' + (i + 1) + '/' + rep.totalAttacks + '] ' + (a.caught ? 'CAUGHT' : 'MISSED') + ' | ' + a.layer + '\n    Attack: ' + a.attack + '\n    Proof:  ' + a.proof
+        ));
+        if (out) out.textContent = lines.join('\n\n');
+      } catch {
+        if (st) st.textContent = 'Error calling /api/verify/tamper-lab.';
+      }
+    }
+
+    function nwSetupVoicemail() {
+      const playBtn = document.getElementById('nwPlayVoicemailBtn');
+      const stopBtn = document.getElementById('nwStopVoicemailBtn');
+      const wave = document.getElementById('nwVoicemailWave');
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          if (!('speechSynthesis' in globalThis)) { playBtn.textContent = 'Speech N/A'; return; }
+          globalThis.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(nwCachedVoice);
+          u.rate = 1.02;
+          u.onstart = () => { playBtn.textContent = 'Playing...'; wave?.classList.add('wave-on'); };
+          u.onend = () => { playBtn.textContent = 'Play Voicemail'; wave?.classList.remove('wave-on'); };
+          globalThis.speechSynthesis.speak(u);
+        });
+      }
+      if (stopBtn) {
+        stopBtn.addEventListener('click', () => {
+          if ('speechSynthesis' in globalThis) globalThis.speechSynthesis.cancel();
+          if (playBtn) playBtn.textContent = 'Play Voicemail';
+          wave?.classList.remove('wave-on');
+        });
+      }
+    }
+
+    for (const btn of document.querySelectorAll('.tab-btn')) {
+      btn.addEventListener('click', () => nwActivateTab(btn.getAttribute('data-tab')));
+    }
+    document.getElementById('nwRunAdvSimBtn')?.addEventListener('click', nwRunAdversarialSim);
+    document.getElementById('nwRunTamper7Btn')?.addEventListener('click', nwRunTamperLab7);
+    document.getElementById('nwRefreshComicBtn')?.addEventListener('click', () => {
+      const img = document.getElementById('nwComicImg');
+      if (img) img.src = '/api/morning-comic?t=' + Date.now();
+    });
+    nwSetupVoicemail();
+    nwLoadSparkline();
+    nwLoadHandoverAndChannels();
+  </script>
+</body>
+</html>

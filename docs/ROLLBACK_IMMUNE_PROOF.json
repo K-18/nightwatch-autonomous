@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-rollback-immune-proof-v1",
-  "generatedAt": "2026-12-20T13:46:47.694Z",
+  "generatedAt": "2026-12-20T14:32:08.892Z",
   "workflowGraph": {
     "workflowId": "nightwatch-6h-autonomous-shift",
     "graphFingerprint": "0689b9a6e0fed13f3bb9acceb9e879adf5d5da6f450e07f95143290cf6087f43",
@@ -12,7 +12,7 @@
   },
   "phase1Promoted": {
     "decision": "promote",
-    "ledgerEntryId": "promo_b3d99690-1bc6-4dc0-83f4-5bf85a057e24",
+    "ledgerEntryId": "promo_e7ef67cb-775c-49e4-89e2-9f5f221a891e",
     "chainValid": true
   },
   "phase2BlockedAndRolledBack": {
@@ -23,7 +23,7 @@
     "promotionDecision": "reject",
     "rollbackTriggered": true,
     "rollbackDecision": "reject",
-    "rollbackRef": "promo_b3d99690-1bc6-4dc0-83f4-5bf85a057e24",
+    "rollbackRef": "promo_e7ef67cb-775c-49e4-89e2-9f5f221a891e",
     "trajectEvalCompiled": true,
     "pcaeIntegrityValid": true,
     "memoryLessonRecorded": true
@@ -32,8 +32,8 @@
     "ledgerEntries": 3,
     "chainValid": true,
     "anchorValid": true,
-    "anchorDigest": "267c8133c02ba8642e703617d3615401f0fda1608a5e2d4cf7c7bb0422254b57",
-    "tamperLabCaught": "6/6",
+    "anchorDigest": "690cb5698fd283427339fb3b807754c27ca929980c1a97cf1005c697fed9370e",
+    "tamperLabCaught": "7/7",
     "allDefensesHeld": true
   }
 }

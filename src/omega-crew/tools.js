@@ -4,7 +4,7 @@ import { tool } from '@future-agi/omega-core';
 import { runTirionSecretsGate, runTirionRepoProfile, runHotspotRadarScan, runInvariantFuzzGate } from './tirion-native-gates.js';
 import { runShadowCanary } from '../canary.js';
 import { runPromotionPreflight } from './omega-promotion-ledger.js';
-import { buildOmegaHandoffReceipt, buildOmegaVerifiedEnvelope } from './handoff-receipts.js';
+import { buildOmegaHandoffReceipt, buildOmegaVerifiedEnvelope, buildOmegaReconciliationBrief } from './handoff-receipts.js';
 
 export const HANDOFF_SCHEMA_VERSION = 'nightwatch-handoff-v1';
 
@@ -202,6 +202,15 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         : [];
       const routeMode = resolveTriageRouteMode({ breakerState, promotionPreflight, sonarLive: prev.sonarLive });
       const nextAgent = routeMode === 'quarantine' ? 'quarantine_guard' : 'tirion_fixer';
+      const priorLessonsList = priorFailureLessons.map((l) => l.targetFile + ':' + l.reason).slice(0, 5);
+      const triageEnvelope = buildOmegaVerifiedEnvelope({
+        verified: priorLessonsList.length === 0 && routeMode === 'execute',
+        summary: priorLessonsList.length > 0
+          ? 'Prior failure lessons recalled for ' + topHotspot
+          : 'Clean triage preflight for ' + topHotspot,
+        blockers: priorLessonsList
+      });
+      const reconciliationPrompt = buildOmegaReconciliationBrief(triageEnvelope, 'Tirion worktree fix for ' + topHotspot);
       const receipt = buildOmegaHandoffReceipt({
         fromAgent: 'omega_memory_triage',
         toAgent: nextAgent,
@@ -217,7 +226,8 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         breakerState,
         routeMode,
         priorFailureCount: priorFailureLessons.length,
-        priorFailureLessons: priorFailureLessons.map((l) => l.targetFile + ':' + l.reason).slice(0, 5),
+        priorFailureLessons: priorLessonsList,
+        reconciliationPrompt,
         memStats,
         promotionPreflight,
         handoffReceipts: appendHandoffReceipt(prev, receipt)

@@ -8,7 +8,8 @@ import { getOmegaCrewDescriptor, verifyTelemetryChain } from './omega-crew/state
 import { buildShiftEvidenceBundle } from './omega-crew/merkle-proof.js';
 import { collectRuntimeHealth } from './omega-crew/worktree-hygiene.js';
 import { runDocsDriftPatrol } from './omega-crew/overnight-patrol.js';
-import { runFiveLayerTamperLab } from './omega-crew/tamper-lab.js';
+import { runSevenLayerTamperLab } from './omega-crew/tamper-lab.js';
+import { runLiveAdversarialSimulation } from './omega-crew/adversarial-sim.js';
 import { buildShiftCycleTimeline } from './omega-crew/shift-timeline.js';
 import { describeNightwatchWorkflowGraph } from './omega-crew/workflow.js';
 import { verifyPromotionLedgerFile } from './omega-crew/omega-promotion-ledger.js';
@@ -64,6 +65,7 @@ function handleEmailDigestRequest(res) {
 }
 
 const HTML_PATH = path.join(__dirname, 'observatory.html');
+const MORNING_DAILY_HTML_PATH = path.join(__dirname, 'morning-daily.html');
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 function readLock(runsDir) {
@@ -348,8 +350,14 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     }
   }
   if (req.method === 'GET' && url.pathname === '/api/verify/tamper-lab') {
-    const report = runFiveLayerTamperLab({ shiftDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof'), repoRoot: REPO_ROOT });
+    const report = runSevenLayerTamperLab({ shiftDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof'), repoRoot: REPO_ROOT });
     return json(res, report.allDefensesHeld ? 200 : 500, report);
+  }
+  if (req.method === 'POST' && url.pathname === '/api/omega/simulate-adversarial') {
+    runLiveAdversarialSimulation({ repoRoot: REPO_ROOT })
+      .then((sim) => json(res, 200, sim))
+      .catch((err) => json(res, 500, { ok: false, error: err?.message || String(err) }));
+    return;
   }
   if (req.method === 'GET' && url.pathname === '/api/omega/cycles') {
     return json(res, 200, buildShiftCycleTimeline(path.join(REPO_ROOT, 'runs', 'shift-6h-proof')));
@@ -487,6 +495,12 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
           res.end(JSON.stringify({ ok: false, error: err.message }));
         }
       });
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/morning') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(fs.readFileSync(MORNING_DAILY_HTML_PATH, 'utf8'));
       return;
     }
 

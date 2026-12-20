@@ -1543,7 +1543,8 @@ setInterval(refreshTriSponsor, 10000);
       <div style="font-size:12px;color:#94a3b8;">Live native TrajectDB PCAE hash chain, SHA-256 Omega Evidence Proof Receipt, Tirion secrets scan, Hot-Spot Radar, and Invariant Fuzzer</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button type="button" id="nwTamperLabBtn" aria-label="Run 6-layer live cryptographic tamper attack lab" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.16);color:#fda4af;cursor:pointer;font-size:12px;font-weight:600;">Run Tamper Attack Lab</button>
+      <a href="/morning" style="padding:5px 12px;border-radius:8px;border:1px solid #f59e0b;background:#faf6ee;color:#1c1917;text-decoration:none;font-size:12px;font-weight:800;">Open The NightWatch Daily (/morning)</a>
+      <button type="button" id="nwTamperLabBtn" aria-label="Run 6-layer live cryptographic tamper attack lab" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.16);color:#fda4af;cursor:pointer;font-size:12px;font-weight:600;">Run 7-Layer Tamper Lab</button>
       <button type="button" id="nwVerifyChainsBtn" aria-label="Verify all 5 cryptographic proof chains" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.16);color:#7dd3fc;cursor:pointer;font-size:12px;font-weight:600;">Verify 5 Chains</button>
       <button type="button" id="nwPlayVoiceBtn" aria-label="Play Ollie voice morning briefing" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;cursor:pointer;font-size:12px;font-weight:600;">Play Ollie Voice Brief</button>
       <span id="nwKernelBadge" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">SYNCING...</span>
@@ -1761,7 +1762,7 @@ nwInitDailyShowcase();
     if (tamperBtn) {
       tamperBtn.addEventListener('click', () => {
         const badge = document.getElementById('nwKernelBadge');
-        if (badge) badge.textContent = 'RUNNING 6 TAMPER ATTACKS...';
+        if (badge) badge.textContent = 'RUNNING 7 TAMPER ATTACKS...';
         fetch('/api/verify/tamper-lab')
           .then((r) => r.json())
           .then((rep) => {

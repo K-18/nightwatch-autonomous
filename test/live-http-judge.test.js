@@ -80,8 +80,8 @@ test('Tier 1 Live HTTP: Observatory serves verified tri-sponsor receipts and enf
     assert.equal(labRes.status, 200);
     const lab = await labRes.json();
     assert.equal(lab.allDefensesHeld, true);
-    assert.equal(lab.caughtCount, 6);
-    assert.equal(lab.totalAttacks, 6);
+    assert.equal(lab.caughtCount, 7);
+    assert.equal(lab.totalAttacks, 7);
 
     // 6. Live GET /api/omega/cycles (cross-joined cycle timeline + anchor audit)
     const cycRes = await fetch(`${baseUrl}/api/omega/cycles`);

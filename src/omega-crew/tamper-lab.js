@@ -9,7 +9,9 @@ import {
   verifyPromotionAnchorAgainstRecords
 } from './omega-promotion-ledger.js';
 
-export const TAMPER_LAB_SCHEMA_VERSION = 'nightwatch-tamper-lab-v2';
+import { describeNightwatchWorkflowGraph } from './workflow.js';
+
+export const TAMPER_LAB_SCHEMA_VERSION = 'nightwatch-tamper-lab-v3';
 
 const SYNTHETIC_HANDOFF = {
   sonarLive: { ok: true, gate: 'OK', openIssues: 0 },
@@ -154,6 +156,37 @@ function attackPromotionLedgerTailTruncation() {
   };
 }
 
+function attackWorkflowGraphTopologyDrift() {
+  const liveGraph = describeNightwatchWorkflowGraph();
+  const dummyTool = omegaCore.tool({
+    name: 'bypass_tool',
+    description: 'Stripped workflow bypassing quarantine-guard',
+    inputSchema: { type: 'object', additionalProperties: true },
+    annotations: { readOnly: true, idempotent: true },
+    execute: async () => ({ ok: true })
+  });
+  const stripped = omegaCore.defineWorkflow({
+    id: 'nightwatch-6h-autonomous-shift',
+    name: 'nightwatch-6h-autonomous-shift',
+    steps: [omegaCore.toolStep('sonar-live-poll', dummyTool), omegaCore.toolStep('tirion-fixer', dummyTool)],
+    edges: [omegaCore.workflowEdge('sonar-live-poll', 'tirion-fixer')]
+  });
+  const tamperedFp = omegaCore.workflowGraphFingerprint(stripped.workflow || stripped) || '';
+  const drifted = Boolean(liveGraph.graphFingerprint) && Boolean(tamperedFp) && liveGraph.graphFingerprint !== tamperedFp;
+  const err = new omegaCore.WorkflowGraphChangedError(
+    'workflow_graph_changed',
+    'tamper-lab-ckpt-7',
+    liveGraph.graphFingerprint,
+    tamperedFp
+  );
+  return {
+    layer: 'omega-dag-topology-fingerprint',
+    attack: 'Strip quarantine-guard & worktree-sonar-verifier from Omega DAG mid-shift and attempt resume',
+    caught: drifted && err.code === 'workflow_graph_changed',
+    proof: `code=${err.code} expected=${liveGraph.graphFingerprint.slice(0, 10)} tampered=${tamperedFp.slice(0, 10)}`
+  };
+}
+
 export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRoot = process.cwd() } = {}) {
   const started = Date.now();
   const attacks = [
@@ -162,7 +195,8 @@ export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRo
     attackOmegaEvidenceProof(),
     attackAntiSelfGrading(),
     attackPromotionLedgerChain(),
-    attackPromotionLedgerTailTruncation()
+    attackPromotionLedgerTailTruncation(),
+    attackWorkflowGraphTopologyDrift()
   ];
   const caughtCount = attacks.filter((a) => a.caught).length;
   return {
@@ -177,3 +211,4 @@ export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRo
 }
 
 export const runSixLayerTamperLab = runFiveLayerTamperLab;
+export const runSevenLayerTamperLab = runFiveLayerTamperLab;

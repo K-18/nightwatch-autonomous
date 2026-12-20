@@ -60,7 +60,8 @@ try {
     'test/self-healer-immune.test.js',
     'test/morning-comic-and-patrol.test.js',
     'test/shift-timeline.test.js',
-    'test/omega-conditional-routing.test.js'
+    'test/omega-conditional-routing.test.js',
+    'test/god-level-4track.test.js'
   ], cloneDir, judgeEnv);
   runStep('pull-the-plug (zero .env)', ['scripts/verify-pull-the-plug.mjs'], cloneDir, judgeEnv);
 

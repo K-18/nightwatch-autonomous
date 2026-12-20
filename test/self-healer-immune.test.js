@@ -82,8 +82,8 @@ test('Omega simulatePromotion preflight, Shadow Canary gate, and decideRollback 
 test('6-Layer Live Cryptographic Tamper Attack Lab catches 6/6 forged evidence attacks (including PromotionLedger tail truncation)', () => {
   const report = runFiveLayerTamperLab({ shiftDir: 'runs/shift-6h-proof', repoRoot: process.cwd() });
   assert.equal(report.allDefensesHeld, true, JSON.stringify(report.attacks));
-  assert.equal(report.caughtCount, 6);
-  assert.equal(report.totalAttacks, 6);
+  assert.equal(report.caughtCount, 7);
+  assert.equal(report.totalAttacks, 7);
   const truncAttack = report.attacks.find((a) => a.layer === 'omega-promotion-length-anchor');
   assert.ok(truncAttack && truncAttack.caught, 'Missing PromotionLedger tail-truncation defense proof');
 });

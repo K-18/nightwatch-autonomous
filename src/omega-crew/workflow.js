@@ -5,6 +5,7 @@ import {
   decisionStep,
   workflowEdge,
   workflowGraphFingerprint,
+  WorkflowGraphChangedError,
   workflowToMermaid,
   FileWorkflowRunStore,
   createWorkflowCheckpointer,
@@ -162,6 +163,10 @@ export async function runOrResumeCycleWorkflow({
 
   let result;
   if (canResume) {
+    const savedFp = latest?.metadata?.graphFingerprint;
+    if (savedFp && graphFingerprint && savedFp !== graphFingerprint) {
+      throw new WorkflowGraphChangedError('workflow_graph_changed', latest.id, savedFp, graphFingerprint);
+    }
     result = await app.resumeWorkflow(workflow, { cycle, targetRepo }, {
       threadId,
       checkpointer,

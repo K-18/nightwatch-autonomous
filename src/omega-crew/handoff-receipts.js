@@ -1,7 +1,8 @@
 import {
   createAgentProcessRef,
   createHandoffReceipt,
-  makeVerifiedHandoff
+  makeVerifiedHandoff,
+  buildReconciliationPrompt
 } from '@future-agi/omega-core';
 
 export const CREW_AGENT_REFS = {
@@ -67,4 +68,16 @@ export function buildOmegaVerifiedEnvelope({ verified, summary, score, blockers 
       reasons: Array.isArray(blockers) ? blockers.map(String) : [String(blockers)]
     }
   });
+}
+
+export function buildOmegaReconciliationBrief(verifiedHandoff, deliverableContext) {
+  const ctx = String(deliverableContext || 'NightWatch isolated worktree remediation');
+  try {
+    const prompt = buildReconciliationPrompt(verifiedHandoff, ctx, { maxFieldChars: 800 });
+    if (typeof prompt === 'string' && prompt.trim().length > 0) return prompt.trim();
+  } catch {
+    // Fall through to deterministic summary if envelope lacks optional fields
+  }
+  const state = verifiedHandoff?.verified ? 'VERIFIED' : 'REFUTED';
+  return '[' + state + ' RECONCILIATION] Reconcile deliverable (' + ctx + ') against prior stage verification before mutating code.';
 }
