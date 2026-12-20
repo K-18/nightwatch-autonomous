@@ -53,13 +53,15 @@ function log(msg) {
 function collectCycleAnomalies(wfRes) {
   const anomalies = [];
   const handoff = wfRes.handoff || {};
-  const { sonarLive, nightCrew, tirion } = handoff;
+  const { sonarLive, nightCrew, tirion, tirionSecrets, invariantFuzz } = handoff;
   if (wfRes.runtimeError) anomalies.push('cycle-runtime-error:' + wfRes.runtimeError);
   if (wfRes.journalRefused) anomalies.push('omega-journal-refused-' + (wfRes.refusedNodeId || 'unknown'));
   if (wfRes.status !== 'succeeded') anomalies.push('omega-workflow-' + wfRes.status);
   if (!sonarLive?.ok) anomalies.push('sonar-' + (sonarLive?.gate || 'UNKNOWN') + ':' + (sonarLive?.openIssues ?? -1));
   if (!nightCrew?.ok) anomalies.push('night-crew-exit-' + (nightCrew?.status ?? -1));
   if (!tirion?.ok) anomalies.push('tirion-guardrail-exit-' + (tirion?.status ?? -1));
+  if (tirionSecrets?.ok === false) anomalies.push('tirion-secrets-' + (tirionSecrets.outcome || 'failed'));
+  if (invariantFuzz?.ok === false) anomalies.push('invariant-fuzzer-failed');
   return anomalies;
 }
 
@@ -163,7 +165,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   const watchWaitMs = i < TOTAL_CYCLES ? INTERVAL_MS : 0;
   const runtimeHealth = collectRuntimeHealth(state.targetRepo);
   const docsDrift = runDocsDriftPatrol(state.targetRepo);
-  const { sonarLive, targetAudit, memStats, liveRepair, nightCrew, tirion } = wfRes.handoff || {};
+  const { sonarLive, targetAudit, hotspotRadar, tirionRepoProfile, memStats, liveRepair, nightCrew, tirion, tirionSecrets, invariantFuzz } = wfRes.handoff || {};
 
   state.toolJournalEntries = (state.toolJournalEntries || 0) + wfRes.stepCount;
   await durableStore.checkpoint(state.omegaDurableRunId, {
@@ -214,6 +216,10 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     sonarLive,
     nightCrew: { ok: Boolean(nightCrew?.ok), durationMs: nightCrew?.durationMs || 0, summary: nightCrew?.summary || '' },
     tirion: { ok: Boolean(tirion?.ok), durationMs: tirion?.durationMs || 0, summary: tirion?.summary || '' },
+    tirionSecrets: tirionSecrets || { available: false, ok: true, outcome: 'unavailable', findingsCount: 0 },
+    tirionRepoProfile: tirionRepoProfile || { available: false, ok: true, status: 'unavailable' },
+    hotspotRadar: hotspotRadar || { ok: true, hotspotCount: 0, topHotspots: [], topFile: 'none' },
+    invariantFuzz: invariantFuzz || { ok: true, normalizeOk: true, sortOk: true, casesTested: 0 },
     liveRepair: { executed: runLiveRepair, suppressedByBreaker: scheduledRepair && !breakerDecision.allowLiveRepair, ok: Boolean(liveRepair?.ok), durationMs: liveRepair?.durationMs || 0, summary: liveRepair?.summary || '' }
   };
 

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tool } from '@future-agi/omega-core';
+import { runTirionSecretsGate, runTirionRepoProfile, runHotspotRadarScan, runInvariantFuzzGate } from './tirion-native-gates.js';
 
 export const HANDOFF_SCHEMA_VERSION = 'nightwatch-handoff-v1';
 
@@ -109,6 +110,10 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
   const pollSonar = adapters.pollLiveSonar || pollLiveSonar;
   const inspectRepo = adapters.inspectTargetRepo || inspectTargetRepo;
   const runScript = adapters.runNodeScript || runNodeScript;
+  const runHotspot = adapters.runHotspotRadarScan || runHotspotRadarScan;
+  const runRepoProfile = adapters.runTirionRepoProfile || runTirionRepoProfile;
+  const runSecretsGate = adapters.runTirionSecretsGate || runTirionSecretsGate;
+  const runFuzzGate = adapters.runInvariantFuzzGate || runInvariantFuzzGate;
   const baseCtx = { cycle, targetRepo };
 
   const sonarScout = tool({
@@ -120,11 +125,15 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       const sonarLive = await pollSonar();
       const targetAudit = inspectRepo(prev.targetRepo);
+      const hotspotRadar = runHotspot(prev.targetRepo);
+      const tirionRepoProfile = runRepoProfile(prev.targetRepo);
       return {
         ...prev,
         role: 'sonar_scout',
         sonarLive,
-        targetAudit
+        targetAudit,
+        hotspotRadar,
+        tirionRepoProfile
       };
     }
   });
@@ -140,7 +149,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit'], 'omega_memory_triage');
       const memStats = await crewMemory.recordCycleSignals(prev.cycle, [
         { category: 'sonar-gate', detail: prev.sonarLive.gate + ':' + prev.sonarLive.openIssues },
-        { category: 'target-repo', detail: prev.targetRepo + ':dirty=' + (prev.targetAudit.dirtyFiles ?? 0) }
+        { category: 'target-repo', detail: prev.targetRepo + ':dirty=' + (prev.targetAudit.dirtyFiles ?? 0) + ':hotspot=' + (prev.hotspotRadar?.topFile || 'none') }
       ]);
       return {
         ...prev,
@@ -181,11 +190,15 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats', 'liveRepair'], 'worktree_sonar_verifier');
       const nightCrew = await runScript('scripts/run-night-crew-tiers.mjs', 120000);
       const tirion = await runScript('scripts/verify-tirion-proof.mjs', 60000);
+      const tirionSecrets = runSecretsGate(prev.targetRepo);
+      const invariantFuzz = runFuzzGate();
       return {
         ...prev,
         role: 'worktree_sonar_verifier',
         nightCrew,
-        tirion
+        tirion,
+        tirionSecrets,
+        invariantFuzz
       };
     }
   });
@@ -202,7 +215,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         ...prev,
         role: 'ollie_reporter',
         sealedAt: new Date().toISOString(),
-        ok: Boolean(prev.sonarLive.ok && prev.nightCrew.ok && prev.tirion.ok)
+        ok: Boolean(prev.sonarLive.ok && prev.nightCrew.ok && prev.tirion.ok && prev.tirionSecrets?.ok !== false && prev.invariantFuzz?.ok !== false)
       };
     }
   });

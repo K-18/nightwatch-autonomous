@@ -7,6 +7,20 @@ import { computeTestSeal, checkDiffBudget } from './security.js';
 import { applyFix } from './fixer.js';
 import { selectTargetedTests } from './targeted-test-runner.js';
 
+function sanitizeTirionChildEnv(baseEnv = process.env) {
+  const clean = {};
+  for (const [k, v] of Object.entries(baseEnv)) {
+    if (v === undefined) continue;
+    const lower = k.toLowerCase();
+    if (lower.startsWith('npm_') || k === 'TIRION_BUILD_PROVIDER_PROFILE' || k === 'TIRION_BUILD_BASE_MODEL') {
+      continue;
+    }
+    clean[k] = v;
+  }
+  return clean;
+}
+
+
 /**
  * Discovers test files in a workspace.
  * @param {string} repoPath
@@ -41,25 +55,28 @@ function buildTirionWaterfallAttempts(taskDescription) {
   const primaryModel = process.env.NIGHTWATCH_TIRION_MODEL || process.env.TIRION_MODEL || 'gemini-3.5-flash-lite';
   const backupProfile = process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER || 'google';
   const backupModel = process.env.NIGHTWATCH_TIRION_BACKUP_MODEL || 'gemini-3.5-flash';
-  const ollamaModel = process.env.NIGHTWATCH_TIRION_OLLAMA_MODEL || 'qwen2.5-coder:7b';
-  const baseFlags = ['--ephemeral', '--quiet', '--no-subagents', '--no-memory-auto-save', '--timeout', '18'];
-  return [
+  const baseFlags = ['--ephemeral', '--quiet', '--no-subagents', '--no-memory-auto-save', '--timeout', '12'];
+  const attempts = [
     {
       label: primaryProfile + '/' + primaryModel,
       args: [...baseFlags, '--build-provider-profile', primaryProfile, '--build-base-model', primaryModel, '--prompt', taskDescription],
-      timeout: 22_000
+      timeout: 16_000
     },
     {
       label: backupProfile + '/' + backupModel,
       args: [...baseFlags, '--build-provider-profile', backupProfile, '--build-base-model', backupModel, '--prompt', taskDescription],
-      timeout: 22_000
-    },
-    {
+      timeout: 16_000
+    }
+  ];
+  if (process.env.NIGHTWATCH_TIRION_INCLUDE_OLLAMA === '1') {
+    const ollamaModel = process.env.NIGHTWATCH_TIRION_OLLAMA_MODEL || 'qwen2.5-coder:7b';
+    attempts.push({
       label: 'ollama/' + ollamaModel,
       args: [...baseFlags, '--build-provider-profile', 'ollama', '--build-base-model', ollamaModel, '--prompt', taskDescription],
       timeout: 35_000
-    }
-  ];
+    });
+  }
+  return attempts;
 }
 
 function executeTirionWaterfall(taskDescription, worktreePath) {
@@ -67,9 +84,7 @@ function executeTirionWaterfall(taskDescription, worktreePath) {
     return { ranSuccessfully: false, executionOutput: 'Tirion CLI skipped via NIGHTWATCH_SKIP_TIRION', lastCliErr: null };
   }
   const attempts = buildTirionWaterfallAttempts(taskDescription);
-  const childEnv = { ...process.env };
-  delete childEnv.TIRION_BUILD_PROVIDER_PROFILE;
-  delete childEnv.TIRION_BUILD_BASE_MODEL;
+  const childEnv = sanitizeTirionChildEnv(process.env);
   let lastCliErr = null;
   for (const attempt of attempts) {
     try {
