@@ -62,7 +62,10 @@ function verifyAllSoakArtifacts({ outDir, durableRunId, wtBeforeCount }) {
   const chain = verifyTelemetryChain(path.join(outDir, 'telemetry.jsonl'));
   const merkleSeal = readJsonSafe(path.join(outDir, 'merkle-seal.json'));
   const merkleCheck = verifyShiftEvidenceBundle(merkleSeal);
-  const promoCheck = verifyPromotionLedgerFile(path.join(outDir, 'omega-promotion-ledger.jsonl'));
+  const promoCheck = verifyPromotionLedgerFile(path.join(outDir, 'omega-promotion-ledger.jsonl'), {
+    expectedMinEntries: 25,
+    expectedAnchor: ckpt?.promotionAnchor || null
+  });
   const evidenceDoc = readJsonSafe(path.join(outDir, 'omega-evidence-proof.json'));
   const evidenceIntegrity = evidenceDoc ? verifyOmegaEvidenceIntegrity(evidenceDoc) : { state: 'missing' };
   const trajectPath = path.join(outDir, 'omega-trajectdb.jsonl');
@@ -78,7 +81,8 @@ function verifyAllSoakArtifacts({ outDir, durableRunId, wtBeforeCount }) {
   assertSoak(ckpt.restarts === 2, `Expected restarts=2, got ${ckpt.restarts}`);
   assertSoak(logText.includes('SKIPPED_BY_OMEGA_DURABLE_STORE'), 'Missing durable-store skip logs');
   assertSoak(chain.ok && chain.status === 'VERIFIED' && chain.count === 25, `Telemetry chain verification failed: ${JSON.stringify(chain)}`);
-  assertSoak(promoCheck.ok && promoCheck.chainValid && promoCheck.entries >= 25, `PromotionLedger verification failed: ${JSON.stringify(promoCheck)}`);
+  assertSoak(Boolean(ckpt?.promotionAnchor?.anchorDigest && ckpt.promotionAnchor.anchorDigest.length === 64), 'Missing cryptographic promotionAnchor in checkpoint.json');
+  assertSoak(promoCheck.ok && promoCheck.chainValid && promoCheck.anchorValid && promoCheck.entries >= 25, `PromotionLedger verification failed: ${JSON.stringify(promoCheck)}`);
   assertSoak(evidenceIntegrity.state === 'verified', `OmegaEvidenceProof verification failed: ${JSON.stringify(evidenceIntegrity)}`);
   assertSoak(trajectLines.length > 0, 'TrajectDB JSONL is empty after 25-cycle soak');
   assertSoak(merkleCheck.ok, `Merkle seal verification failed: ${JSON.stringify(merkleCheck)}`);

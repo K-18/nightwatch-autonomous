@@ -1543,7 +1543,7 @@ setInterval(refreshTriSponsor, 10000);
       <div style="font-size:12px;color:#94a3b8;">Live native TrajectDB PCAE hash chain, SHA-256 Omega Evidence Proof Receipt, Tirion secrets scan, Hot-Spot Radar, and Invariant Fuzzer</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button type="button" id="nwTamperLabBtn" aria-label="Run 5-layer live cryptographic tamper attack lab" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.16);color:#fda4af;cursor:pointer;font-size:12px;font-weight:600;">Run Tamper Attack Lab</button>
+      <button type="button" id="nwTamperLabBtn" aria-label="Run 6-layer live cryptographic tamper attack lab" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.16);color:#fda4af;cursor:pointer;font-size:12px;font-weight:600;">Run Tamper Attack Lab</button>
       <button type="button" id="nwVerifyChainsBtn" aria-label="Verify all 5 cryptographic proof chains" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.16);color:#7dd3fc;cursor:pointer;font-size:12px;font-weight:600;">Verify 5 Chains</button>
       <button type="button" id="nwPlayVoiceBtn" aria-label="Play Ollie voice morning briefing" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;cursor:pointer;font-size:12px;font-weight:600;">Play Ollie Voice Brief</button>
       <span id="nwKernelBadge" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">SYNCING...</span>
@@ -1626,7 +1626,7 @@ setInterval(refreshTriSponsor, 10000);
     if (tamperBtn) {
       tamperBtn.addEventListener('click', () => {
         const badge = document.getElementById('nwKernelBadge');
-        if (badge) badge.textContent = 'RUNNING 5 TAMPER ATTACKS...';
+        if (badge) badge.textContent = 'RUNNING 6 TAMPER ATTACKS...';
         fetch('/api/verify/tamper-lab')
           .then((r) => r.json())
           .then((rep) => {
@@ -2161,6 +2161,73 @@ setInterval(refreshTriSponsor, 10000);
   .nw-hb-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #94a3b8; }
   .nw-hb-path { stroke-dasharray: 600; animation: nwDrawLine 1.4s ease-out forwards; }
 </style>
+<section id="nw-cycle-timeline-panel" aria-label="Interactive 25-Cycle Shift Timeline and Pull-the-Plug Scrubber" style="margin:18px auto;max-width:1280px;padding:18px;border-radius:14px;border:1px solid rgba(56,189,248,0.28);background:rgba(15,23,42,0.88);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+    <div>
+      <h3 style="margin:0;color:#e2e8f0;font-size:16px;">Interactive Shift Cycle Forensic Timeline &amp; Pull-the-Plug Scrubber</h3>
+      <div id="nwCycleSummaryMeta" style="font-size:12px;color:#94a3b8;margin-top:4px;">Loading cross-joined telemetry, PromotionLedger anchor, and restart markers...</div>
+    </div>
+    <button type="button" id="nwReloadCyclesBtn" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.16);color:#7dd3fc;cursor:pointer;font-size:12px;font-weight:600;">Refresh Cycles</button>
+  </div>
+  <div id="nwCycleChipStrip" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+  <div id="nwCycleForensicCard" style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.2);font-family:monospace;font-size:12px;color:#cbd5e1;white-space:pre-wrap;">Select any cycle chip above to inspect SonarCloud gate, Hot-Spot Radar, Active vs. Watch ms, Pull-the-Plug status, Promotion decision, and cryptographic hashes.</div>
+</section>
+<script>
+function nwRenderCycleCard(card, c) {
+  const lines = [
+    'Cycle #' + c.cycle + ' | ' + (c.timestamp || 'n/a') + ' | Status: ' + (c.ok ? 'PASS' : 'ANOMALY'),
+    'Pull-the-Plug Boundary: ' + (c.pullThePlugBoundary ? 'YES (resumed here after crash/kill)' : 'no') + ' | Skipped On Later Resume: ' + (c.skippedOnLaterResume ? 'YES (0 repeated work)' : 'no'),
+    'Timing: Active=' + c.activeWorkMs + 'ms | Watch-Wait=' + c.watchWaitMs + 'ms | RSS=' + c.rssMb + 'MB | Breaker=' + c.breakerState,
+    'SonarCloud: Gate=' + c.sonarGate + ' | OpenIssues=' + c.openIssues + ' | TopHotspot=' + c.hotspotTopFile,
+    'Omega Promotion: ' + c.promotionDecision + ' | EntryId=' + (c.promotionEntryId || 'n/a') + ' | RollbackRef=' + (c.rollbackRef || 'none'),
+    'Hashes: Telemetry=' + (c.entryHash || 'unhashed') + ' | PCAE=' + (c.pcaeChainHeadHash || 'n/a') + ' | Promo=' + (c.promotionHash || 'n/a') + ' | Evidence=' + c.evidenceState
+  ];
+  if (c.anomalies && c.anomalies.length > 0) lines.push('Anomalies: ' + c.anomalies.join(', '));
+  card.textContent = lines.join('\n');
+}
+function nwBuildCycleChip(c, card) {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  let bg = c.ok ? 'rgba(16,185,129,0.18)' : 'rgba(244,63,94,0.22)';
+  let border = c.ok ? 'rgba(16,185,129,0.5)' : 'rgba(244,63,94,0.6)';
+  if (c.pullThePlugBoundary) {
+    bg = 'rgba(245,158,11,0.24)';
+    border = 'rgba(245,158,11,0.75)';
+  }
+  chip.style.cssText = 'padding:5px 9px;border-radius:8px;border:1px solid ' + border + ';background:' + bg + ';color:#f8fafc;cursor:pointer;font-size:12px;font-family:monospace;';
+  chip.textContent = 'C' + c.cycle + (c.pullThePlugBoundary ? ' [PTP]' : '');
+  chip.addEventListener('click', () => nwRenderCycleCard(card, c));
+  return chip;
+}
+async function nwLoadCycleTimeline() {
+  const strip = document.getElementById('nwCycleChipStrip');
+  const meta = document.getElementById('nwCycleSummaryMeta');
+  const card = document.getElementById('nwCycleForensicCard');
+  if (!strip || !meta || !card) return;
+  try {
+    const res = await fetch('/api/omega/cycles');
+    const data = await res.json();
+    const s = data.shiftSummary || {};
+    const activeMin = ((s.totalActiveMs || 0) / 60000).toFixed(2);
+    const watchMin = ((s.totalWatchMs || 0) / 60000).toFixed(1);
+    meta.textContent = 'Run: ' + (s.durableRunId || 'none') + ' | Cycles: ' + (s.passedCycles || 0) + '/' + (s.totalCycles || 0) + ' | Restarts: ' + (s.restarts || 0) + ' | Active: ' + activeMin + 'm | Watch: ' + watchMin + 'm | Anchor: ' + (s.promotionAnchorMode || 'n/a') + (s.promotionAnchorValid ? ' (VALID)' : ' (TAMPERED)');
+    strip.replaceChildren();
+    const cycles = Array.isArray(data.cycles) ? data.cycles : [];
+    if (cycles.length === 0) {
+      card.textContent = 'No shift cycles recorded yet in runs/shift-6h-proof/telemetry.jsonl.';
+      return;
+    }
+    for (const c of cycles) {
+      strip.appendChild(nwBuildCycleChip(c, card));
+    }
+    nwRenderCycleCard(card, cycles[cycles.length - 1]);
+  } catch {
+    meta.textContent = 'Unable to load /api/omega/cycles.';
+  }
+}
+document.getElementById('nwReloadCyclesBtn')?.addEventListener('click', nwLoadCycleTimeline);
+nwLoadCycleTimeline();
+</script>
 <section id="nw-heartbeat-panel" aria-label="6-Hour Night Shift Heartbeat Timeline">
   <div class="nw-hb-head">
     <div>

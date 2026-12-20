@@ -25,14 +25,17 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Run full test suite (includes dual OS SIGKILL & hash-chain proofs)
+      - name: Verify zero-orphan architecture graph
+        run: npm run verify:arch
+
+      - name: Run full test suite (includes dual OS SIGKILL, 6-layer tamper lab & length-anchor proofs)
         run: npm test
 
-      - name: Verify tri-sponsor cryptographic receipts
-        run: npm run verify:all
+      - name: Verify tri-sponsor cryptographic receipts & Merkle bundle
+        run: npm run verify:all && npm run verify:merkle
 
-      - name: Run cross-process pull-the-plug recovery proof (Linux)
-        run: npm run pull-the-plug
+      - name: Run Stage 03 cold clean-room judge proof (zero .env, zero API keys)
+        run: npm run verify:cleanroom
 
       - name: Verify WAL ledger
         run: npm run verify-ledger

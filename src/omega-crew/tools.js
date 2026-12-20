@@ -4,6 +4,7 @@ import { tool } from '@future-agi/omega-core';
 import { runTirionSecretsGate, runTirionRepoProfile, runHotspotRadarScan, runInvariantFuzzGate } from './tirion-native-gates.js';
 import { runShadowCanary } from '../canary.js';
 import { runPromotionPreflight } from './omega-promotion-ledger.js';
+import { buildOmegaHandoffReceipt, buildOmegaVerifiedEnvelope } from './handoff-receipts.js';
 
 export const HANDOFF_SCHEMA_VERSION = 'nightwatch-handoff-v1';
 
@@ -128,7 +129,19 @@ export function runShadowCanaryGate() {
   };
 }
 
-export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLiveRepair, adapters = {} }) {
+function appendHandoffReceipt(prev, receipt) {
+  const existing = Array.isArray(prev?.handoffReceipts) ? prev.handoffReceipts : [];
+  return [...existing, receipt];
+}
+
+function resolveTriageRouteMode({ breakerState, promotionPreflight, sonarLive }) {
+  if (breakerState === 'OPEN') return 'quarantine';
+  if (promotionPreflight && promotionPreflight.wouldPromote === false) return 'quarantine';
+  if (sonarLive && sonarLive.ok === false) return 'quarantine';
+  return 'execute';
+}
+
+export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLiveRepair, breakerState = 'CLOSED', adapters = {} }) {
   const pollSonar = adapters.pollLiveSonar || pollLiveSonar;
   const inspectRepo = adapters.inspectTargetRepo || inspectTargetRepo;
   const runScript = adapters.runNodeScript || runNodeScript;
@@ -151,13 +164,20 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const targetAudit = inspectRepo(prev.targetRepo);
       const hotspotRadar = runHotspot(prev.targetRepo);
       const tirionRepoProfile = runRepoProfile(prev.targetRepo);
+      const receipt = buildOmegaHandoffReceipt({
+        fromAgent: 'sonar_scout',
+        toAgent: 'omega_memory_triage',
+        cycle: prev.cycle,
+        stateSummary: 'gate=' + sonarLive.gate + ' openIssues=' + sonarLive.openIssues + ' topHotspot=' + (hotspotRadar?.topFile || 'none')
+      });
       return {
         ...prev,
         role: 'sonar_scout',
         sonarLive,
         targetAudit,
         hotspotRadar,
-        tirionRepoProfile
+        tirionRepoProfile,
+        handoffReceipts: appendHandoffReceipt(prev, receipt)
       };
     }
   });
@@ -176,12 +196,30 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         { category: 'target-repo', detail: prev.targetRepo + ':dirty=' + (prev.targetAudit.dirtyFiles ?? 0) + ':hotspot=' + (prev.hotspotRadar?.topFile || 'none') }
       ]);
       const promotionPreflight = runPreflight({ cycle: prev.cycle, sonarLive: prev.sonarLive, hotspotRadar: prev.hotspotRadar });
+      const topHotspot = prev.hotspotRadar?.topFile || 'none';
+      const priorFailureLessons = typeof crewMemory?.getFailureLessonsForTarget === 'function'
+        ? crewMemory.getFailureLessonsForTarget(topHotspot)
+        : [];
+      const routeMode = resolveTriageRouteMode({ breakerState, promotionPreflight, sonarLive: prev.sonarLive });
+      const nextAgent = routeMode === 'quarantine' ? 'quarantine_guard' : 'tirion_fixer';
+      const receipt = buildOmegaHandoffReceipt({
+        fromAgent: 'omega_memory_triage',
+        toAgent: nextAgent,
+        cycle: prev.cycle,
+        stateSummary: 'route=' + routeMode + ' breaker=' + breakerState + ' wouldPromote=' + Boolean(promotionPreflight?.wouldPromote) + ' priorFailures=' + priorFailureLessons.length,
+        reason: routeMode === 'quarantine' ? 'omega-decision-quarantine-route' : 'omega-decision-execute-route',
+        metadata: { routeMode, breakerState, priorFailureCount: priorFailureLessons.length }
+      });
       return {
         ...prev,
         role: 'omega_memory_triage',
         triageDurationMs: Date.now() - started,
+        breakerState,
+        routeMode,
+        priorFailureCount: priorFailureLessons.length,
         memStats,
-        promotionPreflight
+        promotionPreflight,
+        handoffReceipts: appendHandoffReceipt(prev, receipt)
       };
     }
   });
@@ -197,11 +235,62 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const liveRepair = runLiveRepair
         ? await runScript('scripts/run-live-multifile-shift.mjs', 180000)
         : { ok: true, status: 0, durationMs: 0, summary: 'scheduled-skip' };
+      const receipt = buildOmegaHandoffReceipt({
+        fromAgent: 'tirion_fixer',
+        toAgent: 'worktree_sonar_verifier',
+        cycle: prev.cycle,
+        stateSummary: 'liveRepairExecuted=' + Boolean(runLiveRepair) + ' ok=' + Boolean(liveRepair.ok) + ' summary=' + String(liveRepair.summary || '').slice(0, 80)
+      });
       return {
         ...prev,
         role: 'tirion_fixer',
+        executionBranch: 'tirion-fixer',
         liveRepairExecuted: Boolean(runLiveRepair),
-        liveRepair
+        liveRepair,
+        handoffReceipts: appendHandoffReceipt(prev, receipt)
+      };
+    }
+  });
+
+  const quarantineGuard = tool({
+    name: 'quarantine_guard',
+    description: 'Agent 3B (Omega Quarantine Guard): Read-only conditional branch taken when preflight or circuit breaker blocks code mutation.',
+    inputSchema: OPEN_INPUT_SCHEMA,
+    annotations: { readOnly: true, idempotent: true },
+    execute: async (rawInput) => {
+      const prev = unwrapStepHandoff(rawInput, baseCtx);
+      assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats'], 'quarantine_guard');
+      const blockers = Array.isArray(prev.promotionPreflight?.blockingReasons) && prev.promotionPreflight.blockingReasons.length > 0
+        ? prev.promotionPreflight.blockingReasons
+        : ['breaker=' + (prev.breakerState || 'UNKNOWN'), 'sonarGate=' + (prev.sonarLive?.gate || 'UNKNOWN')];
+      const liveRepair = {
+        ok: true,
+        status: 0,
+        durationMs: 0,
+        bypassedByRouter: true,
+        summary: 'quarantine-guard-bypassed-tirion:' + blockers.join(';').slice(0, 120)
+      };
+      const receipt = buildOmegaHandoffReceipt({
+        fromAgent: 'quarantine_guard',
+        toAgent: 'worktree_sonar_verifier',
+        cycle: prev.cycle,
+        stateSummary: 'bypassed=tirion_fixer blockers=' + blockers.join(';').slice(0, 90),
+        reason: 'fail-closed-quarantine-branch'
+      });
+      const verifiedHandoff = buildOmegaVerifiedEnvelope({
+        verified: false,
+        summary: 'Omega decisionStep routed to quarantine_guard; side-effecting Tirion mutation skipped',
+        blockers
+      });
+      return {
+        ...prev,
+        role: 'quarantine_guard',
+        executionBranch: 'quarantine-guard',
+        liveRepairExecuted: false,
+        quarantineBypassedMutation: true,
+        liveRepair,
+        verifiedHandoff,
+        handoffReceipts: appendHandoffReceipt(prev, receipt)
       };
     }
   });
@@ -219,6 +308,24 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const tirionSecrets = runSecretsGate(prev.targetRepo);
       const invariantFuzz = runFuzzGate();
       const shadowCanary = runCanaryGate();
+      const gatesOk = Boolean(
+        prev.sonarLive.ok && nightCrew.ok && tirion.ok &&
+        tirionSecrets?.ok !== false && invariantFuzz?.ok !== false && shadowCanary?.passed !== false
+      );
+      const receipt = buildOmegaHandoffReceipt({
+        fromAgent: 'worktree_sonar_verifier',
+        toAgent: 'ollie_reporter',
+        cycle: prev.cycle,
+        stateSummary: 'gatesOk=' + gatesOk + ' secrets=' + (tirionSecrets?.outcome || 'n/a') + ' canary=' + Boolean(shadowCanary?.passed)
+      });
+      const verifiedHandoff = buildOmegaVerifiedEnvelope({
+        verified: gatesOk,
+        summary: gatesOk
+          ? 'Independent worktree verifier cleared SonarCloud, Tirion Secrets, Invariant Fuzzer, and Shadow Canary'
+          : 'Independent verifier detected gate failure or degraded SonarCloud state',
+        score: gatesOk ? 1 : 0,
+        blockers: gatesOk ? [] : ['sonar=' + prev.sonarLive.gate, 'secrets=' + (tirionSecrets?.outcome || 'unknown')]
+      });
       return {
         ...prev,
         role: 'worktree_sonar_verifier',
@@ -226,7 +333,9 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         tirion,
         tirionSecrets,
         invariantFuzz,
-        shadowCanary
+        shadowCanary,
+        verifiedHandoff,
+        handoffReceipts: appendHandoffReceipt(prev, receipt)
       };
     }
   });
@@ -249,7 +358,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
   });
 
   return {
-    tools: [sonarScout, omegaMemoryTriage, tirionFixer, worktreeSonarVerifier, ollieReporter],
-    byName: { sonarScout, omegaMemoryTriage, tirionFixer, worktreeSonarVerifier, ollieReporter }
+    tools: [sonarScout, omegaMemoryTriage, tirionFixer, quarantineGuard, worktreeSonarVerifier, ollieReporter],
+    byName: { sonarScout, omegaMemoryTriage, tirionFixer, quarantineGuard, worktreeSonarVerifier, ollieReporter }
   };
 }

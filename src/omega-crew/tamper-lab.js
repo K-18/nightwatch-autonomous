@@ -4,10 +4,12 @@ import { buildShiftEvidenceBundle, verifyShiftEvidenceBundle, buildMerkleTree } 
 import { sealCycleEvidenceProofReceipt } from './omega-traject-proof.js';
 import {
   buildIndependentCycleReceipts,
-  evaluateAndRecordCyclePromotion
+  evaluateAndRecordCyclePromotion,
+  computePromotionAnchorFromRecords,
+  verifyPromotionAnchorAgainstRecords
 } from './omega-promotion-ledger.js';
 
-export const TAMPER_LAB_SCHEMA_VERSION = 'nightwatch-tamper-lab-v1';
+export const TAMPER_LAB_SCHEMA_VERSION = 'nightwatch-tamper-lab-v2';
 
 const SYNTHETIC_HANDOFF = {
   sonarLive: { ok: true, gate: 'OK', openIssues: 0 },
@@ -17,6 +19,36 @@ const SYNTHETIC_HANDOFF = {
   tirion: { ok: true },
   nightCrew: { ok: true }
 };
+
+function buildSyntheticTwoEntryLedger(durableRunId) {
+  const nowIso = new Date().toISOString();
+  const { subject, contract, receipts } = buildIndependentCycleReceipts({
+    cycle: 1,
+    durableRunId,
+    handoff: SYNTHETIC_HANDOFF,
+    evaluatedAt: nowIso
+  });
+  const decision = omegaCore.decidePromotion({
+    subject,
+    producerId: 'nightwatch-tirion-fixer',
+    producer: { id: 'nightwatch-tirion-fixer', kind: 'agent', name: 'Tirion Fixer' },
+    receipts,
+    contract,
+    now: () => nowIso,
+    decidedBy: 'omega-promotion-kernel'
+  });
+  const ledger = omegaCore.createPromotionLedger(() => nowIso);
+  ledger.record(decision);
+  const rb = omegaCore.decideRollback({
+    subject,
+    rolledBackDecisionId: decision.id,
+    reason: 'tamper-lab-rollback-verification',
+    actor: 'nightwatch-self-healer',
+    now: () => nowIso
+  });
+  ledger.record(rb);
+  return { ledger, rb };
+}
 
 function attackTelemetryChain() {
   const row1 = { cycle: 1, ok: true, prevHash: 'GENESIS' };
@@ -86,33 +118,7 @@ function attackAntiSelfGrading() {
 }
 
 function attackPromotionLedgerChain() {
-  const nowIso = new Date().toISOString();
-  const { subject, contract, receipts } = buildIndependentCycleReceipts({
-    cycle: 1,
-    durableRunId: 'tamper-lab-ledger',
-    handoff: SYNTHETIC_HANDOFF,
-    evaluatedAt: nowIso
-  });
-  const decision = omegaCore.decidePromotion({
-    subject,
-    producerId: 'nightwatch-tirion-fixer',
-    producer: { id: 'nightwatch-tirion-fixer', kind: 'agent', name: 'Tirion Fixer' },
-    receipts,
-    contract,
-    now: () => nowIso,
-    decidedBy: 'omega-promotion-kernel'
-  });
-  const ledger = omegaCore.createPromotionLedger(() => nowIso);
-  ledger.record(decision);
-  const rb = omegaCore.decideRollback({
-    subject,
-    rolledBackDecisionId: decision.id,
-    reason: 'tamper-lab-rollback-verification',
-    actor: 'nightwatch-self-healer',
-    now: () => nowIso
-  });
-  ledger.record(rb);
-
+  const { ledger, rb } = buildSyntheticTwoEntryLedger('tamper-lab-ledger');
   const before = ledger.verifyChain();
   const cloned = structuredClone(ledger.list());
   cloned[0].decision.decision = 'quarantine';
@@ -128,6 +134,26 @@ function attackPromotionLedgerChain() {
   };
 }
 
+function attackPromotionLedgerTailTruncation() {
+  const { ledger } = buildSyntheticTwoEntryLedger('tamper-lab-tail-truncation');
+  const fullEntries = structuredClone(ledger.list());
+  const expectedAnchor = computePromotionAnchorFromRecords(fullEntries);
+  const truncated = fullEntries.slice(0, 1);
+  const upstreamCheck = typeof omegaCore.verifyPromotionChain === 'function'
+    ? omegaCore.verifyPromotionChain(truncated)
+    : { valid: true };
+  const anchorCheck = verifyPromotionAnchorAgainstRecords(truncated, expectedAnchor, {
+    expectedMinEntries: fullEntries.length
+  });
+
+  return {
+    layer: 'omega-promotion-length-anchor',
+    attack: 'Delete newest PromotionLedger rollback entry (Omega v1.5.0 verifyChain tail-truncation blind spot)',
+    caught: Boolean(upstreamCheck.valid) && !anchorCheck.ok && anchorCheck.reason.startsWith('TAIL_TRUNCATION_DETECTED'),
+    proof: `upstreamVerifyChain=${Boolean(upstreamCheck.valid)} anchorDefense=${anchorCheck.reason}`
+  };
+}
+
 export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRoot = process.cwd() } = {}) {
   const started = Date.now();
   const attacks = [
@@ -135,7 +161,8 @@ export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRo
     attackMerkleRoot(shiftDir, repoRoot),
     attackOmegaEvidenceProof(),
     attackAntiSelfGrading(),
-    attackPromotionLedgerChain()
+    attackPromotionLedgerChain(),
+    attackPromotionLedgerTailTruncation()
   ];
   const caughtCount = attacks.filter((a) => a.caught).length;
   return {
@@ -148,3 +175,5 @@ export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRo
     attacks
   };
 }
+
+export const runSixLayerTamperLab = runFiveLayerTamperLab;

@@ -9,6 +9,9 @@ import { buildShiftEvidenceBundle } from './omega-crew/merkle-proof.js';
 import { collectRuntimeHealth } from './omega-crew/worktree-hygiene.js';
 import { runDocsDriftPatrol } from './omega-crew/overnight-patrol.js';
 import { runFiveLayerTamperLab } from './omega-crew/tamper-lab.js';
+import { buildShiftCycleTimeline } from './omega-crew/shift-timeline.js';
+import { describeNightwatchWorkflowGraph } from './omega-crew/workflow.js';
+import { verifyPromotionLedgerFile } from './omega-crew/omega-promotion-ledger.js';
 import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { runAllNightCrewTiers, remediateNightCrewFindings, executeNightCrewAutoPR } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
@@ -211,10 +214,16 @@ function readLiveKernelTelemetry(repoRoot) {
       evidenceIntegrity = { state: 'error', digest: '' };
     }
   }
-  let ledgerEntries = 0;
-  if (fs.existsSync(ledgerPath)) {
-    ledgerEntries = fs.readFileSync(ledgerPath, 'utf8').trim().split(/\r?\n/).filter(Boolean).length;
+  let ckpt = null;
+  const ckptPath = path.join(shiftDir, 'checkpoint.json');
+  if (fs.existsSync(ckptPath)) {
+    try { ckpt = JSON.parse(fs.readFileSync(ckptPath, 'utf8')); } catch { ckpt = null; }
   }
+  const promoAudit = verifyPromotionLedgerFile(ledgerPath, {
+    expectedAnchor: ckpt?.promotionAnchor || null,
+    expectedMinEntries: ckpt?.promotionAnchor ? Number(ckpt.promotionAnchor.entries || 0) : 0
+  });
+  const ledgerEntries = promoAudit.entries || 0;
   return {
     tirionSecrets: latest?.tirionSecrets || { outcome: 'pending', findingsCount: 0, ok: true },
     hotspotRadar: latest?.hotspotRadar || { topFile: 'pending', hotspotCount: 0 },
@@ -223,6 +232,12 @@ function readLiveKernelTelemetry(repoRoot) {
     omegaEvidenceProof: latest?.omegaEvidenceProof || { status: 'pending', passedChecks: 0, totalChecks: 5 },
     omegaPromotion: latest?.omegaPromotion || { decision: 'pending', ok: true, chainValid: true },
     promotionLedgerEntries: ledgerEntries,
+    promotionAnchor: {
+      valid: promoAudit.exists ? promoAudit.anchorValid : true,
+      mode: promoAudit.anchorMode,
+      reason: promoAudit.anchorReason,
+      digest: String(promoAudit.anchor?.anchorDigest || '').slice(0, 12)
+    },
     evidenceIntegrity
   };
 }
@@ -259,6 +274,10 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       telemetry: getOmegaNativeTelemetry(),
       workflow: createNightwatchOmegaWorkflow({ shiftId: 'live-observatory' }),
       nativeCrew: getOmegaCrewDescriptor(),
+      workflowGraph: describeNightwatchWorkflowGraph(),
+      rollbackImmuneProof: fs.existsSync(path.join(repoRoot, 'docs/ROLLBACK_IMMUNE_PROOF.json'))
+        ? JSON.parse(fs.readFileSync(path.join(repoRoot, 'docs/ROLLBACK_IMMUNE_PROOF.json'), 'utf8'))
+        : null,
       telemetryChain: verifyTelemetryChain(path.join(repoRoot, 'runs/shift-6h-proof/telemetry.jsonl')),
       merkleEvidence: buildShiftEvidenceBundle({ shiftDir: path.join(repoRoot, 'runs/shift-6h-proof'), repoRoot }),
       runtimeHealth: collectRuntimeHealth(repoRoot),
@@ -322,6 +341,9 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   if (req.method === 'GET' && url.pathname === '/api/verify/tamper-lab') {
     const report = runFiveLayerTamperLab({ shiftDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof'), repoRoot: REPO_ROOT });
     return json(res, report.allDefensesHeld ? 200 : 500, report);
+  }
+  if (req.method === 'GET' && url.pathname === '/api/omega/cycles') {
+    return json(res, 200, buildShiftCycleTimeline(path.join(REPO_ROOT, 'runs', 'shift-6h-proof')));
   }
   if (req.method === 'GET' && url.pathname === '/api/morning-handover') {
     const hmFile = path.join(REPO_ROOT, 'docs', 'MORNING_HANDOVER.json');

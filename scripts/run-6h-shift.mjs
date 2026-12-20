@@ -10,7 +10,7 @@ import { collectRuntimeHealth } from '../src/omega-crew/worktree-hygiene.js';
 import { acquireShiftLock, releaseShiftLock, runBootSelfHeal, runCycleFailureHeal } from '../src/omega-crew/self-healer.js';
 import { runDocsDriftPatrol } from '../src/omega-crew/overnight-patrol.js';
 import { recordAndVerifyCycleTrajectory, sealCycleEvidenceProofReceipt } from '../src/omega-crew/omega-traject-proof.js';
-import { evaluateAndRecordCyclePromotion } from '../src/omega-crew/omega-promotion-ledger.js';
+import { evaluateAndRecordCyclePromotion, computePromotionLedgerAnchor } from '../src/omega-crew/omega-promotion-ledger.js';
 import {
   reconcileShiftState,
   writeJsonAtomic,
@@ -57,6 +57,18 @@ function log(msg) {
   const line = new Date().toISOString() + ' ' + cleanMsg;
   console.log(line);
   fs.appendFileSync(LOG_FILE, line + '\n', 'utf8');
+}
+
+function logAgentHandoffTranscript(cycleNum, totalCycles, wfRes, omegaPromotion, omegaTraject, omegaEvidence, promotionAnchor) {
+  const h = wfRes.handoff || {};
+  const tag = '[CYCLE ' + cycleNum + '/' + totalCycles + ']';
+  const branch = wfRes.takenBranch || h.executionBranch || 'tirion-fixer';
+  const route = h.routeMode || 'execute';
+  log(tag + ' [AGENT 1 SonarScout -> OmegaTriage] sonar=' + (h.sonarLive?.gate || 'UNKNOWN') + '(' + (h.sonarLive?.openIssues ?? -1) + ') dirty=' + (h.targetAudit?.dirtyFiles ?? -1) + ' topHotspot=' + (h.hotspotRadar?.topFile || 'none'));
+  log(tag + ' [AGENT 2 OmegaTriage -> decisionStep:' + branch + '] route=' + route + ' preflight=' + (h.promotionPreflight?.wouldPromote === false ? 'BLOCK' : 'PASS') + ' memHits=' + (h.memStats?.hits || 0) + ' priorFailures=' + (h.priorFailureCount || 0));
+  log(tag + ' [AGENT 3 ' + (branch === 'quarantine-guard' ? 'QuarantineGuard' : 'TirionFixer') + ' -> WorktreeVerifier] executed=' + Boolean(h.liveRepairExecuted) + ' summary=' + String(h.liveRepair?.summary || 'n/a').slice(0, 100));
+  log(tag + ' [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=' + Boolean(h.nightCrew?.ok) + ' tirionProof=' + Boolean(h.tirion?.ok) + ' secrets=' + (h.tirionSecrets?.outcome || 'n/a') + ' fuzz=' + Boolean(h.invariantFuzz?.ok) + ' canary=' + Boolean(h.shadowCanary?.passed));
+  log(tag + ' [AGENT 5 OllieReporter SEAL] promotion=' + omegaPromotion.decision + ' receipts=' + (wfRes.handoffReceiptCount || 0) + ' anchor=' + String(promotionAnchor?.anchorDigest || '').slice(0, 12) + ' pcae=' + String(omegaTraject.pcaeChainHeadHash || '').slice(0, 12) + ' evidence=' + (omegaEvidence.integrity?.state || 'unknown'));
 }
 
 function collectCycleAnomalies(wfRes) {
@@ -128,6 +140,7 @@ if (boot.mode === 'fresh') {
   fs.writeFileSync(PROMOTION_LEDGER_FILE, '', 'utf8');
 } else {
   log('[RESUME] Authoritative ' + boot.authoritativeSource + ' hydrated: runId=' + state.omegaDurableRunId + ' restarts=' + state.restarts + ' skipped=' + state.completedCycles.length + '/' + TOTAL_CYCLES + ' splitBrainReconciled=' + boot.splitBrainReconciled + ' ckptCorrupt=' + boot.ckptCorrupt);
+  log('[PULL-THE-PLUG RECOVERY] ZERO REPEATED WORK | source=' + boot.authoritativeSource + ' | runId=' + state.omegaDurableRunId + ' | restarts=' + state.restarts + ' | skippingCompletedCycles=' + state.completedCycles.length + '/' + TOTAL_CYCLES + ' | nextCycle=' + (state.completedCycles.length + 1));
 }
 
 const crewMemory = new OmegaCrewMemory(MEMORY_FILE);
@@ -162,6 +175,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     threadId,
     targetRepo: state.targetRepo,
     runLiveRepair,
+    breakerState: breakerDecision.state,
     crewMemory,
     workflowStorePath: WORKFLOW_STORE_FILE
   });
@@ -208,6 +222,11 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     if (omegaPromotion.ledgerEntryId) lastPromotedDecisionId = omegaPromotion.ledgerEntryId;
   } else {
     breaker.recordFailure(anomalies.join(','));
+    await crewMemory.recordFailureLesson(i, {
+      targetFile: wfRes.handoff?.hotspotRadar?.topFile || 'repo',
+      reason: anomalies.join(','),
+      anomalies
+    });
     selfHealAction = runCycleFailureHeal({
       ledgerPath: PROMOTION_LEDGER_FILE,
       cycle: i,
@@ -219,6 +238,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   }
   const { sonarLive, targetAudit, hotspotRadar, tirionRepoProfile, memStats, promotionPreflight, liveRepair, nightCrew, tirion, tirionSecrets, invariantFuzz, shadowCanary } = wfRes.handoff || {};
 
+  const promotionAnchor = computePromotionLedgerAnchor(PROMOTION_LEDGER_FILE);
   state.toolJournalEntries = (state.toolJournalEntries || 0) + wfRes.stepCount;
   await durableStore.checkpoint(state.omegaDurableRunId, {
     cycle: i,
@@ -232,7 +252,9 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
     openIssues: sonarLive?.openIssues ?? -1,
     breakerState: breaker.state,
     rssMb: runtimeHealth.rssMb,
-    toolJournalEntries: state.toolJournalEntries
+    toolJournalEntries: state.toolJournalEntries,
+    promotionAnchorEntries: promotionAnchor?.entries || 0,
+    promotionAnchorDigest: promotionAnchor?.anchorDigest || ''
   });
 
   const record = {
@@ -250,6 +272,9 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
       workflowId: 'nightwatch-6h-autonomous-shift',
       durableRunId: state.omegaDurableRunId,
       workflowRunId: wfRes.runId,
+      graphFingerprint: wfRes.graphFingerprint || '',
+      takenBranch: wfRes.takenBranch || 'tirion-fixer',
+      handoffReceiptCount: wfRes.handoffReceiptCount || 0,
       resumedMidCycle: wfRes.resumedMidCycle,
       hydratedFromCompletedWorkflow: wfRes.hydratedFromCompletedWorkflow,
       handoffSchema: wfRes.handoff?.schemaVersion || 'missing',
@@ -295,7 +320,9 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
       reason: omegaPromotion.reason,
       reasonCodes: omegaPromotion.reasonCodes,
       receiptCount: omegaPromotion.receiptCount,
-      chainValid: omegaPromotion.chainValid
+      chainValid: omegaPromotion.chainValid,
+      ledgerEntries: promotionAnchor?.entries || 0,
+      anchorDigest: promotionAnchor?.anchorDigest || ''
     },
     liveRepair: { executed: runLiveRepair, suppressedByBreaker: scheduledRepair && !breakerDecision.allowLiveRepair, ok: Boolean(liveRepair?.ok), durationMs: liveRepair?.durationMs || 0, summary: liveRepair?.summary || '' }
   };
@@ -303,9 +330,11 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   appendTelemetryIdempotent(TELEMETRY_FILE, record);
   state.completedCycles.push(i);
   state.circuitBreaker = breaker.toJSON();
+  state.promotionAnchor = promotionAnchor;
   state.lastUpdatedAt = record.timestamp;
   writeJsonAtomic(CKPT_FILE, state);
 
+  logAgentHandoffTranscript(i, TOTAL_CYCLES, wfRes, omegaPromotion, omegaTraject, omegaEvidence, promotionAnchor);
   log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] OMEGA_WORKFLOW_COMPLETE runId=' + wfRes.runId + ' resumedMidCycle=' + wfRes.resumedMidCycle + ' steps=' + wfRes.stepCount + ' ckpts=' + wfRes.checkpointCount + ' ok=' + ok + ' breaker=' + breaker.state + ' rssMb=' + runtimeHealth.rssMb + ' drift=' + docsDrift.driftCount + ' activeWorkMs=' + activeWorkMs + ' sonar=' + (sonarLive?.gate || 'UNKNOWN') + '(' + (sonarLive?.openIssues ?? -1) + ') memHits=' + (memStats?.hits || 0));
 
   if (i < TOTAL_CYCLES) {
@@ -315,7 +344,9 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
 }
 
 const chainAudit = verifyTelemetryChain(TELEMETRY_FILE);
+const finalPromotionAnchor = computePromotionLedgerAnchor(PROMOTION_LEDGER_FILE);
 state.status = 'COMPLETED';
+state.promotionAnchor = finalPromotionAnchor;
 state.completedAt = new Date().toISOString();
 state.circuitBreaker = breaker.toJSON();
 state.telemetryChain = {
@@ -341,7 +372,9 @@ await durableStore.checkpoint(state.omegaDurableRunId, {
   totalCycles: TOTAL_CYCLES,
   telemetryChainStatus: chainAudit.status,
   telemetryHeadHash: chainAudit.headHash,
-  merkleRoot: merkleBundle.root
+  merkleRoot: merkleBundle.root,
+  promotionAnchorEntries: finalPromotionAnchor?.entries || 0,
+  promotionAnchorDigest: finalPromotionAnchor?.anchorDigest || ''
 });
 await durableStore.update(state.omegaDurableRunId, { status: 'completed' });
 

@@ -57,7 +57,9 @@ try {
     'test/omega-traject-proof.test.js',
     'test/omega-promotion-ledger.test.js',
     'test/self-healer-immune.test.js',
-    'test/morning-comic-and-patrol.test.js'
+    'test/morning-comic-and-patrol.test.js',
+    'test/shift-timeline.test.js',
+    'test/omega-conditional-routing.test.js'
   ], cloneDir, judgeEnv);
   runStep('pull-the-plug (zero .env)', ['scripts/verify-pull-the-plug.mjs'], cloneDir, judgeEnv);
 

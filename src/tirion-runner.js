@@ -98,8 +98,9 @@ function buildTirionWaterfallAttempts(taskDescription) {
 }
 
 function executeTirionWaterfall(taskDescription, worktreePath) {
-  if (process.env.NIGHTWATCH_SKIP_TIRION === '1') {
-    return { ranSuccessfully: false, executionOutput: 'Tirion CLI skipped via NIGHTWATCH_SKIP_TIRION', lastCliErr: null };
+  const skipInUnitTest = Boolean(process.env.NODE_TEST_CONTEXT) && process.env.NIGHTWATCH_LIVE_LLM_TESTS !== '1';
+  if (process.env.NIGHTWATCH_SKIP_TIRION === '1' || skipInUnitTest) {
+    return { ranSuccessfully: false, executionOutput: 'Tirion CLI skipped in deterministic test mode (set NIGHTWATCH_LIVE_LLM_TESTS=1 for live cloud LLM)', lastCliErr: null };
   }
   const attempts = buildTirionWaterfallAttempts(taskDescription);
   const childEnv = sanitizeTirionChildEnv(process.env);

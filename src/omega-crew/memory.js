@@ -94,4 +94,40 @@ export class OmegaCrewMemory {
       uniqueSignals: Object.keys(this.state.entries).length
     };
   }
+
+  async recordFailureLesson(cycleNum, { targetFile = 'repo', reason = 'gate-failure', anomalies = [] } = {}) {
+    const detail = String(targetFile) + '|reason=' + String(reason);
+    const fp = fingerprintSignal('patch_failure', detail);
+    const saved = await this.putOmegaRecord({
+      scope: 'global',
+      kind: 'fact',
+      content: 'patch_failure: ' + detail + ' anomalies=' + (Array.isArray(anomalies) ? anomalies.join(',') : ''),
+      tags: ['nightwatch', 'patch_failure', 'cycle-' + cycleNum],
+      importance: 0.95
+    });
+    if (!this.state.failureLessons) this.state.failureLessons = {};
+    this.state.failureLessons[fp] = {
+      omegaMemoryId: saved.id,
+      targetFile: String(targetFile),
+      reason: String(reason),
+      anomalies: Array.isArray(anomalies) ? anomalies.slice(0, 8) : [],
+      cycle: Number(cycleNum),
+      recordedAt: new Date().toISOString()
+    };
+    this.state.backend = this.backendMode;
+    this.state.lastUpdatedAt = new Date().toISOString();
+    writeJsonAtomic(this.snapshotPath, this.state);
+    return {
+      recorded: true,
+      fingerprint: fp,
+      omegaMemoryId: saved.id,
+      totalFailureLessons: Object.keys(this.state.failureLessons).length
+    };
+  }
+
+  getFailureLessonsForTarget(targetFile) {
+    const lessons = Object.values(this.state.failureLessons || {});
+    if (!targetFile) return lessons;
+    return lessons.filter((l) => l.targetFile === targetFile || l.targetFile === 'repo');
+  }
 }

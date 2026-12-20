@@ -74,6 +74,22 @@ test('Tier 1 Live HTTP: Observatory serves verified tri-sponsor receipts and enf
     const goodBody = await goodReq.json();
     assert.equal(goodBody.ok, true);
     assert.equal(goodBody.lesson.outcome, 'REVERTED');
+
+    // 5. Live GET /api/verify/tamper-lab (6/6 cryptographic attacks caught)
+    const labRes = await fetch(`${baseUrl}/api/verify/tamper-lab`);
+    assert.equal(labRes.status, 200);
+    const lab = await labRes.json();
+    assert.equal(lab.allDefensesHeld, true);
+    assert.equal(lab.caughtCount, 6);
+    assert.equal(lab.totalAttacks, 6);
+
+    // 6. Live GET /api/omega/cycles (cross-joined cycle timeline + anchor audit)
+    const cycRes = await fetch(`${baseUrl}/api/omega/cycles`);
+    assert.equal(cycRes.status, 200);
+    const cyc = await cycRes.json();
+    assert.equal(cyc.ok, true);
+    assert.equal(cyc.schemaVersion, 'nightwatch-cycle-timeline-v1');
+    assert.ok(Array.isArray(cyc.cycles));
   } finally {
     child.kill();
     if (hadMem && prevMem !== null) {
