@@ -217,6 +217,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         breakerState,
         routeMode,
         priorFailureCount: priorFailureLessons.length,
+        priorFailureLessons: priorFailureLessons.map((l) => l.targetFile + ':' + l.reason).slice(0, 5),
         memStats,
         promotionPreflight,
         handoffReceipts: appendHandoffReceipt(prev, receipt)
@@ -232,6 +233,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     execute: async (rawInput) => {
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats'], 'tirion_fixer');
+      const avoidedFailurePatterns = Array.isArray(prev.priorFailureLessons) ? prev.priorFailureLessons : [];
       const liveRepair = runLiveRepair
         ? await runScript('scripts/run-live-multifile-shift.mjs', 180000)
         : { ok: true, status: 0, durationMs: 0, summary: 'scheduled-skip' };
@@ -239,13 +241,15 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         fromAgent: 'tirion_fixer',
         toAgent: 'worktree_sonar_verifier',
         cycle: prev.cycle,
-        stateSummary: 'liveRepairExecuted=' + Boolean(runLiveRepair) + ' ok=' + Boolean(liveRepair.ok) + ' summary=' + String(liveRepair.summary || '').slice(0, 80)
+        stateSummary: 'liveRepairExecuted=' + Boolean(runLiveRepair) + ' ok=' + Boolean(liveRepair.ok) + ' avoidedLessons=' + avoidedFailurePatterns.length + ' summary=' + String(liveRepair.summary || '').slice(0, 80),
+        metadata: { avoidedFailureCount: avoidedFailurePatterns.length }
       });
       return {
         ...prev,
         role: 'tirion_fixer',
         executionBranch: 'tirion-fixer',
         liveRepairExecuted: Boolean(runLiveRepair),
+        avoidedFailurePatterns,
         liveRepair,
         handoffReceipts: appendHandoffReceipt(prev, receipt)
       };

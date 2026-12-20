@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-20T03:25:02.445Z",
+  "generatedAt": "2026-12-20T13:46:51.652Z",
   "verdict": {
     "rag": "AMBER",
     "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",
@@ -41,7 +41,7 @@
     "restarts": 0,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "33f1cfd8952d"
+    "lastPatchSha": "35122eb2cafd"
   },
   "omega": {
     "handlerReady": true,
@@ -57,7 +57,7 @@
       "brokenAt": 1,
       "reason": "PRE_CHAIN_RECORDS"
     },
-    "merkleRoot": "2bc18dce2041df7e9f1f891b003aa12fffeac2a21537db26ba16ee31b4123c16",
+    "merkleRoot": "737b85d1f33b09a2d201fa3bd2c72f7c9230988cb73cb1969113ea4171c52efc",
     "merkleLeafCount": 5,
     "circuitBreaker": {
       "state": "CLOSED",
@@ -67,10 +67,10 @@
       "schemaVersion": "nightwatch-patrol-v1",
       "ok": true,
       "nodeEngine": ">=22.18.0",
-      "checkedCommands": 6,
+      "checkedCommands": 12,
       "missingScripts": [],
       "driftCount": 0,
-      "summary": "ZERO_DRIFT (6 README commands verified against package.json)"
+      "summary": "ZERO_DRIFT (12 README commands verified against package.json)"
     },
     "comicPath": "docs/MORNING_COMIC.svg",
     "memoryBackend": "omega-inmemory-with-atomic-snapshot",
@@ -84,8 +84,8 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "33f1cfd8952d",
-    "analysisId": "a5db68b6-e4cf-40a3-8286-01152f20a488"
+    "commitShort": "35122eb2cafd",
+    "analysisId": "5764c504-9f5c-423c-8f59-fe026eb22d1f"
   },
   "triSponsorKernel": {
     "tirionSecrets": {
@@ -175,8 +175,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, 33f1cfd8952d)",
-      "revertCmd": "git show --stat 33f1cfd8952d"
+      "proof": "OK (0 open issues, 35122eb2cafd)",
+      "revertCmd": "git show --stat 35122eb2cafd"
     },
     {
       "rule": "Omega v1.5.0 Shift & Episodic Memory",
@@ -205,7 +205,7 @@
   ],
   "coffeeBullets": [
     "Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).",
-    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 33f1cfd8952d.",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 35122eb2cafd.",
     "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.",
     "Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).",
     "What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.",
@@ -230,14 +230,14 @@
     {
       "time": "PANEL 4 | COFFEE HANDOVER",
       "tag": "VERDICT: AMBER",
-      "caption": "SonarCloud main: OK (0 open at 33f1cfd8952d). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open at 35122eb2cafd). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 33f1cfd8952d. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.",
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 35122eb2cafd. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue.",
   "confessions": [
     "Zero unexpected crashes during this run (mid-shift OS SIGKILL durability is still continuously proven by npm run pull-the-plug and verify:sigkill).",
     "Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.",
-    "Real Stumbles Fixed Before Sealing: cleared an expired GitHub PAT (HTTP 401), routed Tirion CLI away from a 37,794-token local GPU OOM, worked around Omega v1.5.0 Windows FileMemoryStore symlink EPERM, and fixed jssecurity:S8707 (commit 62bbab1).",
+    "Real Stumbles Fixed Before Sealing: cleared an expired GitHub PAT (HTTP 401), routed Tirion CLI away from a 37,794-token local GPU OOM, worked around Omega v1.5.0 Windows FileMemoryStore symlink EPERM, and closed PromotionLedger tail-truncation with a SHA-256 Length-Anchor.",
     "Live Tirion PR #1 targets an isolated incident branch to keep main at 0 issues while giving judges an inspectable real diff."
   ]
 }

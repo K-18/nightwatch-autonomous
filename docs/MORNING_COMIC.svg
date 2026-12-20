@@ -1,56 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-label="NightWatch 4-Panel Morning Shift Comic Recap">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b1020"/>
-      <stop offset="100%" stop-color="#111827"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="680" fill="url(#bg)" rx="16"/>
-  <text x="40" y="46" fill="#38bdf8" font-family="monospace" font-size="22" font-weight="bold">NIGHTWATCH AUTONOMOUS // 6-HOUR SHIFT COMIC RECAP</text>
-  <text x="1160" y="46" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="14">MERKLE: 2bc18dce2041df | SONAR: OK (0) | PROMO: promote</text>
-
-  <!-- Panel 1: Shift Start -->
-  <rect x="40" y="70" width="545" height="240" rx="12" fill="#162033" stroke="#38bdf8" stroke-width="2"/>
-  <text x="60" y="100" fill="#38bdf8" font-family="monospace" font-size="15" font-weight="bold">PANEL 1 // 11:00 PM — OLLIE &amp; SONAR SCOUT CLOCK IN</text>
-  <rect x="60" y="118" width="505" height="90" rx="8" fill="#0f172a" stroke="#1e293b"/>
-  <text x="78" y="148" fill="#e2e8f0" font-family="monospace" font-size="14">&gt; Omega v1.5.0 crew online (5 typed agents)</text>
-  <text x="78" y="174" fill="#4ade80" font-family="monospace" font-size="14">&gt; SonarCloud=OK (0) | Hotspot=none</text>
-  <text x="78" y="198" fill="#94a3b8" font-family="monospace" font-size="13">&gt; Docs-Drift: 0 DRIFT (6 cmds) | Tirion Secrets: clean-pending-shift</text>
-  <text x="60" y="248" fill="#f8fafc" font-family="sans-serif" font-size="15">"Go to sleep, human. We got the night watch."</text>
-  <text x="60" y="282" fill="#64748b" font-family="monospace" font-size="12">FileWorkflowRunStore (AES-256-GCM) + TrajectDB + PromotionKernel armed</text>
-
-  <!-- Panel 2: Pull the Plug -->
-  <rect x="615" y="70" width="545" height="240" rx="12" fill="#231623" stroke="#f43f5e" stroke-width="2"/>
-  <text x="635" y="100" fill="#fb7185" font-family="monospace" font-size="15" font-weight="bold">PANEL 2 // MID-SHIFT — PULL THE PLUG! (OS SIGKILL)</text>
-  <rect x="635" y="118" width="505" height="90" rx="8" fill="#180f18" stroke="#4c1d2e"/>
-  <text x="653" y="148" fill="#fda4af" font-family="monospace" font-size="14">[!] PROCESS KILLED MID-SHIFT — NO GRACEFUL SHUTDOWN</text>
-  <text x="653" y="174" fill="#f8fafc" font-family="monospace" font-size="14">[!] Recorded Restarts: 0 | Crash-Safe Breaker: ARMED</text>
-  <text x="653" y="198" fill="#94a3b8" font-family="monospace" font-size="13">[!] Orphan worktrees &amp; partial JSONL tails auto-healed</text>
-  <text x="635" y="248" fill="#ffe4e6" font-family="sans-serif" font-size="15">"Someone tripped over the power cord at 2 AM..."</text>
-  <text x="635" y="282" fill="#fb7185" font-family="monospace" font-size="12">Side-effecting steps fail closed; read-only steps resume seamlessly</text>
-
-  <!-- Panel 3: Omega Wakes Up -->
-  <rect x="40" y="330" width="545" height="240" rx="12" fill="#142321" stroke="#34d399" stroke-width="2"/>
-  <text x="60" y="360" fill="#34d399" font-family="monospace" font-size="15" font-weight="bold">PANEL 3 // ZERO-FLAG AUTO-RESUME — 0 REPEATED WORK</text>
-  <rect x="60" y="378" width="505" height="90" rx="8" fill="#0d1917" stroke="#1e3a34"/>
-  <text x="78" y="408" fill="#6ee7b7" font-family="monospace" font-size="14">[RESUME] Hydrated FileDurableRunStore authority</text>
-  <text x="78" y="434" fill="#a7f3d0" font-family="monospace" font-size="14">[SKIP] SKIPPED_BY_OMEGA_DURABLE_STORE (0 duplicates)</text>
-  <text x="78" y="458" fill="#94a3b8" font-family="monospace" font-size="13">[CRYPTO] TrajectDB=PCAE-OK | PromotionLedger=promote</text>
-  <text x="60" y="508" fill="#ecfdf5" font-family="sans-serif" font-size="15">"Nice try, power grid. Picking up right where we stopped."</text>
-  <text x="60" y="542" fill="#34d399" font-family="monospace" font-size="12">Anti-self-grading enforced + Tirion worktree guardrails verified</text>
-
-  <!-- Panel 4: 6 AM Coffee Handover -->
-  <rect x="615" y="330" width="545" height="240" rx="12" fill="#231f14" stroke="#fbbf24" stroke-width="2"/>
-  <text x="635" y="360" fill="#fbbf24" font-family="monospace" font-size="15" font-weight="bold">PANEL 4 // 5:15 AM — MERKLE-SEALED COFFEE HANDOVER</text>
-  <rect x="635" y="378" width="505" height="90" rx="8" fill="#1a160c" stroke="#453513"/>
-  <text x="653" y="408" fill="#fde68a" font-family="monospace" font-size="14">Cycles: 2/2 passed | Duration: 0.03h</text>
-  <text x="653" y="434" fill="#4ade80" font-family="monospace" font-size="14">SonarCloud: OK (0 issues) | Merkle: 2bc18dce2041df</text>
-  <text x="653" y="458" fill="#94a3b8" font-family="monospace" font-size="13">6 Surfaces Synced: MD + SVG + JSON + Slack + Email + Observatory</text>
-  <text x="635" y="508" fill="#fef3c7" font-family="sans-serif" font-size="15">"Coffee is hot, main is green, and PR #1 is ready to review."</text>
-  <text x="635" y="542" fill="#fbbf24" font-family="monospace" font-size="12">5-Layer Crypto Proof Sealed | Zero quality-gate weakening</text>
-
-  <!-- Confessions Footer -->
-  <rect x="40" y="592" width="1120" height="62" rx="10" fill="#1e293b" stroke="#475569"/>
-  <text x="60" y="617" fill="#f8fafc" font-family="monospace" font-size="13" font-weight="bold">HONEST CONFESSIONS OF THE NIGHT SHIFT:</text>
-  <text x="60" y="640" fill="#cbd5e1" font-family="monospace" font-size="12">Zero unexpected crashes during this run (mid-shift OS SIGKILL durability is still continuously proven by npm run pull-</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-label="The NightWatch Daily 4-Panel Morning Shift Comic">
+  <rect width="1200" height="700" fill="#faf7f2" rx="14"/>
+  <rect x="14" y="14" width="1172" height="672" fill="none" stroke="#1c1917" stroke-width="3" rx="10"/>
+  <text x="36" y="50" fill="#1c1917" font-family="Georgia, serif" font-size="26" font-weight="bold">THE NIGHTWATCH DAILY — FUNNY PAGES</text>
+  <text x="1164" y="48" text-anchor="end" fill="#57534e" font-family="monospace" font-size="13">EDITION: 06:00 AM | SONAR: OK (0) | MERKLE: 737b85d1f33b09</text>
+  <line x1="36" y1="64" x2="1164" y2="64" stroke="#1c1917" stroke-width="2"/>
+<g id="panel-1">
+  <rect x="36" y="84" width="552" height="252" rx="8" fill="#fef3c7" stroke="#1c1917" stroke-width="2.5"/>
+  <rect x="36" y="84" width="552" height="30" rx="6" fill="#1c1917"/>
+  <text x="50" y="104" fill="#fef3c7" font-family="monospace" font-size="13" font-weight="bold">PANEL 1 // 00:00 — OLLIE &amp; SONAR SCOUT CLOCK IN</text>
+  <rect x="52" y="128" width="520" height="72" rx="6" fill="#fffbeb" stroke="#d6d3d1" stroke-width="1.5"/>
+  <text x="66" y="152" fill="#1c1917" font-family="monospace" font-size="13">&gt; Omega v1.5.0 Conditional Diamond DAG Armed</text>
+  <text x="66" y="172" fill="#15803d" font-family="monospace" font-size="13" font-weight="bold">&gt; SonarCloud=OK (0 issues) | Hotspot=none</text>
+  <text x="66" y="191" fill="#57534e" font-family="monospace" font-size="12">&gt; Docs-Drift: 0 DRIFT (12 cmds) | Tirion Secrets: clean-pending-shift</text>
+<g class="ollie-comic-hardhat">  <ellipse cx="102" cy="288" rx="28" ry="30" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <ellipse cx="102" cy="294" rx="17" ry="19" fill="#e2e8f0"/>  <circle cx="102" cy="266" r="22" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <polygon points="84,250 92,240 98,252" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <polygon points="120,250 112,240 106,252" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <circle cx="93" cy="265" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="111" cy="265" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="94" cy="265" r="3.2" fill="#0f172a"/>  <circle cx="112" cy="265" r="3.2" fill="#0f172a"/>  <polygon points="98,272 106,272 102,279" fill="#f59e0b" stroke="#1c1917" stroke-width="1.2"/><path d="M76 252 Q102 230 128 252 Z" fill="#f59e0b" stroke="#1c1917" stroke-width="2"/><rect x="72" y="251" width="60" height="6" rx="3" fill="#d97706" stroke="#1c1917" stroke-width="1.5"/></g>
+<rect x="154" y="218" width="416" height="62" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="168" y="242" fill="#1c1917" font-family="Georgia, serif" font-size="13.5" font-weight="bold">&quot;SonarCloud is at 0 issues. Let us keep it boring.&quot;</text><text x="168" y="262" fill="#44403c" font-family="Georgia, serif" font-size="12.5">&quot;Go to sleep, human. Five Omega agents have the watch.&quot;</text>
+  <text x="154" y="308" fill="#78716c" font-family="monospace" font-size="11.5">AES-256-GCM FileWorkflowRunStore + TrajectDB + PromotionKernel</text>
+</g>
+<g id="panel-2">
+  <rect x="612" y="84" width="552" height="252" rx="8" fill="#18181b" stroke="#1c1917" stroke-width="2.5"/>
+  <rect x="612" y="84" width="552" height="30" rx="6" fill="#be123c"/>
+  <text x="626" y="104" fill="#fff1f2" font-family="monospace" font-size="13" font-weight="bold">PANEL 2 // MID-SHIFT — THE PULL-THE-PLUG BLACKOUT!</text>
+  <path d="M640 164 L710 164 L724 148 L738 176 L752 164" fill="none" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M774 164 L828 164" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="6,4"/>
+  <text x="758" y="144" fill="#fbbf24" font-family="monospace" font-size="16" font-weight="bold">ZAP!</text>
+  <text x="845" y="152" fill="#fda4af" font-family="monospace" font-size="12.5" font-weight="bold">OS SIGKILL / ZERO-FLAG RESUME</text>
+  <text x="845" y="172" fill="#e2e8f0" font-family="monospace" font-size="12">Restarts: 0 | Stale Lock: RECLAIMED</text>
+  <text x="845" y="190" fill="#94a3b8" font-family="monospace" font-size="11.5">SKIPPED_BY_OMEGA_DURABLE_STORE (0 dupes)</text>
+<g class="ollie-comic-blackout">  <ellipse cx="678" cy="288" rx="28" ry="30" fill="#1e293b" stroke="#1c1917" stroke-width="2.2"/>  <ellipse cx="678" cy="294" rx="17" ry="19" fill="#334155"/>  <circle cx="678" cy="266" r="22" fill="#1e293b" stroke="#1c1917" stroke-width="2.2"/>  <polygon points="660,250 668,240 674,252" fill="#1e293b" stroke="#1c1917" stroke-width="1.8"/>  <polygon points="696,250 688,240 682,252" fill="#1e293b" stroke="#1c1917" stroke-width="1.8"/>  <circle cx="669" cy="265" r="7.5" fill="#fbbf24" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="687" cy="265" r="7.5" fill="#fbbf24" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="670" cy="265" r="3.2" fill="#0f172a"/>  <circle cx="688" cy="265" r="3.2" fill="#0f172a"/>  <polygon points="674,272 682,272 678,279" fill="#f59e0b" stroke="#1c1917" stroke-width="1.2"/></g>
+<rect x="730" y="218" width="418" height="62" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="744" y="242" fill="#1c1917" font-family="Georgia, serif" font-size="13.5" font-weight="bold">&quot;Testing OS SIGKILL mid-flight. Redo old cycles?&quot;</text><text x="744" y="262" fill="#44403c" font-family="Georgia, serif" font-size="12.5">&quot;No. I have a FileDurableRunStore, not amnesia.&quot;</text>
+  <text x="730" y="308" fill="#fda4af" font-family="monospace" font-size="11.5">Side-effecting Step 3 fails closed; read-only Step 4 resumes cleanly</text>
+</g>
+<g id="panel-3">
+  <rect x="36" y="356" width="552" height="252" rx="8" fill="#ecfdf5" stroke="#1c1917" stroke-width="2.5"/>
+  <rect x="36" y="356" width="552" height="30" rx="6" fill="#065f46"/>
+  <text x="50" y="376" fill="#ecfdf5" font-family="monospace" font-size="13" font-weight="bold">PANEL 3 // 03:00 AM — THE SONAR &amp; QUARANTINE BOUNCER</text>
+  <rect x="52" y="400" width="520" height="72" rx="6" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="66" y="424" fill="#065f46" font-family="monospace" font-size="13" font-weight="bold">[GUARD] decisionStep -&gt; quarantine-guard | Promo=promote</text>
+  <text x="66" y="444" fill="#1c1917" font-family="monospace" font-size="12.5">[IMMUNE] 6/6 Tamper Attacks Caught (incl. Length-Anchor)</text>
+  <text x="66" y="463" fill="#57534e" font-family="monospace" font-size="12">[TRAJECT] PCAE=PCAE-OK | Anti-Self-Grading + Rollback Sealed</text>
+<g class="ollie-comic-bouncer">  <ellipse cx="102" cy="560" rx="28" ry="30" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <ellipse cx="102" cy="566" rx="17" ry="19" fill="#e2e8f0"/>  <circle cx="102" cy="538" r="22" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <polygon points="84,522 92,512 98,524" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <polygon points="120,522 112,512 106,524" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <circle cx="93" cy="537" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="111" cy="537" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="94" cy="537" r="3.2" fill="#0f172a"/>  <circle cx="112" cy="537" r="3.2" fill="#0f172a"/>  <polygon points="98,544 106,544 102,551" fill="#f59e0b" stroke="#1c1917" stroke-width="1.2"/><rect x="82" y="532" width="17" height="10" rx="2" fill="#0f172a"/><rect x="105" y="532" width="17" height="10" rx="2" fill="#0f172a"/><line x1="99" y1="537" x2="105" y2="537" stroke="#0f172a" stroke-width="2"/></g>
+<rect x="154" y="490" width="416" height="62" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="168" y="514" fill="#1c1917" font-family="Georgia, serif" font-size="13.5" font-weight="bold">&quot;Nice try, producer-grading-yourself &amp;amp; tail-truncation.&quot;</text><text x="168" y="534" fill="#44403c" font-family="Georgia, serif" font-size="12.5">&quot;Blocked, rolled back, and compiled into a TrajectDB eval.&quot;</text>
+  <text x="154" y="580" fill="#047857" font-family="monospace" font-size="11.5">Tirion worktree guardrails + Shadow Canary + Invariant Fuzzer armed</text>
+</g>
+<g id="panel-4">
+  <rect x="612" y="356" width="552" height="252" rx="8" fill="#fff7ed" stroke="#1c1917" stroke-width="2.5"/>
+  <rect x="612" y="356" width="552" height="30" rx="6" fill="#92400e"/>
+  <text x="626" y="376" fill="#fef3c7" font-family="monospace" font-size="13" font-weight="bold">PANEL 4 // 06:15 AM — MERKLE-SEALED COFFEE HANDOVER</text>
+  <rect x="628" y="400" width="520" height="72" rx="6" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="642" y="424" fill="#92400e" font-family="monospace" font-size="13" font-weight="bold">Cycles: 2/2 passed | Window: 0.03h | Merkle: 737b85d1f33b09</text>
+  <text x="642" y="444" fill="#15803d" font-family="monospace" font-size="12.5">SonarCloud: OK (0 open issues) | 6/6 Crypto Proofs Held</text>
+  <text x="642" y="463" fill="#57534e" font-family="monospace" font-size="12">Synced: Broadsheet + Comic + Slack + Email + Voicemail + Observatory</text>
+<g class="ollie-comic-coffee">  <ellipse cx="674" cy="560" rx="28" ry="30" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <ellipse cx="674" cy="566" rx="17" ry="19" fill="#e2e8f0"/>  <circle cx="674" cy="538" r="22" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <polygon points="656,522 664,512 670,524" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <polygon points="692,522 684,512 678,524" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <circle cx="665" cy="537" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="683" cy="537" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="666" cy="537" r="3.2" fill="#0f172a"/>  <circle cx="684" cy="537" r="3.2" fill="#0f172a"/>  <polygon points="670,544 678,544 674,551" fill="#f59e0b" stroke="#1c1917" stroke-width="1.2"/><rect x="702" y="556" width="20" height="22" rx="3" fill="#fffbeb" stroke="#1c1917" stroke-width="2"/><path d="M722 561 Q730 567 722 573" fill="none" stroke="#1c1917" stroke-width="2"/><path d="M708 552 Q710 544 707 539" fill="none" stroke="#92400e" stroke-width="1.5"/><path d="M715 552 Q717 544 714 539" fill="none" stroke="#92400e" stroke-width="1.5"/></g>
+<rect x="742" y="490" width="406" height="62" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="756" y="514" fill="#1c1917" font-family="Georgia, serif" font-size="13.5" font-weight="bold">&quot;Coffee is hot, main is green, PR #1 awaits review.&quot;</text><text x="756" y="534" fill="#44403c" font-family="Georgia, serif" font-size="12.5">&quot;Windows still hates symlinks, so I worked around it.&quot;</text>
+  <text x="742" y="580" fill="#92400e" font-family="monospace" font-size="11.5">Zero quality-gate weakening | Honest Active vs. Watch telemetry</text>
+</g>
+  <rect x="36" y="622" width="1128" height="48" rx="6" fill="#1c1917"/>
+  <text x="52" y="642" fill="#fbbf24" font-family="monospace" font-size="11.5" font-weight="bold">HONEST CONFESSIONS OF THE NIGHT SHIFT:</text>
+  <text x="52" y="659" fill="#f5f5f4" font-family="monospace" font-size="11.5">Zero unexpected crashes during this run (mid-shift OS SIGKILL durability is still continuously proven by npm run pull-the-</text>
 </svg>

@@ -346,43 +346,59 @@ function renderEmailHtml(payload) {
   const sonarUrl = 'https://sonarcloud.io/summary/new_code?id=K-18_nightwatch-autonomous';
   const commitUrl = repoUrl + '/commit/' + encodeURIComponent(payload.sonar.commitShort);
   const prHref = payload.livePr?.prUrl || payload.livePr?.compareUrl || (repoUrl + '/pulls');
-  let ragColor = '#d97706';
-  if (payload.verdict.rag === 'GREEN') ragColor = '#059669';
-  if (payload.verdict.rag === 'RED') ragColor = '#dc2626';
+  const isSafe = payload.verdict.rag === 'GREEN';
+  const stampText = isSafe ? 'COFFEE SAFE' : (payload.verdict.rag === 'RED' ? 'ESPRESSO REQUIRED' : 'SIP & VERIFY');
+  const stampColor = isSafe ? '#15803d' : (payload.verdict.rag === 'RED' ? '#b91c1c' : '#b45309');
+  const activeMin = Number(payload.workSplit?.activeMinutes || 0);
+  const watchMin = Number(payload.workSplit?.watchMinutes || 0);
+  const totalMin = Math.max(1, activeMin + watchMin);
+  const activePct = Math.min(100, Math.max(4, Math.round((activeMin / totalMin) * 100)));
 
-  const coffeeItems = payload.coffeeBullets.map((b) => '<li style="margin-bottom:6px;">' + escHtml(b) + '</li>').join('');
+  const coffeeItems = payload.coffeeBullets.map((b) => '<li style="margin-bottom:8px;line-height:1.5;">' + escHtml(b) + '</li>').join('');
   const shippedItems = payload.shipped.map((s) => (
-    '<li><strong>' + escHtml(s.rule) + '</strong> (' + escHtml(s.confidence) + '% | ' + escHtml(s.blastRadius) + ') &mdash; '
-    + '<code>' + escHtml(s.files) + '</code> &middot; <a href="' + commitUrl + '" style="color:#0284c7;">Inspect Commit</a></li>'
+    '<li style="margin-bottom:8px;"><strong>' + escHtml(s.rule) + '</strong> (' + escHtml(s.confidence) + '% | ' + escHtml(s.blastRadius) + ') &mdash; '
+    + '<code style="background:#f5f0e6;padding:2px 5px;border-radius:4px;">' + escHtml(s.files) + '</code> &middot; <a href="' + commitUrl + '" style="color:#9a3412;">Inspect Commit</a></li>'
   )).join('');
-
   const failureItems = payload.failures.map((f) => (
-    '<li><strong>[' + escHtml(f.category) + '] ' + escHtml(f.title) + '</strong> (' + escHtml(f.timeLost) + '): ' + escHtml(f.mitigation) + '</li>'
+    '<li style="margin-bottom:8px;"><strong>[' + escHtml(f.category) + '] ' + escHtml(f.title) + '</strong> (' + escHtml(f.timeLost) + '): ' + escHtml(f.mitigation) + '</li>'
+  )).join('');
+  const decisionItems = payload.decisions.map((d) => (
+    '<li style="margin-bottom:8px;"><strong>[' + escHtml(d.severity) + '] ' + escHtml(d.title) + '</strong> &mdash; ' + escHtml(d.recommendation) + '</li>'
   )).join('');
 
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Nightwatch Morning Email Digest</title></head>'
-    + '<body style="margin:0;padding:24px;background:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;">'
-    + '<div style="max-width:680px;margin:0 auto;background:#ffffff;border-radius:14px;border:1px solid #cbd5e1;overflow:hidden;">'
-    + '<div style="background:#0f172a;color:#f8fafc;padding:20px 24px;">'
-    + '<div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:700;">Nightwatch Autonomous &bull; Live Telemetry Digest</div>'
-    + '<h1 style="margin:6px 0 10px;font-size:20px;">Good Morning. Here Is What Happened While You Slept.</h1>'
-    + '<span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:' + ragColor + ';color:#fff;">' + escHtml(payload.verdict.label) + '</span></div>'
-    + '<div style="padding:20px 24px;font-size:14px;line-height:1.55;">'
-    + '<h2 style="font-size:15px;color:#0f172a;margin-top:0;">60-Second Coffee Brief</h2><ul>' + coffeeItems + '</ul>'
-    + '<p><strong>SonarCloud:</strong> <a href="' + sonarUrl + '" style="color:#0284c7;">' + escHtml(payload.sonar.gateStatus) + ' (' + escHtml(payload.sonar.openIssues) + ' open)</a>'
-    + ' &nbsp;|&nbsp; <strong>Live Tirion PR:</strong> <a href="' + escHtml(prHref) + '" style="color:#0284c7;">Review Diff</a></p>'
-    + '<h2 style="font-size:15px;color:#0369a1;margin-top:18px;">Tri-Sponsor Cryptographic Kernel</h2>'
-    + '<p style="margin:6px 0 0;font-size:13px;color:#334155;">'
-    + '<strong>Promotion Kernel:</strong> ' + escHtml(payload.triSponsorKernel?.omegaPromotion?.decision || 'promote')
-    + ' (chainValid=' + escHtml(Boolean(payload.triSponsorKernel?.omegaPromotion?.chainValid)) + ')'
-    + ' &nbsp;|&nbsp; <strong>TrajectDB PCAE:</strong> ' + escHtml(Boolean(payload.triSponsorKernel?.omegaTraject?.integrityValid))
-    + ' &nbsp;|&nbsp; <strong>Tirion Secrets:</strong> ' + escHtml(payload.triSponsorKernel?.tirionSecrets?.outcome || 'clean')
-    + ' &nbsp;|&nbsp; <strong>Merkle Root:</strong> <code>' + escHtml(String(payload.omega?.merkleRoot || 'pending').slice(0, 14)) + '</code></p>'
-    + '<h2 style="font-size:15px;color:#b91c1c;margin-top:18px;">Honest Telemetry Ledger</h2><ul>' + failureItems + '</ul>'
-    + '<h2 style="font-size:15px;color:#047857;margin-top:18px;">Verified Artifacts &amp; Links</h2><ul>' + shippedItems + '</ul>'
-    + '<blockquote style="margin-top:18px;padding:12px 14px;background:#f8fafc;border-left:4px solid #38bdf8;font-style:italic;">&ldquo;' + escHtml(payload.voiceScript) + '&rdquo;</blockquote>'
-    + '<p style="margin-top:18px;font-size:12px;color:#64748b;">Links: <a href="' + repoUrl + '" style="color:#0284c7;">GitHub Repo</a> &middot; <a href="' + sonarUrl + '" style="color:#0284c7;">SonarCloud Gate</a> &middot; <a href="' + escHtml(prHref) + '" style="color:#0284c7;">Live Tirion PR</a></p>'
-    + '</div></div></body></html>\n';
+  return [
+    '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The NightWatch Daily — Morning Handover</title></head>',
+    '<body style="margin:0;padding:28px 16px;background:#efeae0;color:#1c1917;font-family:Georgia,serif;">',
+    '<main style="max-width:820px;margin:0 auto;background:#faf7f2;border:2px solid #1c1917;border-radius:8px;padding:28px 32px;box-shadow:0 12px 30px rgba(28,25,23,0.12);">',
+    '  <header style="border-bottom:3px double #1c1917;padding-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">',
+    '    <div>',
+    '      <div style="font-family:monospace;font-size:11px;letter-spacing:0.14em;color:#78716c;text-transform:uppercase;">6:00 AM Autonomous Engineering Broadsheet &middot; Omega v1.5.0 + Tirion + SonarCloud</div>',
+    '      <h1 style="margin:4px 0 0;font-size:32px;letter-spacing:-0.02em;color:#1c1917;">The NightWatch Daily</h1>',
+    '    </div>',
+    '    <div style="border:3px solid ' + stampColor + ';color:' + stampColor + ';padding:6px 14px;border-radius:6px;font-family:monospace;font-weight:800;font-size:13px;letter-spacing:0.08em;transform:rotate(-3deg);">' + stampText + '</div>',
+    '  </header>',
+    '  <section style="margin:18px 0;padding:14px 16px;background:#f5f0e6;border:1px solid #d6d3d1;border-radius:6px;font-family:system-ui,-apple-system,sans-serif;">',
+    '    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#44403c;margin-bottom:6px;">',
+    '      <span>HONEST TIME SPLIT: ' + escHtml(activeMin) + 'm Active Agent Work vs. ' + escHtml(watchMin) + 'm Night Watch Pacing (' + escHtml(payload.shift.durationHours) + 'h total)</span>',
+    '      <span>SonarCloud: ' + escHtml(payload.sonar.gateStatus) + ' (' + escHtml(payload.sonar.openIssues) + ' open)</span>',
+    '    </div>',
+    '    <div style="height:10px;background:#e7e5e4;border-radius:999px;overflow:hidden;"><div style="height:100%;width:' + activePct + '%;background:#0f766e;"></div></div>',
+    '  </section>',
+    '  <h2 style="font-size:19px;border-bottom:1px solid #d6d3d1;padding-bottom:6px;">While You Were Asleep (60-Second Coffee Brief)</h2>',
+    '  <ul style="font-family:system-ui,-apple-system,sans-serif;font-size:14px;padding-left:20px;">' + coffeeItems + '</ul>',
+    '  <h2 style="font-size:19px;border-bottom:1px solid #d6d3d1;padding-bottom:6px;">What Actually Went Wrong &amp; Honest Confessions</h2>',
+    '  <ul style="font-family:system-ui,-apple-system,sans-serif;font-size:14px;padding-left:20px;color:#7c2d12;">' + failureItems + '</ul>',
+    '  <h2 style="font-size:19px;border-bottom:1px solid #d6d3d1;padding-bottom:6px;">Verified &amp; Sealed Overnight</h2>',
+    '  <ul style="font-family:system-ui,-apple-system,sans-serif;font-size:14px;padding-left:20px;">' + shippedItems + '</ul>',
+    '  <h2 style="font-size:19px;border-bottom:1px solid #d6d3d1;padding-bottom:6px;">Decisions Waiting for Your Human Brain</h2>',
+    '  <ul style="font-family:system-ui,-apple-system,sans-serif;font-size:14px;padding-left:20px;">' + decisionItems + '</ul>',
+    '  <blockquote style="margin:20px 0 0;padding:12px 16px;border-left:4px solid #92400e;background:#fffbeb;font-style:italic;font-size:14px;"><strong>Ollie&rsquo;s 6 AM Voicemail Transcript:</strong> &ldquo;' + escHtml(payload.voiceScript) + '&rdquo;</blockquote>',
+    '  <footer style="margin-top:20px;padding-top:12px;border-top:1px solid #d6d3d1;font-family:monospace;font-size:12px;color:#57534e;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">',
+    '    <span><a href="' + sonarUrl + '" style="color:#0f766e;">SonarCloud Gate</a> &middot; <a href="' + prHref + '" style="color:#9a3412;">Inspect Autonomous PR</a> &middot; <a href="' + repoUrl + '" style="color:#1c1917;">Repository</a></span>',
+    '    <span>Merkle Root: ' + escHtml(String(payload.omega?.merkleRoot || 'pending').slice(0, 16)) + '</span>',
+    '  </footer>',
+    '</main></body></html>'
+  ].join('\n');
 }
 
 function renderMarkdown(payload) {

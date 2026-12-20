@@ -338,6 +338,15 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     handleEmailDigestRequest(res);
     return;
   }
+  if (req.method === 'GET' && url.pathname === '/api/handover/slack') {
+    const slackFile = path.join(REPO_ROOT, 'docs', 'MORNING_SLACK_PAYLOAD.json');
+    if (!fs.existsSync(slackFile)) return json(res, 404, { ok: false, error: 'MORNING_SLACK_PAYLOAD.json not generated yet' });
+    try {
+      return json(res, 200, JSON.parse(fs.readFileSync(slackFile, 'utf8')));
+    } catch {
+      return json(res, 500, { ok: false, error: 'Failed to parse MORNING_SLACK_PAYLOAD.json' });
+    }
+  }
   if (req.method === 'GET' && url.pathname === '/api/verify/tamper-lab') {
     const report = runFiveLayerTamperLab({ shiftDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof'), repoRoot: REPO_ROOT });
     return json(res, report.allDefensesHeld ? 200 : 500, report);

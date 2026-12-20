@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { resolveGitBin } from '../src/omega-crew/worktree-hygiene.js';
@@ -29,7 +30,7 @@ if (!gitBin) {
 }
 
 const repoRoot = process.cwd();
-const tmpRoot = path.resolve('runs', '_cleanroom-' + Date.now());
+const tmpRoot = path.join(os.tmpdir(), 'nw-cleanroom-' + Date.now());
 fs.mkdirSync(tmpRoot, { recursive: true });
 const cloneDir = path.join(tmpRoot, 'repo');
 const dstModules = path.join(cloneDir, 'node_modules');

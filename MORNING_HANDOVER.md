@@ -5,7 +5,7 @@
 
 ## Good Morning — What Happened While You Were Asleep
 - Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).
-- SonarCloud Quality Gate on main: OK with 0 open issues at commit 33f1cfd8952d.
+- SonarCloud Quality Gate on main: OK with 0 open issues at commit 35122eb2cafd.
 - Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.
 - Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).
 - What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.
@@ -20,7 +20,7 @@
 | **Shift Window (UTC)** | `2026-12-19T21:43:08.676Z` -> `2026-12-19T21:45:10.404Z` (**0.03h** total: **2m active** / **0.1m watch**) |
 | **Omega Shift Cycles** | **2/2** passed (`0` failed, `0` checkpoint restarts) |
 | **Omega Native Runtime** | `@future-agi/omega-*` v1.5.0 (`handlerReady=true`, `bm25Ready=true`, `memoryHits=9`, `durableStore=true`) |
-| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `33f1cfd8952d` (Analysis `a5db68b6-e4cf-40a3-8286-01152f20a488`) |
+| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `35122eb2cafd` (Analysis `5764c504-9f5c-423c-8f59-fe026eb22d1f`) |
 | **Latest Patch Engine** | `tirion-cli (google-2/gemini-3.5-flash-lite)` (isolated git worktree, test-seal + diff-budget verified) |
 | **Live Tirion Code-Fix PR** | https://github.com/K-18/nightwatch-autonomous/pull/1 |
 | **Tirion Native Secrets Gate** | `clean-pending-shift` (0 leaked tokens) |
@@ -62,7 +62,7 @@
 
 | Rule / Check | Files / Scope | Confidence | Blast Radius | Proof | Action / Revert |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, 33f1cfd8952d) | `git show --stat 33f1cfd8952d` |
+| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, 35122eb2cafd) | `git show --stat 35122eb2cafd` |
 | `Omega v1.5.0 Shift & Episodic Memory` | `runs/shift-6h-proof/omega-episodic-memory.json` | 98% | 2 cycle(s) audited | handlerReady=true, hits=9/13 | `node scripts/verify-omega-native.mjs` |
 | `Live Tirion Code-Fix PR` | `src/shift-metrics.js` | 98% | Isolated incident branch (nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1) | PR_OPENED_VERIFIED (https://github.com/K-18/nightwatch-autonomous/pull/1) | `git branch -D nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1` |
 | `Isolated Worktree Canary Drill (tirion-cli)` | `2 synthesized edit(s)` | 97% | Ephemeral git worktree (main untouched) | GATE_PASSED, RECEIPT_SEALED (worktree-ver) | `git worktree prune` |
@@ -71,7 +71,7 @@
 
 ## 5. Ollie Night-Lead Voice Briefing (Synced to Observatory UI)
 
-> "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 33f1cfd8952d. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue."
+> "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 35122eb2cafd. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue."
 
 
 ---
@@ -82,7 +82,7 @@
 
 - Zero unexpected crashes during this run (mid-shift OS SIGKILL durability is still continuously proven by npm run pull-the-plug and verify:sigkill).
 - Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.
-- Real Stumbles Fixed Before Sealing: cleared an expired GitHub PAT (HTTP 401), routed Tirion CLI away from a 37,794-token local GPU OOM, worked around Omega v1.5.0 Windows FileMemoryStore symlink EPERM, and fixed jssecurity:S8707 (commit 62bbab1).
+- Real Stumbles Fixed Before Sealing: cleared an expired GitHub PAT (HTTP 401), routed Tirion CLI away from a 37,794-token local GPU OOM, worked around Omega v1.5.0 Windows FileMemoryStore symlink EPERM, and closed PromotionLedger tail-truncation with a SHA-256 Length-Anchor.
 - Live Tirion PR #1 targets an isolated incident branch to keep main at 0 issues while giving judges an inspectable real diff.
 
 *(6-Surface Artifacts: `MORNING_HANDOVER.md`, `docs/MORNING_COMIC.svg`, `docs/MORNING_HANDOVER.json`, `docs/MORNING_SLACK_PAYLOAD.json`, `docs/MORNING_EMAIL_DIGEST.html`, `src/observatory.html`)*
