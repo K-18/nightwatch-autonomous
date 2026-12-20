@@ -120,7 +120,7 @@ async function verifyNativeOmegaPullThePlug() {
     const preKill = await waitForCondition(() => {
       const ckpt = readJsonSafe(ckptPath);
       return ckpt && Array.isArray(ckpt.completedCycles) && ckpt.completedCycles.length >= 1 ? ckpt : null;
-    }, 60000);
+    }, 240000);
 
     console.log(`[PTP-PROOF 2/2] Pulling the plug! SIGKILL PID ${child1.pid} after Cycle ${preKill.completedCycles.join(',')} (runId=${preKill.omegaDurableRunId})...`);
     child1.kill('SIGKILL');

@@ -76,101 +76,83 @@ function makeReceipt({ id, evaluatedAt, subject, contract, verifier, evidenceRef
   });
 }
 
-export function buildIndependentCycleReceipts({
-  cycle,
-  durableRunId,
-  handoff = {},
-  docsDrift = { ok: true, driftCount: 0 },
-  evidenceProof = null,
-  producerId = 'nightwatch-tirion-fixer',
-  evaluatedAt = new Date().toISOString()
-} = {}) {
-  const sonar = handoff?.sonarLive || {};
-  const secrets = handoff?.tirionSecrets || {};
-  const fuzz = handoff?.invariantFuzz || {};
-  const canary = handoff?.shadowCanary || { passed: true, matched: 0, total: 0, mutationDetected: false };
-  const tirion = handoff?.tirion || {};
-  const nightCrew = handoff?.nightCrew || {};
-
-  const subject = {
-    kind: 'workflow',
-    id: `nightwatch-cycle-${cycle}`,
-    ref: String(durableRunId || 'local')
-  };
-  const contract = makeContract();
-  const checkEvidenceRefs = evidenceProof?.digest ? [`sha256:${evidenceProof.digest}`] : undefined;
-  const receiptEvidenceRefs = evidenceProof?.digest ? { omegaEvidence: [`sha256:${evidenceProof.digest}`] } : undefined;
-
-  const sonarReceipt = makeReceipt({
-    id: `gtr-sonar-${cycle}`,
-    evaluatedAt,
-    subject,
-    contract,
+function buildSonarReceipt(ctx, sonar) {
+  const gate = sonar.gate || 'UNKNOWN';
+  const issues = sonar.openIssues ?? -1;
+  return makeReceipt({
+    id: `gtr-sonar-${ctx.cycle}`,
+    evaluatedAt: ctx.evaluatedAt,
+    subject: ctx.subject,
+    contract: ctx.contract,
     verifier: {
       id: 'sonarcloud-quality-gate',
       kind: 'static_analysis',
       trustTier: 'strong',
-      independent: producerId !== 'sonarcloud-quality-gate'
+      independent: ctx.producerId !== 'sonarcloud-quality-gate'
     },
-    evidenceRefs: receiptEvidenceRefs,
+    evidenceRefs: ctx.receiptEvidenceRefs,
     checks: [
       {
         id: 'sonar-gate-ok',
         status: sonar.ok ? 'passed' : 'failed',
-        assertions: [
-          `SonarCloud quality gate=${sonar.gate || 'UNKNOWN'}`,
-          `SonarCloud openIssues=${sonar.openIssues ?? -1}`
-        ],
-        evidenceRefs: checkEvidenceRefs,
-        summary: `gate=${sonar.gate || 'UNKNOWN'} openIssues=${sonar.openIssues ?? -1}`
+        assertions: [`SonarCloud quality gate=${gate}`, `SonarCloud openIssues=${issues}`],
+        evidenceRefs: ctx.checkEvidenceRefs,
+        summary: `gate=${gate} openIssues=${issues}`
       }
     ]
   });
+}
 
-  const secretsOk = secrets.ok !== false;
-  const secretsReceipt = makeReceipt({
-    id: `gtr-tirion-secrets-${cycle}`,
-    evaluatedAt,
-    subject,
-    contract,
+function buildSecretsReceipt(ctx, secrets) {
+  const outcome = secrets.outcome || 'unavailable';
+  const findings = secrets.findingsCount ?? 0;
+  return makeReceipt({
+    id: `gtr-tirion-secrets-${ctx.cycle}`,
+    evaluatedAt: ctx.evaluatedAt,
+    subject: ctx.subject,
+    contract: ctx.contract,
     verifier: {
       id: 'tirion-secrets-scanner',
       kind: 'static_analysis',
       trustTier: 'strong',
-      independent: producerId !== 'tirion-secrets-scanner'
+      independent: ctx.producerId !== 'tirion-secrets-scanner'
     },
-    evidenceRefs: receiptEvidenceRefs,
+    evidenceRefs: ctx.receiptEvidenceRefs,
     checks: [
       {
         id: 'tirion-secrets-clean',
-        status: secretsOk ? 'passed' : 'failed',
-        assertions: [
-          `Tirion secrets outcome=${secrets.outcome || 'unavailable'}`,
-          `Tirion leakedFindings=${secrets.findingsCount ?? 0}`
-        ],
-        evidenceRefs: checkEvidenceRefs,
-        summary: `outcome=${secrets.outcome || 'unavailable'} findings=${secrets.findingsCount ?? 0}`
+        status: secrets.ok === false ? 'failed' : 'passed',
+        assertions: [`Tirion secrets outcome=${outcome}`, `Tirion leakedFindings=${findings}`],
+        evidenceRefs: ctx.checkEvidenceRefs,
+        summary: `outcome=${outcome} findings=${findings}`
       }
     ]
   });
+}
 
+function buildVerifierReceipt(ctx, handoff, docsDrift) {
+  const fuzz = handoff?.invariantFuzz || {};
+  const canary = handoff?.shadowCanary || { passed: true, matched: 0, total: 0, mutationDetected: false };
+  const tirion = handoff?.tirion || {};
+  const nightCrew = handoff?.nightCrew || {};
   const fuzzOk = fuzz.ok !== false;
   const canaryOk = canary.passed !== false && !canary.mutationDetected;
-  const driftOk = docsDrift?.ok !== false && Number(docsDrift?.driftCount || 0) === 0;
+  const driftCount = Number(docsDrift?.driftCount || 0);
+  const driftOk = docsDrift?.ok !== false && driftCount === 0;
   const guardrailOk = Boolean(tirion.ok) && Boolean(nightCrew.ok);
 
-  const verifierReceipt = makeReceipt({
-    id: `gtr-worktree-verifier-${cycle}`,
-    evaluatedAt,
-    subject,
-    contract,
+  return makeReceipt({
+    id: `gtr-worktree-verifier-${ctx.cycle}`,
+    evaluatedAt: ctx.evaluatedAt,
+    subject: ctx.subject,
+    contract: ctx.contract,
     verifier: {
       id: 'nightwatch-invariant-verifier',
       kind: 'execution',
       trustTier: 'medium',
-      independent: producerId !== 'nightwatch-invariant-verifier'
+      independent: ctx.producerId !== 'nightwatch-invariant-verifier'
     },
-    evidenceRefs: receiptEvidenceRefs,
+    evidenceRefs: ctx.receiptEvidenceRefs,
     checks: [
       {
         id: 'invariant-fuzzer',
@@ -179,7 +161,7 @@ export function buildIndependentCycleReceipts({
           `Invariant fuzzer normalizeOk=${fuzz.normalizeOk !== false}`,
           `Invariant fuzzer sortOk=${fuzz.sortOk !== false}`
         ],
-        evidenceRefs: checkEvidenceRefs,
+        evidenceRefs: ctx.checkEvidenceRefs,
         summary: `normalizeOk=${fuzz.normalizeOk !== false} sortOk=${fuzz.sortOk !== false}`
       },
       {
@@ -189,17 +171,15 @@ export function buildIndependentCycleReceipts({
           `Shadow canary passed=${canaryOk}`,
           `Shadow canary mutationDetected=${Boolean(canary.mutationDetected)}`
         ],
-        evidenceRefs: checkEvidenceRefs,
+        evidenceRefs: ctx.checkEvidenceRefs,
         summary: `matched=${canary.matched ?? 0}/${canary.total ?? 0}`
       },
       {
         id: 'docs-drift-patrol',
         status: driftOk ? 'passed' : 'warning',
-        assertions: [
-          `Docs-drift patrol driftCount=${docsDrift?.driftCount ?? 0}`
-        ],
-        evidenceRefs: checkEvidenceRefs,
-        summary: `driftCount=${docsDrift?.driftCount ?? 0}`
+        assertions: [`Docs-drift patrol driftCount=${driftCount}`],
+        evidenceRefs: ctx.checkEvidenceRefs,
+        summary: `driftCount=${driftCount}`
       },
       {
         id: 'worktree-guardrail',
@@ -208,13 +188,48 @@ export function buildIndependentCycleReceipts({
           `Worktree guardrail tirionOk=${Boolean(tirion.ok)}`,
           `Worktree guardrail nightCrewOk=${Boolean(nightCrew.ok)}`
         ],
-        evidenceRefs: checkEvidenceRefs,
+        evidenceRefs: ctx.checkEvidenceRefs,
         summary: `tirionOk=${Boolean(tirion.ok)} nightCrewOk=${Boolean(nightCrew.ok)}`
       }
     ]
   });
+}
 
-  return { subject, contract, receipts: [sonarReceipt, secretsReceipt, verifierReceipt] };
+export function buildIndependentCycleReceipts({
+  cycle,
+  durableRunId,
+  handoff = {},
+  docsDrift = { ok: true, driftCount: 0 },
+  evidenceProof = null,
+  producerId = 'nightwatch-tirion-fixer',
+  evaluatedAt = new Date().toISOString()
+} = {}) {
+  const subject = {
+    kind: 'workflow',
+    id: `nightwatch-cycle-${cycle}`,
+    ref: String(durableRunId || 'local')
+  };
+  const contract = makeContract();
+  const digest = evidenceProof?.digest;
+  const ctx = {
+    cycle,
+    evaluatedAt,
+    subject,
+    contract,
+    producerId,
+    checkEvidenceRefs: digest ? [`sha256:${digest}`] : undefined,
+    receiptEvidenceRefs: digest ? { omegaEvidence: [`sha256:${digest}`] } : undefined
+  };
+
+  return {
+    subject,
+    contract,
+    receipts: [
+      buildSonarReceipt(ctx, handoff?.sonarLive || {}),
+      buildSecretsReceipt(ctx, handoff?.tirionSecrets || {}),
+      buildVerifierReceipt(ctx, handoff, docsDrift)
+    ]
+  };
 }
 
 export function runPromotionPreflight({

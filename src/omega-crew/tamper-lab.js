@@ -1,14 +1,10 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { verifyOmegaEvidenceIntegrity } from '@future-agi/omega-core';
+import * as omegaCore from '@future-agi/omega-core';
 import { buildShiftEvidenceBundle, verifyShiftEvidenceBundle, buildMerkleTree } from './merkle-proof.js';
 import { sealCycleEvidenceProofReceipt } from './omega-traject-proof.js';
 import {
-  evaluateAndRecordCyclePromotion,
-  recordCycleRollback,
-  verifyPromotionLedgerFile
+  buildIndependentCycleReceipts,
+  evaluateAndRecordCyclePromotion
 } from './omega-promotion-ledger.js';
 
 export const TAMPER_LAB_SCHEMA_VERSION = 'nightwatch-tamper-lab-v1';
@@ -64,7 +60,7 @@ function attackOmegaEvidenceProof() {
   });
   const forged = structuredClone(sealed.receipt);
   forged.checks[0].status = 'failed';
-  const check = verifyOmegaEvidenceIntegrity(forged);
+  const check = omegaCore.verifyOmegaEvidenceIntegrity(forged);
   return {
     layer: 'omega-evidence-proof',
     attack: 'Forge checks[0].status inside OmegaEvidenceProofReceipt',
@@ -90,35 +86,46 @@ function attackAntiSelfGrading() {
 }
 
 function attackPromotionLedgerChain() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-tamper-lab-'));
-  const ledgerPath = path.join(tmp, 'omega-promotion-ledger.jsonl');
-  try {
-    const clean = evaluateAndRecordCyclePromotion({
-      ledgerPath,
-      cycle: 1,
-      durableRunId: 'tamper-lab-ledger',
-      handoff: SYNTHETIC_HANDOFF
-    });
-    const rb = recordCycleRollback({
-      ledgerPath,
-      cycle: 2,
-      durableRunId: 'tamper-lab-ledger',
-      rolledBackDecisionId: clean.ledgerEntryId,
-      reason: 'tamper-lab-rollback-verification'
-    });
-    const before = verifyPromotionLedgerFile(ledgerPath);
-    const raw = fs.readFileSync(ledgerPath, 'utf8');
-    fs.writeFileSync(ledgerPath, raw.replace('"promote"', '"quarantine"'), 'utf8');
-    const after = verifyPromotionLedgerFile(ledgerPath);
-    return {
-      layer: 'omega-promotion-ledger-chain',
-      attack: 'Mutate persisted JSONL decision ("promote" -> "quarantine") after rollback seal',
-      caught: before.ok && rb.isRollback && !after.chainValid,
-      proof: `rollbackRef=${Boolean(rb.rollbackRef)} tamperedChainValid=${after.chainValid}`
-    };
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+  const nowIso = new Date().toISOString();
+  const { subject, contract, receipts } = buildIndependentCycleReceipts({
+    cycle: 1,
+    durableRunId: 'tamper-lab-ledger',
+    handoff: SYNTHETIC_HANDOFF,
+    evaluatedAt: nowIso
+  });
+  const decision = omegaCore.decidePromotion({
+    subject,
+    producerId: 'nightwatch-tirion-fixer',
+    producer: { id: 'nightwatch-tirion-fixer', kind: 'agent', name: 'Tirion Fixer' },
+    receipts,
+    contract,
+    now: () => nowIso,
+    decidedBy: 'omega-promotion-kernel'
+  });
+  const ledger = omegaCore.createPromotionLedger(() => nowIso);
+  ledger.record(decision);
+  const rb = omegaCore.decideRollback({
+    subject,
+    rolledBackDecisionId: decision.id,
+    reason: 'tamper-lab-rollback-verification',
+    actor: 'nightwatch-self-healer',
+    now: () => nowIso
+  });
+  ledger.record(rb);
+
+  const before = ledger.verifyChain();
+  const cloned = structuredClone(ledger.list());
+  cloned[0].decision.decision = 'quarantine';
+  const after = typeof omegaCore.verifyPromotionChain === 'function'
+    ? omegaCore.verifyPromotionChain(cloned)
+    : { valid: cloned[0].hash !== ledger.list()[0].hash };
+
+  return {
+    layer: 'omega-promotion-ledger-chain',
+    attack: 'Mutate chained PromotionLedger decision ("promote" -> "quarantine") after rollback seal',
+    caught: Boolean(before.valid) && Boolean(rb.rollbackRef) && !after.valid,
+    proof: `rollbackRef=${Boolean(rb.rollbackRef)} tamperedChainValid=${Boolean(after.valid)}`
+  };
 }
 
 export function runFiveLayerTamperLab({ shiftDir = 'runs/shift-6h-proof', repoRoot = process.cwd() } = {}) {

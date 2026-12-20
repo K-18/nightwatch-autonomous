@@ -20,7 +20,7 @@ function walkJs(dir, out = []) {
 function parseLocalImports(fileRel, validSet) {
   const txt = fs.readFileSync(path.join(root, fileRel), 'utf8');
   const deps = new Set();
-  const re = /(?:import|export)\s+[^'"]*?from\s+['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+  const re = /\b(?:import|export)\b[^'"\n]{1,120}\bfrom\s+['"](\.[^'"\n]+)['"]|import\(\s*['"](\.[^'"\n]+)['"]\s*\)/g;
   for (const m of txt.matchAll(re)) {
     const spec = m[1] || m[2];
     if (!spec) continue;

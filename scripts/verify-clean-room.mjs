@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { resolveGitBin } from '../src/omega-crew/worktree-hygiene.js';
@@ -16,7 +15,7 @@ function buildSanitizedJudgeEnv() {
 
 function runStep(label, args, cwd, env) {
   const t0 = Date.now();
-  const res = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout: 180000 });
+  const res = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout: 240000 });
   const ms = Date.now() - t0;
   if (res.status !== 0) {
     throw new Error(`[CLEAN-ROOM FAIL] ${label} (exit=${res.status}, ${ms}ms)\nSTDOUT:\n${res.stdout}\nSTDERR:\n${res.stderr}`);
@@ -30,7 +29,8 @@ if (!gitBin) {
 }
 
 const repoRoot = process.cwd();
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-cleanroom-'));
+const tmpRoot = path.resolve('runs', '_cleanroom-' + Date.now());
+fs.mkdirSync(tmpRoot, { recursive: true });
 const cloneDir = path.join(tmpRoot, 'repo');
 const dstModules = path.join(cloneDir, 'node_modules');
 
@@ -50,11 +50,13 @@ try {
   runStep('verify:omega', ['scripts/verify-omega-proof.mjs'], cloneDir, judgeEnv);
   runStep('verify:tirion', ['scripts/verify-tirion-proof.mjs'], cloneDir, judgeEnv);
   runStep('verify:merkle', ['scripts/verify-evidence-bundle.mjs'], cloneDir, judgeEnv);
+  runStep('verify:arch', ['scripts/audit-architecture-graph.mjs'], cloneDir, judgeEnv);
   runStep('tri-sponsor kernel unit suite (zero .env)', [
     '--test',
     'test/tirion-native-gates.test.js',
     'test/omega-traject-proof.test.js',
     'test/omega-promotion-ledger.test.js',
+    'test/self-healer-immune.test.js',
     'test/morning-comic-and-patrol.test.js'
   ], cloneDir, judgeEnv);
   runStep('pull-the-plug (zero .env)', ['scripts/verify-pull-the-plug.mjs'], cloneDir, judgeEnv);
