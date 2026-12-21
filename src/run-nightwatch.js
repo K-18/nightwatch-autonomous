@@ -8,7 +8,7 @@ import { runSixHourEnduranceLoop, SIX_HOUR_MS } from './six-hour-guard.js';
 import { runPreflightChecks, writeLiveHeartbeat } from './preflight.js';
 import { executeWithProviderFallback } from './provider-fallback.js';
 import { renderEnhancedMorningSection } from './report-enhancer.js';
-import { acquireShiftLock, applyPatchWithRollback, sha256Text } from './loophole-hardening.js';
+import { acquireShiftLock, applyPatchWithRollback, sha256Text } from './security-invariants.js';
 
 export function renderUnifiedHtmlReport({
   shiftId,

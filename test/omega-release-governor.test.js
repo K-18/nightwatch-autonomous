@@ -10,7 +10,7 @@ import {
   runDelayedReplayAntiForgettingDemo,
   generateNativeOtlpGenAiTrace,
   runOmegaOverkillGovernorSuite
-} from '../src/omega-crew/omega-overkill-governor.js';
+} from '../src/omega-crew/omega-release-governor.js';
 import { parseTirionResultJson } from '../src/tirion-runner.js';
 
 test('Omega gradeSandboxCommandApproval allows fail-on-ask Tirion CLI and blocks destructive shell chains', () => {

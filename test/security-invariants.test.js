@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { acquireShiftLock, applyPatchWithRollback, sha256Text } from '../src/loophole-hardening.js';
+import { acquireShiftLock, applyPatchWithRollback, sha256Text } from '../src/security-invariants.js';
 import { extractModuleImports } from '../src/import-scanner.js';
 import { runUnifiedNightWatchCli } from '../src/run-nightwatch.js';
 

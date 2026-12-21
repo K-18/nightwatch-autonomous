@@ -8,7 +8,7 @@ import {
   selectTargetedTests,
   computeRiskAssessment,
   runFoolproofShiftStep
-} from '../src/foolproof-pipeline.js';
+} from '../src/verified-pipeline.js';
 import { computeFileDigest } from '../src/memory-hygiene.js';
 
 describe('Foolproof Integrated Pipeline', () => {

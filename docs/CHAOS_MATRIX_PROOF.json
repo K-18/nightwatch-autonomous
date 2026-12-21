@@ -1,7 +1,7 @@
 {
   "schemaVersion": "nightwatch-chaos-matrix-v1",
-  "capturedAt": "2026-12-21T08:06:38.412Z",
-  "durationMs": 24,
+  "capturedAt": "2026-12-21T08:31:15.470Z",
+  "durationMs": 18,
   "totalFaults": 5,
   "passedFaults": 5,
   "ok": true,

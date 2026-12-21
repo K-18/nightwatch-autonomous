@@ -44,7 +44,7 @@ import * as mod_37 from './targeted-test-runner.js';
 import * as mod_38 from './sonar-live-gate.js';
 import * as mod_39 from './pr-gate.js';
 import * as mod_40 from './pr-publisher.js';
-import * as mod_41 from './foolproof-pipeline.js';
+import * as mod_41 from './verified-pipeline.js';
 import * as mod_42 from './competition-runner.js';
 import * as mod_43 from './wal.js';
 import * as mod_44 from './loop-ledger.js';
@@ -106,7 +106,7 @@ export const CAPABILITY_MESH = {
     { file: 'sonar-live-gate.js', mode: 'loaded', exports: Object.keys(mod_38) },
     { file: 'pr-gate.js', mode: 'loaded', exports: Object.keys(mod_39) },
     { file: 'pr-publisher.js', mode: 'loaded', exports: Object.keys(mod_40) },
-    { file: 'foolproof-pipeline.js', mode: 'loaded', exports: Object.keys(mod_41) },
+    { file: 'verified-pipeline.js', mode: 'loaded', exports: Object.keys(mod_41) },
     { file: 'competition-runner.js', mode: 'loaded', exports: Object.keys(mod_42) }
   ],
   handoverAudit: [

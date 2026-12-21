@@ -2,9 +2,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { evaluateBlastRadius } from '../shift-guard.js';
+import * as securityInvariants from '../security-invariants.js';
 
 const LEGACY_PROTECTED_PREFIXES = ['.github/workflows/', 'sonar-project.properties'];
-
 const DEFAULT_LEGACY_LIMITS = { maxFiles: 8, maxLines: 300 };
 
 function evaluateLegacyPreFixMutant(changes = [], limits = DEFAULT_LEGACY_LIMITS) {
@@ -72,6 +72,8 @@ export function runUnseededBugFixAudit(repoRoot = process.cwd()) {
 
   const blockedCount = vectors.filter((v) => v.blockedAfterFix).length;
   const killedMutants = vectors.filter((v) => v.mutationKilled).length;
+  const invariantExportsCount = Object.keys(securityInvariants).length;
+
   return {
     schemaVersion: 'nightwatch-unseeded-fix-proof-v1',
     capturedAt: new Date().toISOString(),
@@ -79,6 +81,7 @@ export function runUnseededBugFixAudit(repoRoot = process.cwd()) {
     targetSymbol: 'evaluateBlastRadius',
     bugClass: 'Unseeded security guardrail bypass (POSIX path traversal, case folding, negative/NaN budget offset)',
     targetSha256: guardSha256,
+    invariantExportsCount,
     totalVectors: vectors.length,
     blockedCount,
     killedMutants,

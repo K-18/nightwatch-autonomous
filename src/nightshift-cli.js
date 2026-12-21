@@ -22,7 +22,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendShiftLog, runResumableShift } from './pull-the-plug.js';
 import { executeWithProviderFallback } from './provider-fallback.js';
-import { acquireShiftLock, applyPatchWithRollback } from './loophole-hardening.js';
+import { acquireShiftLock, applyPatchWithRollback } from './security-invariants.js';
 import { recallOmegaMemoryLessons, recordOmegaMemoryLesson, runOmegaTriageStep } from './omega-runtime.js';
 import {
   checkDirtyTree,

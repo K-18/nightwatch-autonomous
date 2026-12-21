@@ -1536,7 +1536,7 @@ node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./tmp-runs --s
       }
       if (govEl) {
         try {
-          const r = await fetch('./OMEGA_OVERKILL_GOVERNOR_PROOF.json');
+          const r = await fetch('./OMEGA_GOVERNOR_PROOF.json');
           const d = await r.json();
           const protos = d?.protocolsVerifiedCount ?? 5;
           const spans = d?.otlpSummary?.otlpSpanCount ?? 0;

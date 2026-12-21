@@ -15,7 +15,7 @@ const {
   runOmegaSelfLearningReplayGate
 } = omegaCore;
 
-export const OVERKILL_GOVERNOR_SCHEMA = 'nightwatch-omega-overkill-governor-v1';
+export const OVERKILL_GOVERNOR_SCHEMA = 'nightwatch-omega-release-governor-v1';
 
 const OPEN_SCHEMA = { type: 'object', additionalProperties: true };
 

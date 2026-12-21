@@ -1,10 +1,11 @@
 {
   "schemaVersion": "nightwatch-unseeded-fix-proof-v1",
-  "capturedAt": "2026-12-21T08:13:06.196Z",
+  "capturedAt": "2026-12-21T08:31:10.603Z",
   "targetFile": "src/shift-guard.js",
   "targetSymbol": "evaluateBlastRadius",
   "bugClass": "Unseeded security guardrail bypass (POSIX path traversal, case folding, negative/NaN budget offset)",
   "targetSha256": "c773e7888b6c4ceea36c024cdcbb2ebbb6086a642eb3328aaf09b83c173b683c",
+  "invariantExportsCount": 3,
   "totalVectors": 4,
   "blockedCount": 4,
   "killedMutants": 4,

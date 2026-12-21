@@ -6,7 +6,7 @@ import {
   computeRiskAssessment,
   runFoolproofShiftStep,
   selectTargetedTests
-} from './foolproof-pipeline.js';
+} from './verified-pipeline.js';
 import { auditRepoTrustBoundaries, enforceBlastRadiusBudget } from './worktree-guard.js';
 import { filterActiveMemories } from './memory-hygiene.js';
 import { createRunManifest, recordToolCall, finalizeRunManifest } from './audit-manifest.js';

@@ -53,7 +53,7 @@ try {
   runStep('verify:merkle', ['scripts/verify-evidence-bundle.mjs'], cloneDir, judgeEnv);
   runStep('verify:arch', ['scripts/audit-architecture-graph.mjs'], cloneDir, judgeEnv);
   runStep('verify:anticheat', ['scripts/verify-sonar-mcp-anticheat.mjs'], cloneDir, judgeEnv);
-  runStep('verify:governor', ['scripts/verify-overkill-governor.mjs'], cloneDir, judgeEnv);
+  runStep('verify:governor', ['scripts/verify-omega-governor.mjs'], cloneDir, judgeEnv);
   runStep('verify:unseeded', ['scripts/verify-unseeded-fix.mjs'], cloneDir, judgeEnv);
   runStep('verify:chaos', ['scripts/verify-chaos-matrix.mjs'], cloneDir, judgeEnv);
   runStep('verify:sonar-deep', ['scripts/verify-sonar-deep.mjs'], cloneDir, judgeEnv);
@@ -69,8 +69,8 @@ try {
     'test/morning-comic-and-patrol.test.js',
     'test/shift-timeline.test.js',
     'test/omega-conditional-routing.test.js',
-    'test/god-level-4track.test.js',
-    'test/deep-loopholes-sre.test.js',
+    'test/four-track-integration.test.js',
+    'test/sre-guardrails.test.js',
     'test/six-hour-runtime-hardening.test.js'
   ], cloneDir, judgeEnv);
   runStep('pull-the-plug (zero .env)', ['scripts/verify-pull-the-plug.mjs'], cloneDir, judgeEnv);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-tirion-deep-v1",
-  "capturedAt": "2026-12-21T08:06:56.706Z",
+  "capturedAt": "2026-12-21T08:31:33.209Z",
   "ok": true,
   "contracts": {
     "hasAgentsSpec": true,
@@ -22,7 +22,7 @@
     "warnings": 4,
     "checksPassed": 46,
     "checksTotal": 50,
-    "durationMs": 4252
+    "durationMs": 3489
   },
   "vortex": {
     "available": true,
@@ -36,7 +36,7 @@
     "organization": "k-18",
     "serverUrl": "https://sonarcloud.io",
     "availableTools": [],
-    "durationMs": 594
+    "durationMs": 593
   },
   "mcpAntiCheat": {
     "available": true,
@@ -69,7 +69,7 @@
         "exitCode": 0
       }
     ],
-    "durationMs": 4501
+    "durationMs": 4566
   },
   "secrets": {
     "available": true,
@@ -77,7 +77,7 @@
     "outcome": "clean",
     "findingsCount": 0,
     "catalogVersion": "unknown",
-    "durationMs": 910,
+    "durationMs": 936,
     "summary": "tirion-secrets:clean(0 findings, catalog=unknown)"
   },
   "digestSha256": "00bd6d32b2d6ab0511dc3306c3f623ebbec367c8b9a01cf4f2d298bd97a9e5b1"
