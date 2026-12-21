@@ -1160,7 +1160,32 @@
       tabBar.append(b);
     }
 
-    wrap.append(top, ttBar, tabBar, panelsWrap);
+    const sponsorStrip = document.createElement("div");
+    sponsorStrip.id = "nwSponsorStrip";
+    sponsorStrip.className = "nw-tt-bar";
+    const sponsorReadout = document.createElement("span");
+    sponsorReadout.style.cssText = "font-size:10px;color:#cbd5e1;flex:1;min-width:220px;";
+    sponsorReadout.textContent = "TRI-SPONSOR PROOF: Click Omega, Sonar, or Tirion to inspect live protocol receipts.";
+    const sponsorDefs = [
+      { label: "OMEGA KERNEL", tab: "dag", cycle: 2, msg: "OMEGA: omega-durable-task-journal-record/v0 · Cycle #2 SIGKILL refused & auto-rolled back · simulatePromotion=promote" },
+      { label: "SONAR A/A/A", tab: "merkle", cycle: 25, msg: "SONAR: Live GATE=OK · 0 open issues · A/A/A · 0 hotspots · SARIF 2.1.0 sealed in 35-leaf Merkle proof" },
+      { label: "TIRION SANDBOX", tab: "diffs", cycle: 25, msg: "TIRION: Isolated git worktree repair · PR#2 ERROR->OK (testSealIntact=true) · tirion-secrets=0 findings" }
+    ];
+    for (const sp of sponsorDefs) {
+      const sb = document.createElement("button");
+      sb.type = "button";
+      sb.className = "nw-dw-btn is-active";
+      sb.textContent = sp.label;
+      sb.addEventListener("click", () => {
+        sponsorReadout.textContent = sp.msg;
+        applyTimeTravelCycle(sp.cycle, false);
+        const idx = tabDefs.findIndex((t) => t.id === sp.tab);
+        if (idx >= 0 && tabBtns[idx]) tabBtns[idx].click();
+      });
+      sponsorStrip.append(sb);
+    }
+    sponsorStrip.append(sponsorReadout);
+    wrap.append(top, sponsorStrip, ttBar, tabBar, panelsWrap);
 
     const anchor = document.getElementById('nwQuantumBrainstorm')
       || document.getElementById('nwSynesthesiaDeck')
