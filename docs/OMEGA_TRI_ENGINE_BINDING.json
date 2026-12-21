@@ -1,8 +1,8 @@
 {
   "schemaVersion": "nightwatch-omega-tri-engine-binding-v1",
-  "capturedAt": "2026-12-21T15:58:53.086Z",
+  "capturedAt": "2026-12-21T17:38:09.639Z",
   "ok": true,
-  "triEngineBindingSha256": "0ffa5865f70b8363590c6e433a242ade917b3712f6015918c6e334502526eaf1",
+  "triEngineBindingSha256": "ef97c0ea7be009d6075d9d5d9b31474b0ddc7447fbf55de81d3894a4dd720ea3",
   "omega": {
     "durableRunId": "durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803",
     "workflowId": "nightwatch-6h-autonomous-shift",
@@ -22,7 +22,7 @@
   "sonarCloud": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "analysisId": "aaa6375b-583e-4c2e-9cb8-d333c3154df9",
+    "analysisId": "603b5037-8b31-46c6-af90-4278c248b082",
     "ratings": {
       "reliability": "A",
       "security": "A",
