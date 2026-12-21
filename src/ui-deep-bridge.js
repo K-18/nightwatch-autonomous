@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { authenticateRequest, readDurableLedger, appendDurableDecision, buildEnterpriseStatus, enqueueRepoShift } from './enterprise-governance.js';
 
 const ASSET_ALLOWLIST = new Map([
   ['/assets/nightwatch-sensory.css', { file: 'nightwatch-sensory.css', mime: 'text/css; charset=utf-8' }],
@@ -204,7 +205,8 @@ export function buildDeepUiState(repoRoot) {
     workflow: buildWorkflowNodes(checkpoint),
     diffs: buildLiveDiffs(repoRoot, extProof, rollbackProof),
     queue: buildApprovalQueue(handover, extProof),
-    decisions: readDecisionLedger(),
+    decisions: readDurableLedger(repoRoot),
+    enterprise: buildEnterpriseStatus(repoRoot),
     runtime: {
       uptimeSec: Math.round(process.uptime()),
       rssMb: Math.round(process.memoryUsage().rss / (1024 * 1024))
@@ -257,25 +259,50 @@ function handleSseStream(req, res, repoRoot) {
   });
 }
 
-function handleDecisionPost(req, res) {
-  let body = '';
+function handleDecisionPost(req, res, repoRoot) {
+  let body = "";
   let aborted = false;
-  req.on('data', (chunk) => {
+  req.on("data", (chunk) => {
     body += String(chunk);
     if (body.length > 16384 && !aborted) {
       aborted = true;
-      sendJson(res, 413, { ok: false, error: 'Payload too large' });
+      sendJson(res, 413, { ok: false, error: "Payload too large" });
     }
   });
-  req.on('end', () => {
+  req.on("end", () => {
     if (aborted) return;
     try {
       const parsed = body.trim() ? JSON.parse(body) : {};
-      const entry = appendSignedDecision(parsed);
-      broadcastSseEvent('decision', entry);
-      sendJson(res, 200, { ok: true, entry, decisions: readDecisionLedger() });
+      const reqRole = parsed.action === "ROLLBACK" ? "ADMIN" : "REVIEWER";
+      const auth = authenticateRequest(req, reqRole);
+      if (!auth.ok) {
+        sendJson(res, 403, { ok: false, error: auth.reason, mode: auth.mode });
+        return;
+      }
+      const entry = appendDurableDecision(repoRoot, parsed, auth);
+      broadcastSseEvent("decision", entry);
+      sendJson(res, 200, { ok: true, entry, decisions: readDurableLedger(repoRoot), authMode: auth.mode });
     } catch {
-      sendJson(res, 400, { ok: false, error: 'Invalid JSON payload' });
+      sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+  });
+}
+
+function handleQueuePost(req, res, repoRoot) {
+  let body = "";
+  req.on("data", (chunk) => { body += String(chunk); });
+  req.on("end", () => {
+    try {
+      const auth = authenticateRequest(req, "ADMIN");
+      if (!auth.ok) {
+        sendJson(res, 403, { ok: false, error: auth.reason });
+        return;
+      }
+      const parsed = body.trim() ? JSON.parse(body) : {};
+      const result = enqueueRepoShift(repoRoot, parsed);
+      sendJson(res, result.ok ? 200 : 400, result);
+    } catch {
+      sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
     }
   });
 }
@@ -305,7 +332,15 @@ export function handleUiDeepRequest(req, res, url, repoRoot) {
   }
 
   if (req.method === 'POST' && url.pathname === '/api/ui/decision') {
-    handleDecisionPost(req, res);
+    handleDecisionPost(req, res, repoRoot);
+    return true;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/enterprise/status') {
+    sendJson(res, 200, buildEnterpriseStatus(repoRoot));
+    return true;
+  }
+  if (req.method === 'POST' && url.pathname === '/api/enterprise/queue') {
+    handleQueuePost(req, res, repoRoot);
     return true;
   }
 

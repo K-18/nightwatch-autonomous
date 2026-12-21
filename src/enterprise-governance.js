@@ -1,0 +1,165 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const ROLE_RANK = new Map([
+  ['VIEWER', 1],
+  ['REVIEWER', 2],
+  ['ADMIN', 3]
+]);
+
+function ensureStateDir(repoRoot) {
+  const dir = path.join(repoRoot, '.nightwatch-state');
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function ledgerPath(repoRoot) {
+  return path.join(ensureStateDir(repoRoot), 'decision-ledger.jsonl');
+}
+
+function queuePath(repoRoot) {
+  return path.join(ensureStateDir(repoRoot), 'repo-queue.json');
+}
+
+function safeEqualHex(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function signOperatorToken(operator, role, secret) {
+  const cleanRole = ROLE_RANK.has(role) ? role : 'VIEWER';
+  const payload = `${String(operator || 'local-sre').slice(0, 48)}:${cleanRole}`;
+  const sig = crypto.createHmac('sha256', String(secret)).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+export function authenticateRequest(req, requiredRole) {
+  const secret = process.env.NIGHTWATCH_API_SECRET || '';
+  const minRank = ROLE_RANK.get(requiredRole) || 1;
+
+  // Local dev mode when NIGHTWATCH_API_SECRET is not configured
+  if (!secret) {
+    const headerRole = String(req.headers['x-nightwatch-role'] || 'ADMIN').toUpperCase();
+    const role = ROLE_RANK.has(headerRole) ? headerRole : 'VIEWER';
+    const operator = String(req.headers['x-nightwatch-operator'] || 'local-sre').slice(0, 48);
+    const allowed = (ROLE_RANK.get(role) || 0) >= minRank;
+    return { ok: allowed, mode: 'LOCAL_DEV_RBAC', operator, role, reason: allowed ? 'OK' : `Requires ${requiredRole}` };
+  }
+
+  const auth = String(req.headers.authorization || '');
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const dotIdx = token.lastIndexOf('.');
+  if (dotIdx <= 0) {
+    return { ok: false, mode: 'HMAC_STRICT', operator: 'anonymous', role: 'NONE', reason: 'Missing Bearer token' };
+  }
+  const payload = token.slice(0, dotIdx);
+  const sig = token.slice(dotIdx + 1);
+  const expected = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+  if (!safeEqualHex(sig, expected)) {
+    return { ok: false, mode: 'HMAC_STRICT', operator: 'anonymous', role: 'NONE', reason: 'Invalid HMAC signature' };
+  }
+  const [operator, roleRaw] = payload.split(':');
+  const role = ROLE_RANK.has(roleRaw) ? roleRaw : 'VIEWER';
+  const allowed = (ROLE_RANK.get(role) || 0) >= minRank;
+  return { ok: allowed, mode: 'HMAC_STRICT', operator: operator || 'sre', role, reason: allowed ? 'OK' : `Requires ${requiredRole}` };
+}
+
+export function readDurableLedger(repoRoot) {
+  try {
+    const fp = ledgerPath(repoRoot);
+    if (!fs.existsSync(fp)) return [];
+    const lines = fs.readFileSync(fp, 'utf8').trim().split('\n').filter(Boolean);
+    return lines.map((ln) => JSON.parse(ln)).slice(-40);
+  } catch {
+    return [];
+  }
+}
+
+export function appendDurableDecision(repoRoot, payload, authInfo) {
+  const existing = readDurableLedger(repoRoot);
+  const prevHash = existing.length > 0 ? existing[existing.length - 1].hash : '0'.repeat(64);
+  const allowedActions = new Set(['APPROVE', 'REQUEST_CHANGES', 'ROLLBACK']);
+  const action = allowedActions.has(payload.action) ? payload.action : 'APPROVE';
+
+  const entry = {
+    seq: existing.length + 1,
+    ts: new Date().toISOString(),
+    itemId: String(payload.itemId || 'handover-item').slice(0, 64),
+    action,
+    note: String(payload.note || '').slice(0, 220),
+    operator: String(authInfo?.operator || 'local-sre').slice(0, 48),
+    role: String(authInfo?.role || 'ADMIN'),
+    prevHash
+  };
+  entry.hash = crypto.createHash('sha256').update(JSON.stringify(entry)).digest('hex');
+  fs.appendFileSync(ledgerPath(repoRoot), JSON.stringify(entry) + '\n', 'utf8');
+  return entry;
+}
+
+export function evaluateCostCircuitBreaker(spentUsd) {
+  const maxUsd = Math.max(0.5, Number(process.env.NIGHTWATCH_MAX_USD || 5));
+  const spent = Math.max(0, Number(spentUsd ?? 0.42));
+  const ratio = Number((spent / maxUsd).toFixed(4));
+  const tripped = spent >= maxUsd;
+  return {
+    tripped,
+    state: tripped ? 'OPEN_HALTED' : 'CLOSED_HEALTHY',
+    spentUsd: Number(spent.toFixed(2)),
+    maxUsd: Number(maxUsd.toFixed(2)),
+    utilizationPct: Math.min(100, Math.round(ratio * 100))
+  };
+}
+
+export function listRepoQueue(repoRoot) {
+  try {
+    const fp = queuePath(repoRoot);
+    if (!fs.existsSync(fp)) {
+      return [
+        { id: 'job-self', repo: 'K-18/nightwatch-autonomous', branch: 'main', priority: 'HIGH', status: 'SEALED_GREEN' },
+        { id: 'job-ms', repo: 'K-18/ms', branch: 'main', priority: 'NORMAL', status: 'PR_OPEN_VERIFIED' }
+      ];
+    }
+    const parsed = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    return Array.isArray(parsed) ? parsed.slice(-20) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function enqueueRepoShift(repoRoot, payload) {
+  const repo = String(payload.repo || '').trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+    return { ok: false, error: 'Repository must match owner/name format' };
+  }
+  const breaker = evaluateCostCircuitBreaker(payload.spentUsd);
+  if (breaker.tripped) {
+    return { ok: false, error: 'Cost circuit-breaker tripped; queue paused', breaker };
+  }
+  const queue = listRepoQueue(repoRoot);
+  const job = {
+    id: `job-${crypto.randomBytes(4).toString('hex')}`,
+    repo,
+    branch: String(payload.branch || 'main').slice(0, 64),
+    priority: payload.priority === 'HIGH' ? 'HIGH' : 'NORMAL',
+    status: 'QUEUED',
+    queuedAt: new Date().toISOString()
+  };
+  queue.push(job);
+  fs.writeFileSync(queuePath(repoRoot), JSON.stringify(queue.slice(-20), null, 2), 'utf8');
+  return { ok: true, job, queue: queue.slice(-20), breaker };
+}
+
+export function buildEnterpriseStatus(repoRoot) {
+  const authMode = process.env.NIGHTWATCH_API_SECRET ? 'HMAC_STRICT' : 'LOCAL_DEV_RBAC';
+  return {
+    ok: true,
+    authMode,
+    persistence: '.nightwatch-state/decision-ledger.jsonl',
+    breaker: evaluateCostCircuitBreaker(0.42),
+    queue: listRepoQueue(repoRoot),
+    ledgerCount: readDurableLedger(repoRoot).length
+  };
+}

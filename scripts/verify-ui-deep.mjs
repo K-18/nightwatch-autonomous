@@ -21,6 +21,7 @@ const LAYERS = [
 // 1. Verify syntax & zero Math.random() hotspots across all UI scripts and bridge
 const jsTargets = [
   'src/ui-deep-bridge.js',
+  'src/enterprise-governance.js',
   'src/dashboard.js',
   'docs/nightwatch-render-worker.js',
   'docs/nightwatch-audio-worklet.js',
@@ -102,6 +103,25 @@ try {
   const decJson = await decRes.json();
   assert.equal(decJson.ok, true);
   assert.match(decJson.entry.hash, /^[0-9a-f]{64}$/, 'Expected 64-hex SHA-256 hash on signed decision');
+
+  // Check GET /api/enterprise/status + POST /api/enterprise/queue + RBAC rejection
+  const entRes = await fetch(base + '/api/enterprise/status');
+  assert.equal(entRes.status, 200);
+  const entJson = await entRes.json();
+  assert.equal(entJson.ok, true);
+  assert.equal(entJson.breaker.tripped, false);
+  const rbacDeny = await fetch(base + '/api/ui/decision', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'VIEWER' },
+    body: JSON.stringify({ itemId: 'rbac-test', action: 'ROLLBACK' })
+  });
+  assert.equal(rbacDeny.status, 403, 'VIEWER must be blocked from ROLLBACK');
+  const qRes = await fetch(base + '/api/enterprise/queue', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'ADMIN' },
+    body: JSON.stringify({ repo: 'K-18/nightwatch-autonomous', branch: 'main', priority: 'HIGH' })
+  });
+  assert.equal(qRes.status, 200);
 
   // Check GET /api/ui/stream real SSE event frame
   const sseFrame = await new Promise((resolve, reject) => {

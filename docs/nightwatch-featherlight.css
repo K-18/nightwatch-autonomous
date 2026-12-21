@@ -634,3 +634,25 @@ body.nw-godlevel-active [data-nw-header] {
     transition: none;
   }
 }
+
+/* 1-Click SRE Day-Job Mode: zero visual theater, maximum signal density */
+body.nw-dayjob-mode #nwHyperShaderCanvas,
+body.nw-dayjob-mode #nwAstralCanvas,
+body.nw-dayjob-mode #nwSurrealCanvas,
+body.nw-dayjob-mode #nwFireflyCanvas,
+body.nw-dayjob-mode #nwWorkerCanvas,
+body.nw-dayjob-mode #nwAuroraCurtain,
+body.nw-dayjob-mode .nw-prism-ring {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#nwDayJobBtn {
+  position: fixed; right: 146px; top: 16px; z-index: 1080;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background: rgba(9, 14, 26, 0.78); color: #34d399;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  cursor: pointer; backdrop-filter: blur(12px);
+}
+#nwDayJobBtn:hover { border-color: #fbbf24; color: #fde68a; }

@@ -122,6 +122,28 @@
   enableStudioFolding();
   setupViewportHibernation();
   armQuietChromeIdle();
+  function mountDayJobToggle() {
+    if (document.getElementById("nwDayJobBtn")) return;
+    const key = "nw_sre_dayjob_mode_v1";
+    let active = false;
+    try { active = globalThis.localStorage?.getItem(key) === "1"; } catch { active = false; }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "nwDayJobBtn";
+    const sync = () => {
+      document.body.classList.toggle("nw-dayjob-mode", active);
+      btn.setAttribute("aria-pressed", String(active));
+      btn.textContent = active ? "MODE: SRE DAY-JOB" : "MODE: SHOWCASE";
+    };
+    btn.addEventListener("click", () => {
+      active = !active;
+      try { globalThis.localStorage?.setItem(key, active ? "1" : "0"); } catch {}
+      sync();
+    });
+    sync();
+    document.body.append(btn);
+  }
+  mountDayJobToggle();
 })();
 
 /* NW-GODLEVEL-RUNTIME-V1 */

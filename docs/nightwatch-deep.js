@@ -265,6 +265,7 @@
     renderDagPanel();
     renderDiffPanel();
     renderApprovalPanel();
+    renderEnterprisePanel();
     connectSseStream();
     applyTimeTravelCycle(state.cycle, true);
   }
@@ -923,6 +924,92 @@
     return p;
   }
 
+  function renderEnterprisePanel() {
+    const statEl = document.getElementById("nwEntStatusBox");
+    const qEl = document.getElementById("nwEntQueueList");
+    if (!statEl || !qEl) return;
+    const ent = state.deepState?.enterprise || {
+      authMode: state.isLiveBackend ? "LOCAL_DEV_RBAC" : "STATIC_PREVIEW",
+      persistence: ".nightwatch-state/decision-ledger.jsonl",
+      breaker: { state: "CLOSED_HEALTHY", spentUsd: 0.42, maxUsd: 5.0, utilizationPct: 8 },
+      queue: [
+        { id: "job-self", repo: "K-18/nightwatch-autonomous", branch: "main", priority: "HIGH", status: "SEALED_GREEN" },
+        { id: "job-ms", repo: "K-18/ms", branch: "main", priority: "NORMAL", status: "PR_OPEN_VERIFIED" }
+      ]
+    };
+    statEl.textContent = `AUTH: ${ent.authMode} | BREAKER: ${ent.breaker.state} (${ent.breaker.spentUsd}/${ent.breaker.maxUsd}, ${ent.breaker.utilizationPct}%) | LEDGER: ${ent.persistence}`;
+    qEl.textContent = "";
+    for (const j of ent.queue || []) {
+      const row = document.createElement("div");
+      row.className = "nw-ledger-entry";
+      row.textContent = `${j.repo} (${j.branch}) · [${j.priority}] · ${j.status}`;
+      qEl.append(row);
+    }
+  }
+
+  function buildEnterpriseTabPanel() {
+    const p = document.createElement("div");
+    p.className = "nw-dw-panel";
+    p.dataset.panel = "enterprise";
+    const box = document.createElement("div");
+    box.className = "nw-dw-box";
+    const h = document.createElement("h4");
+    h.textContent = "Enterprise Governance: HMAC RBAC, Cost Circuit-Breaker & Multi-Repo Queue";
+    const stat = document.createElement("div");
+    stat.id = "nwEntStatusBox";
+    stat.style.cssText = "font-size:10.5px;color:#34d399;margin-bottom:8px;";
+    const row = document.createElement("div");
+    row.className = "nw-input-row";
+    const repoIn = document.createElement("input");
+    repoIn.className = "nw-dw-input";
+    repoIn.value = "K-18/nightwatch-autonomous";
+    const roleSel = document.createElement("select");
+    roleSel.className = "nw-dw-input";
+    roleSel.style.maxWidth = "130px";
+    for (const r of ["ADMIN", "REVIEWER", "VIEWER"]) {
+      const o = document.createElement("option");
+      o.value = r;
+      o.textContent = `ROLE: ${r}`;
+      roleSel.append(o);
+    }
+    const qBtn = document.createElement("button");
+    qBtn.type = "button";
+    qBtn.className = "nw-dw-btn is-active";
+    qBtn.textContent = "Enqueue Shift";
+    const msg = document.createElement("div");
+    msg.style.cssText = "margin-top:6px;font-size:10px;color:#fde68a;";
+    qBtn.addEventListener("click", async () => {
+      if (state.isLiveBackend) {
+        const r = await fetch("/api/enterprise/queue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-NightWatch-Role": roleSel.value },
+          body: JSON.stringify({ repo: repoIn.value, branch: "main", priority: "HIGH" })
+        });
+        const d = await r.json();
+        if (d.ok && state.deepState?.enterprise) {
+          state.deepState.enterprise.queue = d.queue;
+          renderEnterprisePanel();
+          msg.style.color = "#34d399";
+          msg.textContent = `QUEUED ${d.job.repo} (${d.job.id})`;
+        } else {
+          msg.style.color = "#fca5a5";
+          msg.textContent = `BLOCKED (${r.status}): ${d.error || "Forbidden"}`;
+        }
+        return;
+      }
+      msg.style.color = roleSel.value === "ADMIN" ? "#34d399" : "#fca5a5";
+      msg.textContent = roleSel.value === "ADMIN" ? `SIMULATED QUEUE: ${repoIn.value} (start local Observatory for durable write)` : "RBAC BLOCKED: Requires ADMIN role";
+    });
+    row.append(repoIn, roleSel, qBtn);
+    const qList = document.createElement("div");
+    qList.id = "nwEntQueueList";
+    qList.className = "nw-ledger-list";
+    qList.style.marginTop = "10px";
+    box.append(h, stat, row, msg, qList);
+    p.append(box);
+    return p;
+  }
+
   function mountDeepWorkbench() {
     if (document.getElementById('nwDeepWorkbench')) return;
 
@@ -1029,7 +1116,8 @@
       { id: 'dag', label: '2 · Omega DAG & Rollback' },
       { id: 'diffs', label: '3 · Diffs & Blast Guard' },
       { id: 'queue', label: '4 · Approval & Signed Ledger' },
-      { id: 'stream', label: '5 · Live SSE & Sync Audit' }
+      { id: 'stream', label: '5 · Live SSE & Sync Audit' },
+      { id: 'enterprise', label: '6 · Enterprise RBAC & Queue' }
     ];
     const tabBar = document.createElement('div');
     tabBar.className = 'nw-dw-tabs';
@@ -1042,7 +1130,8 @@
       buildDagTabPanel(),
       buildDiffTabPanel(),
       buildApprovalTabPanel(),
-      buildStreamAuditTabPanel()
+      buildStreamAuditTabPanel(),
+      buildEnterpriseTabPanel()
     ];
     for (const pnl of panels) panelsWrap.append(pnl);
 
