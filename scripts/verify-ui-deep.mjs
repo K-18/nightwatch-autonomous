@@ -24,6 +24,9 @@ const jsTargets = [
   'src/enterprise-governance.js',
   'src/docs-drift-checker.js',
   'src/flaky-test-hunter.js',
+  'src/config-drift-checker.js',
+  'src/alert-triage-desk.js',
+  'src/remediation-pack.js',
   'src/dashboard.js',
   'docs/nightwatch-render-worker.js',
   'docs/nightwatch-audio-worklet.js',
@@ -136,6 +139,27 @@ try {
     body: JSON.stringify({ testFile: '../package.json', runs: 2 })
   });
   assert.equal(flakyBad.status, 400, 'Flaky hunter must reject traversal paths');
+
+  // Check Crew 7 (Config Drift), Crew 8 (Alert Triage) & Unified Remediation Pack
+  const cfgRes = await fetch(base + '/api/crews/config-drift');
+  assert.equal(cfgRes.status, 200);
+  const cfgJson = await cfgRes.json();
+  assert.equal(cfgJson.ok, true, 'Config drift must be 0 across Dockerfile, Compose, CI & Sonar');
+  const triRes = await fetch(base + '/api/crews/alert-triage');
+  assert.equal(triRes.status, 200);
+  const triJson = await triRes.json();
+  assert.equal(triJson.ok, true);
+  const triPostDeny = await fetch(base + '/api/crews/alert-triage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'VIEWER' },
+    body: JSON.stringify({ alerts: [{ source: 'ci', severity: 'ERROR', message: 'timeout 101' }] })
+  });
+  assert.equal(triPostDeny.status, 403, 'VIEWER must be blocked from POST /api/crews/alert-triage');
+  const packRes = await fetch(base + '/api/crews/remediation-pack');
+  assert.equal(packRes.status, 200);
+  const packJson = await packRes.json();
+  assert.equal(packJson.crewsCovered, 8);
+  assert.ok(packJson.prMarkdown.includes('8-Crew Telemetry Summary'));
 
   // Check GET /api/ui/stream real SSE event frame
   const sseFrame = await new Promise((resolve, reject) => {

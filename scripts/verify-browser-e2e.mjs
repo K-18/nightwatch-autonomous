@@ -65,6 +65,8 @@ try {
 
     assert.ok(stdout.includes('nwDeepWorkbench'), `Route ${route} failed to mount #nwDeepWorkbench`);
     assert.ok(stdout.includes('nwDayJobBtn'), `Route ${route} failed to mount #nwDayJobBtn`);
+    assert.ok(stdout.includes('nwConfigDriftBtn'), `Route ${route} failed to mount #nwConfigDriftBtn`);
+    assert.ok(stdout.includes('nwRemediationBtn'), `Route ${route} failed to mount #nwRemediationBtn`);
   }
   console.log('[BROWSER E2E GREEN] Headless Chromium/Edge rendered / and /morning with #nwDeepWorkbench & #nwDayJobBtn');
 } finally {

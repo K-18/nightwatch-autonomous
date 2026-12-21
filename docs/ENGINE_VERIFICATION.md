@@ -21,3 +21,8 @@ Every runtime claim below is cryptographically bound into the 35-leaf SHA-256 Me
 * **Repair Proof:** `tirion-cli` executed multi-file fixes in an isolated worktree and flipped `PR#2` (`ERROR -> OK`) with `testSealIntact=true`.
 * **Secret Scanning:** `tirion-secrets` scans every cycle (`0` findings) alongside `tirionRepoProfile` caching.
 * **Verify:** `npm run verify:tirion-deep`
+## 4. Unified 8-Crew Operations & Remediation Pack
+* **Config Drift Checker (`src/config-drift-checker.js`):** Cross-verifies `Dockerfile`, `docker-compose.yml`, GitHub Actions Node version, port parity, non-root `USER`, `HEALTHCHECK`, and `sonar-project.properties`.
+* **Alert Triage Desk (`src/alert-triage-desk.js`):** Normalizes volatile tokens, fingerprints duplicate overnight alerts via SHA-256, calculates noise reduction %, and drafts runbook patches.
+* **Docs Drift & Flaky Test Crews (`src/docs-drift-checker.js`, `src/flaky-test-hunter.js`):** Catches stale docs/scripts and non-deterministic test jitter.
+* **8 AM Remediation Pack (`src/remediation-pack.js`):** Aggregates all 8 crews + HMAC RBAC ledger head into a ready-to-paste GitHub PR handover brief.

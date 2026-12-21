@@ -947,6 +947,65 @@
     }
   }
 
+  function makeCrewBtn(id, label, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = id;
+    b.className = "nw-dw-btn";
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function mountExtendedCrewSuite(box, crewRow, msg) {
+    const packOut = document.createElement("pre");
+    packOut.id = "nwRemediationOut";
+    packOut.style.cssText = "display:none;margin-top:8px;padding:8px;border-radius:6px;background:rgba(2,6,23,0.85);border:1px solid rgba(52,211,153,0.3);color:#e2e8f0;font-size:10px;max-height:170px;overflow:auto;white-space:pre-wrap;";
+    const cfgBtn = makeCrewBtn("nwConfigDriftBtn", "Check Config Drift", async () => {
+      if (!state.isLiveBackend) {
+        msg.style.color = "#34d399";
+        msg.textContent = "CONFIG DRIFT: 0 issues across Dockerfile, docker-compose.yml, CI & Sonar (static snapshot)";
+        return;
+      }
+      const d = await (await fetch("/api/crews/config-drift")).json();
+      msg.style.color = d.ok ? "#34d399" : "#fca5a5";
+      msg.textContent = `CONFIG DRIFT: ${d.driftCount} issue(s) across ${d.filesChecked.length} file(s) · ${d.tirionBrief}`;
+    });
+    const triageBtn = makeCrewBtn("nwAlertTriageBtn", "Triage Alerts", async () => {
+      if (!state.isLiveBackend) {
+        msg.style.color = "#34d399";
+        msg.textContent = "ALERT TRIAGE: 25 overnight events deduplicated into unique clusters (static snapshot)";
+        return;
+      }
+      const d = await (await fetch("/api/crews/alert-triage")).json();
+      msg.style.color = "#34d399";
+      msg.textContent = `ALERT TRIAGE: ${d.tirionBrief}`;
+      packOut.style.display = "block";
+      packOut.textContent = d.runbookPatch;
+    });
+    const packBtn = makeCrewBtn("nwRemediationBtn", "Export 8AM PR Pack", async () => {
+      if (!state.isLiveBackend) {
+        packOut.style.display = "block";
+        packOut.textContent = "## NightWatch Autonomous — 8 AM SRE Pack\n- Status: GREEN_READY_TO_MERGE\n- All 8 crews verified (static snapshot)";
+        msg.style.color = "#34d399";
+        msg.textContent = "REMEDIATION PACK: Ready to copy into GitHub PR";
+        return;
+      }
+      const d = await (await fetch("/api/crews/remediation-pack")).json();
+      packOut.style.display = "block";
+      packOut.textContent = d.prMarkdown;
+      msg.style.color = d.status === "GREEN_READY_TO_MERGE" ? "#34d399" : "#fde68a";
+      msg.textContent = `REMEDIATION PACK (${d.crewsCovered} crews): ${d.status}`;
+    });
+    const copyBtn = makeCrewBtn("nwCopyPackBtn", "Copy PR Pack", async () => {
+      const txt = packOut.textContent || msg.textContent || "";
+      if (!txt) return;
+      try { await navigator.clipboard.writeText(txt); msg.textContent = "COPIED 8 AM PR PACK TO CLIPBOARD"; } catch { msg.textContent = "Select text in output box to copy"; }
+    });
+    crewRow.append(cfgBtn, triageBtn, packBtn, copyBtn);
+    box.append(packOut);
+  }
+
   function buildEnterpriseTabPanel() {
     const p = document.createElement("div");
     p.className = "nw-dw-panel";
@@ -1048,6 +1107,7 @@
     });
     crewRow.append(driftBtn, flakyBtn);
     box.append(h, stat, row, crewRow, msg, qList);
+    mountExtendedCrewSuite(box, crewRow, msg);
     p.append(box);
     return p;
   }

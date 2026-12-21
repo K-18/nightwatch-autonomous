@@ -5,6 +5,9 @@ import crypto from 'node:crypto';
 import { authenticateRequest, readDurableLedger, appendDurableDecision, buildEnterpriseStatus, enqueueRepoShift } from './enterprise-governance.js';
 import { scanDocsDrift } from './docs-drift-checker.js';
 import { huntFlakyTest } from './flaky-test-hunter.js';
+import { scanConfigDrift } from './config-drift-checker.js';
+import { triageOvernightAlerts } from './alert-triage-desk.js';
+import { buildRemediationPack } from './remediation-pack.js';
 
 const ASSET_ALLOWLIST = new Map([
   ['/assets/nightwatch-sensory.css', { file: 'nightwatch-sensory.css', mime: 'text/css; charset=utf-8' }],
@@ -345,6 +348,67 @@ function handleFlakyHuntPost(req, res, repoRoot) {
   });
 }
 
+
+function readJsonPayload(req, res, maxBytes, onDone) {
+  let body = "";
+  let aborted = false;
+  req.on("data", (chunk) => {
+    body += String(chunk);
+    if (body.length > maxBytes && !aborted) {
+      aborted = true;
+      sendJson(res, 413, { ok: false, error: "Payload too large" });
+    }
+  });
+  req.on("end", () => {
+    if (aborted) return;
+    try {
+      onDone(body.trim() ? JSON.parse(body) : {});
+    } catch {
+      sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+  });
+}
+
+function handleAlertTriagePost(req, res, repoRoot) {
+  readJsonPayload(req, res, 16384, (parsed) => {
+    const auth = authenticateRequest(req, "REVIEWER");
+    if (!auth.ok) {
+      sendJson(res, 403, { ok: false, error: auth.reason });
+      return;
+    }
+    const alerts = Array.isArray(parsed.alerts) ? parsed.alerts : null;
+    sendJson(res, 200, triageOvernightAlerts(repoRoot, alerts));
+  });
+}
+
+function handleCrewRoutes(req, res, url, repoRoot) {
+  if (req.method === "GET" && url.pathname === "/api/crews/docs-drift") {
+    sendJson(res, 200, scanDocsDrift(repoRoot));
+    return true;
+  }
+  if (req.method === "GET" && url.pathname === "/api/crews/config-drift") {
+    sendJson(res, 200, scanConfigDrift(repoRoot));
+    return true;
+  }
+  if (req.method === "GET" && url.pathname === "/api/crews/alert-triage") {
+    sendJson(res, 200, triageOvernightAlerts(repoRoot));
+    return true;
+  }
+  if (req.method === "POST" && url.pathname === "/api/crews/alert-triage") {
+    handleAlertTriagePost(req, res, repoRoot);
+    return true;
+  }
+  if (req.method === "GET" && url.pathname === "/api/crews/remediation-pack") {
+    sendJson(res, 200, buildRemediationPack(repoRoot));
+    return true;
+  }
+  if (req.method === "POST" && url.pathname === "/api/crews/flaky-hunt") {
+    handleFlakyHuntPost(req, res, repoRoot);
+    return true;
+  }
+  return false;
+}
+
 export function handleUiDeepRequest(req, res, url, repoRoot) {
   if (req.method === 'GET' && ASSET_ALLOWLIST.has(url.pathname)) {
     const spec = ASSET_ALLOWLIST.get(url.pathname);
@@ -381,13 +445,8 @@ export function handleUiDeepRequest(req, res, url, repoRoot) {
     handleQueuePost(req, res, repoRoot);
     return true;
   }
-  if (req.method === 'GET' && url.pathname === '/api/crews/docs-drift') {
-    sendJson(res, 200, scanDocsDrift(repoRoot));
-    return true;
-  }
-  if (req.method === 'POST' && url.pathname === '/api/crews/flaky-hunt') {
-    handleFlakyHuntPost(req, res, repoRoot);
-    return true;
+  if (url.pathname.startsWith('/api/crews/')) {
+    return handleCrewRoutes(req, res, url, repoRoot);
   }
 
   return false;

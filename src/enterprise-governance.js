@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { scanDocsDrift } from './docs-drift-checker.js';
+import { scanConfigDrift } from './config-drift-checker.js';
+import { triageOvernightAlerts } from './alert-triage-desk.js';
 
 const ROLE_RANK = new Map([
   ['VIEWER', 1],
@@ -211,6 +213,8 @@ export function buildEnterpriseStatus(repoRoot) {
     queue: listRepoQueue(repoRoot),
     ledgerCount: integrity.count,
     ledgerIntegrity: integrity,
-    docsDrift: scanDocsDrift(repoRoot)
+    docsDrift: scanDocsDrift(repoRoot),
+    configDrift: scanConfigDrift(repoRoot),
+    alertTriage: triageOvernightAlerts(repoRoot)
   };
 }
