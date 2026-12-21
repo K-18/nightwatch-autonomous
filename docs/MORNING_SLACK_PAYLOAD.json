@@ -12,7 +12,7 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit 1af4159a812b.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.\n• 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).\n• What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1."
+        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit 63d76a27a8e8.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.\n• 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).\n• What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1."
       }
     },
     {
@@ -32,7 +32,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\ntirion-cli (1af4159a812b)"
+          "text": "*Patch Engine:*\ntirion-cli (63d76a27a8e8)"
         },
         {
           "type": "mrkdwn",
@@ -40,7 +40,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Merkle & Secrets:*\nc8770356da70 / clean"
+          "text": "*Merkle & Secrets:*\n4fb18a76adc4 / clean"
         }
       ]
     },
@@ -63,7 +63,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 1af4159a812b. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
+          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 63d76a27a8e8. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
         }
       ]
     }
