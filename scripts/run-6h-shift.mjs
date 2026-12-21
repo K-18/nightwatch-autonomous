@@ -495,7 +495,7 @@ writeJsonAtomic(CKPT_FILE, state);
 
 if (process.env.NIGHTWATCH_SKIP_SRE_AUTOPATCH !== '1') {
   try {
-    const ap = runOvernightSreAutopatcher({ repoRoot: targetRepo, outputDir: RUN_DIR, maxCandidates: 4 });
+    const ap = runOvernightSreAutopatcher({ repoRoot: state.targetRepo, outputDir: RUN_DIR, maxCandidates: 4 });
     if (ap.ok && !ap.skipped) {
       log('[SRE_AUTOPATCH] Verified isolated worktree test ' + ap.generatedTest.path + ' for ' + ap.target.sourceFile + '::' + ap.target.symbol + ' (sha256=' + ap.generatedTest.patchSha256.slice(0, 12) + ')');
     }
@@ -506,7 +506,7 @@ if (process.env.NIGHTWATCH_SKIP_SRE_AUTOPATCH !== '1') {
 try {
   if (process.env.NIGHTWATCH_SKIP_SRE_AUTOPATCH !== '1') {
     try {
-      const comp = runOvernightComplexityAutopatcher({ repoRoot: targetRepo, outputDir: RUN_DIR, maxCandidates: 8 });
+      const comp = runOvernightComplexityAutopatcher({ repoRoot: state.targetRepo, outputDir: RUN_DIR, maxCandidates: 8 });
       if (comp.ok && !comp.skipped) {
         log('[SRE_COMPLEXITY] Verified S3776 refactor for ' + comp.target.sourceFile + '::' + comp.target.symbol + ' (' + comp.refactor.beforeComplexity + '->' + comp.refactor.afterComplexity + ', sha256=' + comp.refactor.patchSha256.slice(0, 12) + ')');
       }
@@ -514,7 +514,7 @@ try {
       log('[SRE_COMPLEXITY] Skipped due to error: ' + err.message);
     }
   }
-  const evalReplay = await runAndPersistOmegaEvalReplay({ repoRoot: targetRepo, outputDir: RUN_DIR });
+  const evalReplay = await runAndPersistOmegaEvalReplay({ repoRoot: state.targetRepo, outputDir: RUN_DIR });
   log('[OMEGA_EVAL_REPLAY] Offline TrajectDB causal suite: ' + evalReplay.passedCases + '/' + evalReplay.totalCases + ' passed (humanReject=' + evalReplay.humanRejectCasesCount + ', digest=' + evalReplay.receiptDigest.slice(0, 12) + ')');
 } catch (err) {
   log('[OMEGA_EVAL_REPLAY] Skipped due to error: ' + err.message);
