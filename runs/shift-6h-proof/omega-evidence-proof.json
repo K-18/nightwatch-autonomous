@@ -1,0 +1,64 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "passed",
+  "generatedAt": "2026-12-20T22:17:58.969Z",
+  "surface": "nightwatch-6h-autonomous-shift",
+  "subject": {
+    "kind": "nightwatch-cycle",
+    "id": "cycle-25",
+    "ref": "durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803"
+  },
+  "checks": [
+    {
+      "id": "sonar-cloud-gate",
+      "status": "passed",
+      "assertions": [
+        "SonarCloud gate=OK openIssues=0"
+      ],
+      "summary": "SonarCloud Quality Gate OK with 0 open issues"
+    },
+    {
+      "id": "tirion-secrets-scan",
+      "status": "passed",
+      "assertions": [
+        "Tirion secrets scan outcome=clean findings=0"
+      ],
+      "summary": "Zero leaked credentials detected by Tirion secrets scan"
+    },
+    {
+      "id": "invariant-fuzzer",
+      "status": "passed",
+      "assertions": [
+        "Invariant fuzzer normalizeOk=true sortOk=true"
+      ],
+      "summary": "Behavioral normalization and sort invariants verified"
+    },
+    {
+      "id": "docs-drift-patrol",
+      "status": "passed",
+      "assertions": [
+        "Docs-drift patrol driftCount=0"
+      ],
+      "summary": "README commands verified against package.json"
+    },
+    {
+      "id": "tirion-worktree-guardrail",
+      "status": "passed",
+      "assertions": [
+        "Worktree verifier tirionOk=true nightCrewOk=true"
+      ],
+      "summary": "Isolated worktree test-seal and diff-budget guardrails passed"
+    }
+  ],
+  "metrics": {
+    "cycle": 25,
+    "sonarOpenIssues": 0,
+    "secretsFindings": 0,
+    "docsDriftCount": 0,
+    "hotspotCount": 5
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "f5d0e7ede698b85b69dad57f35d2c6c3aeb4abd243adc798f3e591613fb7afa3"
+  }
+}

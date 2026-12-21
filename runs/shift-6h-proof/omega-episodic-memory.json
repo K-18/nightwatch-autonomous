@@ -1,0 +1,41 @@
+{
+  "schema": "omega-episodic-memory-v2",
+  "backend": "omega-inmemory-with-atomic-snapshot",
+  "totalLookups": 50,
+  "totalHits": 46,
+  "entries": {
+    "eb014c23ef582797": {
+      "omegaMemoryId": "mem_27f7f2ea-76a2-4ca7-807e-c412c4137745",
+      "category": "sonar-gate",
+      "detail": "OK:0",
+      "firstSeenCycle": 1,
+      "lastSeenCycle": 25,
+      "seenCount": 25
+    },
+    "15d8b832cf21b5bd": {
+      "omegaMemoryId": "mem_3005ccfe-f00d-46b9-9e2f-fcd115b0b32f",
+      "category": "target-repo",
+      "detail": "D:\\Dev\\nightwatch-autonomous:dirty=1:hotspot=src/omega-crew/omega-promotion-ledger.js",
+      "firstSeenCycle": 1,
+      "lastSeenCycle": 1,
+      "seenCount": 1
+    },
+    "097e23789328cc13": {
+      "omegaMemoryId": "mem_fd3a4b07-caf1-425b-9069-1462306afb91",
+      "category": "target-repo",
+      "detail": "D:\\Dev\\nightwatch-autonomous:dirty=2:hotspot=src/omega-crew/omega-promotion-ledger.js",
+      "firstSeenCycle": 2,
+      "lastSeenCycle": 5,
+      "seenCount": 4
+    },
+    "40202e4f7316a434": {
+      "omegaMemoryId": "mem_6a5e7274-ddb6-4238-9b03-ca1e13919608",
+      "category": "target-repo",
+      "detail": "D:\\Dev\\nightwatch-autonomous:dirty=7:hotspot=src/omega-crew/omega-promotion-ledger.js",
+      "firstSeenCycle": 6,
+      "lastSeenCycle": 25,
+      "seenCount": 20
+    }
+  },
+  "lastUpdatedAt": "2026-12-20T22:16:56.007Z"
+}

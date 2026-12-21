@@ -33,15 +33,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function handleSreHandoverRequest(res) {
   const repoRoot = path.resolve(__dirname, '..');
   const readJson = (rel) => {
-    try { return JSON.parse(fs.readFileSync(path.join(repoRoot, rel), 'utf8')); }
+    try { return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8')); }
     catch { return null; }
   };
   let markdown = '';
-  try { markdown = fs.readFileSync(path.join(repoRoot, 'MORNING_HANDOVER.md'), 'utf8'); }
+  try { markdown = fs.readFileSync(path.join(REPO_ROOT, 'MORNING_HANDOVER.md'), 'utf8'); }
   catch { markdown = ''; }
   let telemetry = [];
   try {
-    telemetry = fs.readFileSync(path.join(repoRoot, 'runs/shift-6h-proof/telemetry.jsonl'), 'utf8')
+    telemetry = fs.readFileSync(path.join(REPO_ROOT, 'runs/shift-6h-proof/telemetry.jsonl'), 'utf8')
       .split('\n').map((s) => s.trim()).filter(Boolean).map((l) => JSON.parse(l));
   } catch { telemetry = []; }
   res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -197,7 +197,7 @@ async function sendNotification({ message, webhookUrl }) {
 }
 
 function readLiveKernelTelemetry(repoRoot) {
-  const shiftDir = path.join(repoRoot, 'runs', 'shift-6h-proof');
+  const shiftDir = path.join(REPO_ROOT, 'runs', 'shift-6h-proof');
   const telPath = path.join(shiftDir, 'telemetry.jsonl');
   const proofPath = path.join(shiftDir, 'omega-evidence-proof.json');
   const ledgerPath = path.join(shiftDir, 'omega-promotion-ledger.jsonl');
@@ -279,13 +279,13 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       workflow: createNightwatchOmegaWorkflow({ shiftId: 'live-observatory' }),
       nativeCrew: getOmegaCrewDescriptor(),
       workflowGraph: describeNightwatchWorkflowGraph(),
-      rollbackImmuneProof: fs.existsSync(path.join(repoRoot, 'docs/ROLLBACK_IMMUNE_PROOF.json'))
-        ? JSON.parse(fs.readFileSync(path.join(repoRoot, 'docs/ROLLBACK_IMMUNE_PROOF.json'), 'utf8'))
+      rollbackImmuneProof: fs.existsSync(path.join(REPO_ROOT, 'docs/ROLLBACK_IMMUNE_PROOF.json'))
+        ? JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'docs/ROLLBACK_IMMUNE_PROOF.json'), 'utf8'))
         : null,
-      telemetryChain: verifyTelemetryChain(path.join(repoRoot, 'runs/shift-6h-proof/telemetry.jsonl')),
-      merkleEvidence: buildShiftEvidenceBundle({ shiftDir: path.join(repoRoot, 'runs/shift-6h-proof'), repoRoot }),
-      runtimeHealth: collectRuntimeHealth(repoRoot),
-      docsDrift: runDocsDriftPatrol(repoRoot),
+      telemetryChain: verifyTelemetryChain(path.join(REPO_ROOT, 'runs/shift-6h-proof/telemetry.jsonl')),
+      merkleEvidence: buildShiftEvidenceBundle({ shiftDir: path.join(REPO_ROOT, 'runs/shift-6h-proof'), REPO_ROOT }),
+      runtimeHealth: collectRuntimeHealth(REPO_ROOT),
+      docsDrift: runDocsDriftPatrol(REPO_ROOT),
       morningComicUrl: '/api/morning-comic'
     });
   }

@@ -1,0 +1,18 @@
+{
+  "decision": "promote",
+  "ok": true,
+  "reason": "omega-promotion-policy/v0 subject=workflow:nightwatch-cycle-25 decision=promote codes=[]",
+  "reasonCodes": [],
+  "requiredTrustTier": "medium",
+  "receiptCount": 3,
+  "receiptDigest": "ba9f36225371784ff7fa2a1fbbf2622805e97d842e576dc46c019a3e54018e93",
+  "ledgerEntryId": "promo_c8b67229-20ff-4859-873b-a98178815d43",
+  "deduplicated": false,
+  "recoveredCorruptLines": 0,
+  "chainValid": true,
+  "chainAudit": {
+    "valid": true,
+    "checkedEntries": 25,
+    "legacyPrefix": 0
+  }
+}

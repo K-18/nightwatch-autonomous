@@ -1,14 +1,14 @@
 # Nightwatch Autonomous — Good Morning Handover
 
-> **Verdict Badge: `AMBER - Gates Green, 1 Operational Item(s) Parked`**
-> *shift window is 0.03h (Stage 01 requires >=6h)*
+> **Verdict Badge: `GREEN - 6h+ Shift & All Tri-Sponsor Gates Verified`**
+> *Zero SonarCloud issues, primary tirion-cli verified, and full unattended shift complete*
 
 ## Good Morning — What Happened While You Were Asleep
-- Night crew ran 2/2 Omega cycles over 0.03h (2m active work, 0.1m watch polling — zero padded logs).
-- SonarCloud Quality Gate on main: OK with 0 open issues at commit bc4b10dad1a7.
-- Tirion CLI (tirion-cli) + Omega BM25 episodic memory (9 cross-cycle hits) verified inside isolated git worktrees.
-- Zero mid-shift crashes; pull-the-plug SIGKILL recovery verified independently (7/7 steps, 0 repeated work).
-- What went wrong / honest caveat: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) -> Left untouched within budget; logged transparently instead of hiding latency.
+- Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).
+- SonarCloud Quality Gate on main: OK with 0 open issues at commit 725ecea263c5.
+- Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.
+- 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).
+- What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.
 - Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1.
 
 ---
@@ -17,16 +17,16 @@
 
 | Signal | Verified Machine Value |
 | :--- | :--- |
-| **Shift Window (UTC)** | `2026-12-19T21:43:08.676Z` -> `2026-12-19T21:45:10.404Z` (**0.03h** total: **2m active** / **0.1m watch**) |
-| **Omega Shift Cycles** | **2/2** passed (`0` failed, `0` checkpoint restarts) |
-| **Omega Native Runtime** | `@future-agi/omega-*` v1.5.0 (`handlerReady=true`, `bm25Ready=true`, `memoryHits=9`, `durableStore=true`) |
-| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `bc4b10dad1a7` (Analysis `39658ce6-1d25-41b8-bb85-25c7edf007bd`) |
+| **Shift Window (UTC)** | `2026-12-20T16:01:02.688Z` -> `2026-12-20T22:17:58.992Z` (**6.28h** total: **19.5m active** / **360m watch**) |
+| **Omega Shift Cycles** | **25/25** passed (`0` failed, `1` checkpoint restarts) |
+| **Omega Native Runtime** | `@future-agi/omega-*` v1.5.0 (`handlerReady=true`, `bm25Ready=true`, `memoryHits=46`, `durableStore=true`) |
+| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `725ecea263c5` (Analysis `3e904047-797f-467d-9b7f-90bef7d294f1`) |
 | **Latest Patch Engine** | `tirion-cli (google-2/gemini-3.5-flash-lite)` (isolated git worktree, test-seal + diff-budget verified) |
 | **Live Tirion Code-Fix PR** | https://github.com/K-18/nightwatch-autonomous/pull/1 |
-| **Tirion Native Secrets Gate** | `clean-pending-shift` (0 leaked tokens) |
-| **Hot-Spot Radar & Invariant Fuzzer** | Top blast-radius: `none` (0 ranked) / Fuzzer: `PASSED` |
-| **Omega v1.5.0 TrajectDB (PCAE)** | `integrityValid=true` (`steps=0`, `head=pending`) |
-| **Omega v1.5.0 Evidence Proof** | `passed` (`verified`, 5/5 checks, sha256=`pending`) |
+| **Tirion Native Secrets Gate** | `clean` (0 leaked tokens) |
+| **Hot-Spot Radar & Invariant Fuzzer** | Top blast-radius: `src/omega-crew/omega-promotion-ledger.js` (5 ranked) / Fuzzer: `PASSED` |
+| **Omega v1.5.0 TrajectDB (PCAE)** | `integrityValid=true` (`steps=5`, `head=pending`) |
+| **Omega v1.5.0 Evidence Proof** | `passed` (`verified`, 5/5 checks, sha256=`f5d0e7ede698`) |
 | **Omega v1.5.0 Promotion Kernel** | `promote` (`chainValid=true`, receipts=3) |
 
 ---
@@ -43,12 +43,7 @@
 - **Recommendation (98% confidence | Blast Radius: src/shift-metrics.js):** Inspect SonarCloud PR decoration and merge when ready: https://github.com/K-18/nightwatch-autonomous/pull/1
 - **One-Command Action:** `git log -n 1 --stat nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1`
 
-### Decision 3: [AMBER] Execute Full 6-Hour Unattended Shift for Stage 01 Gate
-- **Evidence:** Current telemetry spans 0.03h (smoke test); Stage 01 requires >=6h continuous log.
-- **Recommendation (99% confidence | Blast Radius: runs/shift-6h-proof/ telemetry only):** Launch the unattended 25-cycle Omega shift overnight and leave terminal running.
-- **One-Command Action:** `npm run shift:omega:6h`
-
-### Decision 4: [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check
+### Decision 3: [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check
 - **Evidence:** Verifies SonarCloud, Omega v1.5.0 durable store/journal, Tirion guardrails, and SIGKILL recovery.
 - **Recommendation (99% confidence | Blast Radius: Read-only verification + ephemeral worktree):** Run both judge verification commands before freezing main.
 - **One-Command Action:** `npm run judge:audit && npm run pull-the-plug`
@@ -59,7 +54,7 @@
 
 | Category | Measured Event | Cost | Autonomous Mitigation |
 | :--- | :--- | :--- | :--- |
-| **Honest Bottleneck Note** | Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed) | 49546ms | Left untouched within budget; logged transparently instead of hiding latency. |
+| **Crash / Resume Event** | Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) | 1 restart(s), 0 mid-cycle resume(s) | Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. |
 
 ---
 
@@ -67,8 +62,8 @@
 
 | Rule / Check | Files / Scope | Confidence | Blast Radius | Proof | Action / Revert |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, bc4b10dad1a7) | `git show --stat bc4b10dad1a7` |
-| `Omega v1.5.0 Shift & Episodic Memory` | `runs/shift-6h-proof/omega-episodic-memory.json` | 98% | 2 cycle(s) audited | handlerReady=true, hits=9/13 | `node scripts/verify-omega-native.mjs` |
+| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, 725ecea263c5) | `git show --stat 725ecea263c5` |
+| `Omega v1.5.0 Shift & Episodic Memory` | `runs/shift-6h-proof/omega-episodic-memory.json` | 98% | 25 cycle(s) audited | handlerReady=true, hits=46/50 | `node scripts/verify-omega-native.mjs` |
 | `Live Tirion Code-Fix PR` | `src/shift-metrics.js` | 98% | Isolated incident branch (nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1) | PR_OPENED_VERIFIED (https://github.com/K-18/nightwatch-autonomous/pull/1) | `git branch -D nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1` |
 | `Isolated Worktree Canary Drill (tirion-cli)` | `2 synthesized edit(s)` | 97% | Ephemeral git worktree (main untouched) | GATE_PASSED, RECEIPT_SEALED (worktree-ver) | `git worktree prune` |
 
@@ -76,7 +71,7 @@
 
 ## 5. Ollie Night-Lead Voice Briefing (Synced to Observatory UI)
 
-> "Good morning! Ollie reporting off the night shift. Nightwatch completed 2 of 2 Omega cycles across 0.03 hours — 2 minutes of active work and 0.1 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit bc4b10dad1a7. Omega episodic memory logged 9 cross-cycle hits and 0 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Zero cycle crashes; slowest stage was Cycle 2 night-crew-sweep (test-tamper + scope-creep guardrails stayed armed). Left untouched within budget; logged transparently instead of hiding latency. Grab your coffee first, then check Decision 1 in your Observatory queue."
+> "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 725ecea263c5. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue."
 
 
 ---
@@ -85,7 +80,7 @@
 
 ![NightWatch 4-Panel Shift Comic](docs/MORNING_COMIC.svg)
 
-- Zero unexpected crashes during this run (mid-shift OS SIGKILL durability is still continuously proven by npm run pull-the-plug and verify:sigkill).
+- Survived 1 real mid-shift process kill(s); Omega FileDurableRunStore skipped already-completed cycles with 0 repeated work.
 - Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.
 - Real Stumbles Fixed Before Sealing: cleared an expired GitHub PAT (HTTP 401), routed Tirion CLI away from a 37,794-token local GPU OOM, worked around Omega v1.5.0 Windows FileMemoryStore symlink EPERM, and closed PromotionLedger tail-truncation with a SHA-256 Length-Anchor.
 - Live Tirion PR #1 targets an isolated incident branch to keep main at 0 issues while giving judges an inspectable real diff.

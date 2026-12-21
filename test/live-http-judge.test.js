@@ -107,6 +107,12 @@ test('Tier 1 Live HTTP: Observatory serves verified tri-sponsor receipts and enf
     const pr2 = await pr2Res.json();
     assert.equal(pr2.gateTransition, 'ERROR -> OK');
 
+    // 8. Regression lock for /api/omega/native (prevents unbound repoRoot crash)
+    const nativeRes = await fetch(`${baseUrl}/api/omega/native`);
+    assert.equal(nativeRes.status, 200);
+    const nativeJson = await nativeRes.json();
+    assert.ok(nativeJson && typeof nativeJson === 'object');
+
     // 6. Live GET /api/omega/cycles (cross-joined cycle timeline + anchor audit)
     const cycRes = await fetch(`${baseUrl}/api/omega/cycles`);
     assert.equal(cycRes.status, 200);

@@ -1,0 +1,85 @@
+{
+  "shiftId": "shift-1797782462675",
+  "omegaDurableRunId": "durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803",
+  "workflowId": "nightwatch-6h-autonomous-shift",
+  "targetRepo": "D:\\Dev\\nightwatch-autonomous",
+  "status": "COMPLETED",
+  "startedAt": "2026-12-20T16:01:02.688Z",
+  "lastResumedAt": "2026-12-20T16:14:23.422Z",
+  "totalCycles": 25,
+  "completedCycles": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "toolJournalEntries": 150,
+  "circuitBreaker": {
+    "schemaVersion": "nightwatch-circuit-breaker-v1",
+    "state": "CLOSED",
+    "failureThreshold": 3,
+    "cooldownMs": 900000,
+    "consecutiveFailures": 0,
+    "totalFailures": 0,
+    "totalRecoveries": 0,
+    "openUntilMs": 0,
+    "lastFailureReason": null,
+    "lastTransitionAt": null
+  },
+  "lastPromotedDecisionId": "promo_c8b67229-20ff-4859-873b-a98178815d43",
+  "restarts": 1,
+  "resumedFromCycle": 1,
+  "resumeEvents": [
+    {
+      "resumedAt": "2026-12-20T16:14:23.422Z",
+      "fromCycle": 1,
+      "omegaDurableRunId": "durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803",
+      "splitBrainReconciled": false,
+      "ckptCorrupt": false
+    }
+  ],
+  "authority": "nightwatch-state-authority-v1",
+  "promotionAnchor": {
+    "schemaVersion": "nightwatch-promotion-anchor-v1",
+    "entries": 25,
+    "tipEntryId": "promo_c8b67229-20ff-4859-873b-a98178815d43",
+    "tipDecision": "promote",
+    "tipHash": "09e9683ae36e745230cb586c2bc278caa9c554a57f7b3d229ef909569ed8c7f9",
+    "tailLineSha256": "08b12ac6b13e55c789ed70d05373d49e0fecccfcf65a1dbed56f2a973d7f6f7a",
+    "ledgerSha256": "cd8ed8613b039eb1a94427ba19472286e91f6d4448723f752386d5dba2b64fc4",
+    "anchorDigest": "36f53f2db46008d6d2cede2bbdb17eb82b3613f4002d984c4006070e74e468f1"
+  },
+  "lastUpdatedAt": "2026-12-20T22:17:58.992Z",
+  "completedAt": "2026-12-20T22:17:59.003Z",
+  "telemetryChain": {
+    "status": "VERIFIED",
+    "count": 25,
+    "headHash": "99634ca919957bec286d523cd01ed2d1429634f9a93e0fea83c4aee17b3915d4"
+  },
+  "merkleSeal": {
+    "schemaVersion": "nightwatch-merkle-v1",
+    "leafCount": 31,
+    "root": "83e54e547ed87234ed91e193a341524301c485a0ad8679169678485170ec3a23"
+  }
+}

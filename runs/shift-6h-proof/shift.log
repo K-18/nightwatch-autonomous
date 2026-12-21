@@ -1,0 +1,281 @@
+2026-12-20T16:01:02.865Z [HYGIENE] prunedWorktrees=0 activeWorktrees=1 healedCorruptLines=0 staleLockRecovered=false rssMb=195.3 freeDiskMb=229675 breaker=CLOSED
+2026-12-20T16:01:02.865Z [SHIFT_START] engine=native-omega-workflow-runner durableRunId=durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803 target=D:\Dev\nightwatch-autonomous totalCycles=25
+2026-12-20T16:01:02.866Z [CYCLE 1/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-1 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T16:02:07.250Z [CYCLE 1/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=1 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T16:02:07.251Z [CYCLE 1/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=0 priorFailures=0
+2026-12-20T16:02:07.251Z [CYCLE 1/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=true summary=PASS: Omega executed Tirion (live-llm:tirion-cli) -> fixed 2 files in isolated worktree (f2d144a)
+2026-12-20T16:02:07.252Z [CYCLE 1/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T16:02:07.252Z [CYCLE 1/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=54750464121e pcae= evidence=verified
+2026-12-20T16:02:07.253Z [6H_HEALTH_TREND] cycle=1/25 rssMb=154.4 (delta=-40.9MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T16:02:07.253Z [CYCLE 1/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_b5743774-809a-4637-a9a8-6c937cb195c7 resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=154.4 drift=0 activeWorkMs=64300 sonar=OK(0) memHits=0
+2026-12-20T16:02:07.254Z [CYCLE 1/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T16:07:07.344Z [WATCH_HEARTBEAT] nextCycle=2/25 remainingSec=600 rssMb=42.3 freeDiskMb=229675
+2026-12-20T16:12:07.655Z [WATCH_HEARTBEAT] nextCycle=2/25 remainingSec=300 rssMb=41.7 freeDiskMb=229674
+2026-12-20T16:13:59.288Z [SIGNAL] Caught SIGINT: Omega FileWorkflowRunStore + FileDurableRunStore sealed on disk. Re-run the same command to auto-resume.
+2026-12-20T16:14:23.422Z [RESUME] Authoritative FileDurableRunStore hydrated: runId=durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803 restarts=1 skipped=1/25 splitBrainReconciled=false ckptCorrupt=false
+2026-12-20T16:14:23.423Z [PULL-THE-PLUG RECOVERY] ZERO REPEATED WORK | source=FileDurableRunStore | runId=durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803 | restarts=1 | skippingCompletedCycles=1/25 | nextCycle=2
+2026-12-20T16:14:23.579Z [HYGIENE] prunedWorktrees=0 activeWorktrees=1 healedCorruptLines=0 staleLockRecovered=false rssMb=196.1 freeDiskMb=229674 breaker=CLOSED
+2026-12-20T16:14:23.579Z [SHIFT_START] engine=native-omega-workflow-runner durableRunId=durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803 target=D:\Dev\nightwatch-autonomous totalCycles=25
+2026-12-20T16:14:23.579Z [CYCLE 1/25] SKIPPED_BY_OMEGA_DURABLE_STORE (runId=durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803)
+2026-12-20T16:14:23.580Z [CYCLE 2/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-2 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T16:15:17.832Z [CYCLE 2/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=2 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T16:15:17.832Z [CYCLE 2/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=1 priorFailures=0
+2026-12-20T16:15:17.833Z [CYCLE 2/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T16:15:17.833Z [CYCLE 2/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T16:15:17.833Z [CYCLE 2/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=7271d76e0483 pcae= evidence=verified
+2026-12-20T16:15:17.833Z [6H_HEALTH_TREND] cycle=2/25 rssMb=110.9 (delta=-85.2MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T16:15:17.834Z [CYCLE 2/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_627ff1d8-2468-45df-a0dd-7f44cc222842 resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=110.9 drift=0 activeWorkMs=54174 sonar=OK(0) memHits=1
+2026-12-20T16:15:17.834Z [CYCLE 2/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T16:20:18.206Z [WATCH_HEARTBEAT] nextCycle=3/25 remainingSec=600 rssMb=57.7 freeDiskMb=229673
+2026-12-20T16:25:18.376Z [WATCH_HEARTBEAT] nextCycle=3/25 remainingSec=300 rssMb=46.3 freeDiskMb=229673
+2026-12-20T16:30:17.837Z [CYCLE 3/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-3 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T16:31:02.263Z [CYCLE 3/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=2 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T16:31:02.263Z [CYCLE 3/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T16:31:02.264Z [CYCLE 3/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T16:31:02.264Z [CYCLE 3/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T16:31:02.265Z [CYCLE 3/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=3f33e84da8c5 pcae= evidence=verified
+2026-12-20T16:31:02.265Z [6H_HEALTH_TREND] cycle=3/25 rssMb=127.7 (delta=-68.4MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T16:31:02.265Z [CYCLE 3/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_94be0026-ba01-4d28-88de-00e3332d4bce resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=127.7 drift=0 activeWorkMs=44355 sonar=OK(0) memHits=2
+2026-12-20T16:31:02.266Z [CYCLE 3/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T16:36:02.815Z [WATCH_HEARTBEAT] nextCycle=4/25 remainingSec=600 rssMb=80.5 freeDiskMb=229673
+2026-12-20T16:41:03.717Z [WATCH_HEARTBEAT] nextCycle=4/25 remainingSec=299 rssMb=45.8 freeDiskMb=229673
+2026-12-20T16:46:02.269Z [CYCLE 4/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-4 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T16:46:45.544Z [CYCLE 4/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=2 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T16:46:45.545Z [CYCLE 4/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T16:46:45.545Z [CYCLE 4/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T16:46:45.546Z [CYCLE 4/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T16:46:45.546Z [CYCLE 4/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=7ae872649a34 pcae= evidence=verified
+2026-12-20T16:46:45.546Z [6H_HEALTH_TREND] cycle=4/25 rssMb=123.1 (delta=-73MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T16:46:45.546Z [CYCLE 4/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_d4568f1c-8568-42fc-b359-c5119309fb44 resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=123.1 drift=0 activeWorkMs=43210 sonar=OK(0) memHits=2
+2026-12-20T16:46:45.547Z [CYCLE 4/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T16:51:46.364Z [WATCH_HEARTBEAT] nextCycle=5/25 remainingSec=599 rssMb=99.7 freeDiskMb=229672
+2026-12-20T16:56:47.268Z [WATCH_HEARTBEAT] nextCycle=5/25 remainingSec=298 rssMb=94.5 freeDiskMb=229672
+2026-12-20T17:01:45.552Z [CYCLE 5/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-5 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T17:02:29.737Z [CYCLE 5/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=2 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T17:02:29.737Z [CYCLE 5/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T17:02:29.738Z [CYCLE 5/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T17:02:29.738Z [CYCLE 5/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T17:02:29.739Z [CYCLE 5/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=82c099fffd9b pcae= evidence=verified
+2026-12-20T17:02:29.739Z [6H_HEALTH_TREND] cycle=5/25 rssMb=128.7 (delta=-67.4MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T17:02:29.739Z [CYCLE 5/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_36f9c123-01de-48c8-8e26-92d30480ca4e resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=128.7 drift=0 activeWorkMs=44118 sonar=OK(0) memHits=2
+2026-12-20T17:02:30.900Z [CYCLE 5/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T17:07:31.892Z [WATCH_HEARTBEAT] nextCycle=6/25 remainingSec=599 rssMb=99.9 freeDiskMb=229671
+2026-12-20T17:12:32.685Z [WATCH_HEARTBEAT] nextCycle=6/25 remainingSec=298 rssMb=85.9 freeDiskMb=229671
+2026-12-20T17:17:30.913Z [CYCLE 6/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-6 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T17:18:13.982Z [CYCLE 6/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T17:18:13.983Z [CYCLE 6/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=1 priorFailures=0
+2026-12-20T17:18:13.983Z [CYCLE 6/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T17:18:13.983Z [CYCLE 6/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T17:18:13.984Z [CYCLE 6/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=7eabb4bf3170 pcae= evidence=verified
+2026-12-20T17:18:13.984Z [6H_HEALTH_TREND] cycle=6/25 rssMb=138.1 (delta=-58MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T17:18:13.984Z [CYCLE 6/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_1a40337b-8d9f-44a3-95b6-30c14aa89dfe resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=138.1 drift=0 activeWorkMs=43004 sonar=OK(0) memHits=1
+2026-12-20T17:18:13.985Z [CYCLE 6/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T17:23:14.935Z [WATCH_HEARTBEAT] nextCycle=7/25 remainingSec=599 rssMb=100.7 freeDiskMb=229671
+2026-12-20T17:28:15.811Z [WATCH_HEARTBEAT] nextCycle=7/25 remainingSec=298 rssMb=100.9 freeDiskMb=229671
+2026-12-20T17:33:13.998Z [CYCLE 7/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-7 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T17:33:57.164Z [CYCLE 7/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T17:33:57.165Z [CYCLE 7/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T17:33:57.165Z [CYCLE 7/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T17:33:57.166Z [CYCLE 7/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T17:33:57.166Z [CYCLE 7/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=77c905d1b3ac pcae= evidence=verified
+2026-12-20T17:33:57.166Z [6H_HEALTH_TREND] cycle=7/25 rssMb=130.3 (delta=-65.8MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T17:33:57.167Z [CYCLE 7/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_8d313882-a13a-4b9b-a78e-dbe3c9a6439d resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=130.3 drift=0 activeWorkMs=43098 sonar=OK(0) memHits=2
+2026-12-20T17:33:57.167Z [CYCLE 7/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T17:38:57.939Z [WATCH_HEARTBEAT] nextCycle=8/25 remainingSec=599 rssMb=101.1 freeDiskMb=229670
+2026-12-20T17:43:58.831Z [WATCH_HEARTBEAT] nextCycle=8/25 remainingSec=298 rssMb=101.2 freeDiskMb=229670
+2026-12-20T17:48:57.182Z [CYCLE 8/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-8 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T17:49:40.723Z [CYCLE 8/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T17:49:40.724Z [CYCLE 8/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T17:49:40.724Z [CYCLE 8/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T17:49:40.725Z [CYCLE 8/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T17:49:40.725Z [CYCLE 8/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=1c31837e05f6 pcae= evidence=verified
+2026-12-20T17:49:40.725Z [6H_HEALTH_TREND] cycle=8/25 rssMb=135.3 (delta=-60.8MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T17:49:40.726Z [CYCLE 8/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_1d867529-8862-4466-b05b-be7805158350 resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=135.3 drift=0 activeWorkMs=43474 sonar=OK(0) memHits=2
+2026-12-20T17:49:40.726Z [CYCLE 8/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T17:54:41.536Z [WATCH_HEARTBEAT] nextCycle=9/25 remainingSec=599 rssMb=85.2 freeDiskMb=229669
+2026-12-20T17:59:42.334Z [WATCH_HEARTBEAT] nextCycle=9/25 remainingSec=298 rssMb=56 freeDiskMb=229669
+2026-12-20T18:04:40.743Z [CYCLE 9/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-9 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T18:05:25.559Z [CYCLE 9/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T18:05:25.560Z [CYCLE 9/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T18:05:25.560Z [CYCLE 9/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T18:05:25.560Z [CYCLE 9/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T18:05:25.561Z [CYCLE 9/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=7370ecddf250 pcae= evidence=verified
+2026-12-20T18:05:25.561Z [6H_HEALTH_TREND] cycle=9/25 rssMb=139.6 (delta=-56.5MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T18:05:25.561Z [CYCLE 9/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_b298e90d-1709-4832-97f7-04db3e52ba3d resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=139.6 drift=0 activeWorkMs=44748 sonar=OK(0) memHits=2
+2026-12-20T18:05:25.561Z [CYCLE 9/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T18:10:26.035Z [WATCH_HEARTBEAT] nextCycle=10/25 remainingSec=600 rssMb=100.7 freeDiskMb=229668
+2026-12-20T18:15:26.900Z [WATCH_HEARTBEAT] nextCycle=10/25 remainingSec=299 rssMb=101 freeDiskMb=229668
+2026-12-20T18:20:25.578Z [CYCLE 10/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-10 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T18:21:11.882Z [CYCLE 10/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T18:21:11.883Z [CYCLE 10/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T18:21:11.883Z [CYCLE 10/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T18:21:11.883Z [CYCLE 10/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T18:21:11.884Z [CYCLE 10/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=cfc823e12169 pcae= evidence=verified
+2026-12-20T18:21:11.884Z [6H_HEALTH_TREND] cycle=10/25 rssMb=153.6 (delta=-42.5MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T18:21:11.884Z [CYCLE 10/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_ab4dfee4-c468-46ae-8000-7808782cdbff resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=153.6 drift=0 activeWorkMs=46231 sonar=OK(0) memHits=2
+2026-12-20T18:21:13.147Z [CYCLE 10/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T18:26:13.907Z [WATCH_HEARTBEAT] nextCycle=11/25 remainingSec=599 rssMb=105 freeDiskMb=229668
+2026-12-20T18:31:14.662Z [WATCH_HEARTBEAT] nextCycle=11/25 remainingSec=299 rssMb=42.2 freeDiskMb=229668
+2026-12-20T18:36:13.161Z [CYCLE 11/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-11 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T18:37:01.316Z [CYCLE 11/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T18:37:01.316Z [CYCLE 11/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T18:37:01.316Z [CYCLE 11/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T18:37:01.317Z [CYCLE 11/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T18:37:01.317Z [CYCLE 11/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=7d3dda271ceb pcae= evidence=verified
+2026-12-20T18:37:01.317Z [6H_HEALTH_TREND] cycle=11/25 rssMb=170.4 (delta=-25.7MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T18:37:01.317Z [CYCLE 11/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_b0e410e1-47bb-4dfa-8d18-583d9623feba resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=170.4 drift=0 activeWorkMs=48083 sonar=OK(0) memHits=2
+2026-12-20T18:37:01.318Z [CYCLE 11/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T18:42:01.825Z [WATCH_HEARTBEAT] nextCycle=12/25 remainingSec=600 rssMb=102.4 freeDiskMb=229667
+2026-12-20T18:47:02.559Z [WATCH_HEARTBEAT] nextCycle=12/25 remainingSec=299 rssMb=41.5 freeDiskMb=229667
+2026-12-20T18:52:01.327Z [CYCLE 12/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-12 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T18:52:45.508Z [CYCLE 12/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T18:52:45.509Z [CYCLE 12/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T18:52:45.509Z [CYCLE 12/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T18:52:45.510Z [CYCLE 12/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T18:52:45.510Z [CYCLE 12/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=653be8758ba2 pcae= evidence=verified
+2026-12-20T18:52:45.510Z [6H_HEALTH_TREND] cycle=12/25 rssMb=175 (delta=-21.1MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T18:52:45.511Z [CYCLE 12/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_e94223a4-d46d-4866-95ba-02ab9d920f4e resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=175 drift=0 activeWorkMs=44110 sonar=OK(0) memHits=2
+2026-12-20T18:52:45.511Z [CYCLE 12/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T18:57:46.207Z [WATCH_HEARTBEAT] nextCycle=13/25 remainingSec=599 rssMb=63.3 freeDiskMb=229666
+2026-12-20T19:02:46.989Z [WATCH_HEARTBEAT] nextCycle=13/25 remainingSec=299 rssMb=49.8 freeDiskMb=229666
+2026-12-20T19:07:45.515Z [CYCLE 13/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-13 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T19:08:41.900Z [CYCLE 13/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T19:08:41.901Z [CYCLE 13/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T19:08:41.901Z [CYCLE 13/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=true summary=PASS: Omega executed Tirion (live-llm:tirion-cli) -> fixed 2 files in isolated worktree (c6edc8e)
+2026-12-20T19:08:41.902Z [CYCLE 13/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T19:08:41.902Z [CYCLE 13/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=56972e24892c pcae= evidence=verified
+2026-12-20T19:08:41.902Z [6H_HEALTH_TREND] cycle=13/25 rssMb=183.2 (delta=-12.9MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T19:08:41.903Z [CYCLE 13/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_8ed4de36-ebfa-4886-b53c-d2b3fd9ba3da resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=183.2 drift=0 activeWorkMs=56318 sonar=OK(0) memHits=2
+2026-12-20T19:08:41.903Z [CYCLE 13/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T19:13:42.789Z [WATCH_HEARTBEAT] nextCycle=14/25 remainingSec=599 rssMb=66.7 freeDiskMb=229666
+2026-12-20T19:18:43.673Z [WATCH_HEARTBEAT] nextCycle=14/25 remainingSec=298 rssMb=61.6 freeDiskMb=229666
+2026-12-20T19:23:41.911Z [CYCLE 14/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-14 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T19:24:24.649Z [CYCLE 14/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T19:24:24.650Z [CYCLE 14/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T19:24:24.650Z [CYCLE 14/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T19:24:24.651Z [CYCLE 14/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T19:24:24.651Z [CYCLE 14/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=c495d2d8ff8e pcae= evidence=verified
+2026-12-20T19:24:24.651Z [6H_HEALTH_TREND] cycle=14/25 rssMb=189.1 (delta=-7MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T19:24:24.652Z [CYCLE 14/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_b535dc46-8c6e-4698-9b04-5a916b3f3998 resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=189.1 drift=0 activeWorkMs=42670 sonar=OK(0) memHits=2
+2026-12-20T19:24:24.652Z [CYCLE 14/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T19:29:25.478Z [WATCH_HEARTBEAT] nextCycle=15/25 remainingSec=599 rssMb=98.3 freeDiskMb=229665
+2026-12-20T19:34:26.384Z [WATCH_HEARTBEAT] nextCycle=15/25 remainingSec=298 rssMb=77 freeDiskMb=229665
+2026-12-20T19:39:24.665Z [CYCLE 15/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-15 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T19:40:07.616Z [CYCLE 15/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T19:40:07.616Z [CYCLE 15/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T19:40:07.617Z [CYCLE 15/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T19:40:07.617Z [CYCLE 15/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T19:40:07.617Z [CYCLE 15/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=55a86759f002 pcae= evidence=verified
+2026-12-20T19:40:07.618Z [6H_HEALTH_TREND] cycle=15/25 rssMb=196 (delta=-0.1MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T19:40:07.618Z [CYCLE 15/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_1c969ae6-6dad-4d87-877d-6797e0bf103d resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=196 drift=0 activeWorkMs=42879 sonar=OK(0) memHits=2
+2026-12-20T19:40:08.807Z [CYCLE 15/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T19:45:09.547Z [WATCH_HEARTBEAT] nextCycle=16/25 remainingSec=599 rssMb=40.3 freeDiskMb=229664
+2026-12-20T19:50:10.286Z [WATCH_HEARTBEAT] nextCycle=16/25 remainingSec=299 rssMb=43.1 freeDiskMb=229664
+2026-12-20T19:55:08.812Z [CYCLE 16/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-16 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T19:55:51.831Z [CYCLE 16/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T19:55:51.832Z [CYCLE 16/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T19:55:51.832Z [CYCLE 16/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T19:55:51.833Z [CYCLE 16/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T19:55:51.833Z [CYCLE 16/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=d8a36365c955 pcae= evidence=verified
+2026-12-20T19:55:51.834Z [6H_HEALTH_TREND] cycle=16/25 rssMb=201.8 (delta=+5.7MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T19:55:51.834Z [CYCLE 16/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_40f5ee76-5795-42d3-aecf-a14d0542beff resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=201.8 drift=0 activeWorkMs=42949 sonar=OK(0) memHits=2
+2026-12-20T19:55:51.834Z [CYCLE 16/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T20:00:52.627Z [WATCH_HEARTBEAT] nextCycle=17/25 remainingSec=599 rssMb=99.4 freeDiskMb=229663
+2026-12-20T20:05:53.519Z [WATCH_HEARTBEAT] nextCycle=17/25 remainingSec=298 rssMb=91.5 freeDiskMb=229663
+2026-12-20T20:10:51.838Z [CYCLE 17/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-17 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T20:11:38.257Z [CYCLE 17/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T20:11:38.257Z [CYCLE 17/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T20:11:38.258Z [CYCLE 17/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T20:11:38.258Z [CYCLE 17/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T20:11:38.258Z [CYCLE 17/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=692b833237fe pcae= evidence=verified
+2026-12-20T20:11:38.258Z [6H_HEALTH_TREND] cycle=17/25 rssMb=207 (delta=+10.9MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T20:11:38.258Z [CYCLE 17/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_62044dc2-300d-41a4-a765-e3594b7aad0a resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=207 drift=0 activeWorkMs=46347 sonar=OK(0) memHits=2
+2026-12-20T20:11:38.259Z [CYCLE 17/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T20:16:38.710Z [WATCH_HEARTBEAT] nextCycle=18/25 remainingSec=600 rssMb=102.5 freeDiskMb=229663
+2026-12-20T20:21:39.498Z [WATCH_HEARTBEAT] nextCycle=18/25 remainingSec=299 rssMb=101.9 freeDiskMb=229663
+2026-12-20T20:26:38.262Z [CYCLE 18/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-18 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T20:27:21.108Z [CYCLE 18/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T20:27:21.108Z [CYCLE 18/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T20:27:21.108Z [CYCLE 18/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T20:27:21.109Z [CYCLE 18/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T20:27:21.109Z [CYCLE 18/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=46ff79688d02 pcae= evidence=verified
+2026-12-20T20:27:21.110Z [6H_HEALTH_TREND] cycle=18/25 rssMb=212.7 (delta=+16.6MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T20:27:21.110Z [CYCLE 18/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_66d9ec8d-fd6f-4f24-9ae4-34a998869cfa resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=212.7 drift=0 activeWorkMs=42777 sonar=OK(0) memHits=2
+2026-12-20T20:27:21.110Z [CYCLE 18/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T20:32:21.472Z [WATCH_HEARTBEAT] nextCycle=19/25 remainingSec=600 rssMb=15 freeDiskMb=229662
+2026-12-20T20:37:21.946Z [WATCH_HEARTBEAT] nextCycle=19/25 remainingSec=299 rssMb=19.2 freeDiskMb=229662
+2026-12-20T20:42:21.113Z [CYCLE 19/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-19 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T20:43:08.959Z [CYCLE 19/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T20:43:08.960Z [CYCLE 19/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T20:43:08.960Z [CYCLE 19/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T20:43:08.961Z [CYCLE 19/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T20:43:08.961Z [CYCLE 19/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=2dc47ccfbeef pcae= evidence=verified
+2026-12-20T20:43:08.961Z [6H_HEALTH_TREND] cycle=19/25 rssMb=196.7 (delta=+0.6MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T20:43:08.961Z [CYCLE 19/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_8010441e-8d70-4213-9055-4763a58af94a resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=196.7 drift=0 activeWorkMs=47762 sonar=OK(0) memHits=2
+2026-12-20T20:43:08.962Z [CYCLE 19/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T20:48:09.673Z [WATCH_HEARTBEAT] nextCycle=20/25 remainingSec=599 rssMb=81 freeDiskMb=229661
+2026-12-20T20:53:10.510Z [WATCH_HEARTBEAT] nextCycle=20/25 remainingSec=299 rssMb=64 freeDiskMb=229661
+2026-12-20T20:58:08.962Z [CYCLE 20/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-20 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T20:58:58.053Z [CYCLE 20/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T20:58:58.053Z [CYCLE 20/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T20:58:58.054Z [CYCLE 20/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T20:58:58.054Z [CYCLE 20/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T20:58:58.054Z [CYCLE 20/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=554895722f66 pcae= evidence=verified
+2026-12-20T20:58:58.054Z [6H_HEALTH_TREND] cycle=20/25 rssMb=203.6 (delta=+7.5MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T20:58:58.055Z [CYCLE 20/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_15795f2c-f420-4d30-8407-a84c71681f6f resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=203.6 drift=0 activeWorkMs=49014 sonar=OK(0) memHits=2
+2026-12-20T20:58:59.318Z [CYCLE 20/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T21:04:00.090Z [WATCH_HEARTBEAT] nextCycle=21/25 remainingSec=599 rssMb=80 freeDiskMb=229661
+2026-12-20T21:09:00.984Z [WATCH_HEARTBEAT] nextCycle=21/25 remainingSec=298 rssMb=79.7 freeDiskMb=229661
+2026-12-20T21:13:59.319Z [CYCLE 21/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-21 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T21:14:43.728Z [CYCLE 21/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T21:14:43.728Z [CYCLE 21/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T21:14:43.729Z [CYCLE 21/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T21:14:43.729Z [CYCLE 21/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T21:14:43.730Z [CYCLE 21/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=4a6e859cc8ca pcae= evidence=verified
+2026-12-20T21:14:43.730Z [6H_HEALTH_TREND] cycle=21/25 rssMb=209.1 (delta=+13MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T21:14:43.730Z [CYCLE 21/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_9af9d649-b91a-49fb-8eba-42eca9f7d8d8 resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=209.1 drift=0 activeWorkMs=44335 sonar=OK(0) memHits=2
+2026-12-20T21:14:43.731Z [CYCLE 21/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T21:19:44.469Z [WATCH_HEARTBEAT] nextCycle=22/25 remainingSec=599 rssMb=81.5 freeDiskMb=229660
+2026-12-20T21:24:45.439Z [WATCH_HEARTBEAT] nextCycle=22/25 remainingSec=298 rssMb=70.2 freeDiskMb=229660
+2026-12-20T21:29:43.733Z [CYCLE 22/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-22 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T21:30:26.901Z [CYCLE 22/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T21:30:26.902Z [CYCLE 22/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T21:30:26.902Z [CYCLE 22/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T21:30:26.903Z [CYCLE 22/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T21:30:26.903Z [CYCLE 22/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=19d6eb8b47d0 pcae= evidence=verified
+2026-12-20T21:30:26.903Z [6H_HEALTH_TREND] cycle=22/25 rssMb=219.4 (delta=+23.3MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T21:30:26.904Z [CYCLE 22/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_8bc4d084-12d5-4cb5-a368-ea9dad807ebe resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=219.4 drift=0 activeWorkMs=43100 sonar=OK(0) memHits=2
+2026-12-20T21:30:26.904Z [CYCLE 22/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T21:35:27.708Z [WATCH_HEARTBEAT] nextCycle=23/25 remainingSec=599 rssMb=85.6 freeDiskMb=229659
+2026-12-20T21:40:28.662Z [WATCH_HEARTBEAT] nextCycle=23/25 remainingSec=298 rssMb=82.7 freeDiskMb=229659
+2026-12-20T21:45:26.906Z [CYCLE 23/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-23 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T21:46:10.231Z [CYCLE 23/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T21:46:10.231Z [CYCLE 23/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T21:46:10.232Z [CYCLE 23/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T21:46:10.232Z [CYCLE 23/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T21:46:10.233Z [CYCLE 23/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=3083b9eae7db pcae= evidence=verified
+2026-12-20T21:46:10.233Z [6H_HEALTH_TREND] cycle=23/25 rssMb=223.1 (delta=+27MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T21:46:10.233Z [CYCLE 23/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_1c1d6363-ad96-41e5-a1dd-c9982fa17066 resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=223.1 drift=0 activeWorkMs=43250 sonar=OK(0) memHits=2
+2026-12-20T21:46:10.234Z [CYCLE 23/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T21:51:11.143Z [WATCH_HEARTBEAT] nextCycle=24/25 remainingSec=599 rssMb=75.2 freeDiskMb=229658
+2026-12-20T21:56:11.929Z [WATCH_HEARTBEAT] nextCycle=24/25 remainingSec=298 rssMb=40.4 freeDiskMb=229658
+2026-12-20T22:01:10.239Z [CYCLE 24/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-24 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T22:01:53.773Z [CYCLE 24/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T22:01:53.773Z [CYCLE 24/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T22:01:53.774Z [CYCLE 24/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=false summary=scheduled-skip
+2026-12-20T22:01:53.774Z [CYCLE 24/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T22:01:53.775Z [CYCLE 24/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=a605c9156783 pcae= evidence=verified
+2026-12-20T22:01:53.775Z [6H_HEALTH_TREND] cycle=24/25 rssMb=234.8 (delta=+38.7MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T22:01:53.775Z [CYCLE 24/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_5d74d960-ce51-4cad-9757-21754e1b22bb resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=234.8 drift=0 activeWorkMs=43464 sonar=OK(0) memHits=2
+2026-12-20T22:01:53.776Z [CYCLE 24/25] WATCH_PACING: sleeping 900s until next cycle...
+2026-12-20T22:06:54.474Z [WATCH_HEARTBEAT] nextCycle=25/25 remainingSec=599 rssMb=79.3 freeDiskMb=229657
+2026-12-20T22:11:55.394Z [WATCH_HEARTBEAT] nextCycle=25/25 remainingSec=298 rssMb=69.4 freeDiskMb=229657
+2026-12-20T22:16:53.789Z [CYCLE 25/25] OMEGA_WORKFLOW_START threadId=shift-1797782462675-cycle-25 breaker=CLOSED (sonar_scout -> omega_memory_triage -> tirion_fixer -> worktree_sonar_verifier -> ollie_reporter)
+2026-12-20T22:17:58.996Z [CYCLE 25/25] [AGENT 1 SonarScout -> OmegaTriage] sonar=OK(0) dirty=7 topHotspot=src/omega-crew/omega-promotion-ledger.js
+2026-12-20T22:17:58.996Z [CYCLE 25/25] [AGENT 2 OmegaTriage -> decisionStep:tirion-fixer] route=execute preflight=PASS memHits=2 priorFailures=0
+2026-12-20T22:17:58.997Z [CYCLE 25/25] [AGENT 3 TirionFixer -> WorktreeVerifier] executed=true summary=PASS: Omega executed Tirion (live-llm:tirion-cli) -> fixed 2 files in isolated worktree (6679657)
+2026-12-20T22:17:58.997Z [CYCLE 25/25] [AGENT 4 WorktreeVerifier -> OllieReporter] nightCrew=true tirionProof=true secrets=clean fuzz=true canary=true
+2026-12-20T22:17:58.998Z [CYCLE 25/25] [AGENT 5 OllieReporter SEAL] promotion=promote receipts=4 anchor=36f53f2db460 pcae= evidence=verified
+2026-12-20T22:17:58.998Z [6H_HEALTH_TREND] cycle=25/25 rssMb=235.7 (delta=+39.6MB) sreExportCov=67% s3776Warn=90 todoDelta=0 causalBriefChars=107
+2026-12-20T22:17:58.998Z [CYCLE 25/25] OMEGA_WORKFLOW_COMPLETE runId=workflow_run_3f7b4640-7044-4987-8500-4c961f9f25cd resumedMidCycle=false steps=6 ckpts=7 ok=true breaker=CLOSED rssMb=235.7 drift=0 activeWorkMs=65123 sonar=OK(0) memHits=2
+2026-12-20T22:17:59.017Z [SHIFT_COMPLETE] Completed 25/25 native Omega workflow cycles | durableRunId=durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803 | restarts=1 | totalMemoryHits=46 | chain=VERIFIED(99634ca91995) | merkle=83e54e547ed8
