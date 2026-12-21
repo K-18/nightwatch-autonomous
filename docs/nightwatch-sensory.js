@@ -86,7 +86,9 @@
     }
   }
 
-  function playSpatialVoice(freq, duration, cfg = {}) {
+  const EMPTY_VOICE_CFG = {};
+  function playSpatialVoice(freq, duration, opts) {
+    const cfg = opts || EMPTY_VOICE_CFG;
     if (!state.sfxEnabled) return;
     const ctx = ensureAcousticBus();
     if (!ctx || !state.master) return;

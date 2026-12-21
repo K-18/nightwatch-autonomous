@@ -24,6 +24,17 @@ test('Best Morning Report 5-format artifacts & public GitHub Pages parity are co
   for (const tok of ['initNightwatchSensorySuite', 'runShiftSonification', 'startSpectrumVisualizer', 'applyAcousticPreset']) {
     assert.ok(sensoryJs.includes(tok), 'docs/nightwatch-sensory.js missing: ' + tok);
   }
+  const cinematicCss = fs.readFileSync('docs/nightwatch-cinematic.css', 'utf8');
+  const cinematicJs = fs.readFileSync('docs/nightwatch-cinematic.js', 'utf8');
+  for (const tok of ['#nwOrbitalStage', '#nwCmdBackdrop', 'data-nw-palette="aurora"']) {
+    assert.ok(cinematicCss.includes(tok), 'docs/nightwatch-cinematic.css missing: ' + tok);
+  }
+  for (const tok of ['initCelestialObservatory', 'buildFibonacciSphere', 'mountCommandPalette', 'runButtonControlAudit']) {
+    assert.ok(cinematicJs.includes(tok), 'docs/nightwatch-cinematic.js missing: ' + tok);
+  }
+  const obsHtml = fs.readFileSync('src/observatory.html', 'utf8');
+  assert.ok(obsHtml.includes('/assets/nightwatch-cinematic.js'), 'src/observatory.html missing cinematic layer');
+  assert.ok(dailyHtml.includes('/assets/nightwatch-cinematic.js'), 'src/morning-daily.html missing cinematic layer');
   const pagesHtml = fs.readFileSync('docs/index.html', 'utf8');
   for (const needle of [
     'threeLayerOverview',
@@ -38,7 +49,9 @@ test('Best Morning Report 5-format artifacts & public GitHub Pages parity are co
     'nwCelestialArc',
     'initSurrealAtmosphere',
     'nightwatch-sensory.css',
-    'nightwatch-sensory.js'
+    'nightwatch-sensory.js',
+    'nightwatch-cinematic.css',
+    'nightwatch-cinematic.js'
   ]) {
     assert.ok(pagesHtml.includes(needle), 'docs/index.html missing parity token: ' + needle);
   }
