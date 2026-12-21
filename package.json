@@ -51,7 +51,8 @@
     "verify:sonar-deep": "node scripts/verify-sonar-deep.mjs",
     "verify:tirion-deep": "node scripts/verify-tirion-deep.mjs",
     "verify:tri-engine": "node scripts/verify-tri-engine-binding.mjs",
-    "verify:integrations": "node scripts/verify-integrations.mjs"
+    "verify:integrations": "node scripts/verify-integrations.mjs",
+    "judge:demo": "node scripts/judge-demo.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

@@ -53,7 +53,7 @@ export function buildOmegaTriEngineBinding(repoRoot = process.cwd()) {
   const sonar = readJsonSafe(path.join(repoRoot, 'docs', 'SONARCLOUD_LIVE_PROOF.json')) || {};
   const sonarDeep = readJsonSafe(path.join(repoRoot, 'docs', 'SONAR_DEEP_METRICS.json')) || {};
   const tirionDeep = readJsonSafe(path.join(repoRoot, 'docs', 'TIRION_DEEP_INTEGRATION_PROOF.json')) || {};
-  const governor = readJsonSafe(path.join(repoRoot, 'docs', 'OMEGA_OVERKILL_GOVERNOR_PROOF.json')) || {};
+  const governor = readJsonSafe(path.join(repoRoot, 'docs', 'OMEGA_GOVERNOR_PROOF.json')) || {};
   const vaccine = runUnseededBugFixAudit(repoRoot);
   const graph = describeNightwatchWorkflowGraph();
 

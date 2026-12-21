@@ -1,8 +1,8 @@
 {
   "schemaVersion": "nightwatch-omega-tri-engine-binding-v1",
-  "capturedAt": "2026-12-21T08:32:50.726Z",
+  "capturedAt": "2026-12-21T08:46:45.204Z",
   "ok": true,
-  "triEngineBindingSha256": "a7e462754e798f90aa72f85b7a52c19c733323dc90d7de4aa14e3f45af81f2a2",
+  "triEngineBindingSha256": "aa113746e022bba1dc07c0b45d79cbb45e41a6a235834242dd795e6a7078f39c",
   "omega": {
     "durableRunId": "durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803",
     "workflowId": "nightwatch-6h-autonomous-shift",
@@ -11,7 +11,7 @@
     "dagEdges": 7,
     "governorProtocolsPassed": 5,
     "merkleLeafCount": 35,
-    "merkleRoot": "a52df162a88d109ff4337a036f998dcccbd08c65c222fa1b01a12dbb2405bbb0"
+    "merkleRoot": "9b1d8b897195fd9e7536719d5cbeeb7a27305c8640b8cf77eb6d74c1a19d8167"
   },
   "tirion": {
     "promptTemplatesCount": 4,

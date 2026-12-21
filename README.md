@@ -1,5 +1,27 @@
 # NightWatch Autonomous
 
+<!-- NIGHTWATCH-JUDGE-QUICKVERIFY:START -->
+## Judge 90-Second Quick-Verify (Zero `.env` / Zero API Keys Required)
+
+- **Zero-Install Live Auditor (Chrome `crypto.subtle` 35-leaf Merkle + 25-Cycle Replay + Guided Tour):** https://k-18.github.io/nightwatch-autonomous/#browserCryptoLab
+- **SonarQube Cloud (`0` Open Issues, `Gate=OK`, `A/A/A`):** https://sonarcloud.io/project/overview?id=K-18_nightwatch-autonomous
+- **Clickable Pull Requests:** NightWatch [`#1`](https://github.com/K-18/nightwatch-autonomous/pull/1) ? [`#2` (Sonar Gate Flip `ERROR -> OK`)](https://github.com/K-18/nightwatch-autonomous/pull/2) ? [`#3` (SRE Test Autopatch)](https://github.com/K-18/nightwatch-autonomous/pull/3) ? [`#4` (`S3776` Complexity Refactor)](https://github.com/K-18/nightwatch-autonomous/pull/4) ? External OSS Onboarding [`K-18/ms#1`](https://github.com/K-18/ms/pull/1)
+
+```bash
+# 0. 10-second executive judge showcase (zero .env, zero mutations)
+npm run judge:demo
+
+# 1. Live OS SIGKILL pull-the-plug test (kills mid-shift, resumes with 0 duplicate work)
+npm run pull-the-plug
+
+# 2. Full cryptographic, anti-cheat MCP, 5-protocol Omega governor & 35-leaf Merkle verification
+npm run verify:master
+
+# 3. Cold clean-room clone proof (zero .env, zero API keys)
+npm run verify:cleanroom
+```
+<!-- NIGHTWATCH-JUDGE-QUICKVERIFY:END -->
+
 **Crash-Resilient, Cryptographically Verifiable 6-Hour Autonomous SRE Crew**  
 Built with **Omega v1.5.0 (Future AGI)** + **Tirion CLI (Sonar)** + **SonarQube Cloud** for the WeMakeDevs Night Shift Hackathon.
 

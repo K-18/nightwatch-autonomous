@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-omega-release-governor-v1",
-  "executedAt": "2026-12-21T05:03:56.703Z",
+  "executedAt": "2026-12-21T08:46:40.048Z",
   "allPassed": true,
   "protocolsVerifiedCount": 5,
   "sandboxApproval": {
@@ -42,7 +42,7 @@
   },
   "otlpSummary": {
     "ok": true,
-    "workflowRunId": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+    "workflowRunId": "workflow_run_ecab8843-2c6b-4c6c-ad7c-4e4ee1dd67cd",
     "traceEventsCaptured": 34,
     "otlpSpanCount": 13
   }
