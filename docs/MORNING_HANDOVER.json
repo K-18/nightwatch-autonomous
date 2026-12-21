@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-21T20:34:52.335Z",
+  "generatedAt": "2026-12-21T20:49:08.013Z",
   "verdict": {
     "rag": "GREEN",
     "label": "GREEN - 6h+ Shift & All Verification Gates Passed",
@@ -67,9 +67,9 @@
     "receiptDigest": "02e47082161ea26ab3f069764f34f8d5d006b5210b6d0b9eb111eb93f3903c66"
   },
   "sreBacklog": {
-    "filesScanned": 120,
+    "filesScanned": 121,
     "exportCoveragePct": 69,
-    "untestedExportsCount": 110,
+    "untestedExportsCount": 111,
     "complexityWarningsCount": 120,
     "todoDebtCount": 1,
     "supplyChainOk": true
@@ -109,7 +109,7 @@
     "restarts": 1,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "924804af4a0c"
+    "lastPatchSha": "9db6ec5bd478"
   },
   "omega": {
     "handlerReady": true,
@@ -124,7 +124,7 @@
       "headHash": "99634ca919957bec286d523cd01ed2d1429634f9a93e0fea83c4aee17b3915d4",
       "brokenAt": null
     },
-    "merkleRoot": "b1cd301e567e95900a161afae4bac4b0214c4f51843472863d96350e6c919a21",
+    "merkleRoot": "54f92dd918040bf40215dc01cbdf25c5de0b191300baf6e90ee61544b6b341df",
     "merkleLeafCount": 35,
     "circuitBreaker": {
       "schemaVersion": "nightwatch-circuit-breaker-v1",
@@ -167,8 +167,8 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "924804af4a0c",
-    "analysisId": "b4191a85-1da2-4f73-a6c9-9b7b49a5bff3"
+    "commitShort": "9db6ec5bd478",
+    "analysisId": "07fa9073-d33e-4ffe-adef-f6ec16960396"
   },
   "triSponsorKernel": {
     "tirionSecrets": {
@@ -287,8 +287,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, 924804af4a0c)",
-      "revertCmd": "git show --stat 924804af4a0c"
+      "proof": "OK (0 open issues, 9db6ec5bd478)",
+      "revertCmd": "git show --stat 9db6ec5bd478"
     },
     {
       "rule": "Omega v1.5.0 Shift & Episodic Memory",
@@ -317,7 +317,7 @@
   ],
   "coffeeBullets": [
     "Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).",
-    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 924804af4a0c.",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 9db6ec5bd478.",
     "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.",
     "1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).",
     "What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.",
@@ -342,10 +342,10 @@
     {
       "time": "PANEL 4 | COFFEE HANDOVER",
       "tag": "VERDICT: GREEN",
-      "caption": "SonarCloud main: OK (0 open at 924804af4a0c). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open at 9db6ec5bd478). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 924804af4a0c. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.",
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 9db6ec5bd478. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.",
   "confessions": [
     "Survived 1 real mid-shift process kill(s); Omega FileDurableRunStore skipped already-completed cycles with 0 repeated work.",
     "Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.",
@@ -410,7 +410,7 @@
       "role": "Cryptographic Sign-Off",
       "pitch": 0.95,
       "rate": 1,
-      "line": "All 35 Merkle leaves are sealed under root b1cd301e567e. Flip one byte in your browser to test us — otherwise enjoy your coffee."
+      "line": "All 35 Merkle leaves are sealed under root 54f92dd91804. Flip one byte in your browser to test us — otherwise enjoy your coffee."
     }
   ],
   "honestBlotter": [
@@ -438,27 +438,5 @@
       "headline": "5 Reviewable PRs Staged (PRs #1-#4 + K-18/ms#1) | 0 Sonar Issues",
       "detail": "Every patch stays inside an isolated git worktree branch with a diff stat and 1-line git revert command until a human sips coffee and clicks Merge."
     }
-  ],
-  "nineCrewPlatform": {
-    "syncedAt": "2026-12-21T20:42:29.445Z",
-    "crewsCovered": 9,
-    "status": "GREEN_READY_TO_MERGE",
-    "readinessScore": 100,
-    "docsDriftCount": 0,
-    "configDriftCount": 0,
-    "alertNoiseReductionPct": 96,
-    "issueCount": 0,
-    "correlationCount": 0,
-    "atomicStateStore": "O_EXCL_LOCK_O1_HEAD_CACHE",
-    "commentStrippedScanner": true,
-    "webhookIngress": [
-      "github-issues",
-      "alerts"
-    ],
-    "autoRemediateDryRun": {
-      "beforeDrift": 0,
-      "pendingFixes": 0,
-      "patchHash": "2da4c5285c72ec1d08df1c47b510736778892b52d2e39d275ecd038624d38de2"
-    }
-  }
+  ]
 }
