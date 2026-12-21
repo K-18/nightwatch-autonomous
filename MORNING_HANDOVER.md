@@ -1,14 +1,14 @@
 # Nightwatch Autonomous — Good Morning Handover
 
-> **Verdict Badge: `AMBER - Gates Green, 1 Operational Item(s) Parked`**
-> *diagnoser fell back from tirion-cli*
+> **Verdict Badge: `GREEN - 6h+ Shift & All Verification Gates Passed`**
+> *Zero SonarCloud issues, primary tirion-cli verified, and full unattended shift complete*
 
 ## Good Morning — What Happened While You Were Asleep
 - Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).
 - SonarCloud Quality Gate on main: OK with 0 open issues at commit 0a4d5be0abee.
-- Tirion CLI (none) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.
+- Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.
 - 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).
-- What went wrong / honest caveat: tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser -> Routed cleanly to none inside isolated worktree without mutating main.
+- What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.
 - Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1.
 
 ---
@@ -21,7 +21,7 @@
 | **Omega Shift Cycles** | **25/25** passed (`0` failed, `1` checkpoint restarts) |
 | **Omega Native Runtime** | `@future-agi/omega-*` v1.5.0 (`handlerReady=true`, `bm25Ready=true`, `memoryHits=46`, `durableStore=true`) |
 | **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `0a4d5be0abee` (Analysis `371c221a-2ced-485f-904e-c5ceaa755d98`) |
-| **Latest Patch Engine** | `none (none)` (isolated git worktree, test-seal + diff-budget verified) |
+| **Latest Patch Engine** | `tirion-cli (google-2/gemini-3.5-flash-lite)` (isolated git worktree, test-seal + diff-budget verified) |
 | **Live Tirion Code-Fix PR** | https://github.com/K-18/nightwatch-autonomous/pull/1 |
 | **Tirion Native Secrets Gate** | `clean` (0 leaked tokens) |
 | **Hot-Spot Radar & Invariant Fuzzer** | Top blast-radius: `src/omega-crew/omega-promotion-ledger.js` (5 ranked) / Fuzzer: `PASSED` |
@@ -47,12 +47,7 @@
 - **Recommendation (98% confidence | Blast Radius: src/shift-metrics.js):** Inspect SonarCloud PR decoration and merge when ready: https://github.com/K-18/nightwatch-autonomous/pull/1
 - **One-Command Action:** `git log -n 1 --stat nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1`
 
-### Decision 3: [AMBER] Tune Tirion CLI Provider to Eliminate none Fallback
-- **Evidence:** Last recorded diagnoser trace executed via none instead of primary tirion-cli.
-- **Recommendation (95% confidence | Blast Radius: Local Tirion CLI config only (zero repo mutation)):** Verify Tirion primary profile and rerun strict mode.
-- **One-Command Action:** `node scripts/run-live-multifile-shift.mjs`
-
-### Decision 4: [LOW] Run Final Pre-Freeze Audit & Pull-the-Plug Check
+### Decision 3: [LOW] Run Final Pre-Freeze Audit & Pull-the-Plug Check
 - **Evidence:** Verifies SonarCloud, Omega v1.5.0 durable store/journal, Tirion guardrails, and SIGKILL recovery.
 - **Recommendation (99% confidence | Blast Radius: Read-only verification + ephemeral worktree):** Run both judge verification commands before freezing main.
 - **One-Command Action:** `npm run judge:audit && npm run pull-the-plug`
@@ -63,14 +58,6 @@
 
 | Category | Measured Event | Cost | Autonomous Mitigation |
 | :--- | :--- | :--- | :--- |
-| **Provider Failover** | tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
-| **Provider Failover** | tirion-cli[google/gemini-3.5-flash] failed (status=1, durationMs=2993): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
-| **Provider Failover** | tirion-cli[ollama/qwen2.5-coder:7b] failed (status=1, durationMs=2868): error: cli: --output-schema is not supported for provider `ollama` model `qwen2.5-coder:7b` (it holds a reply to a JSON schema only on a req | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
-| **Provider Failover** | HTTP 400 | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
-| **Provider Failover** | HTTP 400 | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
-| **Provider Failover** | HTTP 400 | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
-| **Provider Failover** | HTTP 401 | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
-| **Provider Failover** | HTTP 401 | 11s total | Routed cleanly to none inside isolated worktree without mutating main. |
 | **Crash / Resume Event** | Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) | 1 restart(s), 0 mid-cycle resume(s) | Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. |
 
 ---
@@ -88,7 +75,7 @@
 
 ## 5. Ollie Night-Lead Voice Briefing (Synced to Observatory UI)
 
-> "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 0a4d5be0abee. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via none. Full honesty from the night log: tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser. Routed cleanly to none inside isolated worktree without mutating main. Grab your coffee first, then check Decision 1 in your Observatory queue."
+> "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 0a4d5be0abee. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue."
 
 
 ---

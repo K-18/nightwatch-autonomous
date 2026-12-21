@@ -975,7 +975,93 @@
     </section>
 
     <!-- 6. Judge Verification Quickstart -->
-        <section id="overnightRoiStrip" style="max-width:var(--max-w);margin:36px auto 0;padding:22px 26px;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:var(--radius);">
+        <section id="threeLayerOverview" style="max-width:var(--max-w);margin:36px auto 0;padding:24px 26px;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:var(--radius);">
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;">30-Second Executive Mental Model</div>
+    <h2 style="font-family:var(--font-serif);font-size:26px;font-weight:400;margin:4px 0 14px;">Three Simple Layers — Zero Overnight Magic</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+      <div style="padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:600;">01 &middot; PLAN &amp; GUARD</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5;">Omega v1.5.0 durable DAG schedules 25 cycles across 6.28h while <code>.nightwatch.json</code> and Hosted Sonar MCP (<code>fail-on-ask</code>) lock down protected paths and quality gates.</div>
+      </div>
+      <div style="padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:600;">02 &middot; FIX SAFELY</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5;">Headless Tirion CLI works strictly inside ephemeral git worktrees, producing 5 clickable PRs (4 internal + external OSS <code>K-18/ms#1</code>) with 0 mutations to <code>main</code>.</div>
+      </div>
+      <div style="padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--green);font-weight:600;">03 &middot; PROVE NOTHING WAS FAKED</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5;">Every cycle, PR, and SonarCloud 0-issue receipt is sealed into a 35-leaf Merkle root you can recompute and tamper-test live in Chrome below.</div>
+      </div>
+    </div>
+  </section>
+  <section id="morningReportShowcase" style="max-width:var(--max-w);margin:36px auto 0;padding:26px;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:var(--radius);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;">6:00 AM Five-Format Morning Handover</div>
+        <h2 style="font-family:var(--font-serif);font-size:28px;font-weight:400;margin:4px 0 0;">Read, Hear, or Inspect Everything That Happened Overnight</h2>
+      </div>
+      <span id="nwMorningVerdictPill" style="font-family:var(--font-mono);font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--green);color:var(--green);background:var(--bg-subtle);">COFFEE SAFE &middot; GREEN</span>
+    </div>
+    <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px;">
+      Clear, useful, honest about what went wrong, and fun to read at 6:00 AM. Switch between all five live handover formats generated directly from the sealed 6.28-hour shift artifacts.
+    </p>
+    <div id="nwMorningTabs" role="tablist" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+      <button type="button" role="tab" class="nw-mr-tab" data-mr-tab="comic" aria-selected="true" style="padding:8px 13px;border-radius:8px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-family:var(--font-mono);font-size:12px;cursor:pointer;font-weight:600;">1. 4-Panel Comic</button>
+      <button type="button" role="tab" class="nw-mr-tab" data-mr-tab="voice" aria-selected="false" style="padding:8px 13px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;cursor:pointer;">2. 3-Voice Cast Voicemail</button>
+      <button type="button" role="tab" class="nw-mr-tab" data-mr-tab="chat" aria-selected="false" style="padding:8px 13px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;cursor:pointer;">3. Discord &amp; Slack</button>
+      <button type="button" role="tab" class="nw-mr-tab" data-mr-tab="email" aria-selected="false" style="padding:8px 13px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;cursor:pointer;">4. Email Digest</button>
+      <button type="button" role="tab" class="nw-mr-tab" data-mr-tab="blotter" aria-selected="false" style="padding:8px 13px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;cursor:pointer;">5. Honest Blotter</button>
+    </div>
+
+    <div id="nwMrPanel-comic" class="nw-mr-panel" style="display:block;">
+      <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#faf7f0;padding:8px;">
+        <img src="./MORNING_COMIC.svg" alt="NightWatch 4-panel data-driven morning comic strip" style="width:100%;height:auto;display:block;border-radius:6px;" />
+      </div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint);margin-top:8px;">
+        Generated dynamically from <code>runs/shift-6h-proof/telemetry.jsonl</code> &amp; <code>docs/SONARCLOUD_LIVE_PROOF.json</code> — zero hardcoded panels.
+      </div>
+    </div>
+
+    <div id="nwMrPanel-voice" class="nw-mr-panel" style="display:none;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <button type="button" id="nwPlayCastBtn" style="padding:9px 16px;border-radius:8px;border:1px solid var(--green);background:transparent;color:var(--green);font-family:var(--font-mono);font-size:12px;cursor:pointer;font-weight:600;">Play 3-Agent Morning Voicemail</button>
+        <button type="button" id="nwStopCastBtn" style="padding:9px 14px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;cursor:pointer;">Stop</button>
+        <span id="nwCastStatus" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">Ready: Ollie (Lead), Sentinel (Sonar Guard), Patch (Tirion Fixer)</span>
+      </div>
+      <div id="nwCastTranscript" style="display:grid;gap:10px;"></div>
+    </div>
+
+    <div id="nwMrPanel-chat" class="nw-mr-panel" style="display:none;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+        <div style="padding:16px;border-radius:10px;background:#1e1f22;border-left:4px solid #22c55e;border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-family:var(--font-mono);font-size:11px;color:#5865f2;font-weight:700;">DISCORD WEBHOOK EMBED</span>
+            <button type="button" id="nwCopyDiscordBtn" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:11px;cursor:pointer;">Copy JSON</button>
+          </div>
+          <div id="nwDiscordPreview" style="font-size:13px;color:#dbdee1;line-height:1.55;">Loading Discord embed...</div>
+        </div>
+        <div style="padding:16px;border-radius:10px;background:var(--bg-subtle);border-left:4px solid var(--accent);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;">SLACK BLOCK KIT DIGEST</span>
+            <button type="button" id="nwCopySlackBtn" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:11px;cursor:pointer;">Copy JSON</button>
+          </div>
+          <div id="nwSlackPreview" style="font-size:13px;color:var(--text);line-height:1.55;">Loading Slack payload...</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="nwMrPanel-email" class="nw-mr-panel" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);">Live rendered <code>docs/MORNING_EMAIL_DIGEST.html</code> with clickable PR, commit, and SonarCloud links:</span>
+        <a href="./MORNING_EMAIL_DIGEST.html" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size:12px;color:var(--accent);">Open Full Email &rarr;</a>
+      </div>
+      <iframe src="./MORNING_EMAIL_DIGEST.html" title="6:00 AM Email Digest Preview" style="width:100%;height:420px;border:1px solid var(--border);border-radius:10px;background:#ffffff;"></iframe>
+    </div>
+
+    <div id="nwMrPanel-blotter" class="nw-mr-panel" style="display:none;">
+      <div id="nwBlotterGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;"></div>
+    </div>
+  </section>
+  <section id="overnightRoiStrip" style="max-width:var(--max-w);margin:36px auto 0;padding:22px 26px;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:var(--radius);">
     <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;">Honest Overnight ROI &amp; Drop-In Proof</div>
     <h2 style="font-family:var(--font-serif);font-size:26px;font-weight:400;margin:4px 0 14px;">What Your Team Wakes Up To at 6:00 AM</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
@@ -1383,7 +1469,7 @@ node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./tmp-runs --s
   <script>
     (function initJudgeTourAndExternalProof() {
       const steps = [
-        { target: 'simulator', label: '45-Second Judge Tour · Step 1/4', text: 'Real 6.28h unattended shift (25/25 cycles) with live OS SIGKILL crash recovery and 0 repeated work.' },
+        { target: 'morningReportShowcase', label: '45-Second Judge Tour · Step 1/4', text: 'Real 6.28h unattended shift (25/25 cycles) with live OS SIGKILL crash recovery and 0 repeated work.' },
         { target: 'overnightRoiStrip', label: '45-Second Judge Tour · Step 2/4', text: 'Zero runaway token burn, 0 open SonarCloud issues, clickable PRs #1-#4, and 1-command repo onboarding.' },
         { target: 'browserCryptoLab', label: '45-Second Judge Tour · Step 3/4', text: 'Hosted SonarQube MCP anti-cheat (mutation tools blocked) + 5 native Omega v1.5.0 governance protocols.' },
         { target: 'browserCryptoLab', label: '45-Second Judge Tour · Step 4/4', text: 'Click "Break My Merkle Tree" above to verify all 35 shift leaves live in Chrome via crypto.subtle.' }
@@ -1420,6 +1506,237 @@ node src/nightshift-cli.js --target ./sample-workspace --runs-dir ./tmp-runs --s
           }
         })
         .catch(() => {});
+    })();
+  </script>
+  <script>
+    (function initMorningReportShowcase() {
+      let castLines = [];
+      let discordRaw = null;
+      let slackRaw = null;
+      let speaking = false;
+
+      function switchMorningTab(tabName) {
+        const tabs = document.querySelectorAll('.nw-mr-tab');
+        for (const btn of tabs) {
+          const active = btn.dataset.mrTab === tabName;
+          btn.setAttribute('aria-selected', String(active));
+          btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-strong)';
+          btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+          btn.style.color = active ? 'var(--accent)' : 'var(--text-muted)';
+          btn.style.fontWeight = active ? '600' : '400';
+        }
+        const panels = document.querySelectorAll('.nw-mr-panel');
+        for (const p of panels) {
+          p.style.display = p.id === ('nwMrPanel-' + tabName) ? 'block' : 'none';
+        }
+      }
+
+      for (const btn of document.querySelectorAll('.nw-mr-tab')) {
+        btn.addEventListener('click', () => { switchMorningTab(btn.dataset.mrTab); });
+      }
+
+      function playMorningChime() {
+        try {
+          const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const start = ctx.currentTime + idx * 0.11;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.08, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.3);
+          });
+        } catch {
+          return;
+        }
+      }
+
+      function highlightCastRow(activeIdx) {
+        const rows = document.querySelectorAll('.nw-cast-row');
+        rows.forEach((row, idx) => {
+          row.style.borderColor = idx === activeIdx ? 'var(--green)' : 'var(--border)';
+          row.style.background = idx === activeIdx ? 'rgba(34,197,94,0.08)' : 'var(--bg-subtle)';
+        });
+      }
+
+      function renderCastTranscript(items) {
+        const box = document.getElementById('nwCastTranscript');
+        if (!box) return;
+        box.textContent = '';
+        items.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'nw-cast-row';
+          card.style.cssText = 'padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-subtle);transition:border-color 0.2s ease;';
+          const head = document.createElement('div');
+          head.style.cssText = 'font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-bottom:4px;';
+          head.textContent = item.speaker + ' · ' + item.role;
+          const body = document.createElement('div');
+          body.style.cssText = 'font-size:13px;color:var(--text);line-height:1.5;';
+          body.textContent = item.line;
+          card.append(head, body);
+          box.append(card);
+        });
+      }
+
+      function speakCastIndex(idx) {
+        const statusEl = document.getElementById('nwCastStatus');
+        if (!speaking || idx >= castLines.length) {
+          speaking = false;
+          highlightCastRow(-1);
+          if (statusEl) statusEl.textContent = 'Voicemail complete — all 3 agents signed off.';
+          return;
+        }
+        const entry = castLines[idx];
+        highlightCastRow(idx);
+        if (statusEl) statusEl.textContent = 'Speaking (' + (idx + 1) + '/' + castLines.length + '): ' + entry.speaker + ' (' + entry.role + ')';
+        const synth = globalThis.speechSynthesis;
+        if (!synth || typeof globalThis.SpeechSynthesisUtterance !== 'function') {
+          setTimeout(() => { speakCastIndex(idx + 1); }, 1800);
+          return;
+        }
+        const utter = new globalThis.SpeechSynthesisUtterance(entry.line);
+        utter.pitch = entry.pitch || 1;
+        utter.rate = entry.rate || 1;
+        utter.onend = () => { speakCastIndex(idx + 1); };
+        utter.onerror = () => { speakCastIndex(idx + 1); };
+        synth.speak(utter);
+      }
+
+      function renderBlotter(items) {
+        const grid = document.getElementById('nwBlotterGrid');
+        if (!grid) return;
+        grid.textContent = '';
+        items.forEach((b) => {
+          const card = document.createElement('div');
+          card.style.cssText = 'padding:14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-subtle);';
+          const tag = document.createElement('div');
+          tag.style.cssText = 'font-family:var(--font-mono);font-size:10px;color:var(--accent);letter-spacing:0.06em;';
+          tag.textContent = b.tag + ' · ' + b.severity;
+          const h = document.createElement('div');
+          h.style.cssText = 'font-size:14px;font-weight:600;color:var(--text);margin:5px 0;';
+          h.textContent = b.headline;
+          const d = document.createElement('div');
+          d.style.cssText = 'font-size:12px;color:var(--text-muted);line-height:1.5;';
+          d.textContent = b.detail;
+          card.append(tag, h, d);
+          grid.append(card);
+        });
+      }
+
+      function renderDiscordBox(data) {
+        const el = document.getElementById('nwDiscordPreview');
+        if (!el || !data?.embeds?.[0]) return;
+        const emb = data.embeds[0];
+        el.textContent = '';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-weight:700;color:#ffffff;margin-bottom:6px;';
+        title.textContent = emb.title;
+        const desc = document.createElement('div');
+        desc.style.cssText = 'font-size:12px;color:#b5bac1;margin-bottom:10px;';
+        desc.textContent = emb.description;
+        el.append(title, desc);
+        (emb.fields || []).slice(0, 4).forEach((f) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'margin-bottom:6px;font-size:12px;';
+          const k = document.createElement('strong');
+          k.style.color = '#ffffff';
+          k.textContent = f.name + ': ';
+          const v = document.createElement('span');
+          v.textContent = f.value;
+          row.append(k, v);
+          el.append(row);
+        });
+      }
+
+      function renderSlackBox(data) {
+        const el = document.getElementById('nwSlackPreview');
+        if (!el || !data) return;
+        el.textContent = '';
+        const summary = document.createElement('div');
+        summary.style.cssText = 'font-weight:600;margin-bottom:8px;';
+        summary.textContent = data.text || 'Good Morning from NightWatch';
+        el.append(summary);
+        const blocks = Array.isArray(data.blocks) ? data.blocks : [];
+        blocks.slice(0, 5).forEach((b) => {
+          let txt = b?.text?.text || '';
+          if (!txt && Array.isArray(b?.fields)) txt = b.fields.map((x) => x.text).join(' | ');
+          if (!txt) return;
+          const line = document.createElement('div');
+          line.style.cssText = 'font-size:12px;color:var(--text-muted);margin-bottom:5px;';
+          line.textContent = txt.replaceAll('*', '');
+          el.append(line);
+        });
+      }
+
+      function bindCopy(btnId, getter) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const payload = getter();
+          if (!payload || !navigator.clipboard) return;
+          navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy JSON'; }, 1400);
+          }).catch(() => null);
+        });
+      }
+
+      const playBtn = document.getElementById('nwPlayCastBtn');
+      const stopBtn = document.getElementById('nwStopCastBtn');
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          if (castLines.length === 0) return;
+          if (globalThis.speechSynthesis) globalThis.speechSynthesis.cancel();
+          speaking = true;
+          playMorningChime();
+          setTimeout(() => { speakCastIndex(0); }, 360);
+        });
+      }
+      if (stopBtn) {
+        stopBtn.addEventListener('click', () => {
+          speaking = false;
+          if (globalThis.speechSynthesis) globalThis.speechSynthesis.cancel();
+          highlightCastRow(-1);
+          const statusEl = document.getElementById('nwCastStatus');
+          if (statusEl) statusEl.textContent = 'Voicemail paused.';
+        });
+      }
+
+      bindCopy('nwCopyDiscordBtn', () => discordRaw);
+      bindCopy('nwCopySlackBtn', () => slackRaw);
+
+      fetch('./MORNING_HANDOVER.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((hm) => {
+          if (!hm) return;
+          const pill = document.getElementById('nwMorningVerdictPill');
+          if (pill && hm.verdict?.rag) {
+            pill.textContent = (hm.verdict.rag === 'GREEN' ? 'COFFEE SAFE · ' : 'CHECK · ') + hm.verdict.rag;
+          }
+          castLines = Array.isArray(hm.castScript) ? hm.castScript : [];
+          renderCastTranscript(castLines);
+          renderBlotter(Array.isArray(hm.honestBlotter) ? hm.honestBlotter : []);
+        })
+        .catch(() => null);
+
+      fetch('./MORNING_DISCORD_PAYLOAD.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { discordRaw = d; renderDiscordBox(d); })
+        .catch(() => null);
+
+      fetch('./MORNING_SLACK_PAYLOAD.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((s) => { slackRaw = s; renderSlackBox(s); })
+        .catch(() => null);
     })();
   </script>
 </body>

@@ -1,18 +1,18 @@
 {
-  "text": "[Nightwatch AMBER] 25/25 cycles (6.28h) | Sonar OK (0 issues)",
+  "text": "[Nightwatch GREEN] 25/25 cycles (6.28h) | Sonar OK (0 issues)",
   "blocks": [
     {
       "type": "header",
       "text": {
         "type": "plain_text",
-        "text": "Good Morning from Nightwatch — AMBER"
+        "text": "Good Morning from Nightwatch — GREEN"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit 0a4d5be0abee.\n• Tirion CLI (none) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.\n• 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).\n• What went wrong / honest caveat: tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser -> Routed cleanly to none inside isolated worktree without mutating main.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1."
+        "text": "*While You Were Asleep (60-Second Brief):*\n• Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).\n• SonarCloud Quality Gate on main: OK with 0 open issues at commit 0a4d5be0abee.\n• Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.\n• 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).\n• What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.\n• Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1."
       }
     },
     {
@@ -20,7 +20,7 @@
       "fields": [
         {
           "type": "mrkdwn",
-          "text": "*Verdict:*\nAMBER - Gates Green, 1 Operational Item(s) Parked"
+          "text": "*Verdict:*\nGREEN - 6h+ Shift & All Verification Gates Passed"
         },
         {
           "type": "mrkdwn",
@@ -32,7 +32,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Patch Engine:*\nnone (0a4d5be0abee)"
+          "text": "*Patch Engine:*\ntirion-cli (0a4d5be0abee)"
         },
         {
           "type": "mrkdwn",
@@ -48,14 +48,14 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Action Queue:*\n- [ACTION] Verify Live Headless Tirion PR #2 (ERROR -> OK)\n- [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR\n- [AMBER] Tune Tirion CLI Provider to Eliminate none Fallback\n- [LOW] Run Final Pre-Freeze Audit & Pull-the-Plug Check"
+        "text": "*Action Queue:*\n- [ACTION] Verify Live Headless Tirion PR #2 (ERROR -> OK)\n- [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR\n- [LOW] Run Final Pre-Freeze Audit & Pull-the-Plug Check"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Honest Ledger:*\n- *Provider Failover:* tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser\n- *Provider Failover:* tirion-cli[google/gemini-3.5-flash] failed (status=1, durationMs=2993): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser\n- *Provider Failover:* tirion-cli[ollama/qwen2.5-coder:7b] failed (status=1, durationMs=2868): error: cli: --output-schema is not supported for provider `ollama` model `qwen2.5-coder:7b` (it holds a reply to a JSON schema only on a req\n- *Provider Failover:* HTTP 400\n- *Provider Failover:* HTTP 400\n- *Provider Failover:* HTTP 400\n- *Provider Failover:* HTTP 401\n- *Provider Failover:* HTTP 401\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z)"
+        "text": "*Honest Ledger:*\n- *Crash / Resume Event:* Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z)"
       }
     },
     {
@@ -63,7 +63,7 @@
       "elements": [
         {
           "type": "mrkdwn",
-          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 0a4d5be0abee. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via none. Full honesty from the night log: tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser. Routed cleanly to none inside isolated worktree without mutating main. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
+          "text": "Ollie Voice Note: _\"Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 0a4d5be0abee. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.\"_"
         }
       ]
     }

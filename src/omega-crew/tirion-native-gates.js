@@ -339,3 +339,49 @@ export function runTirionMcpAntiCheatAudit(repoDir = process.cwd()) {
     durationMs: Date.now() - started
   };
 }
+
+export function parseTirionVortexStatusJson(rawStdout) {
+  const txt = String(rawStdout || '').trim();
+  const start = txt.indexOf('{');
+  const end = txt.lastIndexOf('}');
+  if (start === -1 || end <= start) {
+    return { parsed: false, phase: 'unknown', connectionName: '', organization: '', serverUrl: '', availableTools: [] };
+  }
+  try {
+    const obj = JSON.parse(txt.slice(start, end + 1));
+    const data = obj?.data || obj || {};
+    const conn = data.connection || {};
+    return {
+      parsed: true,
+      phase: String(data.phase || 'unknown'),
+      message: String(data.message || ''),
+      connectionName: String(conn.name || ''),
+      deployment: String(conn.deployment || ''),
+      organization: String(conn.organization || ''),
+      serverUrl: String(conn.server_url || ''),
+      availableTools: Array.isArray(data.available_tools) ? data.available_tools : []
+    };
+  } catch {
+    return { parsed: false, phase: 'parse-error', connectionName: '', organization: '', serverUrl: '', availableTools: [] };
+  }
+}
+
+export function runTirionVortexGate(repoDir = process.cwd()) {
+  const started = Date.now();
+  if (process.env.NIGHTWATCH_SKIP_TIRION_GATES === '1' || process.env.NIGHTWATCH_CLEAN_ROOM === '1') {
+    return { available: false, ok: true, phase: 'skipped-ci', connectionConfigured: false, durationMs: 0 };
+  }
+  const res = runTirionCliArgs(['vortex', 'status', '--json'], repoDir, 10_000);
+  if (!res.available) {
+    return { available: false, ok: true, phase: 'unavailable', connectionConfigured: false, durationMs: Date.now() - started };
+  }
+  const parsed = parseTirionVortexStatusJson(res.stdout || res.stderr);
+  const connectionConfigured = Boolean(parsed.connectionName && parsed.serverUrl);
+  return {
+    available: true,
+    ok: res.status === 0 && parsed.parsed,
+    connectionConfigured,
+    ...parsed,
+    durationMs: Date.now() - started
+  };
+}
