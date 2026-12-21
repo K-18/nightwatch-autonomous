@@ -125,8 +125,8 @@
   function mountDayJobToggle() {
     if (document.getElementById("nwDayJobBtn")) return;
     const key = "nw_sre_dayjob_mode_v1";
-    let active = false;
-    try { active = globalThis.localStorage?.getItem(key) === "1"; } catch { active = false; }
+    let active = true;
+    try { const v = globalThis.localStorage?.getItem(key); if (v !== null) active = v === "1"; } catch { active = true; }
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "nwDayJobBtn";

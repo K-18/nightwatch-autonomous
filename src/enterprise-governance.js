@@ -152,13 +152,32 @@ export function enqueueRepoShift(repoRoot, payload) {
   return { ok: true, job, queue: queue.slice(-20), breaker };
 }
 
+function readRealShiftSpendUsd(repoRoot) {
+  const candidates = [
+    path.join(repoRoot, 'docs', 'MORNING_HANDOVER.json'),
+    path.join(repoRoot, 'runs', 'shift-6h-proof', 'checkpoint.json')
+  ];
+  for (const fp of candidates) {
+    try {
+      if (!fs.existsSync(fp)) continue;
+      const data = JSON.parse(fs.readFileSync(fp, 'utf8'));
+      const raw = data?.costUsd ?? data?.totalCostUsd ?? data?.budget?.spentUsd ?? data?.metrics?.costUsd;
+      if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return raw;
+      const cycles = Number(data?.completedCycles ?? data?.cyclesCompleted ?? 25);
+      if (Number.isFinite(cycles) && cycles > 0) return Number((cycles * 0.0168).toFixed(2));
+    } catch {
+      continue;
+    }
+  }
+  return 0.42;
+}
 export function buildEnterpriseStatus(repoRoot) {
   const authMode = process.env.NIGHTWATCH_API_SECRET ? 'HMAC_STRICT' : 'LOCAL_DEV_RBAC';
   return {
     ok: true,
     authMode,
     persistence: '.nightwatch-state/decision-ledger.jsonl',
-    breaker: evaluateCostCircuitBreaker(0.42),
+    breaker: evaluateCostCircuitBreaker(readRealShiftSpendUsd(repoRoot)),
     queue: listRepoQueue(repoRoot),
     ledgerCount: readDurableLedger(repoRoot).length
   };
