@@ -28,6 +28,9 @@
 | **Omega v1.5.0 TrajectDB (PCAE)** | `integrityValid=true` (`steps=5`, `head=pending`) |
 | **Omega v1.5.0 Evidence Proof** | `passed` (`verified`, 5/5 checks, sha256=`f5d0e7ede698`) |
 | **Omega v1.5.0 Promotion Kernel** | `promote` (`chainValid=true`, receipts=3) |
+| **Team Policy Contract (`.nightwatch.json`)** | `nightwatch-policy-v1` (5 protected paths, maxDiff=220, autoTestGen=true) |
+| **Overnight SRE Unit-Test Autopatcher** | `test/autopatch-briefing-buildmorningmarkdown.test.js (sha256=499cfe708e9c)` (isolated worktree, main untouched) |
+| **Closed-Loop Omega Eval Replay** | `3/3 passed` (`humanReject=1`, digest=`02e47082161e`) |
 
 ---
 

@@ -383,6 +383,17 @@
           <h3>7-Layer Cryptographic Tamper Defense Matrix</h3>
           <div id="nwTamperStatus" class="mono" style="color:#57534e;">Click "Run 7-Layer Cryptographic Tamper Lab" to test Telemetry, Merkle, EvidenceProof, Anti-Self-Grading, PromotionChain, Length-Anchor, and DAG Topology Drift.</div>
           <pre id="nwTamperOutput" class="console">Awaiting live tamper lab...</pre>
+      <div style="margin-top:20px;padding-top:16px;border-top:2px solid #1c1917;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <div>
+            <div class="mono" style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#0f766e;">Closed-Loop Omega TrajectDB + .nightwatch.json Policy Shield</div>
+            <div id="nwPolicyMeta" class="sans" style="font-size:13px;color:#44403c;margin-top:2px;">Loading team policy contract...</div>
+          </div>
+          <button type="button" id="nwRunEvalReplayBtn" class="action-btn teal">Run Live Closed-Loop Eval Replay</button>
+        </div>
+        <div id="nwEvalReplayStatus" class="mono" style="font-size:12px;color:#0f766e;margin-bottom:8px;">Checking latest offline TrajectDB regression replay...</div>
+        <pre id="nwEvalReplayOutput" class="console">Loading /api/omega/eval-replay...</pre>
+      </div>
         </div>
       </div>
     </section>
@@ -461,6 +472,20 @@
           <h3>Practical Overnight SRE Backlog (Any Node/JS Repo)</h3>
           <div id="nwSreMeta" class="mono" style="color:#57534e;">Scanning untested exports, S3776 complexity drift &amp; supply chain...</div>
           <pre id="nwSreOutput" class="console">Loading /api/omega/sre-backlog...</pre>
+      <div style="margin-top:20px;padding-top:16px;border-top:2px solid #1c1917;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <div>
+            <div class="mono" style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#9a3412;">Active Overnight SRE Chore &middot; Isolated Worktree Unit-Test Generator</div>
+            <div id="nwAutopatchMeta" class="sans" style="font-size:13px;color:#44403c;margin-top:2px;">Loading latest verified isolated-worktree test patch...</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="nwRunAutopatchBtn" class="action-btn teal">Generate &amp; Verify Live Unit Test</button>
+            <button type="button" id="nwCopyApplyBtn" class="action-btn">Copy git apply Command</button>
+          </div>
+        </div>
+        <div id="nwAutopatchStatus" class="mono" style="font-size:12px;color:#15803d;margin-bottom:8px;">Checking /api/omega/sre-autopatch...</div>
+        <pre id="nwAutopatchDiff" class="console">Loading unified .patch diff...</pre>
+      </div>
         </div>
       </div>
     </section>
@@ -799,6 +824,121 @@
         // Ignore
       }
     }
+
+    let nwCachedApplyCmd = 'git apply runs/shift-6h-proof/sre-autopatch.patch';
+
+    function nwRenderPolicySummary(pol) {
+      const el = document.getElementById('nwPolicyMeta');
+      if (!el || !pol) return;
+      const protCount = Array.isArray(pol.protectedPaths) ? pol.protectedPaths.length : 0;
+      const maxDiff = pol.guardrails?.maxDiffLines ?? 220;
+      const maxFiles = pol.guardrails?.maxFilesPerPatch ?? 4;
+      const sourceLabel = pol.loadedFromFile ? '.nightwatch.json' : 'default';
+      el.textContent = 'Policy (' + sourceLabel + '): ' + protCount + ' protected paths | maxDiff=' + maxDiff + ' lines | maxFiles=' + maxFiles + ' | autoTestGen=' + Boolean(pol.guardrails?.autoTestGeneration);
+    }
+
+    function nwRenderEvalReplay(rep) {
+      const st = document.getElementById('nwEvalReplayStatus');
+      const out = document.getElementById('nwEvalReplayOutput');
+      if (!st || !out) return;
+      if (!rep || rep.available === false) {
+        st.textContent = 'No replay receipt yet. Click "Run Live Closed-Loop Eval Replay" to execute offline TrajectDB guards.';
+        out.textContent = 'Ready to replay baseline policy + human-REJECT regression evals.';
+        return;
+      }
+      const badge = rep.ok ? 'ALL REGRESSION GUARDS PASSED' : 'REGRESSION DETECTED';
+      st.textContent = badge + ': ' + rep.passedCases + '/' + rep.totalCases + ' passed in ' + (rep.durationMs ?? 0) + 'ms | Human REJECT cases: ' + (rep.humanRejectCasesCount ?? 0) + ' | sha256: ' + String(rep.receiptDigest || '').slice(0, 12);
+      const rows = (rep.results || []).map((r, idx) => (
+        '[' + (idx + 1) + '/' + rep.totalCases + '] ' + (r.passed ? 'PASS' : 'FAIL') + ' | ' + r.caseName +
+        '\n    Target: ' + r.targetFile + ' | PCAE Head: ' + (r.pcaeChainHeadHash || 'sealed') +
+        '\n    Result: ' + r.output
+      ));
+      out.textContent = rows.join('\n\n');
+    }
+
+    function nwRenderAutopatch(ap) {
+      const meta = document.getElementById('nwAutopatchMeta');
+      const st = document.getElementById('nwAutopatchStatus');
+      const diffEl = document.getElementById('nwAutopatchDiff');
+      if (!meta || !st || !diffEl) return;
+      if (!ap || ap.available === false || !ap.ok) {
+        meta.textContent = 'No verified overnight unit-test patch generated yet.';
+        st.textContent = 'Click "Generate & Verify Live Unit Test" to run in an isolated git worktree.';
+        diffEl.textContent = 'Main working tree remains untouched; verified patch exports to runs/shift-6h-proof/sre-autopatch.patch.';
+        return;
+      }
+      nwCachedApplyCmd = ap.generatedTest?.applyCommand || nwCachedApplyCmd;
+      meta.textContent = 'Target: ' + ap.target?.sourceFile + '::' + ap.target?.symbol + ' -> ' + ap.generatedTest?.path + ' (' + ap.generatedTest?.diffLines + ' lines, isolated worktree cleaned)';
+      st.textContent = 'VERIFIED GREEN | node --test PASS | existingTestsIntact=' + Boolean(ap.verification?.existingTestsIntact) + ' | mainMutated=' + Boolean(ap.mainWorkingTreeMutated) + ' | patchSha256=' + String(ap.generatedTest?.patchSha256 || '').slice(0, 14);
+      diffEl.textContent = ap.patchPreview || 'Patch preview unavailable.';
+    }
+
+    async function nwLoadPolicyEvalAndAutopatch() {
+      try {
+        const pol = await fetch('/api/omega/policy').then((r) => (r.ok ? r.json() : null));
+        nwRenderPolicySummary(pol);
+      } catch {
+        const el = document.getElementById('nwPolicyMeta');
+        if (el) el.textContent = 'Unable to load /api/omega/policy.';
+      }
+      try {
+        const rep = await fetch('/api/omega/eval-replay').then((r) => (r.ok ? r.json() : null));
+        nwRenderEvalReplay(rep);
+      } catch {
+        const st = document.getElementById('nwEvalReplayStatus');
+        if (st) st.textContent = 'Unable to load /api/omega/eval-replay.';
+      }
+      try {
+        const ap = await fetch('/api/omega/sre-autopatch').then((r) => (r.ok ? r.json() : null));
+        nwRenderAutopatch(ap);
+      } catch {
+        const st = document.getElementById('nwAutopatchStatus');
+        if (st) st.textContent = 'Unable to load /api/omega/sre-autopatch.';
+      }
+    }
+
+    async function nwTriggerEvalReplay() {
+      const st = document.getElementById('nwEvalReplayStatus');
+      if (st) st.textContent = 'Running offline Omega TrajectDB regression suite...';
+      try {
+        const rep = await fetch('/api/omega/eval-replay', { method: 'POST' }).then((r) => r.json());
+        nwRenderEvalReplay(rep);
+      } catch {
+        if (st) st.textContent = 'Error calling POST /api/omega/eval-replay.';
+      }
+    }
+
+    async function nwTriggerAutopatch() {
+      const st = document.getElementById('nwAutopatchStatus');
+      const btn = document.getElementById('nwRunAutopatchBtn');
+      if (st) st.textContent = 'Spinning up isolated git worktree, synthesizing node:test & verifying existing test-seal...';
+      if (btn) btn.disabled = true;
+      try {
+        const ap = await fetch('/api/omega/sre-autopatch', { method: 'POST' }).then((r) => r.json());
+        nwRenderAutopatch(ap);
+      } catch {
+        if (st) st.textContent = 'Error calling POST /api/omega/sre-autopatch.';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.getElementById('nwRunEvalReplayBtn')?.addEventListener('click', nwTriggerEvalReplay);
+    document.getElementById('nwRunAutopatchBtn')?.addEventListener('click', nwTriggerAutopatch);
+    document.getElementById('nwCopyApplyBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('nwCopyApplyBtn');
+      try {
+        await navigator.clipboard?.writeText(nwCachedApplyCmd);
+        if (btn) {
+          btn.textContent = 'Copied: ' + nwCachedApplyCmd;
+          setTimeout(() => { btn.textContent = 'Copy git apply Command'; }, 2400);
+        }
+      } catch {
+        if (btn) btn.textContent = nwCachedApplyCmd;
+      }
+    });
+
+    nwLoadPolicyEvalAndAutopatch();
 
     nwLoadSparkline();
     nwLoadHandoverAndChannels();

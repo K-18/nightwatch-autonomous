@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-21T03:23:48.275Z",
+  "generatedAt": "2026-12-21T03:32:58.423Z",
   "verdict": {
     "rag": "GREEN",
     "label": "GREEN - 6h+ Shift & All Tri-Sponsor Gates Verified",
@@ -12,6 +12,39 @@
     "gateTransition": "ERROR -> OK",
     "model": "google-2/gemini-3.5-flash-lite",
     "testSealIntact": true
+  },
+  "repoPolicy": {
+    "schemaVersion": "nightwatch-policy-v1",
+    "team": "NightWatch Autonomous Engineering",
+    "protectedPathsCount": 5,
+    "maxDiffLines": 220,
+    "maxFilesPerPatch": 4,
+    "autoTestGeneration": true
+  },
+  "sreAutopatch": {
+    "ok": true,
+    "target": {
+      "sourceFile": "src/briefing.js",
+      "symbol": "buildMorningMarkdown",
+      "line": 14,
+      "pureHelper": true
+    },
+    "generatedTest": {
+      "path": "test/autopatch-briefing-buildmorningmarkdown.test.js",
+      "diffLines": 21,
+      "testFileSha256": "969c839dd9d13446bab8e450ba884915970ed754b2bb114d099ad46b54fe661d",
+      "patchSha256": "499cfe708e9cd900fb202471daaf3219d0e8b8c206bb88a80cdb3ce56818943d",
+      "patchRelPath": "runs/shift-6h-proof/sre-autopatch.patch",
+      "applyCommand": "git apply runs/shift-6h-proof/sre-autopatch.patch"
+    },
+    "mainWorkingTreeMutated": false
+  },
+  "omegaEvalReplay": {
+    "ok": true,
+    "totalCases": 3,
+    "passedCases": 3,
+    "humanRejectCasesCount": 1,
+    "receiptDigest": "02e47082161ea26ab3f069764f34f8d5d006b5210b6d0b9eb111eb93f3903c66"
   },
   "sreBacklog": {
     "filesScanned": 100,

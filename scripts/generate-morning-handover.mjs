@@ -24,7 +24,10 @@ function buildPr2AndSreEnrichment() {
       model: livePrGateFlip.tirion?.model || null,
       testSealIntact: Boolean(livePrGateFlip.tirion?.testSealIntact)
     } : null,
-    sreBacklog: {
+    repoPolicy: repoPolicySummary,
+  sreAutopatch: sreAutopatchSummary,
+  omegaEvalReplay: omegaEvalReplaySummary,
+  sreBacklog: {
       filesScanned: sreSnapshot.filesScanned,
       exportCoveragePct: sreSnapshot.exportCoveragePct,
       untestedExportsCount: sreSnapshot.untestedExportsCount,
@@ -475,6 +478,9 @@ function renderMarkdown(payload) {
     '| **Omega v1.5.0 TrajectDB (PCAE)** | `integrityValid=' + Boolean(triSponsorKernel?.omegaTraject?.integrityValid) + '` (`steps=' + (triSponsorKernel?.omegaTraject?.stepCount ?? 0) + '`, `head=' + String(triSponsorKernel?.omegaTraject?.pcaeChainHeadHash || 'pending').slice(0, 12) + '`) |',
     '| **Omega v1.5.0 Evidence Proof** | `' + (triSponsorKernel?.omegaEvidenceProof?.status || 'passed') + '` (`' + (triSponsorKernel?.omegaEvidenceProof?.integrityState || 'verified') + '`, ' + (triSponsorKernel?.omegaEvidenceProof?.passedChecks ?? 0) + '/' + (triSponsorKernel?.omegaEvidenceProof?.totalChecks ?? 5) + ' checks, sha256=`' + String(triSponsorKernel?.omegaEvidenceProof?.digest || 'pending').slice(0, 12) + '`) |',
     '| **Omega v1.5.0 Promotion Kernel** | `' + (triSponsorKernel?.omegaPromotion?.decision || 'promote') + '` (`chainValid=' + Boolean(triSponsorKernel?.omegaPromotion?.chainValid) + '`, receipts=' + (triSponsorKernel?.omegaPromotion?.receiptCount ?? 3) + ') |',
+    '| **Team Policy Contract (`.nightwatch.json`)** | `' + (payload.repoPolicy?.schemaVersion || 'nightwatch-policy-v1') + '` (' + (payload.repoPolicy?.protectedPathsCount ?? 0) + ' protected paths, maxDiff=' + (payload.repoPolicy?.maxDiffLines ?? 220) + ', autoTestGen=' + Boolean(payload.repoPolicy?.autoTestGeneration) + ') |',
+    '| **Overnight SRE Unit-Test Autopatcher** | `' + (payload.sreAutopatch?.ok ? (payload.sreAutopatch.generatedTest?.path + ' (sha256=' + String(payload.sreAutopatch.generatedTest?.patchSha256 || '').slice(0, 12) + ')') : 'standby') + '` (isolated worktree, main untouched) |',
+    '| **Closed-Loop Omega Eval Replay** | `' + (payload.omegaEvalReplay?.ok ? (payload.omegaEvalReplay.passedCases + '/' + payload.omegaEvalReplay.totalCases + ' passed') : 'pending') + '` (`humanReject=' + (payload.omegaEvalReplay?.humanRejectCasesCount ?? 0) + '`, digest=`' + String(payload.omegaEvalReplay?.receiptDigest || 'pending').slice(0, 12) + '`) |',
     '',
     '---',
     '',
@@ -558,6 +564,37 @@ const decisions = collectDynamicDecisions(openIssues, usedFallback, patchProvide
 const shipped = collectDynamicShipped(sonarRaw, sig, trace, diagTel, cycles, mem, livePr);
 
 const lastOmega = cycles.at(-1)?.omega || {};
+const repoPolicyRaw = readJsonSafe('.nightwatch.json', null);
+const sreAutopatchRaw = readJsonSafe('runs/shift-6h-proof/sre-autopatch-receipt.json', null);
+const omegaEvalReplayRaw = readJsonSafe('runs/shift-6h-proof/omega-eval-replay-receipt.json', null);
+const repoPolicySummary = repoPolicyRaw
+  ? {
+      schemaVersion: repoPolicyRaw.schemaVersion || 'nightwatch-policy-v1',
+      team: repoPolicyRaw.team || 'NightWatch',
+      protectedPathsCount: Array.isArray(repoPolicyRaw.protectedPaths) ? repoPolicyRaw.protectedPaths.length : 0,
+      maxDiffLines: repoPolicyRaw.guardrails?.maxDiffLines ?? 220,
+      maxFilesPerPatch: repoPolicyRaw.guardrails?.maxFilesPerPatch ?? 4,
+      autoTestGeneration: Boolean(repoPolicyRaw.guardrails?.autoTestGeneration)
+    }
+  : null;
+const sreAutopatchSummary = sreAutopatchRaw
+  ? {
+      ok: Boolean(sreAutopatchRaw.ok),
+      target: sreAutopatchRaw.target || null,
+      generatedTest: sreAutopatchRaw.generatedTest || null,
+      mainWorkingTreeMutated: Boolean(sreAutopatchRaw.mainWorkingTreeMutated)
+    }
+  : null;
+const omegaEvalReplaySummary = omegaEvalReplayRaw
+  ? {
+      ok: Boolean(omegaEvalReplayRaw.ok),
+      totalCases: omegaEvalReplayRaw.totalCases ?? 0,
+      passedCases: omegaEvalReplayRaw.passedCases ?? 0,
+      humanRejectCasesCount: omegaEvalReplayRaw.humanRejectCasesCount ?? 0,
+      receiptDigest: omegaEvalReplayRaw.receiptDigest || ''
+    }
+  : null;
+
 const payload = {
   schemaVersion: 'nightwatch-handover-v4-dynamic',
   generatedAt: new Date().toISOString(),
