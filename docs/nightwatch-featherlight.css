@@ -1,0 +1,159 @@
+/* NightWatch Autonomous — Featherlight Compositor, Sculpted Glass & Quiet Chrome */
+body.nw-featherlight {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rebalance overlapping background layers for crystal clarity instead of haze */
+body.nw-featherlight #nwHyperShaderCanvas { opacity: 0.30 !important; }
+body.nw-featherlight #nwAstralCanvas { opacity: 0.54 !important; }
+body.nw-featherlight #nwSurrealCanvas { opacity: 0.24 !important; }
+body.nw-featherlight #nwFireflyCanvas { opacity: 0.36 !important; }
+body.nw-featherlight #nwAuroraCurtain { opacity: 0.24 !important; filter: blur(44px); }
+body.nw-featherlight #nwEditorialGrain { opacity: 0.02 !important; }
+
+/* Sculpted smoked-glass surfaces: remove heavy per-card backdrop-filter thrash */
+body.nw-featherlight .nw-spotlight-surface {
+  backdrop-filter: none !important;
+  background-color: rgba(10, 16, 30, 0.82);
+}
+body.nw-featherlight[data-nw-palette="broadsheet"] .nw-spotlight-surface {
+  background-color: rgba(252, 249, 242, 0.94);
+}
+
+body.nw-featherlight #nwSplitFlapStrip,
+body.nw-featherlight #nwOrbitalStage,
+body.nw-featherlight .nw-imm-card,
+body.nw-featherlight .nw-syn-card,
+body.nw-featherlight #nwQuantumBrainstorm {
+  contain: layout style;
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+body.nw-featherlight #nwSplitFlapStrip:hover,
+body.nw-featherlight #nwOrbitalStage:hover,
+body.nw-featherlight .nw-imm-card:hover,
+body.nw-featherlight .nw-syn-card:hover,
+body.nw-featherlight #nwQuantumBrainstorm:hover {
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+/* Pause off-screen deck animations automatically to keep frame pacing locked */
+.nw-offscreen,
+.nw-offscreen * {
+  animation-play-state: paused !important;
+}
+
+/* Auto-retracting quiet chrome: whisper-soft at rest, crystal clear on hover */
+body.nw-featherlight #nwSensoryDock,
+body.nw-featherlight #nwJudgeCommandBar,
+body.nw-featherlight #nwHyperPill,
+body.nw-featherlight #nwMotionHUD,
+body.nw-featherlight #nwDirectorBadge,
+body.nw-featherlight #nwStoryRail {
+  transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body.nw-featherlight.nw-chrome-idle #nwSensoryDock,
+body.nw-featherlight.nw-chrome-idle #nwJudgeCommandBar,
+body.nw-featherlight.nw-chrome-idle #nwHyperPill,
+body.nw-featherlight.nw-chrome-idle #nwMotionHUD,
+body.nw-featherlight.nw-chrome-idle #nwDirectorBadge,
+body.nw-featherlight.nw-chrome-idle #nwStoryRail {
+  opacity: 0.34;
+}
+body.nw-featherlight #nwSensoryDock:hover,
+body.nw-featherlight #nwJudgeCommandBar:hover,
+body.nw-featherlight #nwHyperPill:hover,
+body.nw-featherlight #nwMotionHUD:hover,
+body.nw-featherlight #nwDirectorBadge:hover,
+body.nw-featherlight #nwStoryRail:hover,
+body.nw-featherlight #nwSensoryDock:focus-within,
+body.nw-featherlight #nwJudgeCommandBar:focus-within,
+body.nw-featherlight #nwHyperPill:focus-within,
+body.nw-featherlight #nwDirectorBadge:focus-within {
+  opacity: 1 !important;
+}
+
+/* Full Zen Canvas Mode (press H) hides all floating pills except restore button */
+body.nw-zen-chrome #nwSensoryDock,
+body.nw-zen-chrome #nwJudgeCommandBar,
+body.nw-zen-chrome #nwHyperPill,
+body.nw-zen-chrome #nwMotionHUD,
+body.nw-zen-chrome #nwDirectorBadge,
+body.nw-zen-chrome #nwStoryRail {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(10px);
+}
+
+#nwZenRestoreBtn {
+  position: fixed;
+  right: 18px;
+  top: 16px;
+  z-index: 1080;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(9, 14, 26, 0.78);
+  color: #cbd5e1;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  opacity: 0.55;
+  transition: opacity 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+#nwZenRestoreBtn:hover {
+  opacity: 1;
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
+/* Lightweight studio drawer folding so the page stays airy and breathable */
+.nw-deck-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(9, 14, 26, 0.66);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nw-deck-fold-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nw-deck-fold-btn:hover {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+.nw-deck-folded > :not(.nw-deck-bar) {
+  display: none !important;
+}
+
+/* Smooth focus visibility for keyboard-first navigation */
+body.nw-featherlight button:focus-visible,
+body.nw-featherlight a:focus-visible,
+body.nw-featherlight input:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}

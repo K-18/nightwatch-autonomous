@@ -1,0 +1,313 @@
+/* NightWatch Autonomous — Chladni Cymatics, HRTF Spatial Deck, Autonomy Dial, Audit Diffs & Stage Mode */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.34s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#nwSynesthesiaDeck {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 18px;
+}
+@media (max-width: 960px) {
+  #nwSynesthesiaDeck { grid-template-columns: 1fr; }
+}
+
+.nw-syn-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 15px 16px;
+  border: 1px solid var(--border-strong, rgba(56, 189, 248, 0.34));
+  background: linear-gradient(165deg, rgba(9, 14, 26, 0.93), rgba(15, 23, 42, 0.85));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+body[data-nw-palette="broadsheet"] .nw-syn-card {
+  background: linear-gradient(165deg, #1c1917, #292524);
+}
+
+.nw-syn-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.nw-syn-kicker {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+.nw-syn-badge {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+}
+
+.nw-cymatic-layout {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#nwChladniCanvas {
+  width: 196px;
+  height: 196px;
+  flex: 0 0 196px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.12), rgba(5, 9, 18, 0.96) 74%);
+  box-shadow: inset 0 0 26px rgba(56, 189, 248, 0.14);
+  cursor: pointer;
+}
+.nw-cymatic-info {
+  flex: 1;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nw-cymatic-eq {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: #fde68a;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(7, 13, 25, 0.78);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+.nw-cymatic-desc {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+.nw-btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nw-syn-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.nw-syn-btn:hover { transform: translateY(-1px); border-color: #38bdf8; color: #7dd3fc; }
+.nw-syn-btn[aria-pressed="true"] {
+  border-color: #34d399;
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+.nw-syn-btn.is-amber[aria-pressed="true"] {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+.nw-syn-btn.is-crimson {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+}
+
+.nw-autonomy-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(5, 10, 20, 0.78);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+.nw-verdict-pill {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.nw-verdict-pill.is-allow { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+.nw-verdict-pill.is-pause { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+.nw-verdict-pill.is-block { background: rgba(248, 113, 113, 0.24); color: #fca5a5; }
+
+.nw-roi-layout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.nw-gauge-svg {
+  width: 146px;
+  height: 146px;
+  flex: 0 0 146px;
+  cursor: pointer;
+}
+.nw-roi-stats {
+  flex: 1;
+  min-width: 160px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.nw-roi-cell {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(7, 13, 25, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.nw-roi-cell strong {
+  display: block;
+  font-size: 14px;
+  color: #34d399;
+}
+.nw-roi-cell span {
+  font-size: 9.5px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.nw-diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nw-diff-item {
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(5, 10, 20, 0.78);
+  overflow: hidden;
+}
+.nw-diff-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.nw-diff-body {
+  display: none;
+  padding: 0 11px 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.nw-diff-item.is-open .nw-diff-body { display: block; }
+.nw-diff-code {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(2, 6, 14, 0.92);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.nw-diff-del { display: block; color: #fca5a5; background: rgba(248, 113, 113, 0.12); padding: 0 4px; }
+.nw-diff-add { display: block; color: #86efac; background: rgba(52, 211, 153, 0.14); padding: 0 4px; }
+.nw-diff-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+#nwStoryRail {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 970;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(7, 13, 25, 0.76);
+  backdrop-filter: blur(10px);
+}
+@media (max-width: 1180px) {
+  #nwStoryRail { display: none; }
+}
+.nw-story-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.65);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.nw-story-dot.is-active {
+  transform: scale(1.32);
+  border-color: #fbbf24;
+  background: #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+}
+
+/* Stage Projector High-Contrast Mode (WCAG AAA legibility under bright demo lights) */
+body.nw-stage-projector {
+  --bg: #000000 !important;
+  --bg-elevated: #0b0f19 !important;
+  --bg-subtle: #111827 !important;
+  --text: #ffffff !important;
+  --text-muted: #e5e7eb !important;
+  --border: #ffffff !important;
+  --border-strong: #fbbf24 !important;
+  --accent: #fbbf24 !important;
+  --green: #4ade80 !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+body.nw-stage-projector #nwHyperShaderCanvas,
+body.nw-stage-projector #nwAuroraCurtain,
+body.nw-stage-projector #nwEditorialGrain {
+  opacity: 0 !important;
+}
+body.nw-stage-projector .nw-syn-card,
+body.nw-stage-projector .nw-imm-card,
+body.nw-stage-projector #nwOrbitalStage,
+body.nw-stage-projector #nwSplitFlapStrip {
+  background: #090d16 !important;
+  border-width: 2px !important;
+  border-color: #fbbf24 !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 0.01s; }
+}

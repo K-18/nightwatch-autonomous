@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { handleUiDeepRequest } from '../src/ui-deep-bridge.js';
+
+const REPO_ROOT = process.cwd();
+const LAYERS = [
+  'nightwatch-sensory',
+  'nightwatch-cinematic',
+  'nightwatch-hyperreal',
+  'nightwatch-immersion',
+  'nightwatch-synesthesia',
+  'nightwatch-quantum',
+  'nightwatch-astral',
+  'nightwatch-featherlight',
+  'nightwatch-deep'
+];
+
+// 1. Verify syntax & zero Math.random() hotspots across all UI scripts and bridge
+const jsTargets = [
+  'src/ui-deep-bridge.js',
+  'src/dashboard.js',
+  'docs/nightwatch-render-worker.js',
+  'docs/nightwatch-audio-worklet.js',
+  ...LAYERS.map((n) => `docs/${n}.js`)
+];
+
+for (const rel of jsTargets) {
+  const full = path.resolve(REPO_ROOT, rel);
+  assert.ok(fs.existsSync(full), `Missing script: ${rel}`);
+  execFileSync(process.execPath, ['--check', full], { stdio: 'pipe' });
+  const src = fs.readFileSync(full, 'utf8');
+  if (rel.startsWith('docs/nightwatch-') || rel === 'src/ui-deep-bridge.js') {
+    assert.ok(!src.includes('Math.random('), `Sonar hotspot risk: Math.random() found in ${rel}`);
+  }
+}
+
+// 2. Verify all 3 HTML surfaces reference every shared layer cleanly
+const surfaces = [
+  { file: 'docs/index.html', prefix: './' },
+  { file: 'src/morning-daily.html', prefix: '/assets/' },
+  { file: 'src/observatory.html', prefix: '/assets/' }
+];
+for (const s of surfaces) {
+  const html = fs.readFileSync(path.resolve(REPO_ROOT, s.file), 'utf8');
+  for (const name of LAYERS) {
+    assert.ok(html.includes(`${s.prefix}${name}.css`), `${s.file} missing ${name}.css`);
+    assert.ok(html.includes(`${s.prefix}${name}.js`), `${s.file} missing ${name}.js`);
+  }
+}
+
+// 3. Verify src/dashboard.js delegates to handleUiDeepRequest
+const dashSrc = fs.readFileSync(path.resolve(REPO_ROOT, 'src/dashboard.js'), 'utf8');
+assert.ok(dashSrc.includes('handleUiDeepRequest'), 'src/dashboard.js must delegate to handleUiDeepRequest');
+
+// 4. Spin up loopback HTTP server to verify real routes, SSE stream, POST decision hash-chain & traversal guard
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url || '/', 'http://127.0.0.1');
+  if (handleUiDeepRequest(req, res, url, REPO_ROOT)) return;
+  res.writeHead(404);
+  res.end('Not handled');
+});
+
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const { port } = server.address();
+const base = `http://127.0.0.1:${port}`;
+
+try {
+  // Check deep CSS/JS/Worker/Worklet
+  for (const asset of [
+    '/assets/nightwatch-deep.css',
+    '/assets/nightwatch-deep.js',
+    '/assets/nightwatch-render-worker.js',
+    '/assets/nightwatch-audio-worklet.js'
+  ]) {
+    const r = await fetch(base + asset);
+    assert.equal(r.status, 200, `Expected 200 for ${asset}`);
+  }
+
+  // Check path traversal rejection
+  const trav = await fetch(base + '/assets/..%2F..%2Fpackage.json');
+  assert.equal(trav.status, 404, 'Traversal path must not be served');
+
+  // Check /api/ui/deep-state live codebase hydration
+  const stateRes = await fetch(base + '/api/ui/deep-state');
+  assert.equal(stateRes.status, 200);
+  const stateJson = await stateRes.json();
+  assert.equal(stateJson.ok, true);
+  assert.ok(stateJson.merkle.leafCount >= 35, 'Expected >= 35 Merkle leaves');
+  assert.ok(stateJson.workflow.nodes.length >= 6, 'Expected >= 6 Omega DAG nodes');
+  assert.ok(stateJson.diffs.length >= 2, 'Expected >= 2 real codebase diffs');
+
+  // Check POST /api/ui/decision real SHA-256 hash chain
+  const decRes = await fetch(base + '/api/ui/decision', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemId: 'verify-ui-deep', action: 'APPROVE', note: 'Automated loopback harness check' })
+  });
+  assert.equal(decRes.status, 200);
+  const decJson = await decRes.json();
+  assert.equal(decJson.ok, true);
+  assert.match(decJson.entry.hash, /^[0-9a-f]{64}$/, 'Expected 64-hex SHA-256 hash on signed decision');
+
+  // Check GET /api/ui/stream real SSE event frame
+  const sseFrame = await new Promise((resolve, reject) => {
+    const req = http.get(base + '/api/ui/stream', (res) => {
+      assert.equal(res.statusCode, 200);
+      assert.ok(String(res.headers['content-type']).includes('text/event-stream'));
+      let buf = '';
+      res.on('data', (chunk) => {
+        buf += String(chunk);
+        if (buf.includes('event: telemetry')) {
+          req.destroy();
+          resolve(buf);
+        }
+      });
+    });
+    req.on('error', (err) => {
+      if (err.code !== 'ECONNRESET') reject(err);
+    });
+    setTimeout(() => { req.destroy(); reject(new Error('SSE stream timeout')); }, 3000);
+  });
+  assert.ok(sseFrame.includes('leafCount'), 'SSE telemetry frame missing leafCount');
+
+  console.log(`[VERIFY-UI-DEEP GREEN] ${LAYERS.length} layers x 3 surfaces · Worker + Worklet + SSE + POST SHA-256 Ledger + ${stateJson.merkle.leafCount} Merkle leaves verified`);
+} finally {
+  server.close();
+}

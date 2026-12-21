@@ -11,6 +11,7 @@ import { runDocsDriftPatrol } from './omega-crew/overnight-patrol.js';
 import { runSevenLayerTamperLab } from './omega-crew/tamper-lab.js';
 import { runLiveAdversarialSimulation } from './omega-crew/adversarial-sim.js';
 import { runPracticalSreBacklog } from './omega-crew/practical-sre-backlog.js';
+import { handleUiDeepRequest } from './ui-deep-bridge.js';
 import { loadRepoPolicy } from './omega-crew/repo-policy.js';
 import { runOvernightSreAutopatcher, readLatestSreAutopatchReceipt } from './omega-crew/overnight-sre-autopatcher.js';
 import { runOvernightComplexityAutopatcher, readLatestSreComplexityReceipt } from './omega-crew/sre-complexity-autopatcher.js';
@@ -634,6 +635,56 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
       return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-cinematic.js'), 'utf8'));
     }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-hyperreal.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-hyperreal.css'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-hyperreal.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-hyperreal.js'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-immersion.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-immersion.css'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-immersion.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-immersion.js'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-synesthesia.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-synesthesia.css'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-synesthesia.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-synesthesia.js'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-quantum.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-quantum.css'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-quantum.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-quantum.js'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-astral.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-astral.css'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-astral.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-astral.js'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-featherlight.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-featherlight.css'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-featherlight.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-featherlight.js'), 'utf8'));
+    }
+    if (handleUiDeepRequest(req, res, url, REPO_ROOT)) return;
+
     if (req.method === 'GET' && url.pathname === '/morning') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(fs.readFileSync(MORNING_DAILY_HTML_PATH, 'utf8'));
