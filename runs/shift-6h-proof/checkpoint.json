@@ -80,6 +80,6 @@
   "merkleSeal": {
     "schemaVersion": "nightwatch-merkle-v1",
     "leafCount": 35,
-    "root": "5a2ba24df0471847868ac31f27bba2ec087835aeac15e6a4a913f628803c3e5a"
+    "root": "e63271b38f71598de14f1e278e59e69a9e1634c9f4453019cc731b344910ad1b"
   }
 }
