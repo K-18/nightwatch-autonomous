@@ -23,6 +23,13 @@ import { verifyPromotionLedgerFile } from './omega-crew/omega-promotion-ledger.j
 import { applyMultiFilePatch } from './multi-file-patcher.js';
 import { runAllNightCrewTiers, remediateNightCrewFindings, executeNightCrewAutoPR } from './night-crew-tiers.js';
 import { recordOmegaMemoryLesson } from './omega-runtime.js';
+import { runTirionVortexGate } from './omega-crew/tirion-native-gates.js';
+import { runUnseededBugFixAudit } from './omega-crew/unseeded-bug-hunter.js';
+import { runFiveFaultChaosMatrix } from './omega-crew/chaos-matrix.js';
+import { verifyCommittedSonarDeepReceipts } from './omega-crew/sonar-deep-telemetry.js';
+import { runTirionDeepSuite } from './omega-crew/tirion-deep-suite.js';
+import { buildOmegaTriEngineBinding, exportRealShiftCycleFeed } from './omega-crew/omega-deep-reinforcement.js';
+import { dispatchIntegrationDryRun, getIntegrationsHubStatus } from './omega-crew/integrations-hub.js';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -385,6 +392,30 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   if (req.method === 'GET' && url.pathname === '/api/omega/sre-backlog') {
     return json(res, 200, runPracticalSreBacklog(REPO_ROOT));
   }
+  if (req.method === 'GET' && url.pathname === '/api/telemetry/vortex') {
+    return json(res, 200, runTirionVortexGate(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/telemetry/tirion-deep') {
+    return json(res, 200, runTirionDeepSuite(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/telemetry/sonar-deep') {
+    return json(res, 200, verifyCommittedSonarDeepReceipts(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/omega/unseeded-fix') {
+    return json(res, 200, runUnseededBugFixAudit(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/omega/tri-engine-binding') {
+    return json(res, 200, buildOmegaTriEngineBinding(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/omega/cycle-feed') {
+    return json(res, 200, exportRealShiftCycleFeed(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/verify/chaos-matrix') {
+    return json(res, 200, await runFiveFaultChaosMatrix(REPO_ROOT));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/integrations/status') {
+    return json(res, 200, getIntegrationsHubStatus(REPO_ROOT));
+  }
   if (req.method === 'GET' && url.pathname === '/api/omega/policy') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify(loadRepoPolicy(REPO_ROOT), null, 2));
@@ -731,6 +762,10 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       }
     }
 
+    if (req.method === 'POST' && url.pathname === '/api/integrations/dispatch') {
+      const body = await readJsonBody(req);
+      return json(res, 200, await dispatchIntegrationDryRun(body?.connectorId, REPO_ROOT));
+    }
     if (req.method === 'POST' && url.pathname === '/api/notify') {
       const body = await readJsonBody(req);
       return json(res, 200, await sendNotification(body));

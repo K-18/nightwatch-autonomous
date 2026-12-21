@@ -44,7 +44,14 @@
     "verify:rollback": "node scripts/generate-rollback-proof.mjs",
     "verify:anticheat": "node scripts/verify-sonar-mcp-anticheat.mjs",
     "verify:governor": "node scripts/verify-overkill-governor.mjs",
-    "onboard": "node scripts/onboard-repo.mjs"
+    "onboard": "node scripts/onboard-repo.mjs",
+    "verify:unseeded": "node scripts/verify-unseeded-fix.mjs",
+    "verify:chaos": "node scripts/verify-chaos-matrix.mjs",
+    "judge:scorecard": "node scripts/judge-scorecard.mjs",
+    "verify:sonar-deep": "node scripts/verify-sonar-deep.mjs",
+    "verify:tirion-deep": "node scripts/verify-tirion-deep.mjs",
+    "verify:tri-engine": "node scripts/verify-tri-engine-binding.mjs",
+    "verify:integrations": "node scripts/verify-integrations.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

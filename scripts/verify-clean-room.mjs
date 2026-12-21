@@ -54,6 +54,12 @@ try {
   runStep('verify:arch', ['scripts/audit-architecture-graph.mjs'], cloneDir, judgeEnv);
   runStep('verify:anticheat', ['scripts/verify-sonar-mcp-anticheat.mjs'], cloneDir, judgeEnv);
   runStep('verify:governor', ['scripts/verify-overkill-governor.mjs'], cloneDir, judgeEnv);
+  runStep('verify:unseeded', ['scripts/verify-unseeded-fix.mjs'], cloneDir, judgeEnv);
+  runStep('verify:chaos', ['scripts/verify-chaos-matrix.mjs'], cloneDir, judgeEnv);
+  runStep('verify:sonar-deep', ['scripts/verify-sonar-deep.mjs'], cloneDir, judgeEnv);
+  runStep('verify:tirion-deep', ['scripts/verify-tirion-deep.mjs'], cloneDir, judgeEnv);
+  runStep('verify:tri-engine', ['scripts/verify-tri-engine-binding.mjs'], cloneDir, judgeEnv);
+  runStep('verify:integrations', ['scripts/verify-integrations.mjs'], cloneDir, judgeEnv);
   runStep('tri-sponsor kernel unit suite (zero .env)', [
     '--test',
     'test/tirion-native-gates.test.js',

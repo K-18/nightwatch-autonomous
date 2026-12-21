@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "nightwatch-integrations-hub-v1",
+  "capturedAt": "2026-12-21T08:07:05.191Z",
+  "ok": true,
+  "readyCount": 5,
+  "totalConnectors": 5,
+  "connectors": [
+    {
+      "id": "slack-block-kit",
+      "name": "Slack Block Kit",
+      "ready": true,
+      "liveWebhookConfigured": false,
+      "artifact": "docs/MORNING_SLACK_PAYLOAD.json"
+    },
+    {
+      "id": "discord-rich-embed",
+      "name": "Discord Rich Embed",
+      "ready": true,
+      "liveWebhookConfigured": false,
+      "artifact": "docs/MORNING_DISCORD_PAYLOAD.json"
+    },
+    {
+      "id": "github-pr-comment",
+      "name": "GitHub PR Summary Check",
+      "ready": true,
+      "liveWebhookConfigured": false,
+      "artifact": "docs/GITHUB_PR_COMMENT_PREVIEW.md"
+    },
+    {
+      "id": "pagerduty-events-v2",
+      "name": "PagerDuty Events API v2",
+      "ready": true,
+      "liveWebhookConfigured": false,
+      "artifact": "docs/PAGERDUTY_EVENT_PAYLOAD.json"
+    },
+    {
+      "id": "github-sarif-2-1",
+      "name": "GitHub Code Scanning SARIF 2.1.0",
+      "ready": true,
+      "liveWebhookConfigured": true,
+      "artifact": "docs/NIGHTWATCH_REPORT.sarif"
+    }
+  ]
+}

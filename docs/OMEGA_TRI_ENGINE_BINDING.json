@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "nightwatch-omega-tri-engine-binding-v1",
+  "capturedAt": "2026-12-21T08:07:01.686Z",
+  "ok": true,
+  "triEngineBindingSha256": "fa309f1b075958a117968a6acf9bc0ffc9a919b55b64e8035ae0c7a00c6fbb80",
+  "omega": {
+    "durableRunId": "durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803",
+    "workflowId": "nightwatch-6h-autonomous-shift",
+    "completedCycles": 25,
+    "dagNodes": 7,
+    "dagEdges": 7,
+    "governorProtocolsPassed": 5,
+    "merkleLeafCount": 35,
+    "merkleRoot": "22cda899c8d7a28a30f6d9678a8838f55074f03937492713a961eb68fc9483ac"
+  },
+  "tirion": {
+    "promptTemplatesCount": 4,
+    "failOnAskEnforced": true,
+    "vortexConnection": "cloud_eu-k-18",
+    "mcpAntiCheatEnforced": true
+  },
+  "sonarCloud": {
+    "gateStatus": "OK",
+    "openIssues": 0,
+    "analysisId": "2879b9fe-b103-42d7-83b4-5872fddb6a20",
+    "ratings": {
+      "reliability": "A",
+      "security": "A",
+      "maintainability": "A"
+    },
+    "rulesWeakened": 0
+  },
+  "securityVaccine": {
+    "ok": true,
+    "targetFile": "src/shift-guard.js",
+    "targetSymbol": "evaluateBlastRadius",
+    "killedMutants": 4,
+    "totalVectors": 4
+  }
+}

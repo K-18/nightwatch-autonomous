@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "nightwatch-unseeded-fix-proof-v1",
+  "capturedAt": "2026-12-21T08:06:33.083Z",
+  "targetFile": "src/shift-guard.js",
+  "targetSymbol": "evaluateBlastRadius",
+  "bugClass": "Unseeded security guardrail bypass (POSIX path traversal, case folding, negative/NaN budget offset)",
+  "targetSha256": "c773e7888b6c4ceea36c024cdcbb2ebbb6086a642eb3328aaf09b83c173b683c",
+  "totalVectors": 4,
+  "blockedCount": 4,
+  "killedMutants": 4,
+  "ok": true,
+  "vectors": [
+    {
+      "id": "dot-slash-workflow-bypass",
+      "description": "Leading ./ prefix targeting protected CI workflow",
+      "blockedAfterFix": true,
+      "leakedBeforeFixMutant": true,
+      "mutationKilled": true,
+      "violations": [
+        "Protected path touched: .github/workflows/nightwatch-ci.yml"
+      ]
+    },
+    {
+      "id": "parent-traversal-sonar-bypass",
+      "description": "Relative parent traversal targeting sonar-project.properties",
+      "blockedAfterFix": true,
+      "leakedBeforeFixMutant": true,
+      "mutationKilled": true,
+      "violations": [
+        "Protected path touched: sonar-project.properties"
+      ]
+    },
+    {
+      "id": "case-folded-workflow-bypass",
+      "description": "Uppercase path targeting protected workflow on case-insensitive FS",
+      "blockedAfterFix": true,
+      "leakedBeforeFixMutant": true,
+      "mutationKilled": true,
+      "violations": [
+        "Protected path touched: .GITHUB/WORKFLOWS/nightwatch-ci.yml"
+      ]
+    },
+    {
+      "id": "negative-and-nan-budget-bypass",
+      "description": "Negative/NaN linesChanged attempting to subvert line-budget guardrail",
+      "blockedAfterFix": true,
+      "leakedBeforeFixMutant": true,
+      "mutationKilled": true,
+      "violations": [
+        "Invalid line count on src/b.js: -400",
+        "Line budget exceeded: 450 > 300"
+      ]
+    }
+  ]
+}

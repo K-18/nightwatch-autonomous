@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const SECRET_PATTERNS = [
@@ -14,25 +14,42 @@ const IGNORED_AUDIT_FILES = new Set(['.env.example', 'README.md']);
 
 const DEFAULT_BLAST_RADIUS_LIMITS = { maxFiles: 8, maxLines: 300 };
 
+function normalizeGuardPath(rawPath) {
+  const slash = String(rawPath || '').trim().replaceAll('\\', '/');
+  const normalized = path.posix.normalize(slash);
+  const stripped = normalized.replace(/^\.?\/+/, '');
+  return { normalized, stripped, lower: stripped.toLowerCase() };
+}
+
 export function evaluateBlastRadius(changes = [], limits = DEFAULT_BLAST_RADIUS_LIMITS) {
+  const list = Array.isArray(changes) ? changes : [];
+  const maxFiles = limits?.maxFiles ?? DEFAULT_BLAST_RADIUS_LIMITS.maxFiles;
+  const maxLines = limits?.maxLines ?? DEFAULT_BLAST_RADIUS_LIMITS.maxLines;
   const violations = [];
   let totalLines = 0;
 
-  for (const ch of changes) {
-    const file = String(ch.file || '').replace(/\\/g, '/');
-    const lines = Number(ch.linesChanged || 0);
-    totalLines += lines;
+  for (const ch of list) {
+    const { normalized, stripped, lower } = normalizeGuardPath(ch?.file);
+    const rawLines = ch?.linesChanged === undefined ? 0 : Number(ch.linesChanged);
 
-    if (PROTECTED_PREFIXES.some((p) => file.startsWith(p))) {
-      violations.push(`Protected path touched: ${file}`);
+    if (!Number.isFinite(rawLines) || rawLines < 0) {
+      violations.push(`Invalid line count on ${stripped || '(unknown)'}: ${ch?.linesChanged}`);
+    } else {
+      totalLines += rawLines;
+    }
+
+    if (normalized === '..' || normalized.startsWith('../')) {
+      violations.push(`Path traversal blocked: ${normalized}`);
+    } else if (PROTECTED_PREFIXES.some((p) => lower.startsWith(p.toLowerCase()))) {
+      violations.push(`Protected path touched: ${stripped}`);
     }
   }
 
-  if (changes.length > limits.maxFiles) {
-    violations.push(`File budget exceeded: ${changes.length} > ${limits.maxFiles}`);
+  if (list.length > maxFiles) {
+    violations.push(`File budget exceeded: ${list.length} > ${maxFiles}`);
   }
-  if (totalLines > limits.maxLines) {
-    violations.push(`Line budget exceeded: ${totalLines} > ${limits.maxLines}`);
+  if (totalLines > maxLines) {
+    violations.push(`Line budget exceeded: ${totalLines} > ${maxLines}`);
   }
 
   return { allowed: violations.length === 0, violations, totalLines };

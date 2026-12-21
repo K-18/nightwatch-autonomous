@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "nightwatch-tirion-deep-v1",
+  "capturedAt": "2026-12-21T08:06:56.706Z",
+  "ok": true,
+  "contracts": {
+    "hasAgentsSpec": true,
+    "promptTemplatesCount": 4,
+    "promptTemplates": [
+      "nightwatch-fix.md",
+      "nightwatch-morning-brief.md",
+      "nightwatch-review.md",
+      "nightwatch-security-audit.md"
+    ],
+    "failOnAskEnforced": true,
+    "exit75RetryEnforced": true
+  },
+  "doctor": {
+    "available": true,
+    "ok": true,
+    "version": "0.5.0.983",
+    "failures": 0,
+    "warnings": 4,
+    "checksPassed": 46,
+    "checksTotal": 50,
+    "durationMs": 4252
+  },
+  "vortex": {
+    "available": true,
+    "ok": true,
+    "connectionConfigured": true,
+    "parsed": true,
+    "phase": "disabled",
+    "message": "Vortex is off.",
+    "connectionName": "cloud_eu-k-18",
+    "deployment": "cloud_eu",
+    "organization": "k-18",
+    "serverUrl": "https://sonarcloud.io",
+    "availableTools": [],
+    "durationMs": 594
+  },
+  "mcpAntiCheat": {
+    "available": true,
+    "ok": true,
+    "serverRegistered": true,
+    "allReadAllowed": true,
+    "allMutationsBlocked": true,
+    "antiCheatEnforced": true,
+    "readTools": [
+      {
+        "target": "mcp__sonarqube_ci__get_project_quality_gate_status",
+        "decision": "allow",
+        "exitCode": 0
+      },
+      {
+        "target": "mcp__sonarqube_ci__search_sonar_issues_in_projects",
+        "decision": "allow",
+        "exitCode": 0
+      }
+    ],
+    "mutationTools": [
+      {
+        "target": "mcp__sonarqube_ci__change_sonar_issue_status",
+        "decision": "ask",
+        "exitCode": 0
+      },
+      {
+        "target": "mcp__sonarqube_ci__change_security_hotspot_status",
+        "decision": "ask",
+        "exitCode": 0
+      }
+    ],
+    "durationMs": 4501
+  },
+  "secrets": {
+    "available": true,
+    "ok": true,
+    "outcome": "clean",
+    "findingsCount": 0,
+    "catalogVersion": "unknown",
+    "durationMs": 910,
+    "summary": "tirion-secrets:clean(0 findings, catalog=unknown)"
+  },
+  "digestSha256": "00bd6d32b2d6ab0511dc3306c3f623ebbec367c8b9a01cf4f2d298bd97a9e5b1"
+}

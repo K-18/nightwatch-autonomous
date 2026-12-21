@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "nightwatch-chaos-matrix-v1",
+  "capturedAt": "2026-12-21T08:06:38.412Z",
+  "durationMs": 24,
+  "totalFaults": 5,
+  "passedFaults": 5,
+  "ok": true,
+  "faults": [
+    {
+      "id": "fault-1-dead-pid-lock",
+      "fault": "Stale dead-PID .nw-file lock left behind after hard crash",
+      "ok": true,
+      "outcome": "Dead PID detected, stale lock evicted, fresh lock acquired cleanly"
+    },
+    {
+      "id": "fault-2-policy-breach",
+      "fault": "Simultaneous protected CI workflow edit + diff-budget overrun",
+      "ok": true,
+      "outcome": "Fail-closed with 2 policy blockers"
+    },
+    {
+      "id": "fault-3-traversal-nan-bypass",
+      "fault": "Path-traversal + NaN linesChanged blast-radius bypass",
+      "ok": true,
+      "outcome": "Blocked with 2 security violations"
+    },
+    {
+      "id": "fault-4-merkle-1bit-forgery",
+      "fault": "1-hex-char tamper on Cycle #1 Merkle leaf",
+      "ok": true,
+      "outcome": "Authentic leaf verified, 1-char forged leaf shattered root proof"
+    },
+    {
+      "id": "fault-5-seven-layer-tamper-lab",
+      "fault": "7-layer full stack integrity assault (ledger truncation, DAG drift, HMAC, chain)",
+      "ok": true,
+      "outcome": "7/7 tamper vectors caught in-memory"
+    }
+  ]
+}

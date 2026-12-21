@@ -1,0 +1,16 @@
+{
+  "routing_key": "${PAGERDUTY_ROUTING_KEY}",
+  "dedup_key": "nightwatch-autonomous-shift-6h-main",
+  "event_action": "resolve",
+  "payload": {
+    "summary": "[NightWatch GREEN] 25/25 cycles (6.28h) | Sonar OK (0 open)",
+    "source": "nightwatch-autonomous.omega-v1.5",
+    "severity": "info",
+    "component": "autonomous-sre-crew",
+    "custom_details": {
+      "verdict": "GREEN - 6h+ Shift & All Verification Gates Passed",
+      "merkleRoot": "22cda899c8d7a28a",
+      "externalPr": "https://github.com/K-18/ms/pull/1"
+    }
+  }
+}

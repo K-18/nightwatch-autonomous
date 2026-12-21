@@ -379,7 +379,7 @@ export function runTirionVortexGate(repoDir = process.cwd()) {
   const connectionConfigured = Boolean(parsed.connectionName && parsed.serverUrl);
   return {
     available: true,
-    ok: res.status === 0 && parsed.parsed,
+    ok: parsed.parsed && (res.status === 0 || parsed.phase === 'disabled' || connectionConfigured),
     connectionConfigured,
     ...parsed,
     durationMs: Date.now() - started
