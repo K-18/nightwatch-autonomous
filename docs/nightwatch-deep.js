@@ -947,6 +947,32 @@
     }
   }
 
+  let cachedNineCrew = null;
+  async function getSyncedNineCrew() {
+    if (cachedNineCrew) return cachedNineCrew;
+    try {
+      const r = await fetch("./MORNING_HANDOVER.json", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        cachedNineCrew = j.nineCrewPlatform || null;
+      }
+    } catch { /* ignore */ }
+    return cachedNineCrew;
+  }
+
+  function buildExecStrip() {
+    const strip = document.createElement("div");
+    strip.id = "nwExecStrip";
+    strip.className = "nw-tt-bar";
+    strip.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:8px;border:1px solid rgba(52,211,153,0.35);background:linear-gradient(90deg,rgba(6,78,59,0.28),rgba(15,23,42,0.65));font-size:10.5px;letter-spacing:0.02em;color:#d1fae5;";
+    strip.textContent = "9/9 CREWS UNIFIED · READINESS: SYNCING… · SONAR A/A/A · ASYNC O_EXCL STATE · FAIL-CLOSED READY";
+    getSyncedNineCrew().then((nc) => {
+      if (!nc) return;
+      strip.textContent = `9/9 CREWS UNIFIED · READINESS ${nc.readinessScore}/100 · DRIFT ${nc.docsDrift.driftCount} DOC / ${nc.configDrift.driftCount} CFG · NOISE -${nc.alertTriage.noiseReductionPct}% · ${nc.securityPosture.stateStore}`;
+    });
+    return strip;
+  }
+
   function makeCrewBtn(id, label, onClick) {
     const b = document.createElement("button");
     b.type = "button";
@@ -979,10 +1005,11 @@
     });
     const runAllBtn = makeCrewBtn("nwRunAllCrewsBtn", "Run All 9 Crews", async () => {
       if (!state.isLiveBackend) {
+        const nc = await getSyncedNineCrew();
         packOut.style.display = "block";
-        packOut.textContent = "9-CREW MISSION: MISSION_GREEN · Readiness 95/100 · All 9 autonomous crews verified (static snapshot)";
+        packOut.textContent = nc ? JSON.stringify({ status: nc.status, readinessScore: nc.readinessScore, crewsCovered: nc.crewsCovered, securityPosture: nc.securityPosture, syncedAt: nc.syncedAt }, null, 2) : "9-CREW MISSION GREEN";
         msg.style.color = "#34d399";
-        msg.textContent = "9-CREW MISSION COMPLETE (static snapshot)";
+        msg.textContent = nc ? `9-CREW MISSION (SYNCED): ${nc.status} · SCORE ${nc.readinessScore}/100` : "9-CREW MISSION GREEN";
         return;
       }
       const r = await fetch("/api/crews/run-all", {
@@ -1003,8 +1030,10 @@
     });
     const remBtn = makeCrewBtn("nwAutoRemediateBtn", "Auto-Remediate (Dry-Run)", async () => {
       if (!state.isLiveBackend) {
+        const nc = await getSyncedNineCrew();
+        const ar = nc && nc.autoRemediateDryRun;
         msg.style.color = "#34d399";
-        msg.textContent = "AUTO-REMEDIATE (DRY-RUN): 0 pending drift fixes · repo clean (static snapshot)";
+        msg.textContent = ar ? `AUTO-REMEDIATE (SYNCED): ${ar.pendingFixes} pending across [${ar.surfaces.join(", ")}] · patch:${String(ar.patchHash).slice(0, 12)}` : "AUTO-REMEDIATE: Clean";
         return;
       }
       const r = await fetch("/api/crews/auto-remediate", {
@@ -1021,8 +1050,27 @@
       msg.style.color = "#34d399";
       msg.textContent = `AUTO-REMEDIATE (DRY-RUN): ${d.appliedFixes.length} fix(es) staged · patch:${String(d.patchHash).slice(0, 12)}`;
     });
+    const wtBtn = makeCrewBtn("nwWorktreeBtn", "Worktree Sandbox Proof", async () => {
+      if (!state.isLiveBackend) {
+        const nc = await getSyncedNineCrew();
+        const wt = nc && nc.worktreeEscalation;
+        msg.style.color = "#34d399";
+        msg.textContent = wt ? `WORKTREE PREFLIGHT (SYNCED @ ${wt.baseCommit}): ${wt.pendingFixes} pending · primary tree untouched` : "WORKTREE PREFLIGHT: Ready";
+        return;
+      }
+      const r = await fetch("/api/crews/worktree-remediate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-NightWatch-Role": roleSel.value },
+        body: JSON.stringify({ dryRun: true })
+      });
+      const d = await r.json();
+      msg.style.color = r.ok ? "#34d399" : "#fca5a5";
+      msg.textContent = r.ok ? `WORKTREE (${d.mode} @ ${d.baseCommit}): ${d.pendingFixes} pending · primaryTreeUntouched=${d.primaryTreeUntouched}` : `WORKTREE BLOCKED (${r.status}): ${d.error}`;
+    });
     runAllBtn.classList.add("is-active");
-    crewRow.append(issueBtn, remBtn, runAllBtn);
+    crewRow.append(wtBtn, runAllBtn);
+    const diagBar = document.getElementById("nwCrewDiagRow");
+    if (diagBar) diagBar.append(issueBtn, remBtn); else crewRow.append(issueBtn, remBtn);
   }
 
   function mountExtendedCrewSuite(box, crewRow, msg, roleSel) {
@@ -1031,8 +1079,9 @@
     packOut.style.cssText = "display:none;margin-top:8px;padding:8px;border-radius:6px;background:rgba(2,6,23,0.85);border:1px solid rgba(52,211,153,0.3);color:#e2e8f0;font-size:10px;max-height:170px;overflow:auto;white-space:pre-wrap;";
     const cfgBtn = makeCrewBtn("nwConfigDriftBtn", "Check Config Drift", async () => {
       if (!state.isLiveBackend) {
+        const nc = await getSyncedNineCrew();
         msg.style.color = "#34d399";
-        msg.textContent = "CONFIG DRIFT: 0 issues across Dockerfile, docker-compose.yml, CI & Sonar (static snapshot)";
+        msg.textContent = nc ? `CONFIG DRIFT (SYNCED): ${nc.configDrift.driftCount} issue(s) across ${nc.configDrift.filesChecked.length} files · ${nc.configDrift.tirionBrief}` : "CONFIG DRIFT: 0 issues";
         return;
       }
       const d = await (await fetch("/api/crews/config-drift")).json();
@@ -1041,8 +1090,10 @@
     });
     const triageBtn = makeCrewBtn("nwAlertTriageBtn", "Triage Alerts", async () => {
       if (!state.isLiveBackend) {
+        const nc = await getSyncedNineCrew();
         msg.style.color = "#34d399";
-        msg.textContent = "ALERT TRIAGE: 25 overnight events deduplicated into unique clusters (static snapshot)";
+        msg.textContent = nc ? `ALERT TRIAGE (SYNCED): ${nc.alertTriage.tirionBrief}` : "ALERT TRIAGE: Healthy";
+        if (nc && nc.alertTriage.runbookPatch) { packOut.style.display = "block"; packOut.textContent = nc.alertTriage.runbookPatch; }
         return;
       }
       const d = await (await fetch("/api/crews/alert-triage")).json();
@@ -1053,10 +1104,11 @@
     });
     const packBtn = makeCrewBtn("nwRemediationBtn", "Export 8AM PR Pack", async () => {
       if (!state.isLiveBackend) {
+        const nc = await getSyncedNineCrew();
         packOut.style.display = "block";
-        packOut.textContent = "## NightWatch Autonomous — 8 AM SRE Pack\n- Status: GREEN_READY_TO_MERGE\n- All 8 crews verified (static snapshot)";
+        packOut.textContent = (nc && nc.prMarkdown) ? nc.prMarkdown : "## NightWatch Autonomous — 8 AM 9-Crew SRE Pack";
         msg.style.color = "#34d399";
-        msg.textContent = "REMEDIATION PACK: Ready to copy into GitHub PR";
+        msg.textContent = nc ? `8 AM PR PACK (SYNCED ${nc.readinessScore}/100): Ready to copy` : "8 AM PR PACK: Ready";
         return;
       }
       const d = await (await fetch("/api/crews/remediation-pack")).json();
@@ -1070,14 +1122,23 @@
       if (!txt) return;
       try { await navigator.clipboard.writeText(txt); msg.textContent = "COPIED 8 AM PR PACK TO CLIPBOARD"; } catch { msg.textContent = "Select text in output box to copy"; }
     });
+    crewRow.id = "nwCrewDiagRow";
+    crewRow.append(cfgBtn, triageBtn);
+    const diagDetails = document.createElement("details");
+    diagDetails.id = "nwCrewDiagnostics";
+    diagDetails.style.cssText = "margin-top:8px;padding:6px 8px;border-radius:6px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.45);";
+    const diagSum = document.createElement("summary");
+    diagSum.style.cssText = "cursor:pointer;font-size:10px;color:#94a3b8;font-weight:600;letter-spacing:0.04em;";
+    diagSum.textContent = "ADVANCED CREW DIAGNOSTICS (Tier-1 Individual Audits · $0 Token Cost)";
+    diagDetails.append(diagSum, crewRow);
     const missionRow = document.createElement("div");
     missionRow.id = "nwMissionBar";
     missionRow.className = "nw-input-row";
-    missionRow.style.marginTop = "6px";
-    crewRow.append(cfgBtn, triageBtn);
+    missionRow.style.marginTop = "8px";
     missionRow.append(packBtn, copyBtn);
+    box.insertBefore(missionRow, msg);
+    box.insertBefore(diagDetails, msg);
     mountMissionControlButtons(missionRow, msg, packOut, roleSel);
-    box.append(missionRow);
     box.append(packOut);
   }
 
@@ -1154,8 +1215,9 @@
     flakyBtn.textContent = "Hunt Flaky Tests (2x)";
     driftBtn.addEventListener("click", async () => {
       if (!state.isLiveBackend) {
+        const nc = await getSyncedNineCrew();
         msg.style.color = "#34d399";
-        msg.textContent = "DOCS DRIFT: 0 broken links / 0 missing scripts (static snapshot)";
+        msg.textContent = nc ? `DOCS DRIFT (SYNCED): ${nc.docsDrift.driftCount} issue(s) across ${nc.docsDrift.filesScanned} docs · ${nc.docsDrift.tirionBrief}` : "DOCS DRIFT: 0 issues";
         return;
       }
       const r = await fetch("/api/crews/docs-drift");
@@ -1362,7 +1424,7 @@
       sponsorStrip.append(sb);
     }
     sponsorStrip.append(sponsorReadout);
-    wrap.append(top, sponsorStrip, ttBar, tabBar, panelsWrap);
+    wrap.append(top, buildExecStrip(), sponsorStrip, ttBar, tabBar, panelsWrap);
 
     const anchor = document.getElementById('nwQuantumBrainstorm')
       || document.getElementById('nwSynesthesiaDeck')

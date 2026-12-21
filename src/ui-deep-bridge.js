@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { authenticateRequest, readDurableLedger, appendDurableDecision, buildEnterpriseStatus, enqueueRepoShift } from './enterprise-governance.js';
+import { authenticateRequest, readDurableLedger, appendDurableDecision, buildEnterpriseStatus, enqueueRepoShiftAsync } from './enterprise-governance.js';
 import { scanDocsDrift } from './docs-drift-checker.js';
 import { huntFlakyTest } from './flaky-test-hunter.js';
 import { scanConfigDrift } from './config-drift-checker.js';
@@ -11,6 +11,7 @@ import { buildRemediationPack } from './remediation-pack.js';
 import { triageGitHubIssues } from './issue-triage-desk.js';
 import { runAutonomousCrewMission, readMissionHistory, verifyMissionChain } from './crew-orchestrator.js';
 import { executeAutonomousRemediation } from './crew-executor.js';
+import { runWorktreeEscalation } from './worktree-escalator.js';
 import { verifyGitHubWebhookSignature, ingestGitHubIssuesWebhook, ingestAlertsWebhook } from './webhook-ingress.js';
 
 const ASSET_ALLOWLIST = new Map([
@@ -298,29 +299,14 @@ function handleDecisionPost(req, res, repoRoot) {
 }
 
 function handleQueuePost(req, res, repoRoot) {
-  let body = "";
-  let aborted = false;
-  req.on("data", (chunk) => {
-    body += String(chunk);
-    if (body.length > 16384 && !aborted) {
-      aborted = true;
-      sendJson(res, 413, { ok: false, error: "Payload too large" });
+  readJsonPayload(req, res, 16384, async (parsed) => {
+    const auth = authenticateRequest(req, "ADMIN");
+    if (!auth.ok) {
+      sendJson(res, 403, { ok: false, error: auth.reason });
+      return;
     }
-  });
-  req.on("end", () => {
-    if (aborted) return;
-    try {
-      const auth = authenticateRequest(req, "ADMIN");
-      if (!auth.ok) {
-        sendJson(res, 403, { ok: false, error: auth.reason });
-        return;
-      }
-      const parsed = body.trim() ? JSON.parse(body) : {};
-      const result = enqueueRepoShift(repoRoot, parsed);
-      sendJson(res, result.ok ? 200 : 400, result);
-    } catch {
-      sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
-    }
+    const result = await enqueueRepoShiftAsync(repoRoot, parsed);
+    sendJson(res, result.ok ? 200 : 400, result);
   });
 }
 
@@ -428,6 +414,12 @@ const CREW_ROUTE_TABLE = new Map([
   ["POST /api/crews/run-all", (req, res, root) => handleRunAllCrewsPost(req, res, root)],
   ["POST /api/crews/webhooks/github-issues", (req, res, root) => handleWebhookRoute(req, res, new URL(req.url || "/", "http://127.0.0.1"), root)],
   ["POST /api/crews/webhooks/alerts", (req, res, root) => handleWebhookRoute(req, res, new URL(req.url || "/", "http://127.0.0.1"), root)],
+  ["POST /api/crews/worktree-remediate", (req, res, root) => readJsonPayload(req, res, 4096, async (parsed) => {
+    const auth = authenticateRequest(req, "ADMIN");
+    if (!auth.ok) return sendJson(res, 403, { ok: false, error: auth.reason });
+    const out = await runWorktreeEscalation(root, { dryRun: parsed.dryRun !== false });
+    return sendJson(res, out.ok ? 200 : 400, out);
+  })],
   ["POST /api/crews/auto-remediate", (req, res, root) => readJsonPayload(req, res, 4096, (parsed) => {
     const auth = authenticateRequest(req, "ADMIN");
     if (!auth.ok) return sendJson(res, 403, { ok: false, error: auth.reason });

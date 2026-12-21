@@ -1,4 +1,4 @@
-import { readChainedJsonl, appendChainedJsonl, verifyChainedJsonl } from './state-store.js';
+import { readChainedJsonl, appendChainedJsonlAsync, verifyChainedJsonl } from './state-store.js';
 import { scanDocsDrift } from './docs-drift-checker.js';
 import { scanConfigDrift } from './config-drift-checker.js';
 import { triageOvernightAlerts } from './alert-triage-desk.js';
@@ -97,8 +97,8 @@ export function buildTirionDispatchPlan(docs, config, issues, breaker) {
   return { halted: false, reason: 'READY', jobs };
 }
 
-function appendMissionReceipt(repoRoot, summary, operator) {
-  return appendChainedJsonl(repoRoot, "crew-missions.jsonl", (seq, prevHash) => ({
+async function appendMissionReceipt(repoRoot, summary, operator) {
+  return appendChainedJsonlAsync(repoRoot, "crew-missions.jsonl", (seq, prevHash) => ({
     seq,
     ts: new Date().toISOString(),
     operator: String(operator || "local-sre").slice(0, 48),
@@ -126,7 +126,7 @@ export async function runAutonomousCrewMission(repoRoot, options = {}) {
   const dispatchPlan = buildTirionDispatchPlan(docs, config, issues, enterprise.breaker);
   const status = score >= 85 && !dispatchPlan.halted ? 'MISSION_GREEN' : 'MISSION_ACTION_REQUIRED';
 
-  const receipt = appendMissionReceipt(repoRoot, {
+  const receipt = await appendMissionReceipt(repoRoot, {
     score,
     status,
     correlationCount: correlations.length,

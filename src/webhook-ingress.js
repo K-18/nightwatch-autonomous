@@ -2,8 +2,17 @@ import crypto from 'node:crypto';
 import { triageGitHubIssues } from './issue-triage-desk.js';
 import { triageOvernightAlerts } from './alert-triage-desk.js';
 
+export function isStrictSecurityMode() {
+  return process.env.NODE_ENV === 'production' || process.env.NIGHTWATCH_STRICT_SECURITY === '1';
+}
+
 export function verifyGitHubWebhookSignature(rawBody, signatureHeader, secret) {
-  if (!secret) return { ok: true, mode: 'DEV_UNVERIFIED' };
+  if (!secret) {
+    if (isStrictSecurityMode()) {
+      return { ok: false, mode: 'FAIL_CLOSED_NO_SECRET', reason: 'NIGHTWATCH_WEBHOOK_SECRET required in strict/production mode' };
+    }
+    return { ok: true, mode: 'LOCAL_DEV_EXPLICIT' };
+  }
   const sig = String(signatureHeader || '');
   if (!sig.startsWith('sha256=')) return { ok: false, mode: 'STRICT_HMAC', reason: 'Missing sha256 signature' };
   const expectedHex = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');

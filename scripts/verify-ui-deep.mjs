@@ -32,6 +32,7 @@ const jsTargets = [
   'src/state-store.js',
   'src/crew-executor.js',
   'src/webhook-ingress.js',
+  'src/worktree-escalator.js',
   'src/dashboard.js',
   'docs/nightwatch-render-worker.js',
   'docs/nightwatch-audio-worklet.js',
@@ -206,6 +207,20 @@ try {
   assert.equal(whRes.status, 200);
   const whJson = await whRes.json();
   assert.equal(whJson.ingested, 1);
+  const wtDeny = await fetch(base + '/api/crews/worktree-remediate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'VIEWER' },
+    body: JSON.stringify({ dryRun: true })
+  });
+  assert.equal(wtDeny.status, 403, 'VIEWER must be blocked from POST /api/crews/worktree-remediate');
+  const wtOk = await fetch(base + '/api/crews/worktree-remediate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'ADMIN' },
+    body: JSON.stringify({ dryRun: true })
+  });
+  assert.equal(wtOk.status, 200);
+  const wtJson = await wtOk.json();
+  assert.equal(wtJson.isolatedWorktreeReady, true);
 
   // Check GET /api/ui/stream real SSE event frame
   const sseFrame = await new Promise((resolve, reject) => {

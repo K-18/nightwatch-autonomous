@@ -3,89 +3,129 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { appendChainedJsonl, verifyChainedJsonl, withStateLock, ensureStateDir } from '../src/state-store.js';
-import { executeAutonomousRemediation } from '../src/crew-executor.js';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import {
+  appendChainedJsonlAsync,
+  atomicWriteJsonAsync,
+  verifyChainedJsonlAsync,
+  withAsyncStateLock,
+  createStateBackend,
+  ensureStateDir
+} from '../src/state-store.js';
+import { scanConfigDrift } from '../src/config-drift-checker.js';
+import { runWorktreeEscalation } from '../src/worktree-escalator.js';
 import { runAutonomousCrewMission } from '../src/crew-orchestrator.js';
+import { authenticateRequest } from '../src/enterprise-governance.js';
+import { verifyGitHubWebhookSignature, ingestAlertsWebhook } from '../src/webhook-ingress.js';
 
-test('atomic state-store handles 20 concurrent chained writes with zero race corruption and recovers stale locks', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-lock-test-'));
+function initGitRepo(dir, files) {
+  for (const [rel, content] of Object.entries(files)) {
+    const full = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content, 'utf8');
+  }
+  execFileSync('git', ['init'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['add', '.'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['-c', 'user.name=NightWatch', '-c', 'user.email=bot@nightwatch.local', 'commit', '-m', 'baseline'], {
+    cwd: dir,
+    stdio: 'ignore'
+  });
+}
+
+test('pure-async state store + pluggable backend handle 25 concurrent writes with zero corruption & stale lock recovery', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-pure-async-'));
   try {
-    // Plant a stale lockfile and confirm automatic recovery
-    const lockPath = path.join(ensureStateDir(tmpDir), 'race.jsonl.lock');
+    const lockPath = path.join(ensureStateDir(tmpDir), 'async-race.jsonl.lock');
     fs.writeFileSync(lockPath, JSON.stringify({ pid: 999999, ts: 1 }), 'utf8');
     const past = new Date(Date.now() - 10000);
     fs.utimesSync(lockPath, past, past);
 
-    const tasks = Array.from({ length: 20 }, (_, idx) =>
-      Promise.resolve().then(() =>
-        appendChainedJsonl(tmpDir, 'race.jsonl', (seq, prevHash) => ({ seq, idx, prevHash }))
+    await Promise.all(
+      Array.from({ length: 25 }, (_, idx) =>
+        appendChainedJsonlAsync(tmpDir, 'async-race.jsonl', (seq, prevHash) => ({ seq, idx, prevHash }))
       )
     );
-    await Promise.all(tasks);
 
-    const check = verifyChainedJsonl(tmpDir, 'race.jsonl');
+    const check = await verifyChainedJsonlAsync(tmpDir, 'async-race.jsonl');
     assert.equal(check.ok, true);
-    assert.equal(check.count, 20);
-    assert.equal(withStateLock(tmpDir, 'smoke', () => 'OK'), 'OK');
+    assert.equal(check.count, 25);
+
+    const written = await atomicWriteJsonAsync(tmpDir, 'atomic.json', { ok: true });
+    assert.equal(JSON.parse(fs.readFileSync(written, 'utf8')).ok, true);
+    assert.equal(await withAsyncStateLock(tmpDir, 'smoke', async () => 'PURE_ASYNC_OK'), 'PURE_ASYNC_OK');
+
+    const memBackend = createStateBackend(tmpDir, 'MEMORY');
+    await memBackend.appendChain('events', (seq, prevHash) => ({ seq, prevHash, op: 'deploy' }));
+    await memBackend.appendChain('events', (seq, prevHash) => ({ seq, prevHash, op: 'verify' }));
+    assert.equal((await memBackend.verifyChain('events')).count, 2);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
-test('unfamiliar polyglot monorepo benchmark: 9-crew mission + closed-loop auto-remediation reduces drift to 0', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-polyglot-bench-'));
+test('strict/production mode fails closed on missing RBAC and webhook secrets', () => {
+  const prevStrict = process.env.NIGHTWATCH_STRICT_SECURITY;
+  const prevApi = process.env.NIGHTWATCH_API_SECRET;
   try {
-    fs.mkdirSync(path.join(tmpDir, '.github', 'workflows'), { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }), 'utf8');
-    fs.writeFileSync(path.join(tmpDir, 'README.md'), '# Third-Party Service\nRun `npm run test`', 'utf8');
-    fs.writeFileSync(path.join(tmpDir, 'Dockerfile'), 'FROM node:22-alpine\nCOPY package*.json ./\nEXPOSE 3333\n', 'utf8');
-    fs.writeFileSync(path.join(tmpDir, '.github', 'workflows', 'ci.yml'), 'steps:\n  - with:\n      node-version: 22\n', 'utf8');
+    process.env.NIGHTWATCH_STRICT_SECURITY = '1';
+    delete process.env.NIGHTWATCH_API_SECRET;
 
-    const mission = await runAutonomousCrewMission(tmpDir, {
-      operator: 'bench-sre',
-      issues: [{ id: 1, title: 'Docker root user security alert', body: 'Fix Dockerfile infra config' }]
-    });
-    assert.equal(mission.crewsExecuted, 9);
-    assert.ok(mission.crews.configDrift.driftCount >= 3);
+    const rbac = authenticateRequest({ headers: { 'x-nightwatch-role': 'ADMIN' } }, 'VIEWER');
+    assert.equal(rbac.ok, false);
+    assert.equal(rbac.mode, 'FAIL_CLOSED_NO_SECRET');
 
-    const dry = executeAutonomousRemediation(tmpDir, { dryRun: true });
-    assert.equal(dry.ok, true);
-    assert.equal(dry.appliedFixes.length, 3);
+    const wh = verifyGitHubWebhookSignature('{}', '', '');
+    assert.equal(wh.ok, false);
+    assert.equal(wh.mode, 'FAIL_CLOSED_NO_SECRET');
 
-    const live = executeAutonomousRemediation(tmpDir, { dryRun: false });
-    assert.equal(live.ok, true);
-    assert.equal(live.beforeDrift, 3);
-    assert.equal(live.afterDrift, 0);
-    assert.equal(live.verifiedReduction, 3);
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
-});
-import crypto from 'node:crypto';
-import { withAsyncStateLock } from '../src/state-store.js';
-import { scanConfigDrift } from '../src/config-drift-checker.js';
-import { verifyGitHubWebhookSignature, ingestAlertsWebhook } from '../src/webhook-ingress.js';
-
-test('async lock, comment-stripped config scanner, and HMAC webhook verification work end-to-end', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-final-gap-'));
-  try {
-    const locked = await withAsyncStateLock(tmpDir, 'async-smoke', async () => 'ASYNC_OK');
-    assert.equal(locked, 'ASYNC_OK');
-
-    fs.writeFileSync(tmpDir + '/Dockerfile', 'FROM node:22-alpine\nCOPY package.json ./\nUSER node\nHEALTHCHECK CMD node -e "process.exit(0)"\nEXPOSE 3333\n', 'utf8');
-    fs.writeFileSync(tmpDir + '/main.tf', '// comment with 0.0.0.0/0 should not trigger drift\n', 'utf8');
-    const drift = scanConfigDrift(tmpDir);
-    assert.equal(drift.ok, true);
-
-    const secret = 'wh-secret';
+    const secret = 'prod-webhook-key';
     const raw = JSON.stringify({ alerts: [{ labels: { alertname: 'HighCPU', severity: 'critical' }, annotations: { summary: 'CPU 98%' } }] });
     const sig = 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex');
     assert.equal(verifyGitHubWebhookSignature(raw, sig, secret).ok, true);
-    assert.equal(verifyGitHubWebhookSignature(raw, 'sha256=deadbeef', secret).ok, false);
-
-    const ingested = ingestAlertsWebhook(tmpDir, JSON.parse(raw));
-    assert.equal(ingested.ingested, 1);
+    assert.equal(verifyGitHubWebhookSignature(raw, 'sha256=bad', secret).ok, false);
+    assert.equal(ingestAlertsWebhook(process.cwd(), JSON.parse(raw)).ingested, 1);
   } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    if (prevStrict === undefined) delete process.env.NIGHTWATCH_STRICT_SECURITY;
+    else process.env.NIGHTWATCH_STRICT_SECURITY = prevStrict;
+    if (prevApi === undefined) delete process.env.NIGHTWATCH_API_SECRET;
+    else process.env.NIGHTWATCH_API_SECRET = prevApi;
+  }
+});
+
+test('3-repo polyglot git worktree corpus: isolated live worktree repair leaves primary tree untouched & leaks 0 worktrees', async () => {
+  const corpusRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-corpus-'));
+  try {
+    const repo1 = path.join(corpusRoot, 'node-k8s-api');
+    initGitRepo(repo1, {
+      'package.json': JSON.stringify({ scripts: { test: 'node --test' } }),
+      'README.md': '# Node K8s API\nRun `npm run test`',
+      'Dockerfile': 'FROM node:22-alpine\nCOPY package*.json ./\nRUN echo "#keep"\nEXPOSE 3333\n',
+      'sonar-project.properties': 'sonar.sources=src\n',
+      'k8s/deploy.yaml': 'kind: Deployment\nimage: app:1.0.0\nprivileged: true\nlimits:\n  cpu: "1"\nreadinessProbe:\n  httpGet:\n    port: 3333\ncontainerPort: 3333\n'
+    });
+
+    const wt1 = await runWorktreeEscalation(repo1, { dryRun: false });
+    assert.equal(wt1.ok, true);
+    assert.equal(wt1.mode, 'ISOLATED_GIT_WORKTREE_LIVE');
+    assert.equal(wt1.beforeDrift, 5);
+    assert.equal(wt1.afterDrift, 0);
+    assert.equal(wt1.verifiedReduction, 5);
+    assert.ok(wt1.diffBytes > 100);
+    assert.equal(wt1.diffHash.length, 64);
+    assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: repo1, encoding: 'utf8' }).trim(), '');
+    assert.equal(execFileSync('git', ['worktree', 'list'], { cwd: repo1, encoding: 'utf8' }).trim().split('\n').length, 1);
+
+    const repo2 = path.join(corpusRoot, 'terraform-vpc');
+    initGitRepo(repo2, {
+      'main.tf': '/* 0.0.0.0/0 */\n// 0.0.0.0/0\nvariable "url" { default = "https://example.com#anchor" }\n'
+    });
+    assert.equal(scanConfigDrift(repo2).ok, true);
+
+    const mission = await runAutonomousCrewMission(repo1, { operator: 'corpus-bench' });
+    assert.equal(mission.crewsExecuted, 9);
+    assert.equal(mission.missionChain.ok, true);
+  } finally {
+    fs.rmSync(corpusRoot, { recursive: true, force: true });
   }
 });

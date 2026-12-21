@@ -9,40 +9,72 @@ function readTextSafe(filePath) {
   }
 }
 
+function stripLineHashComment(line) {
+  let quote = '';
+  let escaped = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (escaped) {
+      escaped = false;
+    } else if (ch === '\\' && quote === '"') {
+      escaped = true;
+    } else if (quote) {
+      if (ch === quote) quote = '';
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '#') {
+      return line.slice(0, i);
+    }
+  }
+  return line;
+}
+
 function stripHashComments(text) {
-  return String(text || '')
-    .split('\n')
-    .map((line) => {
-      const idx = line.indexOf('#');
-      return idx === -1 ? line : line.slice(0, idx);
-    })
-    .join('\n');
+  return String(text || '').split('\n').map(stripLineHashComment).join('\n');
+}
+
+function readQuotedSegment(s, start) {
+  let i = start + 1;
+  let escaped = false;
+  while (i < s.length) {
+    const ch = s[i];
+    if (escaped) escaped = false;
+    else if (ch === '\\') escaped = true;
+    else if (ch === '"') return i + 1;
+    i += 1;
+  }
+  return s.length;
+}
+
+function skipBlockComment(s, start) {
+  const end = s.indexOf('*/', start + 2);
+  return end === -1 ? s.length : end + 2;
+}
+
+function skipLineComment(s, start) {
+  const nl = s.indexOf('\n', start + 1);
+  return nl === -1 ? s.length : nl + 1;
 }
 
 function stripHclComments(text) {
+  const s = String(text || '');
   let out = '';
   let i = 0;
-  const s = String(text || '');
   while (i < s.length) {
-    if (s[i] === '/' && s[i + 1] === '*') {
-      const end = s.indexOf('*/', i + 2);
-      i = end === -1 ? s.length : end + 2;
-      continue;
-    }
-    if (s[i] === '/' && s[i + 1] === '/') {
-      const nl = s.indexOf('\n', i + 2);
+    const ch = s[i];
+    if (ch === '"') {
+      const next = readQuotedSegment(s, i);
+      out += s.slice(i, next);
+      i = next;
+    } else if (ch === '/' && s[i + 1] === '*') {
+      i = skipBlockComment(s, i);
+    } else if ((ch === '/' && s[i + 1] === '/') || ch === '#') {
       out += '\n';
-      i = nl === -1 ? s.length : nl + 1;
-      continue;
+      i = skipLineComment(s, i);
+    } else {
+      out += ch;
+      i += 1;
     }
-    if (s[i] === '#') {
-      const nl = s.indexOf('\n', i + 1);
-      out += '\n';
-      i = nl === -1 ? s.length : nl + 1;
-      continue;
-    }
-    out += s[i];
-    i += 1;
   }
   return out;
 }
@@ -62,11 +94,13 @@ function parseDockerConfig(text) {
   for (const rawLine of clean.split('\n')) {
     const line = rawLine.trim();
     if (!line) continue;
-    if (line.startsWith('FROM node:')) info.nodeMajor = extractLeadingDigits(line.slice(10));
-    if (line.startsWith('EXPOSE ')) info.exposedPort = extractLeadingDigits(line.slice(7));
-    if (line.startsWith('USER ') && !line.startsWith('USER root')) info.hasUser = true;
-    if (line.startsWith('HEALTHCHECK ')) info.hasHealthcheck = true;
-    if (line.startsWith('COPY ') && line.includes('*')) info.hasCopyGlob = true;
+    const tokens = line.split(/\s+/);
+    const cmd = tokens[0].toUpperCase();
+    if (cmd === 'FROM' && (tokens[1] || '').startsWith('node:')) info.nodeMajor = extractLeadingDigits(tokens[1].slice(5));
+    if (cmd === 'EXPOSE') info.exposedPort = extractLeadingDigits(tokens[1]);
+    if (cmd === 'USER' && tokens[1] && tokens[1].toLowerCase() !== 'root' && tokens[1] !== '0') info.hasUser = true;
+    if (cmd === 'HEALTHCHECK') info.hasHealthcheck = true;
+    if (cmd === 'COPY' && tokens.slice(1, -1).some((t) => t.includes('*') || t.includes('?'))) info.hasCopyGlob = true;
   }
   return info;
 }
@@ -241,7 +275,7 @@ export function scanConfigDrift(repoRoot) {
       tfChecked
     },
     tirionBrief: findings.length === 0
-      ? `Zero config drift across ${filesChecked.length} infrastructure file(s) (comment-stripped Docker/Compose/CI/Sonar/K8s/TF).`
+      ? `Zero config drift across ${filesChecked.length} infrastructure file(s) (quote-aware Docker/Compose/CI/Sonar/K8s/TF).`
       : `Resolve ${findings.length} config drift finding(s) across ${filesChecked.join(', ')} in isolated worktree.`
   };
 }

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { atomicWriteJson, readChainedJsonl, appendChainedJsonl, verifyChainedJsonl } from './state-store.js';
+import { atomicWriteJson, atomicWriteJsonAsync, readChainedJsonl, appendChainedJsonl, appendChainedJsonlAsync, verifyChainedJsonl } from './state-store.js';
 import { scanDocsDrift } from './docs-drift-checker.js';
 import { scanConfigDrift } from './config-drift-checker.js';
 import { triageOvernightAlerts } from './alert-triage-desk.js';
@@ -46,7 +46,11 @@ export function authenticateRequest(req, requiredRole) {
   const secret = process.env.NIGHTWATCH_API_SECRET || '';
   const minRank = ROLE_RANK.get(requiredRole) || 1;
 
+  const strict = process.env.NODE_ENV === 'production' || process.env.NIGHTWATCH_STRICT_SECURITY === '1';
   if (!secret) {
+    if (strict) {
+      return { ok: false, mode: 'FAIL_CLOSED_NO_SECRET', operator: 'anonymous', role: 'NONE', reason: 'NIGHTWATCH_API_SECRET required in strict/production mode' };
+    }
     const headerRole = String(req.headers['x-nightwatch-role'] || 'ADMIN').toUpperCase();
     const role = ROLE_RANK.has(headerRole) ? headerRole : 'VIEWER';
     const operator = String(req.headers['x-nightwatch-operator'] || 'local-sre').slice(0, 48);
@@ -160,33 +164,39 @@ export function listRepoQueue(repoRoot) {
   }
 }
 
-export function enqueueRepoShift(repoRoot, payload) {
-  const repo = String(payload.repo || '').trim();
+function prepareRepoShiftJob(repoRoot, payload) {
+  const repo = String(payload.repo || "").trim();
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
-    return { ok: false, error: 'Repository must match owner/name format' };
+    return { ok: false, error: "Repository must match owner/name format" };
   }
-  const serverSpend = readRealShiftSpendUsd(repoRoot);
-  const effectiveSpend = Math.max(serverSpend, Number(payload.spentUsd || 0));
+  const effectiveSpend = Math.max(readRealShiftSpendUsd(repoRoot), Number(payload.spentUsd || 0));
   const breaker = evaluateCostCircuitBreaker(effectiveSpend);
   if (breaker.tripped) {
-    return { ok: false, error: 'Cost circuit-breaker tripped; queue paused', breaker };
+    return { ok: false, error: "Cost circuit-breaker tripped; queue paused", breaker };
   }
   const queue = listRepoQueue(repoRoot);
   const job = {
-    id: `job-${crypto.randomBytes(4).toString('hex')}`,
+    id: `job-${crypto.randomBytes(4).toString("hex")}`,
     repo,
-    branch: String(payload.branch || 'main').slice(0, 64),
-    priority: payload.priority === 'HIGH' ? 'HIGH' : 'NORMAL',
-    status: 'QUEUED',
+    branch: String(payload.branch || "main").slice(0, 64),
+    priority: payload.priority === "HIGH" ? "HIGH" : "NORMAL",
+    status: "QUEUED",
     queuedAt: new Date().toISOString()
   };
   queue.push(job);
-  atomicWriteJson(repoRoot, 'repo-queue.json', queue.slice(-20));
-  return { ok: true, job, queue: queue.slice(-20), breaker };
+  return { ok: true, job, nextQueue: queue.slice(-20), breaker };
+}
+
+export function enqueueRepoShift(repoRoot, payload) {
+  const prep = prepareRepoShiftJob(repoRoot, payload);
+  if (!prep.ok) return prep;
+  atomicWriteJson(repoRoot, "repo-queue.json", prep.nextQueue);
+  return { ok: true, job: prep.job, queue: prep.nextQueue, breaker: prep.breaker };
 }
 
 export function buildEnterpriseStatus(repoRoot) {
-  const authMode = process.env.NIGHTWATCH_API_SECRET ? 'HMAC_STRICT' : 'LOCAL_DEV_RBAC';
+  const strict = process.env.NODE_ENV === 'production' || process.env.NIGHTWATCH_STRICT_SECURITY === '1';
+  const authMode = process.env.NIGHTWATCH_API_SECRET ? 'HMAC_STRICT' : (strict ? 'FAIL_CLOSED_NO_SECRET' : 'LOCAL_DEV_RBAC');
   const integrity = verifyLedgerIntegrity(repoRoot);
   return {
     ok: true,
@@ -201,4 +211,25 @@ export function buildEnterpriseStatus(repoRoot) {
     alertTriage: triageOvernightAlerts(repoRoot),
     issueTriage: triageGitHubIssues(repoRoot)
   };
+}
+export async function appendDurableDecisionAsync(repoRoot, payload, authInfo) {
+  const allowedActions = new Set(["APPROVE", "REQUEST_CHANGES", "ROLLBACK"]);
+  const action = allowedActions.has(payload.action) ? payload.action : "APPROVE";
+  return appendChainedJsonlAsync(repoRoot, "decision-ledger.jsonl", (seq, prevHash) => ({
+    seq,
+    ts: new Date().toISOString(),
+    itemId: String(payload.itemId || "handover-item").slice(0, 64),
+    action,
+    note: String(payload.note || "").slice(0, 220),
+    operator: String(authInfo?.operator || "local-sre").slice(0, 48),
+    role: String(authInfo?.role || "ADMIN"),
+    prevHash
+  }));
+}
+
+export async function enqueueRepoShiftAsync(repoRoot, payload) {
+  const prep = prepareRepoShiftJob(repoRoot, payload);
+  if (!prep.ok) return prep;
+  await atomicWriteJsonAsync(repoRoot, "repo-queue.json", prep.nextQueue);
+  return { ok: true, job: prep.job, queue: prep.nextQueue, breaker: prep.breaker };
 }
