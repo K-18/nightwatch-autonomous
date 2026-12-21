@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-21T08:14:31.282Z",
+  "generatedAt": "2026-12-21T08:32:59.506Z",
   "verdict": {
     "rag": "GREEN",
     "label": "GREEN - 6h+ Shift & All Verification Gates Passed",
@@ -109,7 +109,7 @@
     "restarts": 1,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "92a9c54812c8"
+    "lastPatchSha": "8c8d9a51631e"
   },
   "omega": {
     "handlerReady": true,
@@ -124,7 +124,7 @@
       "headHash": "99634ca919957bec286d523cd01ed2d1429634f9a93e0fea83c4aee17b3915d4",
       "brokenAt": null
     },
-    "merkleRoot": "a52df162a88d109ff4337a036f998dcccbd08c65c222fa1b01a12dbb2405bbb0",
+    "merkleRoot": "9b1d8b897195fd9e7536719d5cbeeb7a27305c8640b8cf77eb6d74c1a19d8167",
     "merkleLeafCount": 35,
     "circuitBreaker": {
       "schemaVersion": "nightwatch-circuit-breaker-v1",
@@ -167,8 +167,8 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "92a9c54812c8",
-    "analysisId": "ebd80f87-b5b6-490f-a0c8-646f66a0f657"
+    "commitShort": "8c8d9a51631e",
+    "analysisId": "36888daa-be4a-4269-afa6-f40050228dc2"
   },
   "triSponsorKernel": {
     "tirionSecrets": {
@@ -287,8 +287,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, 92a9c54812c8)",
-      "revertCmd": "git show --stat 92a9c54812c8"
+      "proof": "OK (0 open issues, 8c8d9a51631e)",
+      "revertCmd": "git show --stat 8c8d9a51631e"
     },
     {
       "rule": "Omega v1.5.0 Shift & Episodic Memory",
@@ -317,7 +317,7 @@
   ],
   "coffeeBullets": [
     "Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).",
-    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 92a9c54812c8.",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 8c8d9a51631e.",
     "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.",
     "1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).",
     "What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.",
@@ -342,10 +342,10 @@
     {
       "time": "PANEL 4 | COFFEE HANDOVER",
       "tag": "VERDICT: GREEN",
-      "caption": "SonarCloud main: OK (0 open at 92a9c54812c8). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open at 8c8d9a51631e). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 92a9c54812c8. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.",
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit 8c8d9a51631e. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.",
   "confessions": [
     "Survived 1 real mid-shift process kill(s); Omega FileDurableRunStore skipped already-completed cycles with 0 repeated work.",
     "Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.",
@@ -354,20 +354,21 @@
   ],
   "externalProof": {
     "schemaVersion": "nightwatch-external-repo-proof-v1",
-    "capturedAt": "2026-12-21T06:37:33.352Z",
+    "capturedAt": "2026-12-21T08:24:34.733Z",
     "repo": "K-18/ms",
     "upstream": "vercel/ms",
     "branch": "nightwatch/onboard-sre-smoke-test",
-    "commitSha": "750c66362bf72fad517cbbfc4eeb771c887b945f",
+    "commitSha": "61cbba1",
     "prUrl": "https://github.com/K-18/ms/pull/1",
     "compareUrl": "https://github.com/K-18/ms/compare/main...nightwatch/onboard-sre-smoke-test?expand=1",
     "testsPassed": true,
-    "diffSummary": "?? .nightwatch.json; ?? AGENTS.md; ?? test/",
+    "diffSummary": ".github/workflows/ci.yml (new), test/nightwatch-edge-cases.test.mjs (new)",
     "onboardSourceFilesCount": 0,
     "onboardTestFilesCount": 0,
     "patchSha256": "c151bc99bba42d746ac26446e12304ac42a2cef8bf7776e1506b8f87d125ac3e",
     "prNumber": 1,
-    "prState": "open"
+    "prState": "open",
+    "ciWorkflow": "https://github.com/K-18/ms/actions"
   },
   "castScript": [
     {
@@ -403,7 +404,7 @@
       "role": "Cryptographic Sign-Off",
       "pitch": 0.95,
       "rate": 1,
-      "line": "All 35 Merkle leaves are sealed under root a52df162a88d. Flip one byte in your browser to test us — otherwise enjoy your coffee."
+      "line": "All 35 Merkle leaves are sealed under root 9b1d8b897195. Flip one byte in your browser to test us — otherwise enjoy your coffee."
     }
   ],
   "honestBlotter": [
