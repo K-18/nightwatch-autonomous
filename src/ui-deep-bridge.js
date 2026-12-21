@@ -8,6 +8,8 @@ import { huntFlakyTest } from './flaky-test-hunter.js';
 import { scanConfigDrift } from './config-drift-checker.js';
 import { triageOvernightAlerts } from './alert-triage-desk.js';
 import { buildRemediationPack } from './remediation-pack.js';
+import { triageGitHubIssues } from './issue-triage-desk.js';
+import { runAutonomousCrewMission, readMissionHistory, verifyMissionChain } from './crew-orchestrator.js';
 
 const ASSET_ALLOWLIST = new Map([
   ['/assets/nightwatch-sensory.css', { file: 'nightwatch-sensory.css', mime: 'text/css; charset=utf-8' }],
@@ -381,32 +383,54 @@ function handleAlertTriagePost(req, res, repoRoot) {
   });
 }
 
+function handleIssueTriagePost(req, res, repoRoot) {
+  readJsonPayload(req, res, 16384, (parsed) => {
+    const auth = authenticateRequest(req, "REVIEWER");
+    if (!auth.ok) {
+      sendJson(res, 403, { ok: false, error: auth.reason });
+      return;
+    }
+    const issues = Array.isArray(parsed.issues) ? parsed.issues : [];
+    sendJson(res, 200, triageGitHubIssues(repoRoot, issues));
+  });
+}
+
+function handleRunAllCrewsPost(req, res, repoRoot) {
+  readJsonPayload(req, res, 16384, async (parsed) => {
+    const auth = authenticateRequest(req, "ADMIN");
+    if (!auth.ok) {
+      sendJson(res, 403, { ok: false, error: auth.reason });
+      return;
+    }
+    const mission = await runAutonomousCrewMission(repoRoot, {
+      operator: auth.operator,
+      alerts: Array.isArray(parsed.alerts) ? parsed.alerts : null,
+      issues: Array.isArray(parsed.issues) ? parsed.issues : null,
+      flakyTestFile: parsed.flakyTestFile || null
+    });
+    broadcastSseEvent("mission", mission.receipt);
+    sendJson(res, 200, mission);
+  });
+}
+
+const CREW_ROUTE_TABLE = new Map([
+  ["GET /api/crews/docs-drift", (_req, res, root) => sendJson(res, 200, scanDocsDrift(root))],
+  ["GET /api/crews/config-drift", (_req, res, root) => sendJson(res, 200, scanConfigDrift(root))],
+  ["GET /api/crews/alert-triage", (_req, res, root) => sendJson(res, 200, triageOvernightAlerts(root))],
+  ["POST /api/crews/alert-triage", (req, res, root) => handleAlertTriagePost(req, res, root)],
+  ["GET /api/crews/issue-triage", (_req, res, root) => sendJson(res, 200, triageGitHubIssues(root))],
+  ["POST /api/crews/issue-triage", (req, res, root) => handleIssueTriagePost(req, res, root)],
+  ["GET /api/crews/remediation-pack", (_req, res, root) => sendJson(res, 200, buildRemediationPack(root))],
+  ["GET /api/crews/missions", (_req, res, root) => sendJson(res, 200, { ok: true, chain: verifyMissionChain(root), missions: readMissionHistory(root) })],
+  ["POST /api/crews/flaky-hunt", (req, res, root) => handleFlakyHuntPost(req, res, root)],
+  ["POST /api/crews/run-all", (req, res, root) => handleRunAllCrewsPost(req, res, root)]
+]);
+
 function handleCrewRoutes(req, res, url, repoRoot) {
-  if (req.method === "GET" && url.pathname === "/api/crews/docs-drift") {
-    sendJson(res, 200, scanDocsDrift(repoRoot));
-    return true;
-  }
-  if (req.method === "GET" && url.pathname === "/api/crews/config-drift") {
-    sendJson(res, 200, scanConfigDrift(repoRoot));
-    return true;
-  }
-  if (req.method === "GET" && url.pathname === "/api/crews/alert-triage") {
-    sendJson(res, 200, triageOvernightAlerts(repoRoot));
-    return true;
-  }
-  if (req.method === "POST" && url.pathname === "/api/crews/alert-triage") {
-    handleAlertTriagePost(req, res, repoRoot);
-    return true;
-  }
-  if (req.method === "GET" && url.pathname === "/api/crews/remediation-pack") {
-    sendJson(res, 200, buildRemediationPack(repoRoot));
-    return true;
-  }
-  if (req.method === "POST" && url.pathname === "/api/crews/flaky-hunt") {
-    handleFlakyHuntPost(req, res, repoRoot);
-    return true;
-  }
-  return false;
+  const handler = CREW_ROUTE_TABLE.get(`${req.method} ${url.pathname}`);
+  if (!handler) return false;
+  handler(req, res, repoRoot);
+  return true;
 }
 
 export function handleUiDeepRequest(req, res, url, repoRoot) {

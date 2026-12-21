@@ -66,6 +66,69 @@ function parseWorkflowNodeVersions(repoRoot) {
   return versions;
 }
 
+function collectFilesInDirs(repoRoot, subdirs, extensions) {
+  const found = [];
+  for (const sub of subdirs) {
+    const dir = path.join(repoRoot, sub);
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
+    for (const name of fs.readdirSync(dir)) {
+      if (extensions.some((ext) => name.endsWith(ext))) {
+        found.push({ rel: `${sub}/${name}`, full: path.join(dir, name) });
+      }
+    }
+  }
+  return found;
+}
+
+function auditK8sManifests(repoRoot, docker, findings, filesChecked) {
+  const manifests = collectFilesInDirs(repoRoot, ['k8s', 'deploy'], ['.yml', '.yaml']);
+  for (const item of manifests) {
+    const text = readTextSafe(item.full) || '';
+    filesChecked.push(item.rel);
+    if (text.includes(':latest')) {
+      findings.push({ severity: 'HIGH', kind: 'K8S_FLOATING_TAG', detail: `${item.rel} uses mutable :latest image tag` });
+    }
+    if (text.includes('privileged: true')) {
+      findings.push({ severity: 'CRITICAL', kind: 'K8S_PRIVILEGED_CONTAINER', detail: `${item.rel} runs a privileged container` });
+    }
+    if (text.includes('kind: Deployment') && !text.includes('limits:')) {
+      findings.push({ severity: 'MEDIUM', kind: 'K8S_NO_RESOURCE_LIMITS', detail: `${item.rel} Deployment missing resources.limits` });
+    }
+    if (text.includes('kind: Deployment') && !text.includes('readinessProbe:')) {
+      findings.push({ severity: 'MEDIUM', kind: 'K8S_NO_READINESS_PROBE', detail: `${item.rel} Deployment missing readinessProbe` });
+    }
+    const portIdx = text.indexOf('containerPort:');
+    if (docker?.exposedPort && portIdx !== -1) {
+      const k8sPort = extractLeadingDigits(text.slice(portIdx + 14));
+      if (k8sPort && k8sPort !== docker.exposedPort) {
+        findings.push({ severity: 'HIGH', kind: 'K8S_PORT_DRIFT', detail: `${item.rel} containerPort ${k8sPort} mismatches Dockerfile EXPOSE ${docker.exposedPort}` });
+      }
+    }
+  }
+  return manifests.length;
+}
+
+function auditTerraformConfigs(repoRoot, findings, filesChecked) {
+  const tfFiles = collectFilesInDirs(repoRoot, ['infra', 'terraform'], ['.tf']);
+  for (const name of fs.readdirSync(repoRoot)) {
+    if (name.endsWith('.tf')) tfFiles.push({ rel: name, full: path.join(repoRoot, name) });
+  }
+  for (const item of tfFiles) {
+    const text = readTextSafe(item.full) || '';
+    filesChecked.push(item.rel);
+    if (text.includes('0.0.0.0/0')) {
+      findings.push({ severity: 'HIGH', kind: 'TF_OPEN_CIDR', detail: `${item.rel} exposes 0.0.0.0/0 ingress/egress CIDR` });
+    }
+    if (text.includes('encrypted = false') || text.includes('storage_encrypted = false')) {
+      findings.push({ severity: 'HIGH', kind: 'TF_UNENCRYPTED_STORAGE', detail: `${item.rel} disables storage encryption` });
+    }
+    if (text.includes('provider "') && !text.includes('required_version') && !text.includes('version =')) {
+      findings.push({ severity: 'MEDIUM', kind: 'TF_UNPINNED_PROVIDER', detail: `${item.rel} declares provider without version pinning` });
+    }
+  }
+  return tfFiles.length;
+}
+
 function auditDockerSecurity(docker, findings) {
   if (!docker.hasUser) findings.push({ severity: 'HIGH', kind: 'DOCKER_ROOT_USER', detail: 'Dockerfile lacks non-root USER directive' });
   if (!docker.hasHealthcheck) findings.push({ severity: 'MEDIUM', kind: 'DOCKER_NO_HEALTHCHECK', detail: 'Dockerfile lacks HEALTHCHECK directive' });
@@ -122,6 +185,9 @@ export function scanConfigDrift(repoRoot) {
     }
   }
 
+  const k8sChecked = auditK8sManifests(repoRoot, docker, findings, filesChecked);
+  const tfChecked = auditTerraformConfigs(repoRoot, findings, filesChecked);
+
   return {
     ok: findings.length === 0,
     filesChecked,
@@ -130,10 +196,12 @@ export function scanConfigDrift(repoRoot) {
     summary: {
       dockerNodeMajor: docker?.nodeMajor || null,
       exposedPort: docker?.exposedPort || null,
-      workflowsChecked: wfVersions.length
+      workflowsChecked: wfVersions.length,
+      k8sChecked,
+      tfChecked
     },
     tirionBrief: findings.length === 0
-      ? `Zero config drift across ${filesChecked.length} infrastructure file(s).`
+      ? `Zero config drift across ${filesChecked.length} infrastructure file(s) (Docker/Compose/CI/Sonar/K8s/TF).`
       : `Resolve ${findings.length} config drift finding(s) across ${filesChecked.join(', ')} in isolated worktree.`
   };
 }

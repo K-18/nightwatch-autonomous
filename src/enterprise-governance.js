@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { scanDocsDrift } from './docs-drift-checker.js';
 import { scanConfigDrift } from './config-drift-checker.js';
 import { triageOvernightAlerts } from './alert-triage-desk.js';
+import { triageGitHubIssues } from './issue-triage-desk.js';
 
 const ROLE_RANK = new Map([
   ['VIEWER', 1],
@@ -215,6 +216,7 @@ export function buildEnterpriseStatus(repoRoot) {
     ledgerIntegrity: integrity,
     docsDrift: scanDocsDrift(repoRoot),
     configDrift: scanConfigDrift(repoRoot),
-    alertTriage: triageOvernightAlerts(repoRoot)
+    alertTriage: triageOvernightAlerts(repoRoot),
+    issueTriage: triageGitHubIssues(repoRoot)
   };
 }

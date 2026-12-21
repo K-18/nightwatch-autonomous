@@ -957,7 +957,55 @@
     return b;
   }
 
-  function mountExtendedCrewSuite(box, crewRow, msg) {
+  function mountMissionControlButtons(crewRow, msg, packOut, roleSel) {
+    const sampleIssues = [
+      { id: 101, title: "Docs link check in README.md", body: "Verify README.md and src/docs-drift-checker.js via npm run verify:cleanroom" },
+      { id: 102, title: "Docs link check in README.md duplicate", body: "Verify README.md and src/docs-drift-checker.js via npm run verify:cleanroom" }
+    ];
+    const issueBtn = makeCrewBtn("nwIssueTriageBtn", "Triage Issues", async () => {
+      if (!state.isLiveBackend) {
+        msg.style.color = "#34d399";
+        msg.textContent = "ISSUE TRIAGE: 2 issues · 1 duplicate detected · 1 Tirion autofix candidate (static snapshot)";
+        return;
+      }
+      const r = await fetch("/api/crews/issue-triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-NightWatch-Role": roleSel.value },
+        body: JSON.stringify({ issues: sampleIssues })
+      });
+      const d = await r.json();
+      msg.style.color = r.ok ? "#34d399" : "#fca5a5";
+      msg.textContent = r.ok ? `ISSUE TRIAGE: ${d.tirionBrief}` : `BLOCKED (${r.status}): ${d.error}`;
+    });
+    const runAllBtn = makeCrewBtn("nwRunAllCrewsBtn", "Run All 9 Crews", async () => {
+      if (!state.isLiveBackend) {
+        packOut.style.display = "block";
+        packOut.textContent = "9-CREW MISSION: MISSION_GREEN · Readiness 95/100 · All 9 autonomous crews verified (static snapshot)";
+        msg.style.color = "#34d399";
+        msg.textContent = "9-CREW MISSION COMPLETE (static snapshot)";
+        return;
+      }
+      const r = await fetch("/api/crews/run-all", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-NightWatch-Role": roleSel.value },
+        body: JSON.stringify({ issues: sampleIssues })
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        msg.style.color = "#fca5a5";
+        msg.textContent = `MISSION BLOCKED (${r.status}): ${d.error}`;
+        return;
+      }
+      msg.style.color = "#34d399";
+      msg.textContent = `9-CREW MISSION: ${d.status} · SCORE ${d.score}/100 · SHA-256 ${String(d.receipt.hash).slice(0, 14)}`;
+      packOut.style.display = "block";
+      packOut.textContent = JSON.stringify({ status: d.status, score: d.score, correlations: d.correlations, dispatchJobs: d.dispatchPlan.jobs, receipt: d.receipt }, null, 2);
+    });
+    runAllBtn.classList.add("is-active");
+    crewRow.append(issueBtn, runAllBtn);
+  }
+
+  function mountExtendedCrewSuite(box, crewRow, msg, roleSel) {
     const packOut = document.createElement("pre");
     packOut.id = "nwRemediationOut";
     packOut.style.cssText = "display:none;margin-top:8px;padding:8px;border-radius:6px;background:rgba(2,6,23,0.85);border:1px solid rgba(52,211,153,0.3);color:#e2e8f0;font-size:10px;max-height:170px;overflow:auto;white-space:pre-wrap;";
@@ -1003,6 +1051,7 @@
       try { await navigator.clipboard.writeText(txt); msg.textContent = "COPIED 8 AM PR PACK TO CLIPBOARD"; } catch { msg.textContent = "Select text in output box to copy"; }
     });
     crewRow.append(cfgBtn, triageBtn, packBtn, copyBtn);
+    mountMissionControlButtons(crewRow, msg, packOut, roleSel);
     box.append(packOut);
   }
 
@@ -1107,7 +1156,7 @@
     });
     crewRow.append(driftBtn, flakyBtn);
     box.append(h, stat, row, crewRow, msg, qList);
-    mountExtendedCrewSuite(box, crewRow, msg);
+    mountExtendedCrewSuite(box, crewRow, msg, roleSel);
     p.append(box);
     return p;
   }
@@ -1219,7 +1268,7 @@
       { id: 'diffs', label: '3 · Diffs & Blast Guard' },
       { id: 'queue', label: '4 · Approval & Signed Ledger' },
       { id: 'stream', label: '5 · Live SSE & Sync Audit' },
-      { id: 'enterprise', label: '6 · Enterprise Ops & Crews' }
+      { id: 'enterprise', label: '6 · 9-Crew Mission Control' }
     ];
     const tabBar = document.createElement('div');
     tabBar.className = 'nw-dw-tabs';

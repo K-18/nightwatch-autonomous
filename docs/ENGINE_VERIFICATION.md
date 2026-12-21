@@ -21,8 +21,11 @@ Every runtime claim below is cryptographically bound into the 35-leaf SHA-256 Me
 * **Repair Proof:** `tirion-cli` executed multi-file fixes in an isolated worktree and flipped `PR#2` (`ERROR -> OK`) with `testSealIntact=true`.
 * **Secret Scanning:** `tirion-secrets` scans every cycle (`0` findings) alongside `tirionRepoProfile` caching.
 * **Verify:** `npm run verify:tirion-deep`
-## 4. Unified 8-Crew Operations & Remediation Pack
+## 4. Unified 9-Crew Autonomous Mission Control
 * **Config Drift Checker (`src/config-drift-checker.js`):** Cross-verifies `Dockerfile`, `docker-compose.yml`, GitHub Actions Node version, port parity, non-root `USER`, `HEALTHCHECK`, and `sonar-project.properties`.
 * **Alert Triage Desk (`src/alert-triage-desk.js`):** Normalizes volatile tokens, fingerprints duplicate overnight alerts via SHA-256, calculates noise reduction %, and drafts runbook patches.
 * **Docs Drift & Flaky Test Crews (`src/docs-drift-checker.js`, `src/flaky-test-hunter.js`):** Catches stale docs/scripts and non-deterministic test jitter.
 * **8 AM Remediation Pack (`src/remediation-pack.js`):** Aggregates all 8 crews + HMAC RBAC ledger head into a ready-to-paste GitHub PR handover brief.
+* **Issue Triage Desk (`src/issue-triage-desk.js`):** Auto-labels issues, detects duplicates via Jaccard bigram/unigram similarity, verifies mentioned repo files, extracts safe repro commands, and flags Tirion autofix candidates.
+* **Kubernetes & Terraform Drift (`src/config-drift-checker.js`):** Audits K8s manifests (`:latest`, privileged containers, limits, readiness probes, port parity) and Terraform configs (`0.0.0.0/0`, unencrypted storage, provider pinning).
+* **9-Crew Mission Orchestrator (`src/crew-orchestrator.js`):** Correlates cross-crew root causes, computes a 0–100 Readiness Score, builds cost-gated Tirion worktree dispatch plans, and seals mission receipts into a SHA-256 chain.

@@ -27,6 +27,8 @@ const jsTargets = [
   'src/config-drift-checker.js',
   'src/alert-triage-desk.js',
   'src/remediation-pack.js',
+  'src/issue-triage-desk.js',
+  'src/crew-orchestrator.js',
   'src/dashboard.js',
   'docs/nightwatch-render-worker.js',
   'docs/nightwatch-audio-worklet.js',
@@ -158,8 +160,26 @@ try {
   const packRes = await fetch(base + '/api/crews/remediation-pack');
   assert.equal(packRes.status, 200);
   const packJson = await packRes.json();
-  assert.equal(packJson.crewsCovered, 8);
-  assert.ok(packJson.prMarkdown.includes('8-Crew Telemetry Summary'));
+  assert.equal(packJson.crewsCovered, 9);
+  assert.ok(packJson.prMarkdown.includes('9-Crew Telemetry Summary'));
+  // Check Crew 9 (Issue Triage) & 9-Crew Mission Orchestrator + RBAC
+  const issRes = await fetch(base + '/api/crews/issue-triage');
+  assert.equal(issRes.status, 200);
+  const runDeny = await fetch(base + '/api/crews/run-all', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'VIEWER' },
+    body: JSON.stringify({})
+  });
+  assert.equal(runDeny.status, 403, 'VIEWER must be blocked from POST /api/crews/run-all');
+  const runOk = await fetch(base + '/api/crews/run-all', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'ADMIN' },
+    body: JSON.stringify({})
+  });
+  assert.equal(runOk.status, 200);
+  const runJson = await runOk.json();
+  assert.equal(runJson.crewsExecuted, 9);
+  assert.equal(runJson.missionChain.ok, true);
 
   // Check GET /api/ui/stream real SSE event frame
   const sseFrame = await new Promise((resolve, reject) => {
