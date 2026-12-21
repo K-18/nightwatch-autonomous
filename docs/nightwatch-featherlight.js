@@ -930,3 +930,136 @@
     bootV5();
   }
 })();
+
+
+/* NW-POLISH-V6 */
+(function initLetterScatterAndTourFixV6() {
+  if (typeof globalThis === 'undefined' || globalThis.__nwPolishV6) return;
+  globalThis.__nwPolishV6 = true;
+
+  function dockJudgeTourCards() {
+    const candidates = document.querySelectorAll('div, aside, section');
+    for (const el of candidates) {
+      if (el.id === 'nwLabsDrawer' || el.id === 'nwSurfaceRibbon') continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.height < 40 || rect.height > 230 || rect.width < 220) continue;
+      const text = el.textContent || '';
+      if (text.includes('45-SECOND JUDGE TOUR') || text.includes('Auto-Play 24s')) {
+        el.classList.add('nw-tour-docked');
+      }
+    }
+  }
+
+  function darkenStudio04Panels() {
+    const wb = document.getElementById('nwDeepWorkbench');
+    if (!wb) return;
+    const targets = [wb, ...wb.querySelectorAll('div, section, article')];
+    for (const el of targets) {
+      if (el.closest('pre, code, canvas, svg')) continue;
+      const bg = globalThis.getComputedStyle(el).backgroundColor;
+      if (bg && (bg.includes('255, 255, 255') || bg.includes('248, 250, 252') || bg.includes('241, 245, 249') || bg.includes('250, 245, 235'))) {
+        el.style.backgroundColor = '#0b1220';
+        el.style.color = '#e2e8f0';
+      }
+    }
+  }
+
+  function buildLetterHeading(h, hIdx) {
+    const raw = (h.textContent || '').trim();
+    if (raw.length < 3 || raw.length > 96 || h.dataset.nwLetterDone === '1') return null;
+    if (h.querySelector('span.nw-letter-char')) return null;
+
+    h.dataset.nwLetterDone = '1';
+    h.setAttribute('aria-label', raw);
+    h.classList.add('nw-letter-heading', 'nw-pen-heading');
+    h.textContent = '';
+
+    const words = raw.split(/\s+/);
+    let globalIdx = 0;
+    words.forEach((word, wIdx) => {
+      const wordWrap = document.createElement('span');
+      wordWrap.className = 'nw-letter-word';
+      for (const ch of word) {
+        const span = document.createElement('span');
+        span.className = 'nw-letter-char';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = ch;
+
+        const seed = (hIdx * 37 + globalIdx * 19 + ch.codePointAt(0)) % 16;
+        const dir = seed % 4;
+        const mag = 26 + (seed % 5) * 9;
+        let lx = 0;
+        let ly = 0;
+        if (dir === 0) lx = -mag;
+        else if (dir === 1) lx = mag;
+        else if (dir === 2) ly = -mag;
+        else ly = mag;
+
+        const lr = ((seed % 7) - 3) * 6;
+        const lz = -45 - (seed % 4) * 20;
+        const delay = Math.min(globalIdx * 18, 420);
+
+        span.style.setProperty('--lx', lx + 'px');
+        span.style.setProperty('--ly', ly + 'px');
+        span.style.setProperty('--lz', lz + 'px');
+        span.style.setProperty('--lr', lr + 'deg');
+        span.style.setProperty('--ld', delay + 'ms');
+        wordWrap.append(span);
+        globalIdx += 1;
+      }
+      h.append(wordWrap);
+      if (wIdx < words.length - 1) h.append(document.createTextNode(' '));
+    });
+    return h;
+  }
+
+  function initPerLetterOmniScroll() {
+    const pathName = globalThis.location?.pathname || '/';
+    if (pathName.includes('/morning')) return;
+
+    const drawer = document.getElementById('nwLabsDrawer');
+    const headings = Array.from(document.querySelectorAll('h1, h2, h3'))
+      .filter((h) => !drawer?.contains(h) && !h.closest('#nwSurfaceRibbon'))
+      .slice(0, 20);
+
+    const built = headings.map((h, i) => buildLetterHeading(h, i)).filter(Boolean);
+    if (built.length === 0) return;
+
+    const vh = globalThis.innerHeight || 800;
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-assembled', 'is-written');
+        io.unobserve(entry.target);
+      }
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+
+    for (const h of built) {
+      if (h.getBoundingClientRect().top < vh * 0.9) {
+        globalThis.requestAnimationFrame(() => h.classList.add('is-assembled', 'is-written'));
+      } else {
+        io.observe(h);
+      }
+    }
+  }
+
+  function bootV6() {
+    dockJudgeTourCards();
+    darkenStudio04Panels();
+    initPerLetterOmniScroll();
+
+    const obs = new MutationObserver(() => {
+      dockJudgeTourCards();
+      darkenStudio04Panels();
+    });
+    if (document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootV6);
+  } else {
+    bootV6();
+  }
+})();

@@ -568,3 +568,69 @@ body.nw-godlevel-active > nav:not(#nwSurfaceRibbon) {
     transition: none;
   }
 }
+
+
+/* NW-POLISH-V6 */
+/* Studio 04 inner panels & content cards: enforce dark obsidian surface */
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench,
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench > div,
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench section,
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench article,
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench .nw-deep-panel,
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench .nw-card,
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench .card,
+html body.nw-morning-paper #nwLabsDrawer #nwDeepWorkbench .panel {
+  background-color: #0b1220;
+  color: #e2e8f0;
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+/* Keep top sticky header below the 40px ribbon without hiding behind it */
+body.nw-godlevel-active header.sticky,
+body.nw-godlevel-active nav.sticky,
+body.nw-godlevel-active [data-nw-header] {
+  top: 40px;
+}
+
+/* Dock Judge Tour cleanly in bottom-right corner clear of Hero CTAs */
+.nw-tour-docked {
+  position: fixed;
+  left: auto;
+  right: 14px;
+  bottom: 14px;
+  top: auto;
+  transform: none;
+  max-width: 360px;
+  z-index: 11800;
+}
+
+/* Per-letter omni-directional assembly + pen underline */
+.nw-letter-heading {
+  perspective: 900px;
+}
+.nw-letter-char {
+  display: inline-block;
+  will-change: transform, opacity;
+  opacity: 0.08;
+  transform: translate3d(var(--lx, 0px), var(--ly, 0px), var(--lz, -60px))
+    rotateZ(var(--lr, 0deg))
+    scale(0.86);
+  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1), opacity 540ms ease;
+  transition-delay: var(--ld, 0ms);
+}
+.nw-letter-heading.is-assembled .nw-letter-char {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1);
+}
+.nw-letter-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-letter-char {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
