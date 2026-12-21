@@ -14,6 +14,8 @@ test('Best Morning Report 5-format artifacts & public GitHub Pages parity are co
   assert.ok(discord.embeds[0].title.includes('GREEN'));
   assert.ok(discord.embeds[0].fields.length >= 4);
 
+  const dailyHtml = fs.readFileSync('src/morning-daily.html', 'utf8');
+  assert.ok(dailyHtml.includes('initNightwatchSensoryEngine'), 'src/morning-daily.html missing sensory engine');
   const pagesHtml = fs.readFileSync('docs/index.html', 'utf8');
   for (const needle of [
     'threeLayerOverview',
@@ -22,7 +24,18 @@ test('Best Morning Report 5-format artifacts & public GitHub Pages parity are co
     'MORNING_DISCORD_PAYLOAD.json',
     'MORNING_EMAIL_DIGEST.html',
     'speechSynthesis',
-    'crypto.subtle'
+    'crypto.subtle',
+    'nwScrollMotionCss',
+    'nwSurrealCss',
+    'nwSurrealCanvas',
+    'nwCelestialArc',
+    'initSurrealAtmosphere',
+    'nwSensoryEngineCss',
+    'nwSensoryDock',
+    'initNightwatchSensoryEngine',
+    'nwAcousticStrip',
+    'nwSpectrumCanvas',
+    'initScrollMotionAndAcoustics'
   ]) {
     assert.ok(pagesHtml.includes(needle), 'docs/index.html missing parity token: ' + needle);
   }

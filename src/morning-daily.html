@@ -276,6 +276,165 @@
       overflow-x: auto;
     }
   </style>
+<style id="nwSensoryEngineCss">
+  @keyframes nwCurtainFlow {
+    0% { transform: translate3d(-6%, -2%, 0) skewX(-8deg) scaleY(0.95); opacity: 0.36; }
+    50% { transform: translate3d(6%, 3%, 0) skewX(6deg) scaleY(1.12); opacity: 0.62; }
+    100% { transform: translate3d(-6%, -2%, 0) skewX(-8deg) scaleY(0.95); opacity: 0.36; }
+  }
+  @keyframes nwGlintSweep {
+    0% { transform: translateX(-140%) skewX(-22deg); }
+    100% { transform: translateX(240%) skewX(-22deg); }
+  }
+  @keyframes nwGlitchShake {
+    0%, 100% { transform: translate3d(0, 0, 0); filter: none; }
+    20% { transform: translate3d(-5px, 2px, 0); filter: hue-rotate(-24deg) saturate(1.8); }
+    40% { transform: translate3d(5px, -2px, 0); filter: hue-rotate(18deg) contrast(1.25); }
+    60% { transform: translate3d(-3px, -1px, 0); filter: saturate(1.6); }
+    80% { transform: translate3d(3px, 1px, 0); filter: none; }
+  }
+  @keyframes nwFireflyPulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.35); }
+  }
+  @keyframes nwRippleDual {
+    0% { transform: translate(-50%, -50%) scale(0.1); opacity: 0.85; }
+    100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+  }
+  #nwAuroraCurtain {
+    position: fixed; top: -18vh; left: -12vw; width: 124vw; height: 42vh;
+    pointer-events: none; z-index: 0; filter: blur(52px);
+    background:
+      radial-gradient(ellipse at 22% 45%, rgba(56, 189, 248, 0.28), transparent 56%),
+      radial-gradient(ellipse at 52% 55%, rgba(192, 132, 252, 0.24), transparent 54%),
+      radial-gradient(ellipse at 82% 45%, rgba(245, 158, 11, 0.26), transparent 58%);
+    animation: nwCurtainFlow 15s ease-in-out infinite;
+    transition: opacity 0.45s ease;
+  }
+  body[data-nw-palette="broadsheet"] #nwAuroraCurtain { opacity: 0.22; }
+  body.nw-calm-motion #nwAuroraCurtain,
+  body.nw-calm-motion #nwFireflyCanvas { opacity: 0 !important; }
+  body.nw-tamper-glitch { animation: nwGlitchShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+  #nwFireflyCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 2; transition: opacity 0.4s ease;
+  }
+  .nw-specular-card { position: relative; overflow: hidden; }
+  .nw-specular-card::before {
+    content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.11), transparent);
+    transform: translateX(-140%) skewX(-22deg); pointer-events: none; z-index: 3;
+  }
+  .nw-specular-card:hover::before { animation: nwGlintSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nw-ripple-echo {
+    position: fixed; width: 84px; height: 84px; border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.55); pointer-events: none; z-index: 1599;
+    animation: nwRippleDual 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  #nwSensoryDock {
+    position: fixed; left: 18px; bottom: 18px; z-index: 1050;
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; border: 1px solid var(--border-strong, rgba(245, 158, 11, 0.35));
+    background: var(--bg-elevated, rgba(17, 20, 28, 0.88));
+    backdrop-filter: blur(12px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px;
+  }
+  .nw-dock-btn {
+    padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border-strong, #334155);
+    background: transparent; color: var(--text-muted, #cbd5e1);
+    font-family: inherit; font-size: 10px; font-weight: 600; cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .nw-dock-btn:hover { transform: translateY(-1px); border-color: var(--accent, #f59e0b); color: var(--accent, #f59e0b); }
+  .nw-dock-btn[aria-pressed="true"] {
+    border-color: var(--green, #22c55e); background: rgba(34, 197, 94, 0.14); color: var(--green, #22c55e);
+  }
+  .nw-mag-btn { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+  @media (prefers-reduced-motion: reduce) {
+    #nwAuroraCurtain, #nwFireflyCanvas, .nw-ripple-echo { display: none !important; }
+    .nw-specular-card:hover::before { animation: none !important; }
+  }
+</style>
+<style id="nwScrollMotionCss">
+  @keyframes nwScrollBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes nwOrbFloatA { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(26px, -18px, 0) scale(1.08); } }
+  @keyframes nwOrbFloatB { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-22px, 16px, 0) scale(1.06); } }
+  @keyframes nwPulseLine { 0% { stroke-dashoffset: 320; } 100% { stroke-dashoffset: 0; } }
+  #nwScrollProgress {
+    position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1500;
+    transform-origin: 0 50%; transform: scaleX(var(--nw-scroll, 0));
+    background: linear-gradient(90deg, var(--green, #22c55e), var(--accent, #f59e0b), #38bdf8);
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    #nwScrollProgress { animation: nwScrollBar linear both; animation-timeline: scroll(root); }
+  }
+  #nwMotionHUD {
+    position: fixed; right: 18px; bottom: 84px; z-index: 980;
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border-radius: 999px; border: 1px solid var(--border-strong, #334155);
+    background: var(--bg-elevated, rgba(17, 20, 28, 0.88)); color: var(--text-muted, #cbd5e1);
+    font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px;
+    backdrop-filter: blur(10px); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  }
+  #nwMotionHUD strong { color: var(--accent, #f59e0b); font-weight: 600; }
+  .nw-motion-ready .nw-reveal {
+    opacity: 0; transform: translate3d(0, 22px, 0) scale(0.988);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .nw-motion-ready .nw-reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  .nw-ambient-layer { position: relative; overflow: hidden; }
+  .nw-ambient-orb {
+    position: absolute; border-radius: 999px; filter: blur(42px); opacity: 0.24;
+    pointer-events: none; z-index: 0; transform: translate3d(0, var(--nw-parallax, 0px), 0);
+  }
+  .nw-orb-a { width: 240px; height: 240px; top: -70px; right: -50px; background: var(--accent, #f59e0b); animation: nwOrbFloatA 11s ease-in-out infinite; }
+  .nw-orb-b { width: 210px; height: 210px; bottom: -80px; left: -40px; background: var(--green, #22c55e); animation: nwOrbFloatB 13s ease-in-out infinite; }
+  .nw-ambient-layer > :not(.nw-ambient-orb) { position: relative; z-index: 1; }
+  .nw-tilt-card { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease; transform-style: preserve-3d; }
+  .nw-tilt-card:hover { border-color: var(--accent, #f59e0b); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18); }
+  #nwEditorialGrain {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 900; opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .nw-blueprint-frame { position: relative; }
+  .nw-blueprint-frame::before {
+    content: "+"; position: absolute; top: 8px; left: 10px;
+    font-family: var(--font-mono, monospace); font-size: 11px; color: var(--accent, #f59e0b);
+    opacity: 0.45; pointer-events: none; z-index: 2;
+  }
+  #nwAcousticStrip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin: 0 0 16px; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+    background: linear-gradient(90deg, rgba(34, 197, 94, 0.07), rgba(245, 158, 11, 0.07), rgba(56, 189, 248, 0.06));
+  }
+  #nwSpectrumCanvas {
+    width: 196px; height: 34px; border-radius: 6px;
+    border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+    background: rgba(15, 23, 42, 0.42); display: block;
+  }
+  .nw-ecg-path {
+    stroke-dasharray: 320; stroke-dashoffset: 320;
+    animation: nwPulseLine 3.2s linear infinite;
+  }
+  .nw-ac-pill {
+    padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-strong, #475569);
+    background: var(--bg-subtle, rgba(30, 41, 59, 0.6)); color: var(--text, #f8fafc);
+    font-family: var(--font-mono, monospace); font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .nw-ac-pill:hover { transform: translateY(-1px); border-color: var(--accent, #f59e0b); color: var(--accent, #f59e0b); }
+  .nw-ac-pill[aria-pressed="true"] {
+    border-color: var(--green, #22c55e); background: rgba(34, 197, 94, 0.14); color: var(--green, #22c55e);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #nwScrollProgress, .nw-ambient-orb, .nw-ecg-path { animation: none !important; }
+    .nw-motion-ready .nw-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+</style>
 </head>
 <body>
   <main class="sheet">
@@ -1085,6 +1244,866 @@
     nwLoadSparkline();
     nwLoadHandoverAndChannels();
     nwLoadPr2AndSreBacklog();
+  </script>
+  <script>
+(function initNightwatchSensoryEngine() {
+  const reduced = Boolean(globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const state = {
+    sfxEnabled: true,
+    padActive: false,
+    calm: reduced,
+    ctx: null,
+    padNodes: null,
+    lastHoverTs: 0,
+    noiseSeed: 2463534242
+  };
+
+  function nextUnit() {
+    let x = state.noiseSeed;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    state.noiseSeed = x >>> 0;
+    return state.noiseSeed / 4294967295;
+  }
+
+  function ensureAudioCtx() {
+    if (!state.sfxEnabled && !state.padActive) return null;
+    try {
+      const AudioCtor = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!AudioCtor) return null;
+      if (!state.ctx) state.ctx = new AudioCtor();
+      if (state.ctx.state === 'suspended') state.ctx.resume().catch(() => null);
+      return state.ctx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playTone(freq, duration, opts) {
+    if (!state.sfxEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const cfg = opts || {};
+    const now = ctx.currentTime + (cfg.delay || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = cfg.type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (cfg.endFreq) osc.frequency.exponentialRampToValueAtTime(cfg.endFreq, now + duration);
+    const peak = cfg.volume || 0.05;
+    gain.gain.setValueAtTime(0.0008, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playHoverTick() {
+    const now = Date.now();
+    if (now - state.lastHoverTs < 75) return;
+    state.lastHoverTs = now;
+    playTone(980, 0.045, { type: 'triangle', endFreq: 1240, volume: 0.018 });
+  }
+
+  function playTabChime(idx) {
+    const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    const base = scale[idx % scale.length];
+    playTone(base, 0.24, { type: 'sine', volume: 0.05 });
+    playTone(base * 1.5, 0.28, { type: 'triangle', delay: 0.05, volume: 0.026 });
+  }
+
+  function playSonarPing() {
+    playTone(880, 0.42, { type: 'sine', endFreq: 860, volume: 0.032 });
+    playTone(1760, 0.26, { type: 'sine', delay: 0.06, volume: 0.014 });
+  }
+
+  function playCoffeePourAndStamp() {
+    if (!state.sfxEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const sampleLen = Math.floor(ctx.sampleRate * 0.45);
+    const buf = ctx.createBuffer(1, sampleLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < sampleLen; i += 1) data[i] = (nextUnit() * 2 - 1) * 0.32;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1100, ctx.currentTime);
+    bp.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + 0.42);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.44);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+
+    playTone(135, 0.18, { type: 'triangle', endFreq: 52, delay: 0.24, volume: 0.1 });
+    [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((n, idx) => {
+      playTone(n, 0.45, { type: 'sine', delay: 0.3 + idx * 0.065, volume: 0.04 });
+    });
+  }
+
+  function playSliderDetent(cycleVal) {
+    const n = Number(cycleVal) || 1;
+    if (n === 2) {
+      playTone(196, 0.24, { type: 'sawtooth', endFreq: 293.66, volume: 0.036 });
+      return;
+    }
+    playTone(420 + n * 24, 0.055, { type: 'triangle', volume: 0.028 });
+  }
+
+  function playCryptoLock(verified) {
+    if (verified) {
+      [440, 554.37, 659.25, 880].forEach((f, idx) => {
+        playTone(f, 0.28, { type: 'sine', delay: idx * 0.055, volume: 0.045 });
+      });
+      return;
+    }
+    playTone(210, 0.22, { type: 'sawtooth', endFreq: 98, volume: 0.065 });
+    playTone(164, 0.28, { type: 'square', endFreq: 76, delay: 0.09, volume: 0.048 });
+    document.body.classList.remove('nw-tamper-glitch');
+    globalThis.requestAnimationFrame(() => {
+      document.body.classList.add('nw-tamper-glitch');
+      setTimeout(() => { document.body.classList.remove('nw-tamper-glitch'); }, 480);
+    });
+  }
+
+  function stopDawnPad() {
+    if (!state.padNodes) return;
+    const { oscs, lfo, master } = state.padNodes;
+    try {
+      const now = state.ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(0.0001, now, 0.18);
+      setTimeout(() => {
+        oscs.forEach((o) => { try { o.stop(); } catch { return; } });
+        try { lfo.stop(); } catch { return; }
+      }, 450);
+    } catch {
+      return;
+    }
+    state.padNodes = null;
+  }
+
+  function startDawnPad() {
+    state.padActive = true;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    stopDawnPad();
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 540;
+    filter.Q.value = 1.4;
+
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.16;
+    lfoGain.gain.value = 240;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0005, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.026, ctx.currentTime + 1.4);
+
+    const chord = [130.81, 196, 246.94, 293.66, 329.63];
+    const oscs = chord.map((hz, i) => {
+      const o = ctx.createOscillator();
+      o.type = i % 2 === 0 ? 'sine' : 'triangle';
+      o.frequency.value = hz + (i - 2) * 0.35;
+      o.connect(filter);
+      o.start();
+      return o;
+    });
+    filter.connect(master);
+    master.connect(ctx.destination);
+    lfo.start();
+    state.padNodes = { oscs, lfo, master };
+  }
+
+  function toggleDawnPad(btn) {
+    if (state.padActive) {
+      state.padActive = false;
+      stopDawnPad();
+    } else {
+      startDawnPad();
+    }
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(state.padActive));
+      btn.textContent = state.padActive ? 'DAWN PAD: ON' : 'DAWN PAD: OFF';
+    }
+  }
+
+  function mountAuroraAndDock() {
+    if (!document.getElementById('nwAuroraCurtain')) {
+      const curtain = document.createElement('div');
+      curtain.id = 'nwAuroraCurtain';
+      curtain.setAttribute('aria-hidden', 'true');
+      document.body.prepend(curtain);
+    }
+    if (document.getElementById('nwSensoryDock')) return;
+
+    const dock = document.createElement('div');
+    dock.id = 'nwSensoryDock';
+    dock.setAttribute('role', 'region');
+    dock.setAttribute('aria-label', 'NightWatch Audio and Motion Controls');
+
+    const sfxBtn = document.createElement('button');
+    sfxBtn.type = 'button';
+    sfxBtn.id = 'nwSfxToggleBtn';
+    sfxBtn.className = 'nw-dock-btn';
+    sfxBtn.setAttribute('aria-pressed', 'true');
+    sfxBtn.textContent = 'SFX: ON';
+    sfxBtn.addEventListener('click', () => {
+      state.sfxEnabled = !state.sfxEnabled;
+      sfxBtn.setAttribute('aria-pressed', String(state.sfxEnabled));
+      sfxBtn.textContent = state.sfxEnabled ? 'SFX: ON' : 'SFX: MUTE';
+      if (state.sfxEnabled) playTabChime(3);
+    });
+
+    const padBtn = document.createElement('button');
+    padBtn.type = 'button';
+    padBtn.id = 'nwPadToggleBtn';
+    padBtn.className = 'nw-dock-btn';
+    padBtn.setAttribute('aria-pressed', 'false');
+    padBtn.textContent = 'DAWN PAD: OFF';
+    padBtn.addEventListener('click', () => { toggleDawnPad(padBtn); });
+
+    const fxBtn = document.createElement('button');
+    fxBtn.type = 'button';
+    fxBtn.id = 'nwAuroraToggleBtn';
+    fxBtn.className = 'nw-dock-btn';
+    fxBtn.setAttribute('aria-pressed', String(!state.calm));
+    fxBtn.textContent = state.calm ? 'FX: CALM' : 'FX: SURREAL';
+    fxBtn.addEventListener('click', () => {
+      state.calm = !state.calm;
+      document.body.classList.toggle('nw-calm-motion', state.calm);
+      fxBtn.setAttribute('aria-pressed', String(!state.calm));
+      fxBtn.textContent = state.calm ? 'FX: CALM' : 'FX: SURREAL';
+      playTabChime(state.calm ? 0 : 4);
+    });
+
+    dock.append(sfxBtn, padBtn, fxBtn);
+    document.body.append(dock);
+  }
+
+  function initFireflySwarm() {
+    if (document.getElementById('nwFireflyCanvas')) return;
+    const canvas = document.createElement('canvas');
+    canvas.id = 'nwFireflyCanvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.append(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w = globalThis.innerWidth || 1200;
+    let h = globalThis.innerHeight || 800;
+    const mouse = { x: w * 0.5, y: h * 0.4, active: false };
+    const flies = [];
+    for (let i = 0; i < 24; i += 1) {
+      flies.push({
+        x: nextUnit() * w,
+        y: nextUnit() * h,
+        vx: (nextUnit() - 0.5) * 0.7,
+        vy: (nextUnit() - 0.5) * 0.7,
+        size: 1.5 + nextUnit() * 2.2,
+        phase: nextUnit() * Math.PI * 2,
+        hue: i % 2 === 0 ? '251, 191, 36' : '74, 222, 128'
+      });
+    }
+
+    function resize() {
+      const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+      w = globalThis.innerWidth || 1200;
+      h = globalThis.innerHeight || 800;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    globalThis.addEventListener('resize', resize, { passive: true });
+    globalThis.addEventListener('pointermove', (ev) => {
+      mouse.x = ev.clientX;
+      mouse.y = ev.clientY;
+      mouse.active = true;
+    }, { passive: true });
+
+    let t = 0;
+    function tick() {
+      t += 1;
+      ctx.clearRect(0, 0, w, h);
+      if (!state.calm) {
+        for (const f of flies) {
+          if (mouse.active) {
+            const dx = mouse.x - f.x;
+            const dy = mouse.y - f.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 24 && d < 220) {
+              f.vx += (dx / d) * 0.04 - (dy / d) * 0.025;
+              f.vy += (dy / d) * 0.04 + (dx / d) * 0.025;
+            }
+          }
+          f.vx *= 0.985;
+          f.vy *= 0.985;
+          f.x = (f.x + f.vx + w) % w;
+          f.y = (f.y + f.vy + h) % h;
+          const glow = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(t * 0.045 + f.phase));
+          const rad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.size * 5.2);
+          rad.addColorStop(0, `rgba(${f.hue}, ${glow.toFixed(2)})`);
+          rad.addColorStop(1, `rgba(${f.hue}, 0)`);
+          ctx.fillStyle = rad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.size * 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      globalThis.requestAnimationFrame(tick);
+    }
+    globalThis.requestAnimationFrame(tick);
+  }
+
+  function bindMagneticAndSpecular() {
+    const cards = document.querySelectorAll('.nw-tilt-card, #morningReportShowcase, #triEngineIntegrationsHub, article, .card');
+    for (const c of cards) c.classList.add('nw-specular-card');
+
+    const magSelectors = '#nwPourCoffeeBtn, #nwPlayCastBtn, #nwBrowserVerifyBtn, #nwBrowserTamperBtn, .nw-mr-tab';
+    for (const btn of document.querySelectorAll(magSelectors)) {
+      btn.classList.add('nw-mag-btn');
+      btn.addEventListener('pointerenter', playHoverTick);
+      btn.addEventListener('pointermove', (ev) => {
+        if (state.calm) return;
+        const r = btn.getBoundingClientRect();
+        const mx = ((ev.clientX - r.left) / r.width - 0.5) * 8;
+        const my = ((ev.clientY - r.top) / r.height - 0.5) * 6;
+        btn.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+    }
+  }
+
+  function scrambleDecode(el) {
+    if (state.calm || el.dataset.nwDecoded === '1') return;
+    const finalTxt = el.textContent || '';
+    if (finalTxt.length < 4 || finalTxt.length > 72) return;
+    el.dataset.nwDecoded = '1';
+    const glyphs = '01ABCDEF#·*+';
+    let step = 0;
+    const total = 10;
+    const timer = setInterval(() => {
+      step += 1;
+      const locked = Math.floor((step / total) * finalTxt.length);
+      let out = finalTxt.slice(0, locked);
+      for (let i = locked; i < finalTxt.length; i += 1) {
+        const ch = finalTxt[i];
+        out += ch === ' ' ? ' ' : glyphs[(i + step * 3) % glyphs.length];
+      }
+      el.textContent = out;
+      if (step >= total) {
+        el.textContent = finalTxt;
+        clearInterval(timer);
+      }
+    }, 28);
+  }
+
+  function bindScrambleAndInteractions() {
+    if (typeof IntersectionObserver === 'function' && !state.calm) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            scrambleDecode(e.target);
+            io.unobserve(e.target);
+          }
+        }
+      }, { threshold: 0.4 });
+      for (const h2 of document.querySelectorAll('h2')) io.observe(h2);
+    }
+
+    document.querySelectorAll('.nw-mr-tab').forEach((btn, idx) => {
+      btn.addEventListener('click', () => { playTabChime(idx); });
+    });
+    document.querySelectorAll('.nw-theme-btn').forEach((btn, idx) => {
+      btn.addEventListener('click', () => { playTabChime(idx + 2); });
+    });
+
+    const pourBtn = document.getElementById('nwPourCoffeeBtn');
+    if (pourBtn) pourBtn.addEventListener('click', playCoffeePourAndStamp);
+
+    const slider = document.getElementById('nwCycleSlider');
+    if (slider) slider.addEventListener('input', () => { playSliderDetent(slider.value); });
+
+    const verifyBtn = document.getElementById('nwBrowserVerifyBtn');
+    if (verifyBtn) verifyBtn.addEventListener('click', () => { playCryptoLock(true); });
+
+    const tamperBtn = document.getElementById('nwBrowserTamperBtn');
+    if (tamperBtn) tamperBtn.addEventListener('click', () => { playCryptoLock(false); });
+
+    globalThis.addEventListener('pointerdown', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('#nwSensoryDock')) return;
+      playSonarPing();
+      if (state.calm) return;
+      const echo = document.createElement('span');
+      echo.className = 'nw-ripple-echo';
+      echo.style.left = ev.clientX + 'px';
+      echo.style.top = ev.clientY + 'px';
+      document.body.append(echo);
+      setTimeout(() => { echo.remove(); }, 980);
+    }, { passive: true });
+  }
+
+  mountAuroraAndDock();
+  initFireflySwarm();
+  bindMagneticAndSpecular();
+  bindScrambleAndInteractions();
+})();
+  </script>
+  <script>
+(function initScrollMotionAndAcoustics() {
+  const reduced = Boolean(globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const state = {
+    ctx: null,
+    master: null,
+    analyser: null,
+    convolver: null,
+    wetGain: null,
+    cafeNode: null,
+    preset: 'studio',
+    sonifying: false,
+    seed: 1337918273
+  };
+
+  function nextUnit() {
+    let x = state.seed;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    state.seed = x >>> 0;
+    return state.seed / 4294967295;
+  }
+
+  function buildImpulseBuffer(ctx, seconds, decay) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch += 1) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i += 1) {
+        const env = Math.pow(1 - i / len, decay);
+        data[i] = (nextUnit() * 2 - 1) * env * 0.45;
+      }
+    }
+    return buf;
+  }
+
+  function ensureAcousticBus() {
+    try {
+      const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Ctor) return null;
+      if (!state.ctx) {
+        const ctx = new Ctor();
+        const master = ctx.createGain();
+        master.gain.value = 0.88;
+
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.82;
+
+        const convolver = ctx.createConvolver();
+        convolver.buffer = buildImpulseBuffer(ctx, 1.35, 2.6);
+
+        const wetGain = ctx.createGain();
+        wetGain.gain.value = 0.28;
+
+        master.connect(analyser);
+        master.connect(convolver);
+        convolver.connect(wetGain);
+        wetGain.connect(analyser);
+        analyser.connect(ctx.destination);
+
+        state.ctx = ctx;
+        state.master = master;
+        state.analyser = analyser;
+        state.convolver = convolver;
+        state.wetGain = wetGain;
+      }
+      if (state.ctx.state === 'suspended') state.ctx.resume().catch(() => null);
+      return state.ctx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playSpatialVoice(freq, duration, opts) {
+    const ctx = ensureAcousticBus();
+    if (!ctx || !state.master) return;
+    const cfg = opts || {};
+    const now = ctx.currentTime + (cfg.delay || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = cfg.type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (cfg.endFreq) osc.frequency.exponentialRampToValueAtTime(cfg.endFreq, now + duration);
+
+    const peak = cfg.volume || 0.055;
+    gain.gain.setValueAtTime(0.0008, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0006, now + duration);
+
+    if (typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(Math.max(-0.85, Math.min(0.85, Number(cfg.pan || 0))), now);
+      osc.connect(gain);
+      gain.connect(panner);
+      panner.connect(state.master);
+    } else {
+      osc.connect(gain);
+      gain.connect(state.master);
+    }
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+
+  function stopCafeAmbience() {
+    if (!state.cafeNode) return;
+    try { state.cafeNode.src.stop(); } catch { /* already stopped */ }
+    state.cafeNode = null;
+  }
+
+  function startCafeAmbience(ctx) {
+    stopCafeAmbience();
+    const len = Math.floor(ctx.sampleRate * 2.5);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i += 1) {
+      const white = nextUnit() * 2 - 1;
+      last = (last + 0.04 * white) / 1.04;
+      data[i] = last * 1.8;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 680;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.028;
+    src.connect(lp);
+    lp.connect(gain);
+    gain.connect(state.master);
+    src.start();
+    state.cafeNode = { src, gain };
+  }
+
+  function applyAcousticPreset(preset) {
+    state.preset = preset;
+    const ctx = ensureAcousticBus();
+    if (!ctx || !state.convolver || !state.wetGain) return;
+    stopCafeAmbience();
+    if (preset === 'cathedral') {
+      state.convolver.buffer = buildImpulseBuffer(ctx, 2.8, 1.9);
+      state.wetGain.gain.value = 0.52;
+      playSpatialVoice(523.25, 0.7, { type: 'sine', pan: -0.35, volume: 0.045 });
+      playSpatialVoice(783.99, 0.85, { type: 'triangle', delay: 0.09, pan: 0.35, volume: 0.036 });
+      return;
+    }
+    if (preset === 'cafe') {
+      state.convolver.buffer = buildImpulseBuffer(ctx, 0.85, 3.2);
+      state.wetGain.gain.value = 0.18;
+      startCafeAmbience(ctx);
+      playSpatialVoice(392, 0.35, { type: 'triangle', pan: 0, volume: 0.042 });
+      return;
+    }
+    state.convolver.buffer = buildImpulseBuffer(ctx, 1.35, 2.6);
+    state.wetGain.gain.value = 0.28;
+    playSpatialVoice(659.25, 0.32, { type: 'sine', pan: 0, volume: 0.04 });
+  }
+
+  function initScrollMotionDeck() {
+    const sections = ['threeLayerOverview', 'morningReportShowcase', 'overnightRoiStrip', 'browserCryptoLab', 'triEngineIntegrationsHub', 'verify']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (!document.getElementById('nwEditorialGrain')) {
+      const grain = document.createElement('div');
+      grain.id = 'nwEditorialGrain';
+      grain.setAttribute('aria-hidden', 'true');
+      document.body.append(grain);
+    }
+
+    if (!document.getElementById('nwScrollProgress')) {
+      const bar = document.createElement('div');
+      bar.id = 'nwScrollProgress';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.prepend(bar);
+    }
+
+    if (!document.getElementById('nwMotionHUD')) {
+      const hud = document.createElement('div');
+      hud.id = 'nwMotionHUD';
+      hud.setAttribute('aria-hidden', 'true');
+      const s1 = document.createElement('span');
+      s1.textContent = 'SCENE';
+      const strong = document.createElement('strong');
+      strong.id = 'nwHudSection';
+      strong.textContent = '01 · LAYERS';
+      const pct = document.createElement('span');
+      pct.id = 'nwHudPct';
+      pct.textContent = '0%';
+      hud.append(s1, strong, pct);
+      document.body.append(hud);
+    }
+
+    const morningSec = document.getElementById('morningReportShowcase');
+    if (morningSec && !morningSec.classList.contains('nw-ambient-layer')) {
+      morningSec.classList.add('nw-ambient-layer', 'nw-blueprint-frame');
+      const orbA = document.createElement('div');
+      orbA.className = 'nw-ambient-orb nw-orb-a';
+      const orbB = document.createElement('div');
+      orbB.className = 'nw-ambient-orb nw-orb-b';
+      morningSec.prepend(orbB, orbA);
+    }
+
+    for (const sec of sections) sec.classList.add('nw-reveal', 'nw-blueprint-frame');
+    for (const card of document.querySelectorAll('#overnightRoiStrip > div > div, #triEngineIntegrationsHub > div > div, #browserCryptoLab > div > div')) {
+      card.classList.add('nw-tilt-card');
+      card.addEventListener('pointermove', (ev) => {
+        if (reduced) return;
+        const r = card.getBoundingClientRect();
+        const rx = ((ev.clientY - r.top) / r.height - 0.5) * -5;
+        const ry = ((ev.clientX - r.left) / r.width - 0.5) * 6;
+        card.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    }
+
+    document.documentElement.classList.add('nw-motion-ready');
+    if (reduced || typeof IntersectionObserver !== 'function') {
+      for (const sec of sections) sec.classList.add('is-visible');
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      sections.forEach((sec, idx) => {
+        sec.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
+        io.observe(sec);
+      });
+    }
+
+    const labels = {
+      threeLayerOverview: '01 · LAYERS',
+      morningReportShowcase: '02 · MORNING',
+      overnightRoiStrip: '03 · ROI',
+      browserCryptoLab: '04 · MERKLE',
+      triEngineIntegrationsHub: '05 · TRI-ENGINE',
+      verify: '06 · VERIFY'
+    };
+    let ticking = false;
+    function syncScroll() {
+      ticking = false;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - globalThis.innerHeight);
+      const ratio = Math.min(1, Math.max(0, globalThis.scrollY / maxScroll));
+      document.documentElement.style.setProperty('--nw-scroll', ratio.toFixed(4));
+      const pctEl = document.getElementById('nwHudPct');
+      if (pctEl) pctEl.textContent = `${Math.round(ratio * 100)}%`;
+
+      if (morningSec && !reduced) {
+        const rect = morningSec.getBoundingClientRect();
+        const offset = Math.max(-28, Math.min(28, (globalThis.innerHeight * 0.5 - rect.top) * 0.06));
+        morningSec.style.setProperty('--nw-parallax', `${offset.toFixed(1)}px`);
+      }
+
+      const hudSec = document.getElementById('nwHudSection');
+      if (hudSec) {
+        let active = '01 · LAYERS';
+        for (const sec of sections) {
+          if (sec.getBoundingClientRect().top <= globalThis.innerHeight * 0.45) {
+            active = labels[sec.id] || active;
+          }
+        }
+        hudSec.textContent = active;
+      }
+    }
+
+    globalThis.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        globalThis.requestAnimationFrame(syncScroll);
+      }
+    }, { passive: true });
+    syncScroll();
+  }
+
+  function startSpectrumVisualizer(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const bins = new Uint8Array(32);
+    let phase = 0;
+
+    function draw() {
+      phase += 0.08;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      let hasLiveSignal = false;
+      if (state.analyser) {
+        state.analyser.getByteFrequencyData(bins);
+        for (let i = 0; i < 24; i += 1) {
+          if (bins[i] > 4) { hasLiveSignal = true; break; }
+        }
+      }
+
+      const barCount = 24;
+      const barW = Math.max(3, Math.floor((w - 12) / barCount) - 2);
+      for (let i = 0; i < barCount; i += 1) {
+        const energy = hasLiveSignal
+          ? bins[i] / 255
+          : (0.14 + 0.14 * Math.sin(phase + i * 0.45));
+        const barH = Math.max(3, Math.floor(energy * (h - 6)));
+        const x = 6 + i * (barW + 2);
+        const y = h - barH - 3;
+        ctx.fillStyle = i < 12 ? '#22c55e' : '#f59e0b';
+        ctx.fillRect(x, y, barW, barH);
+      }
+      globalThis.requestAnimationFrame(draw);
+    }
+    globalThis.requestAnimationFrame(draw);
+  }
+
+  function runShiftSonification(btn) {
+    if (state.sonifying) return;
+    state.sonifying = true;
+    if (btn) btn.textContent = 'Sonifying 25 Cycles...';
+    const scale = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
+    const slider = document.getElementById('nwCycleSlider');
+
+    for (let i = 1; i <= 25; i += 1) {
+      setTimeout(() => {
+        const pan = ((i - 1) / 24) * 1.4 - 0.7;
+        if (slider) {
+          slider.value = String(i);
+          slider.dispatchEvent(new Event('input', { bubbles: false }));
+        }
+        if (i === 2) {
+          playSpatialVoice(146.83, 0.38, { type: 'sawtooth', endFreq: 220, pan: -0.4, volume: 0.055 });
+          playSpatialVoice(440, 0.42, { type: 'sine', delay: 0.08, pan: 0.4, volume: 0.048 });
+        } else {
+          const hz = scale[(i + 2) % scale.length] * (i > 16 ? 1.25 : 1);
+          playSpatialVoice(hz, 0.24, { type: i % 3 === 0 ? 'triangle' : 'sine', pan, volume: 0.042 });
+        }
+        if (i === 25) {
+          [523.25, 659.25, 783.99, 987.77].forEach((f, idx) => {
+            playSpatialVoice(f, 0.75, { type: 'sine', delay: 0.08 + idx * 0.05, pan: (idx - 1.5) * 0.35, volume: 0.04 });
+          });
+          setTimeout(() => {
+            state.sonifying = false;
+            if (btn) btn.textContent = 'Hear 6h Shift (25 Cycles)';
+          }, 550);
+        }
+      }, (i - 1) * 165);
+    }
+  }
+
+  function mountAcousticStudioBar() {
+    if (document.getElementById('nwAcousticStrip')) return;
+    const target = document.getElementById('nwMorningTabs') || document.body.firstElementChild;
+    if (!target || !target.parentElement) return;
+
+    const strip = document.createElement('div');
+    strip.id = 'nwAcousticStrip';
+
+    const left = document.createElement('div');
+    left.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+
+    const title = document.createElement('span');
+    title.style.cssText = 'font-family:var(--font-mono,monospace);font-size:11px;color:var(--green,#22c55e);font-weight:700;letter-spacing:0.06em;';
+    title.textContent = 'ACOUSTIC TELEMETRY STUDIO';
+
+    const ecg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ecg.setAttribute('viewBox', '0 0 120 22');
+    ecg.setAttribute('width', '96');
+    ecg.setAttribute('height', '20');
+    ecg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('class', 'nw-ecg-path');
+    path.setAttribute('d', 'M0,12 L24,12 L32,3 L40,19 L48,12 L72,12 L80,5 L88,18 L96,12 L120,12');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#22c55e');
+    path.setAttribute('stroke-width', '1.8');
+    ecg.append(path);
+
+    const sonifyBtn = document.createElement('button');
+    sonifyBtn.type = 'button';
+    sonifyBtn.id = 'nwSonifyShiftBtn';
+    sonifyBtn.className = 'nw-ac-pill';
+    sonifyBtn.textContent = 'Hear 6h Shift (25 Cycles)';
+    sonifyBtn.addEventListener('click', () => { runShiftSonification(sonifyBtn); });
+
+    left.append(title, ecg, sonifyBtn);
+
+    const right = document.createElement('div');
+    right.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+
+    const presets = [
+      { id: 'studio', label: 'STUDIO' },
+      { id: 'cathedral', label: 'CATHEDRAL' },
+      { id: 'cafe', label: 'LO-FI CAFE' }
+    ];
+    const presetButtons = [];
+    for (const p of presets) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nw-ac-pill';
+      b.dataset.acousticPreset = p.id;
+      b.setAttribute('aria-pressed', String(p.id === 'studio'));
+      b.textContent = p.label;
+      b.addEventListener('click', () => {
+        for (const other of presetButtons) {
+          other.setAttribute('aria-pressed', String(other.dataset.acousticPreset === p.id));
+        }
+        applyAcousticPreset(p.id);
+      });
+      presetButtons.push(b);
+      right.append(b);
+    }
+
+    const spec = document.createElement('canvas');
+    spec.id = 'nwSpectrumCanvas';
+    spec.width = 196;
+    spec.height = 34;
+    spec.setAttribute('aria-hidden', 'true');
+    right.append(spec);
+
+    strip.append(left, right);
+    target.parentElement.insertBefore(strip, target);
+    startSpectrumVisualizer(spec);
+
+    globalThis.addEventListener('pointerdown', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('#nwSensoryDock')) return;
+      const w = globalThis.innerWidth || 1200;
+      const pan = (ev.clientX / w) * 1.4 - 0.7;
+      playSpatialVoice(660 + (1 - ev.clientY / (globalThis.innerHeight || 800)) * 280, 0.28, {
+        type: 'sine',
+        pan,
+        volume: 0.022
+      });
+    }, { passive: true });
+  }
+
+  initScrollMotionDeck();
+  mountAcousticStudioBar();
+})();
   </script>
 </body>
 </html>
