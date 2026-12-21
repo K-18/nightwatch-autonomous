@@ -157,3 +157,154 @@ body.nw-featherlight input:focus-visible {
   outline: 2px solid #38bdf8;
   outline-offset: 2px;
 }
+/* NW-GODLEVEL-USABILITY-V1 */
+body.nw-godlevel-active {
+  padding-top: 44px;
+  padding-bottom: 84px;
+}
+
+#nwSurfaceRibbon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 12000;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  background: rgba(8, 12, 22, 0.92);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.24);
+  backdrop-filter: blur(12px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+.nw-ribbon-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nw-surf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.nw-surf-btn:hover,
+.nw-surf-btn.is-active {
+  border-color: #38bdf8;
+  color: #f8fafc;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+#nwRibbonLiveStat {
+  color: #4ade80;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.nw-godlevel-active #nwDirectorBadge {
+  top: 48px;
+  left: 12px;
+  z-index: 9500;
+  transform: scale(0.9);
+  transform-origin: top left;
+}
+
+body.nw-godlevel-active #nwZenRestoreBtn {
+  top: 48px;
+  right: 12px;
+  z-index: 9500;
+}
+
+body.nw-godlevel-active #nwSensoryDock {
+  bottom: 10px;
+  left: 12px;
+  max-width: 28vw;
+  z-index: 9600;
+}
+
+body.nw-godlevel-active #nwJudgeCommandBar {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9700;
+}
+
+body.nw-godlevel-active #nwHyperPill {
+  bottom: 10px;
+  right: 12px;
+  z-index: 9600;
+}
+
+body.nw-godlevel-active #nwMotionHUD {
+  bottom: 54px;
+  right: 12px;
+  z-index: 9400;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+body.nw-godlevel-active #nwQbStage {
+  min-height: 380px;
+  padding-bottom: 84px;
+}
+
+body.nw-godlevel-active #nwMerklePathSvg text {
+  font-size: 9.5px;
+}
+
+.nw-spatial-heading {
+  perspective: 950px;
+  transform-style: preserve-3d;
+}
+
+.nw-spatial-word {
+  display: inline-block;
+  will-change: transform, opacity;
+  opacity: 0.08;
+  transform: translate3d(var(--nw-dx, 0px), var(--nw-dy, 28px), var(--nw-dz, -90px))
+    rotateX(var(--nw-rx, 16deg))
+    rotateY(var(--nw-ry, -8deg))
+    scale(0.88);
+  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1), opacity 620ms ease;
+  transition-delay: var(--nw-delay, 0ms);
+}
+
+.nw-spatial-heading.is-assembled .nw-spatial-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-spatial-word {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  body.nw-godlevel-active #nwSensoryDock,
+  body.nw-godlevel-active #nwHyperPill {
+    display: none;
+  }
+}

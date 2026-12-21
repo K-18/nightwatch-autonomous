@@ -459,8 +459,8 @@
     const anchorId = saved?.anchorId || state.selectedNodeId || 'observatory';
     const el = document.createElement('div');
     el.className = 'nw-qb-node is-idea';
-    el.style.left = saved?.left || `${Math.min(460, 48 + idx * 34)}px`;
-    el.style.top = saved?.top || `${Math.min(260, 128 + (idx % 3) * 26)}px`;
+    el.style.left = saved?.left || `${Math.min(440, 16 + ((idx - 1) % 3) * 190)}px`;
+    el.style.top = saved?.top || `${296 + Math.floor((idx - 1) / 3) * 66}px`;
 
     const top = document.createElement('div');
     top.className = 'nw-qb-node-top';

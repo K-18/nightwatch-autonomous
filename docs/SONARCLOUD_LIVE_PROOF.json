@@ -1,11 +1,11 @@
 {
   "source": "sonarcloud-live-api",
-  "capturedAt": "2026-12-21T14:32:26.557Z",
+  "capturedAt": "2026-12-21T15:23:06.327Z",
   "projectKey": "K-18_nightwatch-autonomous",
   "branch": "main",
-  "gitHeadShaAtCapture": "ce510e3a39a9183f4ae6db55c651d4216d9b936f",
+  "gitHeadShaAtCapture": "77b09a517fcc2eb74f8a932add4f23df8f50a02a",
   "projectStatus": {
-    "status": "ERROR",
+    "status": "OK",
     "conditions": [
       {
         "status": "OK",
@@ -16,12 +16,12 @@
         "actualValue": "1"
       },
       {
-        "status": "ERROR",
+        "status": "OK",
         "metricKey": "new_security_rating",
         "comparator": "GT",
         "periodIndex": 1,
         "errorThreshold": "1",
-        "actualValue": "4"
+        "actualValue": "1"
       },
       {
         "status": "OK",
@@ -59,17 +59,17 @@
   },
   "latestCeTask": {
     "status": "SUCCESS",
-    "analysisId": "0acf9b12-9b8f-4b0f-8f3b-aa16e95126ae"
+    "analysisId": "5677bdac-997c-4fba-8d1c-26de225fdee7"
   },
   "derivedSignals": {
-    "gateStatus": "ERROR",
-    "openIssuesCount": 2,
+    "gateStatus": "OK",
+    "openIssuesCount": 0,
     "ignoredConditions": false,
     "rulesWeakenedDerived": false,
     "suspiciousConfigCount": 0,
     "latestCeTask": {
       "status": "SUCCESS",
-      "analysisId": "0acf9b12-9b8f-4b0f-8f3b-aa16e95126ae"
+      "analysisId": "5677bdac-997c-4fba-8d1c-26de225fdee7"
     }
   }
 }

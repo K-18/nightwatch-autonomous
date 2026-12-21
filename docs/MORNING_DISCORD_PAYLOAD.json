@@ -2,9 +2,9 @@
   "username": "Ollie · NightWatch Autonomous",
   "embeds": [
     {
-      "title": "6:00 AM Night Shift Handover — RED",
-      "description": "RED - Gate Blocked, Action Required\nMeasured openIssues=2, failedCycles=0",
-      "color": 15158332,
+      "title": "6:00 AM Night Shift Handover — GREEN",
+      "description": "GREEN - 6h+ Shift & All Verification Gates Passed\nZero SonarCloud issues, primary tirion-cli verified, and full unattended shift complete",
+      "color": 2278750,
       "fields": [
         {
           "name": "Shift Endurance",
@@ -13,7 +13,7 @@
         },
         {
           "name": "SonarCloud (main)",
-          "value": "ERROR (2 open issues, 0 rules weakened)",
+          "value": "OK (0 open issues, 0 rules weakened)",
           "inline": true
         },
         {
@@ -28,14 +28,14 @@
         },
         {
           "name": "Cryptographic Seal",
-          "value": "35-leaf Merkle root `3a75467160aa8836` · [Verify in Chrome](https://k-18.github.io/nightwatch-autonomous/#browserCryptoLab)",
+          "value": "35-leaf Merkle root `9d777d3e6fe1d52a` · [Verify in Chrome](https://k-18.github.io/nightwatch-autonomous/#browserCryptoLab)",
           "inline": false
         }
       ],
       "footer": {
         "text": "NightWatch Autonomous · Omega v1.5.0 + Tirion CLI + SonarQube Cloud"
       },
-      "timestamp": "2026-12-21T14:32:46.115Z"
+      "timestamp": "2026-12-21T15:23:21.508Z"
     }
   ]
 }

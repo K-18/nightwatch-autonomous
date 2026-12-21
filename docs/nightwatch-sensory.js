@@ -1,3 +1,45 @@
+/* NW-FRAME-GOVERNOR-V1 */
+(function initNwFrameGovernor() {
+  if (typeof globalThis === 'undefined' || !globalThis.requestAnimationFrame || globalThis.__nwFrameGovernor) return;
+  const nativeRaf = globalThis.requestAnimationFrame.bind(globalThis);
+  let scrolling = false;
+  let scrollTimer = null;
+  let frameTick = 0;
+
+  function markScroll() {
+    scrolling = true;
+    if (scrollTimer) clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => { scrolling = false; }, 160);
+  }
+  globalThis.addEventListener('scroll', markScroll, { passive: true });
+
+  function downscaleDecorativeCanvases() {
+    const ids = ['nwHyperShaderCanvas', 'nwAstralCanvas', 'nwFireflyCanvas', 'nwWorkerCanvas'];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.nwScaled === '1') continue;
+      if (el.width > 960) el.width = Math.round(el.width * 0.6);
+      if (el.height > 540) el.height = Math.round(el.height * 0.6);
+      el.dataset.nwScaled = '1';
+    }
+  }
+
+  globalThis.requestAnimationFrame = function governedRaf(cb) {
+    return nativeRaf((ts) => {
+      if (document.hidden) return;
+      frameTick = (frameTick + 1) % 60000;
+      if (scrolling && (frameTick % 3 !== 0)) {
+        nativeRaf((t2) => { if (!document.hidden) cb(t2); });
+        return;
+      }
+      cb(ts);
+    });
+  };
+
+  globalThis.__nwFrameGovernor = { version: 1, downscaleDecorativeCanvases };
+  globalThis.addEventListener('load', () => setTimeout(downscaleDecorativeCanvases, 600));
+})();
+
 /* NightWatch Autonomous — Unified Scroll Motion, Surreal Visuals & Spatial Web Audio Engine */
 (function initNightwatchSensorySuite() {
   const reduced = Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);

@@ -328,7 +328,7 @@
       const t1 = createSvg('text', { x: 24, y: s.y + 2, fill: s.col, 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 700 });
       t1.textContent = s.label;
       const t2 = createSvg('text', { x: 24, y: s.y + 15, fill: '#cbd5e1', 'font-size': 9, 'font-family': 'monospace' });
-      t2.textContent = s.hash ? `${s.hash}…` : 'loading hash…';
+      t2.textContent = s.hash ? `${String(s.hash).slice(0, 34)}…` : 'loading hash…';
       svg.append(t1, t2);
     }
   }
@@ -353,9 +353,9 @@
       btn.type = 'button';
       btn.className = idx === state.selectedLeafIdx ? 'nw-leaf-row is-selected' : 'nw-leaf-row';
       const p = document.createElement('span');
-      p.textContent = `#${String(idx + 1).padStart(2, '0')} ${leaf.path}`;
+      p.textContent = `#${String(idx + 1).padStart(2, '0')} ${leaf.label || leaf.path}`;
       const h = document.createElement('span');
-      h.textContent = leaf.sha256 ? `${leaf.sha256.slice(0, 10)}…` : '';
+      h.textContent = (leaf.hash || leaf.sha256) ? `${(leaf.hash || leaf.sha256).slice(0, 12)}…` : '';
       btn.append(p, h);
       btn.addEventListener('click', () => {
         state.selectedLeafIdx = idx;
