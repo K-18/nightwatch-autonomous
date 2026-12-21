@@ -5,7 +5,9 @@ import { evaluateBlastRadius } from '../shift-guard.js';
 
 const LEGACY_PROTECTED_PREFIXES = ['.github/workflows/', 'sonar-project.properties'];
 
-function evaluateLegacyPreFixMutant(changes = [], limits = { maxFiles: 8, maxLines: 300 }) {
+const DEFAULT_LEGACY_LIMITS = { maxFiles: 8, maxLines: 300 };
+
+function evaluateLegacyPreFixMutant(changes = [], limits = DEFAULT_LEGACY_LIMITS) {
   const violations = [];
   let totalLines = 0;
   for (const ch of changes) {
