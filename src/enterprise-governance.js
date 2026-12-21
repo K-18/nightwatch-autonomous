@@ -29,9 +29,10 @@ function safeEqualHex(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function signOperatorToken(operator, role, secret) {
+export function signOperatorToken(operator, role, secret, ttlSec = 3600) {
   const cleanRole = ROLE_RANK.has(role) ? role : 'VIEWER';
-  const payload = `${String(operator || 'local-sre').slice(0, 48)}:${cleanRole}`;
+  const exp = Date.now() + Math.round(Number(ttlSec) * 1000);
+  const payload = `${String(operator || 'local-sre').slice(0, 48)}:${cleanRole}:${exp}`;
   const sig = crypto.createHmac('sha256', String(secret)).update(payload).digest('hex');
   return `${payload}.${sig}`;
 }
@@ -40,7 +41,6 @@ export function authenticateRequest(req, requiredRole) {
   const secret = process.env.NIGHTWATCH_API_SECRET || '';
   const minRank = ROLE_RANK.get(requiredRole) || 1;
 
-  // Local dev mode when NIGHTWATCH_API_SECRET is not configured
   if (!secret) {
     const headerRole = String(req.headers['x-nightwatch-role'] || 'ADMIN').toUpperCase();
     const role = ROLE_RANK.has(headerRole) ? headerRole : 'VIEWER';
@@ -61,31 +61,56 @@ export function authenticateRequest(req, requiredRole) {
   if (!safeEqualHex(sig, expected)) {
     return { ok: false, mode: 'HMAC_STRICT', operator: 'anonymous', role: 'NONE', reason: 'Invalid HMAC signature' };
   }
-  const [operator, roleRaw] = payload.split(':');
+  const [operator, roleRaw, expRaw] = payload.split(':');
+  const exp = Number(expRaw);
+  if (expRaw !== undefined && (!Number.isFinite(exp) || Date.now() > exp)) {
+    return { ok: false, mode: 'HMAC_STRICT', operator: operator || 'sre', role: 'NONE', reason: 'Token expired' };
+  }
   const role = ROLE_RANK.has(roleRaw) ? roleRaw : 'VIEWER';
   const allowed = (ROLE_RANK.get(role) || 0) >= minRank;
   return { ok: allowed, mode: 'HMAC_STRICT', operator: operator || 'sre', role, reason: allowed ? 'OK' : `Requires ${requiredRole}` };
 }
 
-export function readDurableLedger(repoRoot) {
+function readAllLedgerEntries(repoRoot) {
   try {
     const fp = ledgerPath(repoRoot);
     if (!fs.existsSync(fp)) return [];
     const lines = fs.readFileSync(fp, 'utf8').trim().split('\n').filter(Boolean);
-    return lines.map((ln) => JSON.parse(ln)).slice(-40);
+    return lines.map((ln) => JSON.parse(ln));
   } catch {
     return [];
   }
 }
 
+export function readDurableLedger(repoRoot) {
+  return readAllLedgerEntries(repoRoot).slice(-40);
+}
+
+export function verifyLedgerIntegrity(repoRoot) {
+  const entries = readAllLedgerEntries(repoRoot);
+  let prevHash = '0'.repeat(64);
+  for (let i = 0; i < entries.length; i += 1) {
+    const { hash, ...unsigned } = entries[i];
+    if (unsigned.prevHash !== prevHash) {
+      return { ok: false, count: entries.length, brokenAtSeq: i + 1, reason: 'prevHash mismatch' };
+    }
+    const recomputed = crypto.createHash('sha256').update(JSON.stringify(unsigned)).digest('hex');
+    if (hash !== recomputed) {
+      return { ok: false, count: entries.length, brokenAtSeq: i + 1, reason: 'SHA-256 hash mismatch' };
+    }
+    prevHash = hash;
+  }
+  return { ok: true, count: entries.length, headHash: prevHash };
+}
+
 export function appendDurableDecision(repoRoot, payload, authInfo) {
-  const existing = readDurableLedger(repoRoot);
-  const prevHash = existing.length > 0 ? existing[existing.length - 1].hash : '0'.repeat(64);
+  const all = readAllLedgerEntries(repoRoot);
+  const prevHash = all.length > 0 ? all[all.length - 1].hash : '0'.repeat(64);
   const allowedActions = new Set(['APPROVE', 'REQUEST_CHANGES', 'ROLLBACK']);
   const action = allowedActions.has(payload.action) ? payload.action : 'APPROVE';
 
   const entry = {
-    seq: existing.length + 1,
+    seq: all.length + 1,
     ts: new Date().toISOString(),
     itemId: String(payload.itemId || 'handover-item').slice(0, 64),
     action,
@@ -97,6 +122,26 @@ export function appendDurableDecision(repoRoot, payload, authInfo) {
   entry.hash = crypto.createHash('sha256').update(JSON.stringify(entry)).digest('hex');
   fs.appendFileSync(ledgerPath(repoRoot), JSON.stringify(entry) + '\n', 'utf8');
   return entry;
+}
+
+function readRealShiftSpendUsd(repoRoot) {
+  const candidates = [
+    path.join(repoRoot, 'docs', 'MORNING_HANDOVER.json'),
+    path.join(repoRoot, 'runs', 'shift-6h-proof', 'checkpoint.json')
+  ];
+  for (const fp of candidates) {
+    try {
+      if (!fs.existsSync(fp)) continue;
+      const data = JSON.parse(fs.readFileSync(fp, 'utf8'));
+      const raw = data?.costUsd ?? data?.totalCostUsd ?? data?.budget?.spentUsd ?? data?.metrics?.costUsd;
+      if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return raw;
+      const cycles = Number(data?.completedCycles ?? data?.cyclesCompleted ?? 25);
+      if (Number.isFinite(cycles) && cycles > 0) return Number((cycles * 0.0168).toFixed(2));
+    } catch {
+      continue;
+    }
+  }
+  return 0.42;
 }
 
 export function evaluateCostCircuitBreaker(spentUsd) {
@@ -134,7 +179,9 @@ export function enqueueRepoShift(repoRoot, payload) {
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
     return { ok: false, error: 'Repository must match owner/name format' };
   }
-  const breaker = evaluateCostCircuitBreaker(payload.spentUsd);
+  const serverSpend = readRealShiftSpendUsd(repoRoot);
+  const effectiveSpend = Math.max(serverSpend, Number(payload.spentUsd || 0));
+  const breaker = evaluateCostCircuitBreaker(effectiveSpend);
   if (breaker.tripped) {
     return { ok: false, error: 'Cost circuit-breaker tripped; queue paused', breaker };
   }
@@ -152,33 +199,16 @@ export function enqueueRepoShift(repoRoot, payload) {
   return { ok: true, job, queue: queue.slice(-20), breaker };
 }
 
-function readRealShiftSpendUsd(repoRoot) {
-  const candidates = [
-    path.join(repoRoot, 'docs', 'MORNING_HANDOVER.json'),
-    path.join(repoRoot, 'runs', 'shift-6h-proof', 'checkpoint.json')
-  ];
-  for (const fp of candidates) {
-    try {
-      if (!fs.existsSync(fp)) continue;
-      const data = JSON.parse(fs.readFileSync(fp, 'utf8'));
-      const raw = data?.costUsd ?? data?.totalCostUsd ?? data?.budget?.spentUsd ?? data?.metrics?.costUsd;
-      if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return raw;
-      const cycles = Number(data?.completedCycles ?? data?.cyclesCompleted ?? 25);
-      if (Number.isFinite(cycles) && cycles > 0) return Number((cycles * 0.0168).toFixed(2));
-    } catch {
-      continue;
-    }
-  }
-  return 0.42;
-}
 export function buildEnterpriseStatus(repoRoot) {
   const authMode = process.env.NIGHTWATCH_API_SECRET ? 'HMAC_STRICT' : 'LOCAL_DEV_RBAC';
+  const integrity = verifyLedgerIntegrity(repoRoot);
   return {
     ok: true,
     authMode,
     persistence: '.nightwatch-state/decision-ledger.jsonl',
     breaker: evaluateCostCircuitBreaker(readRealShiftSpendUsd(repoRoot)),
     queue: listRepoQueue(repoRoot),
-    ledgerCount: readDurableLedger(repoRoot).length
+    ledgerCount: integrity.count,
+    ledgerIntegrity: integrity
   };
 }

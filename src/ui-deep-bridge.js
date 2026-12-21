@@ -290,8 +290,16 @@ function handleDecisionPost(req, res, repoRoot) {
 
 function handleQueuePost(req, res, repoRoot) {
   let body = "";
-  req.on("data", (chunk) => { body += String(chunk); });
+  let aborted = false;
+  req.on("data", (chunk) => {
+    body += String(chunk);
+    if (body.length > 16384 && !aborted) {
+      aborted = true;
+      sendJson(res, 413, { ok: false, error: "Payload too large" });
+    }
+  });
   req.on("end", () => {
+    if (aborted) return;
     try {
       const auth = authenticateRequest(req, "ADMIN");
       if (!auth.ok) {
