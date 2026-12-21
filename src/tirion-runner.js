@@ -166,6 +166,10 @@ function resolveProviderUsed(executionOutput, ranSuccessfully) {
   return 'llm_live';
 }
 
+function matchesRunTirionTaskInWorktreeGuard1(ranSuccessfully, wf) {
+  return Boolean(!ranSuccessfully && wf.lastCliErr);
+}
+
 export async function runTirionTaskInWorktree(options = {}) {
   const repoPath = resolve(options.repoPath || process.cwd());
   const taskDescription = options.taskDescription || 'Resolve issue';
@@ -221,7 +225,7 @@ export async function runTirionTaskInWorktree(options = {}) {
         const wf = executeTirionWaterfall(taskDescription, worktreePath);
         ranSuccessfully = wf.ranSuccessfully;
         executionOutput = wf.executionOutput;
-        if (!ranSuccessfully && wf.lastCliErr) {
+        if (matchesRunTirionTaskInWorktreeGuard1(ranSuccessfully, wf)) {
           const errOutput = (wf.lastCliErr.stdout || '') + '\n' + (wf.lastCliErr.stderr || '') + '\n' + (wf.lastCliErr.message || '');
           const isRecoverable = errOutput.includes('RESOURCE_EXHAUSTED') || (wf.lastCliErr.status !== undefined && wf.lastCliErr.status !== 0);
           if (isRecoverable && options.issue) {
