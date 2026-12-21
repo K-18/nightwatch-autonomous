@@ -463,10 +463,6 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
   log('[6H_HEALTH_TREND] cycle=' + i + '/' + TOTAL_CYCLES + ' rssMb=' + runtimeHealth.rssMb + ' (delta=' + (rssDeltaMb >= 0 ? '+' : '') + rssDeltaMb + 'MB) sreExportCov=' + (record.sreBacklog?.exportCoveragePct ?? 'n/a') + '% s3776Warn=' + (record.sreBacklog?.complexityWarningsCount ?? 0) + ' todoDelta=' + todoDelta + ' causalBriefChars=' + record.causalSteering.reconciliationBriefChars);
   log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] OMEGA_WORKFLOW_COMPLETE runId=' + wfRes.runId + ' resumedMidCycle=' + wfRes.resumedMidCycle + ' steps=' + wfRes.stepCount + ' ckpts=' + wfRes.checkpointCount + ' ok=' + ok + ' breaker=' + breaker.state + ' rssMb=' + runtimeHealth.rssMb + ' drift=' + docsDrift.driftCount + ' activeWorkMs=' + activeWorkMs + ' sonar=' + (sonarLive?.gate || 'UNKNOWN') + '(' + (sonarLive?.openIssues ?? -1) + ') memHits=' + (memStats?.hits || 0));
 
-  if (!SKIP_HANDOVER && i < TOTAL_CYCLES && i % 5 === 0) {
-    spawnSync(process.execPath, ['scripts/generate-morning-handover.mjs'], { stdio: 'ignore' });
-  }
-
   if (i < TOTAL_CYCLES) {
     log('[CYCLE ' + i + '/' + TOTAL_CYCLES + '] WATCH_PACING: sleeping ' + Math.round(INTERVAL_MS / 1000) + 's until next cycle...');
     await watchPaceWithHeartbeats({

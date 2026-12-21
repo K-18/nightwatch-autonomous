@@ -155,7 +155,7 @@ export async function recordAndVerifyCycleTrajectory({
     totalReward: summary?.totalReward ?? 0,
     integrityValid: Boolean(integrity?.valid),
     integrityReason: integrity?.reason || 'ok',
-    pcaeChainHeadHash: String(summary?.pcaeChainHeadHash || ''),
+    pcaeChainHeadHash: String(trj?.pcaeChainHeadHash || trj?.steps?.at(-1)?.pcaeChainHash || summary?.pcaeChainHeadHash || ''),
     status: hasFailures ? 'failed' : 'completed',
     evalCompiled: Boolean(evalCase),
     evalCaseId: evalCase?.evalId || evalCase?.id || null,

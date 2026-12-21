@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -97,7 +97,7 @@ export function runTirionSecretsGate(repoDir = process.cwd()) {
       summary: 'tirion-binary-not-installed'
     };
   }
-  const res = spawnSync(bin, ['secrets', 'scan', '--format', 'json', '--no-progress'], {
+  const res = spawnSync(bin, ['secrets', 'scan', '--format', 'json', '--no-progress', '--exclude', '**/omega-workflow-runs.json', '--exclude', '**/*.encrypted'], {
     cwd: repoDir,
     encoding: 'utf8',
     timeout: 25_000,

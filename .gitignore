@@ -14,3 +14,6 @@ memory/
 .nightwatch/omega-memory.json
 .nightwatch/
 sample-workspace/runs/
+runs/shift-6h-proof/omega-workflow-runs.json
+runs/shift-6h-proof/*.encrypted
+runs/shift-6h-proof/.shift.lock

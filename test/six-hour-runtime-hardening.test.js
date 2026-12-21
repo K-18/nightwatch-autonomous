@@ -83,6 +83,7 @@ test('Live 2-cycle dress rehearsal of scripts/run-6h-shift.mjs clears stale --fr
     assert.equal(rows.length, 2);
     assert.ok(rows[0].sreBacklog && rows[0].sreBacklog.filesScanned >= 10);
     assert.equal(rows[0].causalSteering.reconciliationBriefInjected, true);
+    assert.ok(rows[0].omegaTraject.pcaeChainHeadHash.length >= 16, 'Expected non-empty PCAE chain head hash');
 
     const chain = verifyTelemetryChain(path.join(tmpOut, 'telemetry.jsonl'));
     assert.equal(chain.status, 'VERIFIED');

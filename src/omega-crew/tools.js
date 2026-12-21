@@ -131,6 +131,18 @@ export function runShadowCanaryGate() {
   };
 }
 
+function compactSreBacklogForHandoff(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  return {
+    filesScanned: raw.filesScanned || 0,
+    exportCoveragePct: raw.exportCoveragePct ?? 100,
+    untestedExportsCount: raw.untestedExportsCount || 0,
+    complexityWarningsCount: raw.complexityWarningsCount || 0,
+    todoDebtCount: raw.todoDebtCount || 0,
+    supplyChain: { ok: Boolean(raw.supplyChain?.ok ?? true), findingsCount: (raw.supplyChain?.findings || []).length }
+  };
+}
+
 function appendHandoffReceipt(prev, receipt) {
   const existing = Array.isArray(prev?.handoffReceipts) ? prev.handoffReceipts : [];
   return [...existing, receipt];
@@ -167,7 +179,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const targetAudit = inspectRepo(prev.targetRepo);
       const hotspotRadar = runHotspot(prev.targetRepo);
       const tirionRepoProfile = runRepoProfile(prev.targetRepo);
-      const sreBacklog = runSreBacklog(prev.targetRepo);
+      const sreBacklog = compactSreBacklogForHandoff(runSreBacklog(prev.targetRepo));
       const receipt = buildOmegaHandoffReceipt({
         fromAgent: 'sonar_scout',
         toAgent: 'omega_memory_triage',

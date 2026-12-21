@@ -160,7 +160,8 @@ export function buildShiftEvidenceBundle({
   if (includeSponsorReceipts) {
     const fixedReceipts = [
       ['sponsor-sonarcloud', path.join(repoRoot, 'docs', 'SONARCLOUD_LIVE_PROOF.json')],
-      ['sponsor-live-pr', path.join(repoRoot, 'docs', 'LIVE_CODEFIX_PR_PROOF.json')]
+      ['sponsor-live-pr', path.join(repoRoot, 'docs', 'LIVE_CODEFIX_PR_PROOF.json')],
+      ['sponsor-live-pr-gate-flip', path.join(repoRoot, 'docs', 'LIVE_PR_GATE_FLIP_PROOF.json')]
     ];
     for (const [label, receiptPath] of fixedReceipts) {
       const raw = readExistingUtf8(receiptPath);
