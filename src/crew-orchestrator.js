@@ -1,6 +1,4 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import crypto from 'node:crypto';
+import { readChainedJsonl, appendChainedJsonl, verifyChainedJsonl } from './state-store.js';
 import { scanDocsDrift } from './docs-drift-checker.js';
 import { scanConfigDrift } from './config-drift-checker.js';
 import { triageOvernightAlerts } from './alert-triage-desk.js';
@@ -8,41 +6,12 @@ import { triageGitHubIssues } from './issue-triage-desk.js';
 import { huntFlakyTest } from './flaky-test-hunter.js';
 import { buildEnterpriseStatus } from './enterprise-governance.js';
 
-function missionLedgerPath(repoRoot) {
-  const dir = path.join(repoRoot, '.nightwatch-state');
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, 'crew-missions.jsonl');
-}
-
-function readAllMissions(repoRoot) {
-  try {
-    const fp = missionLedgerPath(repoRoot);
-    if (!fs.existsSync(fp)) return [];
-    return fs.readFileSync(fp, 'utf8').trim().split('\n').filter(Boolean).map((ln) => JSON.parse(ln));
-  } catch {
-    return [];
-  }
-}
-
 export function readMissionHistory(repoRoot) {
-  return readAllMissions(repoRoot).slice(-25);
+  return readChainedJsonl(repoRoot, "crew-missions.jsonl").slice(-25);
 }
 
 export function verifyMissionChain(repoRoot) {
-  const entries = readAllMissions(repoRoot);
-  let prevHash = '0'.repeat(64);
-  for (let i = 0; i < entries.length; i += 1) {
-    const { hash, ...unsigned } = entries[i];
-    if (unsigned.prevHash !== prevHash) {
-      return { ok: false, count: entries.length, brokenAtSeq: i + 1, reason: 'prevHash mismatch' };
-    }
-    const expected = crypto.createHash('sha256').update(JSON.stringify(unsigned)).digest('hex');
-    if (hash !== expected) {
-      return { ok: false, count: entries.length, brokenAtSeq: i + 1, reason: 'SHA-256 hash mismatch' };
-    }
-    prevHash = hash;
-  }
-  return { ok: true, count: entries.length, headHash: prevHash };
+  return verifyChainedJsonl(repoRoot, "crew-missions.jsonl");
 }
 
 function recordCrewTouch(map, target, crewName) {
@@ -129,22 +98,17 @@ export function buildTirionDispatchPlan(docs, config, issues, breaker) {
 }
 
 function appendMissionReceipt(repoRoot, summary, operator) {
-  const all = readAllMissions(repoRoot);
-  const prevHash = all.length > 0 ? all[all.length - 1].hash : '0'.repeat(64);
-  const receipt = {
-    seq: all.length + 1,
+  return appendChainedJsonl(repoRoot, "crew-missions.jsonl", (seq, prevHash) => ({
+    seq,
     ts: new Date().toISOString(),
-    operator: String(operator || 'local-sre').slice(0, 48),
+    operator: String(operator || "local-sre").slice(0, 48),
     crewsExecuted: 9,
     score: summary.score,
     status: summary.status,
     correlations: summary.correlationCount,
     dispatchJobs: summary.dispatchJobCount,
     prevHash
-  };
-  receipt.hash = crypto.createHash('sha256').update(JSON.stringify(receipt)).digest('hex');
-  fs.appendFileSync(missionLedgerPath(repoRoot), JSON.stringify(receipt) + '\n', 'utf8');
-  return receipt;
+  }));
 }
 
 export async function runAutonomousCrewMission(repoRoot, options = {}) {

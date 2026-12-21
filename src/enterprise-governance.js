@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { atomicWriteJson, readChainedJsonl, appendChainedJsonl, verifyChainedJsonl } from './state-store.js';
 import { scanDocsDrift } from './docs-drift-checker.js';
 import { scanConfigDrift } from './config-drift-checker.js';
 import { triageOvernightAlerts } from './alert-triage-desk.js';
@@ -87,45 +88,26 @@ function readAllLedgerEntries(repoRoot) {
 }
 
 export function readDurableLedger(repoRoot) {
-  return readAllLedgerEntries(repoRoot).slice(-40);
+  return readChainedJsonl(repoRoot, "decision-ledger.jsonl").slice(-40);
 }
 
 export function verifyLedgerIntegrity(repoRoot) {
-  const entries = readAllLedgerEntries(repoRoot);
-  let prevHash = '0'.repeat(64);
-  for (let i = 0; i < entries.length; i += 1) {
-    const { hash, ...unsigned } = entries[i];
-    if (unsigned.prevHash !== prevHash) {
-      return { ok: false, count: entries.length, brokenAtSeq: i + 1, reason: 'prevHash mismatch' };
-    }
-    const recomputed = crypto.createHash('sha256').update(JSON.stringify(unsigned)).digest('hex');
-    if (hash !== recomputed) {
-      return { ok: false, count: entries.length, brokenAtSeq: i + 1, reason: 'SHA-256 hash mismatch' };
-    }
-    prevHash = hash;
-  }
-  return { ok: true, count: entries.length, headHash: prevHash };
+  return verifyChainedJsonl(repoRoot, "decision-ledger.jsonl");
 }
 
 export function appendDurableDecision(repoRoot, payload, authInfo) {
-  const all = readAllLedgerEntries(repoRoot);
-  const prevHash = all.length > 0 ? all[all.length - 1].hash : '0'.repeat(64);
-  const allowedActions = new Set(['APPROVE', 'REQUEST_CHANGES', 'ROLLBACK']);
-  const action = allowedActions.has(payload.action) ? payload.action : 'APPROVE';
-
-  const entry = {
-    seq: all.length + 1,
+  const allowedActions = new Set(["APPROVE", "REQUEST_CHANGES", "ROLLBACK"]);
+  const action = allowedActions.has(payload.action) ? payload.action : "APPROVE";
+  return appendChainedJsonl(repoRoot, "decision-ledger.jsonl", (seq, prevHash) => ({
+    seq,
     ts: new Date().toISOString(),
-    itemId: String(payload.itemId || 'handover-item').slice(0, 64),
+    itemId: String(payload.itemId || "handover-item").slice(0, 64),
     action,
-    note: String(payload.note || '').slice(0, 220),
-    operator: String(authInfo?.operator || 'local-sre').slice(0, 48),
-    role: String(authInfo?.role || 'ADMIN'),
+    note: String(payload.note || "").slice(0, 220),
+    operator: String(authInfo?.operator || "local-sre").slice(0, 48),
+    role: String(authInfo?.role || "ADMIN"),
     prevHash
-  };
-  entry.hash = crypto.createHash('sha256').update(JSON.stringify(entry)).digest('hex');
-  fs.appendFileSync(ledgerPath(repoRoot), JSON.stringify(entry) + '\n', 'utf8');
-  return entry;
+  }));
 }
 
 function readRealShiftSpendUsd(repoRoot) {
@@ -199,7 +181,7 @@ export function enqueueRepoShift(repoRoot, payload) {
     queuedAt: new Date().toISOString()
   };
   queue.push(job);
-  fs.writeFileSync(queuePath(repoRoot), JSON.stringify(queue.slice(-20), null, 2), 'utf8');
+  atomicWriteJson(repoRoot, 'repo-queue.json', queue.slice(-20));
   return { ok: true, job, queue: queue.slice(-20), breaker };
 }
 

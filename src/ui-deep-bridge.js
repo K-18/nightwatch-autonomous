@@ -10,6 +10,7 @@ import { triageOvernightAlerts } from './alert-triage-desk.js';
 import { buildRemediationPack } from './remediation-pack.js';
 import { triageGitHubIssues } from './issue-triage-desk.js';
 import { runAutonomousCrewMission, readMissionHistory, verifyMissionChain } from './crew-orchestrator.js';
+import { executeAutonomousRemediation } from './crew-executor.js';
 
 const ASSET_ALLOWLIST = new Map([
   ['/assets/nightwatch-sensory.css', { file: 'nightwatch-sensory.css', mime: 'text/css; charset=utf-8' }],
@@ -423,7 +424,12 @@ const CREW_ROUTE_TABLE = new Map([
   ["GET /api/crews/remediation-pack", (_req, res, root) => sendJson(res, 200, buildRemediationPack(root))],
   ["GET /api/crews/missions", (_req, res, root) => sendJson(res, 200, { ok: true, chain: verifyMissionChain(root), missions: readMissionHistory(root) })],
   ["POST /api/crews/flaky-hunt", (req, res, root) => handleFlakyHuntPost(req, res, root)],
-  ["POST /api/crews/run-all", (req, res, root) => handleRunAllCrewsPost(req, res, root)]
+  ["POST /api/crews/run-all", (req, res, root) => handleRunAllCrewsPost(req, res, root)],
+  ["POST /api/crews/auto-remediate", (req, res, root) => readJsonPayload(req, res, 4096, (parsed) => {
+    const auth = authenticateRequest(req, "ADMIN");
+    if (!auth.ok) return sendJson(res, 403, { ok: false, error: auth.reason });
+    return sendJson(res, 200, executeAutonomousRemediation(root, { dryRun: parsed.dryRun !== false }));
+  })]
 ]);
 
 function handleCrewRoutes(req, res, url, repoRoot) {

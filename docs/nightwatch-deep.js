@@ -1050,8 +1050,14 @@
       if (!txt) return;
       try { await navigator.clipboard.writeText(txt); msg.textContent = "COPIED 8 AM PR PACK TO CLIPBOARD"; } catch { msg.textContent = "Select text in output box to copy"; }
     });
-    crewRow.append(cfgBtn, triageBtn, packBtn, copyBtn);
-    mountMissionControlButtons(crewRow, msg, packOut, roleSel);
+    const missionRow = document.createElement("div");
+    missionRow.id = "nwMissionBar";
+    missionRow.className = "nw-input-row";
+    missionRow.style.marginTop = "6px";
+    crewRow.append(cfgBtn, triageBtn);
+    missionRow.append(packBtn, copyBtn);
+    mountMissionControlButtons(missionRow, msg, packOut, roleSel);
+    box.append(missionRow);
     box.append(packOut);
   }
 

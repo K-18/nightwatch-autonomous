@@ -29,6 +29,8 @@ const jsTargets = [
   'src/remediation-pack.js',
   'src/issue-triage-desk.js',
   'src/crew-orchestrator.js',
+  'src/state-store.js',
+  'src/crew-executor.js',
   'src/dashboard.js',
   'docs/nightwatch-render-worker.js',
   'docs/nightwatch-audio-worklet.js',
