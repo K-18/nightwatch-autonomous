@@ -3,20 +3,33 @@
 **Crash-Resilient, Cryptographically Verifiable 6-Hour Autonomous SRE Crew**  
 Built with **Omega v1.5.0 (Future AGI)** + **Tirion CLI (Sonar)** + **SonarQube Cloud** for the WeMakeDevs Night Shift Hackathon.
 
-> **20-Second Audit Snapshot:** **6.28h** continuous unattended overnight shift (**25/25** cycles passed, `0` failures, `1` verified Pull-the-Plug restart with `0` repeated work) | **0** open SonarCloud issues (`Gate=OK`, `0` rules weakened) | **150+** automated tests passing | **35-leaf** Merkle evidence bundle + **7-Layer** Live Tamper Lab | Declarative `.nightwatch.json` policy guardrails + Active Isolated-Worktree Unit-Test & `S3776` Complexity Autopatchers | 6-Tab Morning Broadsheet (`/morning`).
+### Live 1-Click Judge Broadsheet (Zero Clone, Zero API Keys)
+**[https://k-18.github.io/nightwatch-autonomous/](https://k-18.github.io/nightwatch-autonomous/)**  
+Open in any browser to run the **45-Second Guided Judge Tour**, scrub through all **25 overnight shift cycles**, inspect the **Overnight ROI strip**, and recompute the **35-leaf Binary Merkle proof live in-browser via `crypto.subtle`**.
+
+> **20-Second Audit Snapshot:** **6.28h** unattended overnight shift (**25/25** cycles passed, `0` failures, `1` Pull-the-Plug recovery with `0` repeated work) | **0** open SonarCloud issues (`Gate=OK`, `0` rules weakened) | **69** test suites (**150+** tests) | **103** `src/` modules (`0` orphans) | **5** clickable open PRs (**4** internal + **1** external OSS fork `K-18/ms#1`) | **35-leaf** Merkle seal + **7-Layer** Live Tamper Lab + **5-Protocol Omega Governor** + **Hosted Sonar MCP Anti-Cheat**.
+
+---
+
+## Clickable Live Pull Requests (Internal + External OSS Proof)
+
+| Pull Request | Target Repo | Autonomous Deliverable |
+| :--- | :--- | :--- |
+| **[PR #1](https://github.com/K-18/nightwatch-autonomous/pull/1)** | `K-18/nightwatch-autonomous` | Live autonomous repair via headless `tirion-cli` |
+| **[PR #2](https://github.com/K-18/nightwatch-autonomous/pull/2)** | `K-18/nightwatch-autonomous` | Real SonarCloud Quality Gate flip (`ERROR -> OK`, 3 defects fixed, test-seal intact) |
+| **[PR #3](https://github.com/K-18/nightwatch-autonomous/pull/3)** | `K-18/nightwatch-autonomous` | Isolated-worktree unit-test autopatch (`sre-autopatch.patch`) |
+| **[PR #4](https://github.com/K-18/nightwatch-autonomous/pull/4)** | `K-18/nightwatch-autonomous` | Isolated-worktree `S3776` complexity refactor in `src/tirion-runner.js` |
+| **[K-18/ms PR #1](https://github.com/K-18/ms/pull/1)** | `K-18/ms` (`vercel/ms` fork) | External OSS drop-in onboarding (`npm run onboard`) + isolated smoke test |
 
 ---
 
 ## Why a Real Engineering Team Leaves This Running Overnight
 
-* **Deterministic Control Plane + Bounded Coding Engine:** Pure LLM loops burn quotas and drift by Hour 2. NightWatch uses **Omega v1.5.0** as a deterministic, crash-proof control plane (conditional `decisionStep` diamond DAG, `FileDurableRunStore`, `workflowRunStoreToolJournal`, `TrajectDB` causal replay) and **Tirion CLI** as the bounded coding & security engine inside ephemeral git worktrees.
-* **Declarative Team Policy Contract (`.nightwatch.json`):** Teams declare `protectedPaths`, `maxDiffLines`, `maxFilesPerPatch`, and `allowedChores`. If a hotspot touches a protected path, Omega's `decisionStep` physically routes around `tirion-fixer` into read-only `quarantine-guard`.
-* **Active Overnight SRE Chores (Ready at 6:00 AM, `main` Untouched):**
-  * **Live SonarCloud-Gated Code Fixes:** Verified headless `tirion-cli` remediation on **GitHub PR #2** (`ERROR -> OK`, test-seal intact).
-  * **Autonomous Unit-Test Autopatcher (`src/omega-crew/overnight-sre-autopatcher.js`):** Targets untested exports, generates & runs passing `node:test` files inside an isolated worktree, checks `existingTestsIntact`, and exports a SHA-256-sealed `sre-autopatch.patch`.
-  * **Pre-Sonar `S3776` Complexity Autopatcher (`src/omega-crew/sre-complexity-autopatcher.js`):** Extracts pure boolean guard helpers from complex functions inside an isolated worktree, verifies strict complexity reduction + targeted `node --test`, and exports `sre-complexity-refactor.patch`.
-  * **Continuous Guardrails:** Live `tirion secrets scan`, Hot-Spot Radar, Shadow Canary A/B gate, Behavioral Invariant Fuzzer, and Docs-Drift Patrol.
-* **Closed-Loop Causal Learning (`src/omega-crew/omega-eval-replay.js`):** Every human `REJECT` from `/morning` and every shift anomaly compiles into an Omega `TrajectDB` regression eval case (`compileEvalCase`) and replays offline (`runTrajectEvalCase`) before promotion so mistakes are never repeated.
+* **Deterministic Control Plane + Bounded Coding Engine:** Pure LLM loops burn quotas and drift by Hour 2. NightWatch uses **Omega v1.5.0** as a deterministic, crash-proof control plane (conditional `decisionStep` diamond DAG, `FileDurableRunStore`, `workflowRunStoreToolJournal`, `TrajectDB` causal replay) and **Tirion CLI** governed by root `AGENTS.md`, `.tirion/prompts/`, and `--prompt-permission-mode fail-on-ask` inside ephemeral git worktrees.
+* **1-Command Drop-In Onboarding (`npm run onboard -- --target <repo>`):** Scans any local git repo in seconds, generates a tailored `.nightwatch.json` policy contract + `AGENTS.md`, and surfaces its initial SRE backlog (proven externally on `K-18/ms#1`).
+* **5-Protocol Omega Governor (`src/omega-crew/omega-overkill-governor.js`):** Enforces Workflow A/B Gate (proving removing verification causes critical regressions), Negative Learning, Replay Gate, Command Approval, and OpenTelemetry OTLP trace export (`docs/OMEGA_OTLP_TRACE.json`).
+* **Least-Privilege Hosted Sonar MCP Anti-Cheat (`scripts/verify-sonar-mcp-anticheat.mjs`):** Proves autonomous runs cannot weaken quality gates, suppress rules, or bypass `tirion secrets scan`.
+* **Cozy 3-Theme Observatory (`/`) & Morning Broadsheet (`/morning` + GitHub Pages):** Switchable *Starlit Lavender*, *Matcha Cafe*, and *Midnight Sakura* themes, animated Ollie mascot, live 6-chain verifier, real `shift.log` console, 25-cycle replay scrubber, 4-panel SVG comic, and Web Speech voicemail.
 
 ---
 
