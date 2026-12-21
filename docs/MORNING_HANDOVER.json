@@ -1,10 +1,10 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-21T04:26:51.336Z",
+  "generatedAt": "2026-12-21T07:04:04.489Z",
   "verdict": {
-    "rag": "GREEN",
-    "label": "GREEN - 6h+ Shift & All Verification Gates Passed",
-    "reason": "Zero SonarCloud issues, primary tirion-cli verified, and full unattended shift complete"
+    "rag": "AMBER",
+    "label": "AMBER - Gates Green, 1 Operational Item(s) Parked",
+    "reason": "diagnoser fell back from tirion-cli"
   },
   "prGateFlip": {
     "prNumber": 2,
@@ -67,10 +67,10 @@
     "receiptDigest": "02e47082161ea26ab3f069764f34f8d5d006b5210b6d0b9eb111eb93f3903c66"
   },
   "sreBacklog": {
-    "filesScanned": 102,
-    "exportCoveragePct": 66,
-    "untestedExportsCount": 101,
-    "complexityWarningsCount": 100,
+    "filesScanned": 103,
+    "exportCoveragePct": 67,
+    "untestedExportsCount": 102,
+    "complexityWarningsCount": 104,
     "todoDebtCount": 1,
     "supplyChainOk": true
   },
@@ -107,9 +107,9 @@
     "passedCycles": 25,
     "failedCycles": 0,
     "restarts": 1,
-    "patchProvider": "tirion-cli",
-    "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "f9d3b2cd019c"
+    "patchProvider": "none",
+    "patchModel": "none",
+    "lastPatchSha": "0a4d5be0abee"
   },
   "omega": {
     "handlerReady": true,
@@ -124,7 +124,7 @@
       "headHash": "99634ca919957bec286d523cd01ed2d1429634f9a93e0fea83c4aee17b3915d4",
       "brokenAt": null
     },
-    "merkleRoot": "e089c2be64d0121195b7dbf6b32321a32ff12fa4b3c0792cdf19375959ba3ad2",
+    "merkleRoot": "ef612b04459aff7bd7b0f162a40c916a82da5c96484d746277776c94cd0284f7",
     "merkleLeafCount": 35,
     "circuitBreaker": {
       "schemaVersion": "nightwatch-circuit-breaker-v1",
@@ -142,10 +142,10 @@
       "schemaVersion": "nightwatch-patrol-v1",
       "ok": true,
       "nodeEngine": ">=22.18.0",
-      "checkedCommands": 10,
+      "checkedCommands": 11,
       "missingScripts": [],
       "driftCount": 0,
-      "summary": "ZERO_DRIFT (10 README commands verified against package.json)"
+      "summary": "ZERO_DRIFT (11 README commands verified against package.json)"
     },
     "comicPath": "docs/MORNING_COMIC.svg",
     "memoryBackend": "omega-inmemory-with-atomic-snapshot",
@@ -167,8 +167,8 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "f9d3b2cd019c",
-    "analysisId": "37bbca25-e6c3-4530-ac0a-04b296ff5c78"
+    "commitShort": "0a4d5be0abee",
+    "analysisId": "371c221a-2ced-485f-904e-c5ceaa755d98"
   },
   "triSponsorKernel": {
     "tirionSecrets": {
@@ -264,6 +264,15 @@
       "command": "git log -n 1 --stat nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1"
     },
     {
+      "severity": "AMBER",
+      "title": "Tune Tirion CLI Provider to Eliminate none Fallback",
+      "why": "Last recorded diagnoser trace executed via none instead of primary tirion-cli.",
+      "confidence": 95,
+      "blastRadius": "Local Tirion CLI config only (zero repo mutation)",
+      "recommendation": "Verify Tirion primary profile and rerun strict mode.",
+      "command": "node scripts/run-live-multifile-shift.mjs"
+    },
+    {
       "severity": "LOW",
       "title": "Run Final Pre-Freeze Audit & Pull-the-Plug Check",
       "why": "Verifies SonarCloud, Omega v1.5.0 durable store/journal, Tirion guardrails, and SIGKILL recovery.",
@@ -274,6 +283,54 @@
     }
   ],
   "failures": [
+    {
+      "category": "Provider Failover",
+      "title": "tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "tirion-cli[google/gemini-3.5-flash] failed (status=1, durationMs=2993): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "tirion-cli[ollama/qwen2.5-coder:7b] failed (status=1, durationMs=2868): error: cli: --output-schema is not supported for provider `ollama` model `qwen2.5-coder:7b` (it holds a reply to a JSON schema only on a req",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "HTTP 400",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "HTTP 400",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "HTTP 400",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "HTTP 401",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
+    {
+      "category": "Provider Failover",
+      "title": "HTTP 401",
+      "timeLost": "11s total",
+      "mitigation": "Routed cleanly to none inside isolated worktree without mutating main."
+    },
     {
       "category": "Crash / Resume Event",
       "title": "Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z)",
@@ -287,8 +344,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, f9d3b2cd019c)",
-      "revertCmd": "git show --stat f9d3b2cd019c"
+      "proof": "OK (0 open issues, 0a4d5be0abee)",
+      "revertCmd": "git show --stat 0a4d5be0abee"
     },
     {
       "rule": "Omega v1.5.0 Shift & Episodic Memory",
@@ -307,9 +364,9 @@
       "revertCmd": "git branch -D nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1"
     },
     {
-      "rule": "Isolated Worktree Canary Drill (tirion-cli)",
+      "rule": "Isolated Worktree Canary Drill (none)",
       "files": "2 synthesized edit(s)",
-      "confidence": 97,
+      "confidence": 90,
       "blastRadius": "Ephemeral git worktree (main untouched)",
       "proof": "GATE_PASSED, RECEIPT_SEALED (worktree-ver)",
       "revertCmd": "git worktree prune"
@@ -317,10 +374,10 @@
   ],
   "coffeeBullets": [
     "Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).",
-    "SonarCloud Quality Gate on main: OK with 0 open issues at commit f9d3b2cd019c.",
-    "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit 0a4d5be0abee.",
+    "Tirion CLI (none) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.",
     "1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).",
-    "What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.",
+    "What went wrong / honest caveat: tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser -> Routed cleanly to none inside isolated worktree without mutating main.",
     "Needs you: 1 autonomous Tirion code-fix PR ready for your coffee-sip approval: https://github.com/K-18/nightwatch-autonomous/pull/1."
   ],
   "comicPanels": [
@@ -332,7 +389,7 @@
     {
       "time": "PANEL 2 | HONEST LOG",
       "tag": "NO SUGARCOATING",
-      "caption": "Crash / Resume Event: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z)"
+      "caption": "Provider Failover: tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't "
     },
     {
       "time": "PANEL 3 | MEMORY & RECOVERY",
@@ -341,11 +398,11 @@
     },
     {
       "time": "PANEL 4 | COFFEE HANDOVER",
-      "tag": "VERDICT: GREEN",
-      "caption": "SonarCloud main: OK (0 open at f9d3b2cd019c). Engine: tirion-cli."
+      "tag": "VERDICT: AMBER",
+      "caption": "SonarCloud main: OK (0 open at 0a4d5be0abee). Engine: none."
     }
   ],
-  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit f9d3b2cd019c. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.",
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is AMBER. SonarCloud on main is OK with 0 open issues at commit 0a4d5be0abee. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via none. Full honesty from the night log: tirion-cli[google-2/gemini-3.5-flash-lite] failed (status=1, durationMs=3273): error: Couldn't start the turn · the required MCP server sonarqube_ci isn't ready · your prompt is kept · check it in /mcp: required MCP ser. Routed cleanly to none inside isolated worktree without mutating main. Grab your coffee first, then check Decision 1 in your Observatory queue.",
   "confessions": [
     "Survived 1 real mid-shift process kill(s); Omega FileDurableRunStore skipped already-completed cycles with 0 repeated work.",
     "Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.",
