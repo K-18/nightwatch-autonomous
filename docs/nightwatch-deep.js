@@ -960,6 +960,60 @@
     return cachedNineCrew;
   }
 
+  function focusMissionControl(tabBar, panelsWrap, triggerId) {
+    const missionBar = document.getElementById("nwMissionBar");
+    if (missionBar && tabBar && panelsWrap) {
+      let node = missionBar;
+      while (node && node.parentElement !== panelsWrap) node = node.parentElement;
+      const idx = node ? Array.from(panelsWrap.children).indexOf(node) : -1;
+      if (idx >= 0 && tabBar.children[idx]) tabBar.children[idx].click();
+      missionBar.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (triggerId) {
+      const btn = document.getElementById(triggerId);
+      if (btn) setTimeout(() => btn.click(), 180);
+    }
+  }
+
+  function mountTopExecRibbon(tabBar, panelsWrap) {
+    if (document.getElementById("nwTopBar") || !document.body) return;
+    const bar = document.createElement("div");
+    bar.id = "nwTopBar";
+    bar.style.cssText = "position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:rgba(2,6,23,0.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(52,211,153,0.35);font-family:system-ui,-apple-system,sans-serif;font-size:12px;color:#e2e8f0;";
+    const status = document.createElement("div");
+    status.id = "nwTopBarStatus";
+    status.style.cssText = "font-weight:600;color:#6ee7b7;letter-spacing:0.02em;";
+    status.textContent = "NIGHTWATCH TWO-TIER · 9/9 CREWS · PURE-ASYNC FAIL-CLOSED";
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;";
+    const mkBtn = (id, label, accent, onClick) => {
+      const b = document.createElement("button");
+      b.id = id;
+      b.type = "button";
+      b.textContent = label;
+      b.style.cssText = accent
+        ? "cursor:pointer;padding:5px 10px;border-radius:6px;border:1px solid rgba(52,211,153,0.6);background:rgba(16,185,129,0.22);color:#ecfdf5;font-size:11px;font-weight:700;"
+        : "cursor:pointer;padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.8);color:#e2e8f0;font-size:11px;font-weight:600;";
+      b.addEventListener("click", onClick);
+      return b;
+    };
+    const openMcBtn = mkBtn("nwTopOpenMission", "9-Crew Mission Control", true, () => focusMissionControl(tabBar, panelsWrap));
+    const wtJumpBtn = mkBtn("nwTopWorktree", "Worktree Sandbox Proof", false, () => focusMissionControl(tabBar, panelsWrap, "nwWorktreeBtn"));
+    const briefLink = document.createElement("a");
+    briefLink.id = "nwTopBriefLink";
+    briefLink.href = state.isLiveBackend ? "/morning" : "./MORNING_BRIEFING.html";
+    briefLink.textContent = "8 AM Morning Briefing";
+    briefLink.style.cssText = "padding:5px 10px;border-radius:6px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.16);color:#bae6fd;font-size:11px;font-weight:600;text-decoration:none;";
+    actions.append(openMcBtn, wtJumpBtn, briefLink);
+    bar.append(status, actions);
+    document.body.insertBefore(bar, document.body.firstChild);
+    getSyncedNineCrew().then((nc) => {
+      if (!nc) return;
+      const wt = nc.worktreeEscalation || {};
+      status.textContent = `9/9 CREWS · READINESS ${nc.readinessScore}/100 · DRIFT ${nc.docsDrift.driftCount}/${nc.configDrift.driftCount} · WORKTREE @ ${wt.baseCommit || "HEAD"} · NOISE -${nc.alertTriage.noiseReductionPct}%`;
+    });
+  }
+
   function buildExecStrip() {
     const strip = document.createElement("div");
     strip.id = "nwExecStrip";
@@ -1425,6 +1479,7 @@
     }
     sponsorStrip.append(sponsorReadout);
     wrap.append(top, buildExecStrip(), sponsorStrip, ttBar, tabBar, panelsWrap);
+    mountTopExecRibbon(tabBar, panelsWrap);
 
     const anchor = document.getElementById('nwQuantumBrainstorm')
       || document.getElementById('nwSynesthesiaDeck')

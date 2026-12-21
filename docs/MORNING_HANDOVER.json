@@ -438,5 +438,89 @@
       "headline": "5 Reviewable PRs Staged (PRs #1-#4 + K-18/ms#1) | 0 Sonar Issues",
       "detail": "Every patch stays inside an isolated git worktree branch with a diff stat and 1-line git revert command until a human sips coffee and clicks Merge."
     }
-  ]
+  ],
+  "nineCrewPlatform": {
+    "syncedAt": "2026-12-21T22:07:50.072Z",
+    "crewsCovered": 9,
+    "status": "GREEN_READY_TO_MERGE",
+    "readinessScore": 100,
+    "twoTierArchitecture": {
+      "tier1DeterministicGuardrails": "9/9 crews · $0.00 token cost · <15ms local audit",
+      "tier2IsolatedWorktreeEscalation": "git worktree + Tirion (WORKTREE_PREFLIGHT @ 3fde83b)"
+    },
+    "securityPosture": {
+      "failClosedStrictMode": true,
+      "webhookHmac": "X-Hub-Signature-256",
+      "stateStore": "PURE_ASYNC_FSP_OPEN_WX_O1_CACHE",
+      "pluggableBackendDrivers": [
+        "FILE_ASYNC",
+        "MEMORY"
+      ],
+      "commentStrippedScanner": "QUOTE_AWARE_YAML_DOCKER_HCL"
+    },
+    "docsDrift": {
+      "ok": true,
+      "driftCount": 0,
+      "filesScanned": 9,
+      "tirionBrief": "No docs drift detected; README and docs/ match repository state."
+    },
+    "configDrift": {
+      "ok": true,
+      "driftCount": 0,
+      "filesChecked": [
+        "Dockerfile",
+        "docker-compose.yml",
+        ".github/workflows/nightwatch-ci.yml"
+      ],
+      "summary": {
+        "dockerNodeMajor": 22,
+        "exposedPort": 3333,
+        "workflowsChecked": 1,
+        "k8sChecked": 0,
+        "tfChecked": 0
+      },
+      "tirionBrief": "Zero config drift across 3 infrastructure file(s) (quote-aware Docker/Compose/CI/Sonar/K8s/TF)."
+    },
+    "alertTriage": {
+      "rawCount": 25,
+      "uniqueCount": 1,
+      "noiseReductionPct": 96,
+      "tirionBrief": "Collapsed 25 overnight event(s) into 1 unique incident cluster(s) (96% noise reduction).",
+      "runbookPatch": "## Overnight Alert Triage Runbook\n- Status: All overnight telemetry events classified INFO/healthy; no runbook patch required."
+    },
+    "issueTriage": {
+      "issueCount": 0,
+      "duplicatesFound": 0,
+      "simpleFixCount": 0,
+      "tirionBrief": "Issue inbox clean (0 open un-triaged issues)."
+    },
+    "correlationCount": 0,
+    "dispatchJobsCount": 0,
+    "worktreeEscalation": {
+      "ok": true,
+      "mode": "WORKTREE_PREFLIGHT",
+      "baseCommit": "3fde83b",
+      "isolatedWorktreeReady": true,
+      "primaryTreeUntouched": true,
+      "beforeDrift": 0,
+      "pendingFixes": 0,
+      "surfaces": [
+        "Dockerfile",
+        "sonar-project.properties",
+        "k8s/*.yaml"
+      ],
+      "patchHash": "2da4c5285c72ec1d08df1c47b510736778892b52d2e39d275ecd038624d38de2"
+    },
+    "autoRemediateDryRun": {
+      "surfaces": [
+        "Dockerfile",
+        "sonar-project.properties",
+        "k8s/*.yaml"
+      ],
+      "beforeDrift": 0,
+      "pendingFixes": 0,
+      "patchHash": "2da4c5285c72ec1d08df1c47b510736778892b52d2e39d275ecd038624d38de2"
+    },
+    "prMarkdown": "## NightWatch Autonomous — 8 AM 9-Crew SRE Remediation & Handover Pack\n\n### 9-Crew Telemetry Summary\n- **Overall Verdict:** `GREEN_READY_TO_MERGE` · **Readiness Score:** `100/100`\n- **Docs Drift Crew:** 0 issue(s) across 9 file(s)\n- **Config Drift Crew:** 0 issue(s) across 3 infra file(s) (Docker/Compose/CI/Sonar/K8s/TF)\n- **Alert Triage Desk:** 25 events -> 1 clusters (96% noise reduction)\n- **Issue Triage Desk:** 0 issue(s) · 0 duplicate(s) · 0 Tirion auto-fix candidate(s)\n- **Cross-Crew Correlations:** 0 linked root-cause cluster(s)\n- **Governance & Ledger:** LOCAL_DEV_RBAC · Breaker `CLOSED_HEALTHY` ($0.42/$5) · Ledger SHA-256 head `f44cfaf772c19eb5`\n\n### Recommended Morning Actions & Tirion Dispatch\n- Zero drift or integrity anomalies detected across all 9 crews. Safe to merge via `gh pr merge --squash`.\n\n## Overnight Alert Triage Runbook\n- Status: All overnight telemetry events classified INFO/healthy; no runbook patch required.\n\n```bash\nnpm run verify:cleanroom\n```"
+  }
 }
