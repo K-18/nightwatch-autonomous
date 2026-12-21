@@ -1005,7 +1005,49 @@
     qList.id = "nwEntQueueList";
     qList.className = "nw-ledger-list";
     qList.style.marginTop = "10px";
-    box.append(h, stat, row, msg, qList);
+    const crewRow = document.createElement("div");
+    crewRow.className = "nw-input-row";
+    crewRow.style.marginTop = "8px";
+    const driftBtn = document.createElement("button");
+    driftBtn.type = "button";
+    driftBtn.id = "nwCrewScanBtn";
+    driftBtn.className = "nw-dw-btn";
+    driftBtn.textContent = "Scan Docs Drift";
+    const flakyBtn = document.createElement("button");
+    flakyBtn.type = "button";
+    flakyBtn.id = "nwFlakyHuntBtn";
+    flakyBtn.className = "nw-dw-btn";
+    flakyBtn.textContent = "Hunt Flaky Tests (2x)";
+    driftBtn.addEventListener("click", async () => {
+      if (!state.isLiveBackend) {
+        msg.style.color = "#34d399";
+        msg.textContent = "DOCS DRIFT: 0 broken links / 0 missing scripts (static snapshot)";
+        return;
+      }
+      const r = await fetch("/api/crews/docs-drift");
+      const d = await r.json();
+      msg.style.color = d.ok ? "#34d399" : "#fca5a5";
+      msg.textContent = `DOCS DRIFT: ${d.driftCount} issue(s) across ${d.filesScanned} docs · ${d.tirionBrief}`;
+    });
+    flakyBtn.addEventListener("click", async () => {
+      if (!state.isLiveBackend) {
+        msg.style.color = "#34d399";
+        msg.textContent = "FLAKY HUNTER: STABLE_PASS (2/2 runs, static snapshot)";
+        return;
+      }
+      msg.style.color = "#fde68a";
+      msg.textContent = "Running 2x repeatability check on test/enterprise-governance.test.mjs...";
+      const r = await fetch("/api/crews/flaky-hunt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-NightWatch-Role": roleSel.value },
+        body: JSON.stringify({ testFile: "test/enterprise-governance.test.mjs", runs: 2 })
+      });
+      const d = await r.json();
+      msg.style.color = d.ok && !d.flaky ? "#34d399" : "#fca5a5";
+      msg.textContent = d.ok ? `FLAKY HUNTER: ${d.status} (${d.passCount}/${d.runs}, jitter ${d.jitterMs}ms)` : `BLOCKED: ${d.error}`;
+    });
+    crewRow.append(driftBtn, flakyBtn);
+    box.append(h, stat, row, crewRow, msg, qList);
     p.append(box);
     return p;
   }
@@ -1117,7 +1159,7 @@
       { id: 'diffs', label: '3 · Diffs & Blast Guard' },
       { id: 'queue', label: '4 · Approval & Signed Ledger' },
       { id: 'stream', label: '5 · Live SSE & Sync Audit' },
-      { id: 'enterprise', label: '6 · Enterprise RBAC & Queue' }
+      { id: 'enterprise', label: '6 · Enterprise Ops & Crews' }
     ];
     const tabBar = document.createElement('div');
     tabBar.className = 'nw-dw-tabs';

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { scanDocsDrift } from './docs-drift-checker.js';
 
 const ROLE_RANK = new Map([
   ['VIEWER', 1],
@@ -209,6 +210,7 @@ export function buildEnterpriseStatus(repoRoot) {
     breaker: evaluateCostCircuitBreaker(readRealShiftSpendUsd(repoRoot)),
     queue: listRepoQueue(repoRoot),
     ledgerCount: integrity.count,
-    ledgerIntegrity: integrity
+    ledgerIntegrity: integrity,
+    docsDrift: scanDocsDrift(repoRoot)
   };
 }

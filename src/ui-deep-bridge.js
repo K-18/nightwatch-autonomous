@@ -3,6 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { authenticateRequest, readDurableLedger, appendDurableDecision, buildEnterpriseStatus, enqueueRepoShift } from './enterprise-governance.js';
+import { scanDocsDrift } from './docs-drift-checker.js';
+import { huntFlakyTest } from './flaky-test-hunter.js';
 
 const ASSET_ALLOWLIST = new Map([
   ['/assets/nightwatch-sensory.css', { file: 'nightwatch-sensory.css', mime: 'text/css; charset=utf-8' }],
@@ -315,6 +317,34 @@ function handleQueuePost(req, res, repoRoot) {
   });
 }
 
+
+function handleFlakyHuntPost(req, res, repoRoot) {
+  let body = "";
+  let aborted = false;
+  req.on("data", (chunk) => {
+    body += String(chunk);
+    if (body.length > 8192 && !aborted) {
+      aborted = true;
+      sendJson(res, 413, { ok: false, error: "Payload too large" });
+    }
+  });
+  req.on("end", async () => {
+    if (aborted) return;
+    try {
+      const auth = authenticateRequest(req, "REVIEWER");
+      if (!auth.ok) {
+        sendJson(res, 403, { ok: false, error: auth.reason });
+        return;
+      }
+      const parsed = body.trim() ? JSON.parse(body) : {};
+      const result = await huntFlakyTest(repoRoot, parsed.testFile || "test/enterprise-governance.test.mjs", parsed.runs || 2);
+      sendJson(res, result.ok ? 200 : 400, result);
+    } catch {
+      sendJson(res, 400, { ok: false, error: "Invalid JSON payload" });
+    }
+  });
+}
+
 export function handleUiDeepRequest(req, res, url, repoRoot) {
   if (req.method === 'GET' && ASSET_ALLOWLIST.has(url.pathname)) {
     const spec = ASSET_ALLOWLIST.get(url.pathname);
@@ -349,6 +379,14 @@ export function handleUiDeepRequest(req, res, url, repoRoot) {
   }
   if (req.method === 'POST' && url.pathname === '/api/enterprise/queue') {
     handleQueuePost(req, res, repoRoot);
+    return true;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/crews/docs-drift') {
+    sendJson(res, 200, scanDocsDrift(repoRoot));
+    return true;
+  }
+  if (req.method === 'POST' && url.pathname === '/api/crews/flaky-hunt') {
+    handleFlakyHuntPost(req, res, repoRoot);
     return true;
   }
 

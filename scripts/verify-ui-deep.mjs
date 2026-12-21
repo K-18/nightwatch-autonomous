@@ -22,6 +22,8 @@ const LAYERS = [
 const jsTargets = [
   'src/ui-deep-bridge.js',
   'src/enterprise-governance.js',
+  'src/docs-drift-checker.js',
+  'src/flaky-test-hunter.js',
   'src/dashboard.js',
   'docs/nightwatch-render-worker.js',
   'docs/nightwatch-audio-worklet.js',
@@ -122,6 +124,18 @@ try {
     body: JSON.stringify({ repo: 'K-18/nightwatch-autonomous', branch: 'main', priority: 'HIGH' })
   });
   assert.equal(qRes.status, 200);
+
+  // Check Crew 5 (Docs Drift) & Crew 6 (Flaky Test Hunter + traversal guard)
+  const driftRes = await fetch(base + '/api/crews/docs-drift');
+  assert.equal(driftRes.status, 200);
+  const driftJson = await driftRes.json();
+  assert.equal(driftJson.ok, true, 'Docs drift must be 0 broken links / 0 missing scripts');
+  const flakyBad = await fetch(base + '/api/crews/flaky-hunt', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'ADMIN' },
+    body: JSON.stringify({ testFile: '../package.json', runs: 2 })
+  });
+  assert.equal(flakyBad.status, 400, 'Flaky hunter must reject traversal paths');
 
   // Check GET /api/ui/stream real SSE event frame
   const sseFrame = await new Promise((resolve, reject) => {
