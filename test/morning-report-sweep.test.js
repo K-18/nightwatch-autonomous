@@ -15,7 +15,15 @@ test('Best Morning Report 5-format artifacts & public GitHub Pages parity are co
   assert.ok(discord.embeds[0].fields.length >= 4);
 
   const dailyHtml = fs.readFileSync('src/morning-daily.html', 'utf8');
-  assert.ok(dailyHtml.includes('initNightwatchSensoryEngine'), 'src/morning-daily.html missing sensory engine');
+  assert.ok(dailyHtml.includes('/assets/nightwatch-sensory.js') && dailyHtml.includes('/assets/nightwatch-sensory.css'), 'src/morning-daily.html missing shared sensory asset links');
+  const sensoryCss = fs.readFileSync('docs/nightwatch-sensory.css', 'utf8');
+  const sensoryJs = fs.readFileSync('docs/nightwatch-sensory.js', 'utf8');
+  for (const tok of ['#nwScrollProgress', '#nwAuroraCurtain', '#nwAcousticStrip', '#nwSensoryDock']) {
+    assert.ok(sensoryCss.includes(tok), 'docs/nightwatch-sensory.css missing: ' + tok);
+  }
+  for (const tok of ['initNightwatchSensorySuite', 'runShiftSonification', 'startSpectrumVisualizer', 'applyAcousticPreset']) {
+    assert.ok(sensoryJs.includes(tok), 'docs/nightwatch-sensory.js missing: ' + tok);
+  }
   const pagesHtml = fs.readFileSync('docs/index.html', 'utf8');
   for (const needle of [
     'threeLayerOverview',
@@ -25,17 +33,12 @@ test('Best Morning Report 5-format artifacts & public GitHub Pages parity are co
     'MORNING_EMAIL_DIGEST.html',
     'speechSynthesis',
     'crypto.subtle',
-    'nwScrollMotionCss',
     'nwSurrealCss',
     'nwSurrealCanvas',
     'nwCelestialArc',
     'initSurrealAtmosphere',
-    'nwSensoryEngineCss',
-    'nwSensoryDock',
-    'initNightwatchSensoryEngine',
-    'nwAcousticStrip',
-    'nwSpectrumCanvas',
-    'initScrollMotionAndAcoustics'
+    'nightwatch-sensory.css',
+    'nightwatch-sensory.js'
   ]) {
     assert.ok(pagesHtml.includes(needle), 'docs/index.html missing parity token: ' + needle);
   }

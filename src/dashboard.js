@@ -618,6 +618,14 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       return;
     }
 
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-sensory.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-sensory.css'), 'utf8'));
+    }
+    if (req.method === 'GET' && url.pathname === '/assets/nightwatch-sensory.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(REPO_ROOT, 'docs', 'nightwatch-sensory.js'), 'utf8'));
+    }
     if (req.method === 'GET' && url.pathname === '/morning') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(fs.readFileSync(MORNING_DAILY_HTML_PATH, 'utf8'));
