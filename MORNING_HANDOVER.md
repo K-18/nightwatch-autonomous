@@ -1,6 +1,6 @@
 # Nightwatch Autonomous — Good Morning Handover
 
-> **Verdict Badge: `GREEN - 6h+ Shift & All Tri-Sponsor Gates Verified`**
+> **Verdict Badge: `GREEN - 6h+ Shift & All Verification Gates Passed`**
 > *Zero SonarCloud issues, primary tirion-cli verified, and full unattended shift complete*
 
 ## Good Morning — What Happened While You Were Asleep
@@ -30,7 +30,8 @@
 | **Omega v1.5.0 Promotion Kernel** | `promote` (`chainValid=true`, receipts=3) |
 | **Team Policy Contract (`.nightwatch.json`)** | `nightwatch-policy-v1` (5 protected paths, maxDiff=220, autoTestGen=true) |
 | **Overnight SRE Unit-Test Autopatcher** | `test/autopatch-briefing-buildmorningmarkdown.test.js (sha256=499cfe708e9c)` (isolated worktree, main untouched) |
-| **Closed-Loop Omega Eval Replay** | `3/3 passed` (`humanReject=1`, digest=`c58527509c11`) |
+| **Pre-Sonar S3776 Complexity Autopatcher** | `src/tirion-runner.js::runTirionTaskInWorktree (90->86)` (isolated worktree, main untouched) |
+| **Closed-Loop Omega Eval Replay** | `3/3 passed` (`humanReject=1`, digest=`02e47082161e`) |
 
 ---
 
@@ -46,7 +47,7 @@
 - **Recommendation (98% confidence | Blast Radius: src/shift-metrics.js):** Inspect SonarCloud PR decoration and merge when ready: https://github.com/K-18/nightwatch-autonomous/pull/1
 - **One-Command Action:** `git log -n 1 --stat nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1`
 
-### Decision 3: [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check
+### Decision 3: [LOW] Run Final Pre-Freeze Audit & Pull-the-Plug Check
 - **Evidence:** Verifies SonarCloud, Omega v1.5.0 durable store/journal, Tirion guardrails, and SIGKILL recovery.
 - **Recommendation (99% confidence | Blast Radius: Read-only verification + ephemeral worktree):** Run both judge verification commands before freezing main.
 - **One-Command Action:** `npm run judge:audit && npm run pull-the-plug`

@@ -13,6 +13,7 @@ import { runLiveAdversarialSimulation } from './omega-crew/adversarial-sim.js';
 import { runPracticalSreBacklog } from './omega-crew/practical-sre-backlog.js';
 import { loadRepoPolicy } from './omega-crew/repo-policy.js';
 import { runOvernightSreAutopatcher, readLatestSreAutopatchReceipt } from './omega-crew/overnight-sre-autopatcher.js';
+import { runOvernightComplexityAutopatcher, readLatestSreComplexityReceipt } from './omega-crew/sre-complexity-autopatcher.js';
 import { compileAndPersistHumanRejectEval, runAndPersistOmegaEvalReplay, readLatestOmegaEvalReplayReceipt } from './omega-crew/omega-eval-replay.js';
 import { persistSharedHumanDirective } from './omega-crew/memory.js';
 import { buildShiftCycleTimeline } from './omega-crew/shift-timeline.js';
@@ -379,7 +380,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   if (req.method === 'POST' && url.pathname === '/api/omega/sre-autopatch') {
     const receipt = runOvernightSreAutopatcher({
       repoRoot: REPO_ROOT,
-      outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof')
+      outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof', 'live-interactive')
     });
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify(receipt, null, 2));
@@ -392,7 +393,20 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   if (req.method === 'POST' && url.pathname === '/api/omega/eval-replay') {
     const receipt = await runAndPersistOmegaEvalReplay({
       repoRoot: REPO_ROOT,
-      outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof')
+      outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof', 'live-interactive')
+    });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(receipt, null, 2));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/omega/sre-complexity-autopatch') {
+    const receipt = readLatestSreComplexityReceipt(path.join(REPO_ROOT, 'runs', 'shift-6h-proof'));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(receipt || { ok: false, available: false, reason: "no_complexity_refactor_yet" }, null, 2));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/omega/sre-complexity-autopatch') {
+    const receipt = runOvernightComplexityAutopatcher({
+      repoRoot: REPO_ROOT,
+      outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof', 'live-interactive')
     });
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify(receipt, null, 2));

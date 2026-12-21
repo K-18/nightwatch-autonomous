@@ -7,6 +7,7 @@ import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
 import { ShiftCircuitBreaker } from '../src/omega-crew/circuit-breaker.js';
 import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
 import { runOvernightSreAutopatcher } from '../src/omega-crew/overnight-sre-autopatcher.js';
+import { runOvernightComplexityAutopatcher } from '../src/omega-crew/sre-complexity-autopatcher.js';
 import { compileAndPersistAnomalyEval, runAndPersistOmegaEvalReplay } from '../src/omega-crew/omega-eval-replay.js';
 import { collectRuntimeHealth } from '../src/omega-crew/worktree-hygiene.js';
 import { acquireShiftLock, releaseShiftLock, runBootSelfHeal, runCycleFailureHeal } from '../src/omega-crew/self-healer.js';
@@ -503,6 +504,16 @@ if (process.env.NIGHTWATCH_SKIP_SRE_AUTOPATCH !== '1') {
   }
 }
 try {
+  if (process.env.NIGHTWATCH_SKIP_SRE_AUTOPATCH !== '1') {
+    try {
+      const comp = runOvernightComplexityAutopatcher({ repoRoot: targetRepo, outputDir: RUN_DIR, maxCandidates: 8 });
+      if (comp.ok && !comp.skipped) {
+        log('[SRE_COMPLEXITY] Verified S3776 refactor for ' + comp.target.sourceFile + '::' + comp.target.symbol + ' (' + comp.refactor.beforeComplexity + '->' + comp.refactor.afterComplexity + ', sha256=' + comp.refactor.patchSha256.slice(0, 12) + ')');
+      }
+    } catch (err) {
+      log('[SRE_COMPLEXITY] Skipped due to error: ' + err.message);
+    }
+  }
   const evalReplay = await runAndPersistOmegaEvalReplay({ repoRoot: targetRepo, outputDir: RUN_DIR });
   log('[OMEGA_EVAL_REPLAY] Offline TrajectDB causal suite: ' + evalReplay.passedCases + '/' + evalReplay.totalCases + ' passed (humanReject=' + evalReplay.humanRejectCasesCount + ', digest=' + evalReplay.receiptDigest.slice(0, 12) + ')');
 } catch (err) {

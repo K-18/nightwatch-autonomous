@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "nightwatch-sre-complexity-autopatch-v1",
+  "ok": true,
+  "skipped": false,
+  "generatedAt": "2026-12-21T03:50:05.280Z",
+  "durationMs": 6991,
+  "isolation": "ephemeral-git-worktree-cleaned",
+  "mainWorkingTreeMutated": false,
+  "target": {
+    "sourceFile": "src/tirion-runner.js",
+    "symbol": "runTirionTaskInWorktree",
+    "line": 131
+  },
+  "refactor": {
+    "rule": "sonar:S3776",
+    "beforeComplexity": 90,
+    "afterComplexity": 86,
+    "complexityDelta": 4,
+    "extractedHelpersCount": 1,
+    "diffLines": 8,
+    "patchSha256": "192a1569c35255ede31096dcc4165cff84fa8b72a37724b17319db7d7a951c49",
+    "patchRelPath": "runs/shift-6h-proof/sre-complexity-refactor.patch",
+    "applyCommand": "git apply runs/shift-6h-proof/sre-complexity-refactor.patch"
+  },
+  "verification": {
+    "syntaxCheckPassed": true,
+    "targetedTestsPassed": true,
+    "targetedTestsRun": [
+      "test\\tirion-hardening.test.js",
+      "test\\tirion-native-gates.test.js"
+    ],
+    "existingTestsIntact": true,
+    "existingTestsSeal": "78db60d728d60f4f",
+    "policyCompliant": true
+  },
+  "backlogContext": {
+    "filesScanned": 101,
+    "complexityWarningsCount": 98
+  },
+  "attempts": [
+    {
+      "file": "src/omega-native-engine.js",
+      "symbol": "runNightwatchOmegaGraph",
+      "ok": false,
+      "reason": "no_safe_compound_guards_found"
+    },
+    {
+      "file": "src/nightshift-cli.js",
+      "symbol": "parseHandoffArgs",
+      "ok": false,
+      "reason": "no_safe_compound_guards_found"
+    },
+    {
+      "file": "src/tirion-runner.js",
+      "symbol": "runTirionTaskInWorktree",
+      "ok": true,
+      "reason": "verified_complexity_reduced"
+    }
+  ],
+  "patchPreview": "diff --git a/src/tirion-runner.js b/src/tirion-runner.js\nindex 3f47c57..5937bad 100644\n--- a/src/tirion-runner.js\n+++ b/src/tirion-runner.js\n@@ -128,6 +128,10 @@ function resolveProviderUsed(executionOutput, ranSuccessfully) {\n   return 'llm_live';\n }\n \n+function matchesRunTirionTaskInWorktreeGuard1(ranSuccessfully, wf) {\n+  return Boolean(!ranSuccessfully && wf.lastCliErr);\n+}\n+\n export async function runTirionTaskInWorktree(options = {}) {\n   const repoPath = resolve(options.repoPath || process.cwd());\n   const taskDescription = options.taskDescription || 'Resolve issue';\n@@ -183,7 +187,7 @@ export async function runTirionTaskInWorktree(options = {}) {\n         const wf = executeTirionWaterfall(taskDescription, worktreePath);\n         ranSuccessfully = wf.ranSuccessfully;\n         executionOutput = wf.executionOutput;\n-        if (!ranSuccessfully && wf.lastCliErr) {\n+        if (matchesRunTirionTaskInWorktreeGuard1(ranSuccessfully, wf)) {\n           const errOutput = (wf.lastCliErr.stdout || '') + '\\n' + (wf.lastCliErr.stderr || '') + '\\n' + (wf.lastCliErr.message || '');\n           const isRecoverable = errOutput.includes('RESOURCE_EXHAUSTED') || (wf.lastCliErr.status !== undefined && wf.lastCliErr.status !== 0);\n           if (isRecoverable && options.issue) {\n"
+}

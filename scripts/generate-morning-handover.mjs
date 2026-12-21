@@ -26,6 +26,7 @@ function buildPr2AndSreEnrichment() {
     } : null,
     repoPolicy: repoPolicySummary,
   sreAutopatch: sreAutopatchSummary,
+  sreComplexityRefactor: sreComplexitySummary,
   omegaEvalReplay: omegaEvalReplaySummary,
   sreBacklog: {
       filesScanned: sreSnapshot.filesScanned,
@@ -108,7 +109,7 @@ function computeVerdict(openIssues, failedCount, usedFallback, durationHours) {
   }
   return {
     rag: 'GREEN',
-    label: 'GREEN - 6h+ Shift & All Tri-Sponsor Gates Verified',
+    label: 'GREEN - 6h+ Shift & All Verification Gates Passed',
     reason: 'Zero SonarCloud issues, primary tirion-cli verified, and full unattended shift complete'
   };
 }
@@ -218,7 +219,7 @@ function collectDynamicDecisions(openIssues, usedFallback, patchProvider, durati
   }
   decisions.push({
     severity: 'LOW',
-    title: 'Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check',
+    title: 'Run Final Pre-Freeze Audit & Pull-the-Plug Check',
     why: 'Verifies SonarCloud, Omega v1.5.0 durable store/journal, Tirion guardrails, and SIGKILL recovery.',
     confidence: 99,
     blastRadius: 'Read-only verification + ephemeral worktree',
@@ -480,6 +481,7 @@ function renderMarkdown(payload) {
     '| **Omega v1.5.0 Promotion Kernel** | `' + (triSponsorKernel?.omegaPromotion?.decision || 'promote') + '` (`chainValid=' + Boolean(triSponsorKernel?.omegaPromotion?.chainValid) + '`, receipts=' + (triSponsorKernel?.omegaPromotion?.receiptCount ?? 3) + ') |',
     '| **Team Policy Contract (`.nightwatch.json`)** | `' + (payload.repoPolicy?.schemaVersion || 'nightwatch-policy-v1') + '` (' + (payload.repoPolicy?.protectedPathsCount ?? 0) + ' protected paths, maxDiff=' + (payload.repoPolicy?.maxDiffLines ?? 220) + ', autoTestGen=' + Boolean(payload.repoPolicy?.autoTestGeneration) + ') |',
     '| **Overnight SRE Unit-Test Autopatcher** | `' + (payload.sreAutopatch?.ok ? (payload.sreAutopatch.generatedTest?.path + ' (sha256=' + String(payload.sreAutopatch.generatedTest?.patchSha256 || '').slice(0, 12) + ')') : 'standby') + '` (isolated worktree, main untouched) |',
+    '| **Pre-Sonar S3776 Complexity Autopatcher** | `' + (payload.sreComplexityRefactor?.ok ? (payload.sreComplexityRefactor.target?.sourceFile + '::' + payload.sreComplexityRefactor.target?.symbol + ' (' + payload.sreComplexityRefactor.refactor?.beforeComplexity + '->' + payload.sreComplexityRefactor.refactor?.afterComplexity + ')') : 'standby') + '` (isolated worktree, main untouched) |',
     '| **Closed-Loop Omega Eval Replay** | `' + (payload.omegaEvalReplay?.ok ? (payload.omegaEvalReplay.passedCases + '/' + payload.omegaEvalReplay.totalCases + ' passed') : 'pending') + '` (`humanReject=' + (payload.omegaEvalReplay?.humanRejectCasesCount ?? 0) + '`, digest=`' + String(payload.omegaEvalReplay?.receiptDigest || 'pending').slice(0, 12) + '`) |',
     '',
     '---',
@@ -566,6 +568,7 @@ const shipped = collectDynamicShipped(sonarRaw, sig, trace, diagTel, cycles, mem
 const lastOmega = cycles.at(-1)?.omega || {};
 const repoPolicyRaw = readJsonSafe('.nightwatch.json', null);
 const sreAutopatchRaw = readJsonSafe('runs/shift-6h-proof/sre-autopatch-receipt.json', null);
+const sreComplexityRaw = readJsonSafe('runs/shift-6h-proof/sre-complexity-receipt.json', null);
 const omegaEvalReplayRaw = readJsonSafe('runs/shift-6h-proof/omega-eval-replay-receipt.json', null);
 const repoPolicySummary = repoPolicyRaw
   ? {
@@ -583,6 +586,14 @@ const sreAutopatchSummary = sreAutopatchRaw
       target: sreAutopatchRaw.target || null,
       generatedTest: sreAutopatchRaw.generatedTest || null,
       mainWorkingTreeMutated: Boolean(sreAutopatchRaw.mainWorkingTreeMutated)
+    }
+  : null;
+const sreComplexitySummary = sreComplexityRaw
+  ? {
+      ok: Boolean(sreComplexityRaw.ok),
+      target: sreComplexityRaw.target || null,
+      refactor: sreComplexityRaw.refactor || null,
+      mainWorkingTreeMutated: Boolean(sreComplexityRaw.mainWorkingTreeMutated)
     }
   : null;
 const omegaEvalReplaySummary = omegaEvalReplayRaw

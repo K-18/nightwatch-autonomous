@@ -268,7 +268,9 @@ function verifyCandidateInWorktree(wtDir, candidate, policy, beforeSeal) {
 }
 
 export function readLatestSreAutopatchReceipt(shiftDir = path.resolve('runs', 'shift-6h-proof')) {
-  const receiptPath = path.join(path.resolve(shiftDir), 'sre-autopatch-receipt.json');
+  const livePath = path.join(path.resolve(shiftDir), 'live-interactive', 'sre-autopatch-receipt.json');
+  const sealedPath = path.join(path.resolve(shiftDir), 'sre-autopatch-receipt.json');
+  const receiptPath = fs.existsSync(livePath) ? livePath : sealedPath;
   if (!fs.existsSync(receiptPath)) return null;
   try {
     return JSON.parse(fs.readFileSync(receiptPath, 'utf8'));

@@ -249,6 +249,7 @@ export async function runAndPersistOmegaEvalReplay({
 }
 
 export function readLatestOmegaEvalReplayReceipt(shiftDir = path.resolve('runs', 'shift-6h-proof')) {
-  const receiptPath = path.join(path.resolve(shiftDir), 'omega-eval-replay-receipt.json');
-  return readJsonSafe(receiptPath, null);
+  const livePath = path.join(path.resolve(shiftDir), 'live-interactive', 'omega-eval-replay-receipt.json');
+  const sealedPath = path.join(path.resolve(shiftDir), 'omega-eval-replay-receipt.json');
+  return readJsonSafe(fs.existsSync(livePath) ? livePath : sealedPath, null);
 }

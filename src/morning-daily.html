@@ -228,6 +228,9 @@
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 13.5px;
     }
+    .spark-chip.selected { outline: 2px solid #0f766e; outline-offset: 2px; transform: translateY(-1px); box-shadow: 0 2px 8px rgba(15,118,110,0.28); }
+    .scrubber-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0; padding:10px 12px; background:#f5f0e6; border:1px solid #d6d3d1; border-radius:6px; }
+    .scrubber-bar input[type="range"] { flex:1; min-width:160px; accent-color:#0f766e; cursor:pointer; }
     .voicemail-card {
       background: #1c1917;
       color: #faf6ee;
@@ -314,6 +317,13 @@
       <div class="card">
         <h3>Shift Cycle Sparkline &amp; Pull-the-Plug Recovery Map</h3>
         <div id="nwSparkSummary" class="mono" style="color:#57534e;">Loading cycle telemetry &amp; PromotionLedger length-anchor...</div>
+        <div class="scrubber-bar sans">
+          <button type="button" id="nwScrubPlayBtn" class="action-btn teal">Play Replay</button>
+          <button type="button" id="nwScrubPrevBtn" class="action-btn">Prev</button>
+          <button type="button" id="nwScrubNextBtn" class="action-btn">Next</button>
+          <input type="range" id="nwCycleScrubber" min="1" max="25" value="25" aria-label="Replay overnight shift cycles" />
+          <span id="nwScrubFrameBadge" class="mono" style="font-size:12px;font-weight:700;color:#0f766e;">Cycle 25/25</span>
+        </div>
         <div id="nwSparkRow" class="spark-row"></div>
         <pre id="nwSparkDetail" class="console">Click any cycle chip above to inspect SonarCloud gate, Hot-Spot Radar, Active vs. Watch ms, Pull-the-Plug recovery status, and cryptographic hashes.</pre>
       </div>
@@ -344,7 +354,7 @@
             <div id="nwDagFingerprint" class="mono" style="color:#94a3b8;margin-top:2px;">Graph Fingerprint: loading...</div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" id="nwRunAdvSimBtn" class="action-btn danger">Simulate Adversarial Attack (Tri-Sponsor Loop)</button>
+            <button type="button" id="nwRunAdvSimBtn" class="action-btn danger">Simulate Adversarial Attack (Closed-Loop Defense)</button>
             <button type="button" id="nwRunTamper7Btn" class="action-btn teal">Run 7-Layer Cryptographic Tamper Lab</button>
           </div>
         </div>
@@ -485,6 +495,20 @@
         </div>
         <div id="nwAutopatchStatus" class="mono" style="font-size:12px;color:#15803d;margin-bottom:8px;">Checking /api/omega/sre-autopatch...</div>
         <pre id="nwAutopatchDiff" class="console">Loading unified .patch diff...</pre>
+      <div style="margin-top:20px;padding-top:16px;border-top:2px solid #1c1917;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <div>
+            <div class="mono" style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#0f766e;">Active Overnight SRE Chore &middot; Pre-Sonar S3776 Complexity Refactor</div>
+            <div id="nwComplexityMeta" class="sans" style="font-size:13px;color:#44403c;margin-top:2px;">Loading verified isolated-worktree complexity refactor...</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="nwRunComplexityBtn" class="action-btn teal">Generate &amp; Verify S3776 Refactor</button>
+            <button type="button" id="nwCopyCompApplyBtn" class="action-btn">Copy git apply Command</button>
+          </div>
+        </div>
+        <div id="nwComplexityStatus" class="mono" style="font-size:12px;color:#15803d;margin-bottom:8px;">Checking /api/omega/sre-complexity-autopatch...</div>
+        <pre id="nwComplexityDiff" class="console">Loading S3776 refactor unified diff...</pre>
+      </div>
       </div>
         </div>
       </div>
@@ -578,6 +602,57 @@
       box.textContent = lines.join('\n');
     }
 
+    let nwReplayCycles = [];
+    let nwReplayIndex = 0;
+    let nwReplayTimer = null;
+
+    function nwSelectReplayIndex(idx) {
+      if (!nwReplayCycles.length) return;
+      nwReplayIndex = Math.max(0, Math.min(nwReplayCycles.length - 1, idx));
+      const c = nwReplayCycles[nwReplayIndex];
+      const slider = document.getElementById('nwCycleScrubber');
+      const badge = document.getElementById('nwScrubFrameBadge');
+      if (slider) {
+        slider.max = String(nwReplayCycles.length);
+        slider.value = String(nwReplayIndex + 1);
+      }
+      if (badge) {
+        const ptpTag = c.pullThePlugBoundary ? ' [PULL-THE-PLUG RECOVERY]' : '';
+        badge.textContent = 'Cycle ' + c.cycle + '/' + nwReplayCycles.length + ' | ' + (c.ok ? 'PASS' : 'ANOMALY') + ' | RSS ' + c.rssMb + 'MB' + ptpTag;
+        badge.style.color = c.pullThePlugBoundary ? '#b45309' : (c.ok ? '#0f766e' : '#b91c1c');
+      }
+      const chips = document.querySelectorAll('#nwSparkRow .spark-chip');
+      chips.forEach((chip, chipIdx) => chip.classList.toggle('selected', chipIdx === nwReplayIndex));
+      nwRenderCycleForensic(c);
+    }
+
+    function nwStopReplayTimer() {
+      if (nwReplayTimer) {
+        clearInterval(nwReplayTimer);
+        nwReplayTimer = null;
+      }
+      const playBtn = document.getElementById('nwScrubPlayBtn');
+      if (playBtn) playBtn.textContent = 'Play Replay';
+    }
+
+    function nwToggleReplay() {
+      if (!nwReplayCycles.length) return;
+      if (nwReplayTimer) {
+        nwStopReplayTimer();
+        return;
+      }
+      if (nwReplayIndex >= nwReplayCycles.length - 1) nwSelectReplayIndex(0);
+      const playBtn = document.getElementById('nwScrubPlayBtn');
+      if (playBtn) playBtn.textContent = 'Pause Replay';
+      nwReplayTimer = setInterval(() => {
+        if (nwReplayIndex >= nwReplayCycles.length - 1) {
+          nwStopReplayTimer();
+          return;
+        }
+        nwSelectReplayIndex(nwReplayIndex + 1);
+      }, 650);
+    }
+
     async function nwLoadSparkline() {
       const row = document.getElementById('nwSparkRow');
       const sum = document.getElementById('nwSparkSummary');
@@ -587,8 +662,8 @@
         const s = data.shiftSummary || {};
         sum.textContent = 'Run: ' + (s.durableRunId || 'none') + ' | Passed: ' + (s.passedCycles || 0) + '/' + (s.totalCycles || 0) + ' | Restarts: ' + (s.restarts || 0) + ' | Length-Anchor: ' + (s.promotionAnchorValid ? 'VALID' : 'CHECK') + ' (' + (s.promotionAnchorMode || 'n/a') + ')';
         row.replaceChildren();
-        const cycles = Array.isArray(data.cycles) ? data.cycles : [];
-        for (const c of cycles) {
+        nwReplayCycles = Array.isArray(data.cycles) ? data.cycles : [];
+        nwReplayCycles.forEach((c, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           let cls = 'spark-chip';
@@ -596,10 +671,10 @@
           else if (c.pullThePlugBoundary) cls += ' ptp';
           btn.className = cls;
           btn.textContent = 'C' + c.cycle + (c.pullThePlugBoundary ? ' PTP' : '');
-          btn.addEventListener('click', () => nwRenderCycleForensic(c));
+          btn.addEventListener('click', () => { nwStopReplayTimer(); nwSelectReplayIndex(idx); });
           row.appendChild(btn);
-        }
-        if (cycles.length > 0) nwRenderCycleForensic(cycles[cycles.length - 1]);
+        });
+        if (nwReplayCycles.length > 0) nwSelectReplayIndex(nwReplayCycles.length - 1);
       } catch {
         sum.textContent = 'Unable to load /api/omega/cycles.';
       }
@@ -937,6 +1012,73 @@
         if (btn) btn.textContent = nwCachedApplyCmd;
       }
     });
+
+    let nwCachedCompApplyCmd = 'git apply runs/shift-6h-proof/sre-complexity-refactor.patch';
+
+    function nwRenderComplexity(comp) {
+      const meta = document.getElementById('nwComplexityMeta');
+      const st = document.getElementById('nwComplexityStatus');
+      const diffEl = document.getElementById('nwComplexityDiff');
+      if (!meta || !st || !diffEl) return;
+      if (!comp || comp.available === false || !comp.ok) {
+        meta.textContent = 'No verified S3776 complexity refactor generated yet.';
+        st.textContent = 'Click "Generate & Verify S3776 Refactor" to run inside an isolated git worktree.';
+        diffEl.textContent = 'Main working tree remains untouched; verified diff exports to runs/shift-6h-proof/sre-complexity-refactor.patch.';
+        return;
+      }
+      nwCachedCompApplyCmd = comp.refactor?.applyCommand || nwCachedCompApplyCmd;
+      meta.textContent = 'Target: ' + comp.target?.sourceFile + '::' + comp.target?.symbol + ' | Complexity: ' + comp.refactor?.beforeComplexity + ' -> ' + comp.refactor?.afterComplexity + ' (-' + comp.refactor?.complexityDelta + ', ' + comp.refactor?.extractedHelpersCount + ' helper(s) extracted)';
+      st.textContent = 'VERIFIED GREEN | node --check + targeted node --test PASS | existingTestsIntact=' + Boolean(comp.verification?.existingTestsIntact) + ' | patchSha256=' + String(comp.refactor?.patchSha256 || '').slice(0, 14);
+      diffEl.textContent = comp.patchPreview || 'Complexity refactor diff unavailable.';
+    }
+
+    async function nwLoadComplexityRefactor() {
+      try {
+        const comp = await fetch('/api/omega/sre-complexity-autopatch').then((r) => (r.ok ? r.json() : null));
+        nwRenderComplexity(comp);
+      } catch {
+        const st = document.getElementById('nwComplexityStatus');
+        if (st) st.textContent = 'Unable to load /api/omega/sre-complexity-autopatch.';
+      }
+    }
+
+    async function nwTriggerComplexityRefactor() {
+      const st = document.getElementById('nwComplexityStatus');
+      const btn = document.getElementById('nwRunComplexityBtn');
+      if (st) st.textContent = 'Extracting pure guard helpers in isolated git worktree & running targeted tests...';
+      if (btn) btn.disabled = true;
+      try {
+        const comp = await fetch('/api/omega/sre-complexity-autopatch', { method: 'POST' }).then((r) => r.json());
+        nwRenderComplexity(comp);
+      } catch {
+        if (st) st.textContent = 'Error calling POST /api/omega/sre-complexity-autopatch.';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.getElementById('nwScrubPlayBtn')?.addEventListener('click', nwToggleReplay);
+    document.getElementById('nwScrubPrevBtn')?.addEventListener('click', () => { nwStopReplayTimer(); nwSelectReplayIndex(nwReplayIndex - 1); });
+    document.getElementById('nwScrubNextBtn')?.addEventListener('click', () => { nwStopReplayTimer(); nwSelectReplayIndex(nwReplayIndex + 1); });
+    document.getElementById('nwCycleScrubber')?.addEventListener('input', (e) => {
+      nwStopReplayTimer();
+      nwSelectReplayIndex(Number(e.target.value) - 1);
+    });
+    document.getElementById('nwRunComplexityBtn')?.addEventListener('click', nwTriggerComplexityRefactor);
+    document.getElementById('nwCopyCompApplyBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('nwCopyCompApplyBtn');
+      try {
+        await navigator.clipboard?.writeText(nwCachedCompApplyCmd);
+        if (btn) {
+          btn.textContent = 'Copied: ' + nwCachedCompApplyCmd;
+          setTimeout(() => { btn.textContent = 'Copy git apply Command'; }, 2400);
+        }
+      } catch {
+        if (btn) btn.textContent = nwCachedCompApplyCmd;
+      }
+    });
+
+    nwLoadComplexityRefactor();
 
     nwLoadPolicyEvalAndAutopatch();
 

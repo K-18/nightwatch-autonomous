@@ -1,9 +1,9 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-21T03:37:41.838Z",
+  "generatedAt": "2026-12-21T03:50:10.124Z",
   "verdict": {
     "rag": "GREEN",
-    "label": "GREEN - 6h+ Shift & All Tri-Sponsor Gates Verified",
+    "label": "GREEN - 6h+ Shift & All Verification Gates Passed",
     "reason": "Zero SonarCloud issues, primary tirion-cli verified, and full unattended shift complete"
   },
   "prGateFlip": {
@@ -39,18 +39,38 @@
     },
     "mainWorkingTreeMutated": false
   },
+  "sreComplexityRefactor": {
+    "ok": true,
+    "target": {
+      "sourceFile": "src/tirion-runner.js",
+      "symbol": "runTirionTaskInWorktree",
+      "line": 131
+    },
+    "refactor": {
+      "rule": "sonar:S3776",
+      "beforeComplexity": 90,
+      "afterComplexity": 86,
+      "complexityDelta": 4,
+      "extractedHelpersCount": 1,
+      "diffLines": 8,
+      "patchSha256": "192a1569c35255ede31096dcc4165cff84fa8b72a37724b17319db7d7a951c49",
+      "patchRelPath": "runs/shift-6h-proof/sre-complexity-refactor.patch",
+      "applyCommand": "git apply runs/shift-6h-proof/sre-complexity-refactor.patch"
+    },
+    "mainWorkingTreeMutated": false
+  },
   "omegaEvalReplay": {
     "ok": true,
     "totalCases": 3,
     "passedCases": 3,
     "humanRejectCasesCount": 1,
-    "receiptDigest": "c58527509c11b141ce4a6982bccd958ed3c7eabd5c266740fb07e309ff8e8a99"
+    "receiptDigest": "02e47082161ea26ab3f069764f34f8d5d006b5210b6d0b9eb111eb93f3903c66"
   },
   "sreBacklog": {
-    "filesScanned": 100,
+    "filesScanned": 101,
     "exportCoveragePct": 67,
-    "untestedExportsCount": 96,
-    "complexityWarningsCount": 95,
+    "untestedExportsCount": 98,
+    "complexityWarningsCount": 98,
     "todoDebtCount": 1,
     "supplyChainOk": true
   },
@@ -104,8 +124,8 @@
       "headHash": "99634ca919957bec286d523cd01ed2d1429634f9a93e0fea83c4aee17b3915d4",
       "brokenAt": null
     },
-    "merkleRoot": "6e576c9abfdb7668835729e45bc888809689d5f6c6e29d2bc7408d5feeca5396",
-    "merkleLeafCount": 34,
+    "merkleRoot": "62aacf764fdef70b16e4db5c00be8d084200ff9b4cb12fe7eed119e121a12d53",
+    "merkleLeafCount": 35,
     "circuitBreaker": {
       "schemaVersion": "nightwatch-circuit-breaker-v1",
       "state": "CLOSED",
@@ -122,10 +142,10 @@
       "schemaVersion": "nightwatch-patrol-v1",
       "ok": true,
       "nodeEngine": ">=22.18.0",
-      "checkedCommands": 12,
+      "checkedCommands": 10,
       "missingScripts": [],
       "driftCount": 0,
-      "summary": "ZERO_DRIFT (12 README commands verified against package.json)"
+      "summary": "ZERO_DRIFT (10 README commands verified against package.json)"
     },
     "comicPath": "docs/MORNING_COMIC.svg",
     "memoryBackend": "omega-inmemory-with-atomic-snapshot",
@@ -245,7 +265,7 @@
     },
     {
       "severity": "LOW",
-      "title": "Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check",
+      "title": "Run Final Pre-Freeze Audit & Pull-the-Plug Check",
       "why": "Verifies SonarCloud, Omega v1.5.0 durable store/journal, Tirion guardrails, and SIGKILL recovery.",
       "confidence": 99,
       "blastRadius": "Read-only verification + ephemeral worktree",

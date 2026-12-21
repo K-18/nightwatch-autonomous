@@ -20,7 +20,7 @@
       "fields": [
         {
           "type": "mrkdwn",
-          "text": "*Verdict:*\nGREEN - 6h+ Shift & All Tri-Sponsor Gates Verified"
+          "text": "*Verdict:*\nGREEN - 6h+ Shift & All Verification Gates Passed"
         },
         {
           "type": "mrkdwn",
@@ -40,7 +40,7 @@
         },
         {
           "type": "mrkdwn",
-          "text": "*Merkle & Secrets:*\n6e576c9abfdb / clean"
+          "text": "*Merkle & Secrets:*\n62aacf764fde / clean"
         }
       ]
     },
@@ -48,7 +48,7 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "*Action Queue:*\n- [ACTION] Verify Live Headless Tirion PR #2 (ERROR -> OK)\n- [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR\n- [LOW] Run Final Pre-Freeze Tri-Sponsor Audit & Pull-the-Plug Check"
+        "text": "*Action Queue:*\n- [ACTION] Verify Live Headless Tirion PR #2 (ERROR -> OK)\n- [ACTION] Review & Approve 1 Autonomous Tirion Code-Fix PR\n- [LOW] Run Final Pre-Freeze Audit & Pull-the-Plug Check"
       }
     },
     {
