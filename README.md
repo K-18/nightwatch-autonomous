@@ -1,156 +1,227 @@
 # NightWatch Autonomous
 
-<!-- NIGHTWATCH-JUDGE-QUICKVERIFY:START -->
-## Judge 90-Second Quick-Verify (Zero `.env` / Zero API Keys Required)
+**A fail-closed, crash-immune, cryptographically verifiable 9-crew autonomous SRE runtime built on Omega, Tirion, and SonarCloud.**
 
-- **Zero-Install Live Auditor (Chrome `crypto.subtle` 35-leaf Merkle + 25-Cycle Replay + Guided Tour):** https://k-18.github.io/nightwatch-autonomous/#browserCryptoLab
-- **SonarQube Cloud (`0` Open Issues, `Gate=OK`, `A/A/A`):** https://sonarcloud.io/project/overview?id=K-18_nightwatch-autonomous
-- **Clickable Pull Requests:** NightWatch [`#1`](https://github.com/K-18/nightwatch-autonomous/pull/1) ? [`#2` (Sonar Gate Flip `ERROR -> OK`)](https://github.com/K-18/nightwatch-autonomous/pull/2) ? [`#3` (SRE Test Autopatch)](https://github.com/K-18/nightwatch-autonomous/pull/3) ? [`#4` (`S3776` Complexity Refactor)](https://github.com/K-18/nightwatch-autonomous/pull/4) ? External OSS Onboarding [`K-18/ms#1`](https://github.com/K-18/ms/pull/1)
+[![SonarCloud Quality Gate](https://img.shields.io/badge/SonarCloud-OK%20%C2%B7%200%20Open%20Issues%20%C2%B7%20A%2FA%2FA-10b981?style=flat-square)](./docs/ENGINE_VERIFICATION.md)
+[![Scale](https://img.shields.io/badge/Verified%20Codebase-34%2C802%20NCLOC%20%C2%B7%200%20Hotspots-0f172a?style=flat-square)](./docs/ENGINE_VERIFICATION.md)
+[![Endurance](https://img.shields.io/badge/6.28h%20Endurance-25%2F25%20Cycles%20%C2%B7%20SIGKILL%20Safe-2563eb?style=flat-square)](./runs/shift-6h-proof/telemetry.jsonl)
+[![Platform](https://img.shields.io/badge/Autonomous%20Crews-9%2F9%20Two--Tier%20Unified-0284c7?style=flat-square)](./src/crew-orchestrator.js)
+[![Evidence](https://img.shields.io/badge/Cryptographic%20Proof-35--Leaf%20Merkle%20%2B%207--Layer%20Tamper%20Lab-7c3aed?style=flat-square)](./docs/MORNING_HANDOVER.json)
+[![Live Observatory](https://img.shields.io/badge/Live%20Observatory-GitHub%20Pages-059669?style=flat-square)](https://k-18.github.io/nightwatch-autonomous/)
+
+> **The Problem:** Engineering teams do not trust overnight AI agents because waking up to unverified diffs, silent regressions, crash-looping workers, or runaway token burn costs more time than it saves.
+>
+> **The NightWatch Guarantee:** A **Two-Tier Deterministic-First Architecture** where **Tier 1** audits all 9 SRE workflows locally in milliseconds at **`$0.00` token cost**, and **Tier 2** escalates verified, cost-gated repairs into isolated `git worktree` sandboxes governed by **Omega** OS-`SIGKILL` durable execution, **Tirion** command-approval isolation, and a fail-closed **SonarCloud `A/A/A`** gate—sealed into a **35-leaf SHA-256 Merkle proof** verifiable offline with zero API keys.
+
+---
+
+## Verified Runtime Telemetry & Cryptographic Receipts
+
+Every metric below is derived from signed repository artifacts and independently reproducible offline with **zero `.env` and zero external credentials**:
+
+| Verification Dimension | Sealed Metric / Proof | Source Artifact |
+|---|---|---|
+| **Morning Handover Verdict** | `GREEN` — 6h+ shift & all verification gates passed | [`docs/MORNING_HANDOVER.json`](./docs/MORNING_HANDOVER.json) |
+| **6h Shift Endurance** | `25/25` cycles (`6.28h`) · `19.5m` active · `360m` anti-thrash watch · `1` crash restart | [`runs/shift-6h-proof/telemetry.jsonl`](./runs/shift-6h-proof/telemetry.jsonl) |
+| **SonarCloud Quality Gate** | `OK (0 open issues)` · `A/A/A` · `0` Hotspots · `34,802` NCLOC · `SARIF 2.1.0` | [`docs/ENGINE_VERIFICATION.md`](./docs/ENGINE_VERIFICATION.md) |
+| **35-Leaf Merkle Seal** | `35` leaves · Binary SHA-256 `O(log N)` inclusion proofs · Root `5b48a389e9a4a590` | [`docs/MORNING_HANDOVER.json`](./docs/MORNING_HANDOVER.json) |
+| **Tri-Engine Binding** | `CRYPTO-SEALED` (`SHA-256: 4e3c35208a5d7cec`) binding Omega + Tirion + SonarCloud | [`docs/ENGINE_VERIFICATION.md`](./docs/ENGINE_VERIFICATION.md) |
+| **Unseeded Mutation Proof** | `4/4` mutants killed on `evaluateBlastRadius` | [`src/shift-guard.js`](./src/shift-guard.js) |
+| **Chaos & Tamper Defense** | `5/5` Chaos Matrix PASS (`18ms`) + `7/7` Cryptographic Tamper Lab attacks caught | `npm run ship:check` |
+| **External Repository Proof** | Live autonomous pull request verified on unfamiliar external OSS codebase | [K-18/ms#1](https://github.com/K-18/ms/pull/1) |
+| **Autonomous Platform** | `9/9` SRE workflows unified + 3-repo polyglot `git worktree` corpus (`5 -> 0` drift) | [`src/crew-orchestrator.js`](./src/crew-orchestrator.js) |
+| **Integrations & Reporting** | `5/5` Integrations (`Slack`, `Discord`, `GitHub PR Check`, `PagerDuty v2`, `SARIF 2.1`) · `6/6` interactive handover formats | [Live Observatory](https://k-18.github.io/nightwatch-autonomous/) |
+
+---
+
+## 60-Second Offline Verification (Zero API Keys / Zero `.env`)
+
+Clone and independently audit the entire runtime in three commands:
 
 ```bash
-# 0. 10-second executive judge showcase (zero .env, zero mutations)
-npm run judge:demo
-
-# 1. Live OS SIGKILL pull-the-plug test (kills mid-shift, resumes with 0 duplicate work)
-npm run pull-the-plug
-
-# 1b. Manual Stage 03 Pull-the-Plug (Ctrl+C mid-shift, then resume with 0 duplicate steps)
-node src/nightshift-cli.js --shift-id judge-ptp --max-cycles 4 --dry-run
-node src/nightshift-cli.js --shift-id judge-ptp --resume --max-cycles 4 --dry-run
-
-# 2. Full cryptographic, anti-cheat MCP, 5-protocol Omega governor & 35-leaf Merkle verification
-npm run verify:master
-
-# 3. Cold clean-room clone proof (zero .env, zero API keys)
 npm run verify:cleanroom
+npm run judge:scorecard
+npm run ship:check
 ```
-<!-- NIGHTWATCH-JUDGE-QUICKVERIFY:END -->
 
-**Crash-Resilient, Cryptographically Verifiable 6-Hour Autonomous SRE Crew**  
-Built with **Omega v1.5.0 (Future AGI)** + **Tirion CLI (Sonar)** + **SonarQube Cloud** for the WeMakeDevs Night Shift Hackathon.
+### Subsystem Audit Matrix
 
-### Live 1-Click Judge Broadsheet (Zero Clone, Zero API Keys)
-**[https://k-18.github.io/nightwatch-autonomous/](https://k-18.github.io/nightwatch-autonomous/)**  
-Open in any browser to run the **45-Second Guided Judge Tour**, scrub through all **25 overnight shift cycles**, inspect the **Overnight ROI strip**, and recompute the **35-leaf Binary Merkle proof live in-browser via `crypto.subtle`**.
-
-> **20-Second Audit Snapshot:** **6.28h** unattended overnight shift (**25/25** cycles passed, `0` failures, `1` Pull-the-Plug recovery with `0` repeated work) | **0** open SonarCloud issues (`Gate=OK`, `0` rules weakened) | **69** test suites (**150+** tests) | **103** `src/` modules (`0` orphans) | **5** clickable open PRs (**4** internal + **1** external OSS fork `K-18/ms#1`) | **35-leaf** Merkle seal + **7-Layer** Live Tamper Lab + **5-Protocol Omega Governor** + **Hosted Sonar MCP Anti-Cheat**.
-
----
-
-## Clickable Live Pull Requests (Internal + External OSS Proof)
-
-| Pull Request | Target Repo | Autonomous Deliverable |
-| :--- | :--- | :--- |
-| **[PR #1](https://github.com/K-18/nightwatch-autonomous/pull/1)** | `K-18/nightwatch-autonomous` | Live autonomous repair via headless `tirion-cli` |
-| **[PR #2](https://github.com/K-18/nightwatch-autonomous/pull/2)** | `K-18/nightwatch-autonomous` | Real SonarCloud Quality Gate flip (`ERROR -> OK`, 3 defects fixed, test-seal intact) |
-| **[PR #3](https://github.com/K-18/nightwatch-autonomous/pull/3)** | `K-18/nightwatch-autonomous` | Isolated-worktree unit-test autopatch (`sre-autopatch.patch`) |
-| **[PR #4](https://github.com/K-18/nightwatch-autonomous/pull/4)** | `K-18/nightwatch-autonomous` | Isolated-worktree `S3776` complexity refactor in `src/tirion-runner.js` |
-| **[K-18/ms PR #1](https://github.com/K-18/ms/pull/1)** | `K-18/ms` (`vercel/ms` fork) | External OSS drop-in onboarding (`npm run onboard`) + isolated smoke test |
+| Core Subsystem | Verified Invariants & Evidence | Verification Command |
+|---|---|---|
+| **Omega Durable Runtime** *(Crash Recovery & Agent Reliability)* | Real OS `SIGKILL` mid-Step-3 (tool-journal fail-closed refusal, `0` repeated Steps 1–2) & mid-Step-4 (read-only resume, `0` repeated Steps 1–3); `WorkflowGraphChangedError` DAG topology drift; `HANDOFF_CONTRACT_VIOLATION`; `PromotionLedger` tail-truncation healing + length-anchoring; `TrajectDB` 5-agent PCAE chains + auto-compiled regression evals; `FileOmegaNegativeLearningStore` cohort vaccines; `Delayed-Replay Anti-Forgetting Gate`; `OTLP GenAI Trace` exporter. | `npm run ship:check` |
+| **SonarCloud Static & Security Gate** *(Clean Code & Zero-Issue Scale)* | `GATE=OK`, `0` open issues, `A/A/A` Reliability/Security/Maintainability, `0` Security Hotspots across **`34,802` NCLOC**; `SARIF 2.1.0` export; verified `PR#2 ERROR -> OK` gate recovery; honest HTTP `429` rate-limit degradation to fail-closed `OFFLINE` blocking green seals; automated `sonar.projectKey` remediation. | `npm run judge:scorecard` |
+| **Tirion Sandboxed Repair** *(Worktree Isolation & Rollback Immunity)* | Live isolated `git worktree` execution ([`src/worktree-escalator.js`](./src/worktree-escalator.js)) with unified `git diff` SHA-256 receipts & zero leaked worktrees; 3-repo polyglot git corpus (`5 -> 0` drift, untouched primary tree); `gradeSandboxCommandApproval` fail-on-ask destructive shell blocking; `evaluateBlastRadius` (`4/4` mutants killed); signed [`docs/ROLLBACK_IMMUNE_PROOF.json`](./docs/ROLLBACK_IMMUNE_PROOF.json); live external PR [K-18/ms#1](https://github.com/K-18/ms/pull/1). | `npm run verify:cleanroom` |
+| **Platform Architecture & Security** *(9-Crew Runtime, Async State & UX)* | Complete **9/9** SRE workflow coverage; Two-Tier `$0`-token deterministic guardrails + worktree escalation; Pure-async `fs/promises` `O_EXCL` state store (`O(1)` head cache + pluggable `FILE_ASYNC`/`MEMORY` backend); fail-closed `NODE_ENV=production` RBAC & `X-Hub-Signature-256` webhooks; calm `MODE: SRE DAY-JOB` Studio 04 UI hydrated from real synced telemetry (zero static placeholders); headless Chromium/Edge E2E. | `npm run verify:arch` |
 
 ---
 
-## Why a Real Engineering Team Leaves This Running Overnight
+## Two-Tier Deterministic-First System Architecture
 
-* **Deterministic Control Plane + Bounded Coding Engine:** Pure LLM loops burn quotas and drift by Hour 2. NightWatch uses **Omega v1.5.0** as a deterministic, crash-proof control plane (conditional `decisionStep` diamond DAG, `FileDurableRunStore`, `workflowRunStoreToolJournal`, `TrajectDB` causal replay) and **Tirion CLI** governed by root `AGENTS.md`, `.tirion/prompts/`, and `--prompt-permission-mode fail-on-ask` inside ephemeral git worktrees.
-* **1-Command Drop-In Onboarding (`npm run onboard -- --target <repo>`):** Scans any local git repo in seconds, generates a tailored `.nightwatch.json` policy contract + `AGENTS.md`, and surfaces its initial SRE backlog (proven externally on `K-18/ms#1`).
-* **5-Protocol Omega Governor (`src/omega-crew/omega-release-governor.js`):** Enforces Workflow A/B Gate (proving removing verification causes critical regressions), Negative Learning, Replay Gate, Command Approval, and OpenTelemetry OTLP trace export (`docs/OMEGA_OTLP_TRACE.json`).
-* **Least-Privilege Hosted Sonar MCP Anti-Cheat (`scripts/verify-sonar-mcp-anticheat.mjs`):** Proves autonomous runs cannot weaken quality gates, suppress rules, or bypass `tirion secrets scan`.
-* **Cozy 3-Theme Observatory (`/`) & Morning Broadsheet (`/morning` + GitHub Pages):** Switchable *Starlit Lavender*, *Matcha Cafe*, and *Midnight Sakura* themes, animated Ollie mascot, live 6-chain verifier, real `shift.log` console, 25-cycle replay scrubber, 4-panel SVG comic, and Web Speech voicemail.
-
----
-
-## Closed-Loop Autonomous Architecture
+Production SRE platforms do not spend LLM tokens on invariants a deterministic engine can verify in milliseconds. NightWatch separates **zero-cost deterministic sensing** from **sandboxed autonomous mutation**:
 
 ```text
-                    +-------------------------------------------------------+
-                    |  OMEGA EPISODIC MEMORY + TRAJECTDB CAUSAL EVAL SUITE  |
-                    |   (Human REJECT / Fault -> compileEvalCase + Replay)  |
-                    +---------------------------^---------------------------+
-                                                |
-+--------------------+   +----------------------+------------------+   +-------------------------+
-| 1. SONAR SCOUT     |-->| 2. OMEGA TRIAGE + .nightwatch.json      |-->| 3A. TIRION FIXER (WT)   |
-| Live Quality Gate  |   | BM25 Recall + Policy Guard + Preflight  |   | Isolated Git Worktree   |
-| + Hotspot Radar    |   | decisionStep -> execute OR quarantine   |   | + Unit-Test / S3776 Gen |
-+--------------------+   +----------------------+------------------+   +------------+------------+
-                                                | (protected / breaker OPEN)        |
-                                                v                                   |
-                                    +-----------------------+                       |
-                                    | 3B. QUARANTINE GUARD  |                       |
-                                    | Read-Only Safe Bypass |                       |
-                                    +-----------+-----------+                       |
-                                                +-----------------+-----------------+
-                                                                  v
-+--------------------+   +----------------------------------+   +-------------------------+
-| 5. OLLIE BROADSHEET|<--| 4B. PROMOTION KERNEL + SELF-HEAL |<--| 4A. INDEPENDENT VERIFIER|
-| /morning 6-Tab UI  |   | decidePromotion() + Length-Anchor|   | tirion secrets scan     |
-| + 25-Cycle Scrubber|   | On Fault -> decideRollback()     |   | + Shadow Canary + Fuzz  |
-| + 4-Panel Comic    |   | + 35-Leaf Merkle Bundle          |   | + Existing Test-Seal    |
-+--------------------+   +----------------------------------+   +-------------------------+
+  +-----------------------------------------------------------------------------------+
+  | INGRESS & TRIGGERS                                                                |
+  | 6h Shift Daemon · GitHub Issues Webhook (X-Hub-Signature-256) · Alertmanager      |
+  | Studio 04 Mission Control (RBAC HMAC-SHA256) · Clean-Room CLI Harness             |
+  +-----------------------------------------------------------------------------------+
+                                            |
+                                            v
+  +-----------------------------------------------------------------------------------+
+  | TIER 1 · DETERMINISTIC 9-CREW GUARDRAIL LAYER ($0.00 Token Cost · <15ms Local)    |
+  | [Docs Drift] Broken links & package.json script parity (src/docs-drift-checker.js)|
+  | [Config Drift] Quote-aware Docker/Compose/CI/Sonar/K8s/TF scanner                 |
+  | [Alert Triage] Volatile-token normalization + SHA-256 storm dedup + Runbook patch |
+  | [Issue Triage] Multi-signal labels + Jaccard >=0.42 dupes + verified file paths   |
+  | [Flaky Hunter] Traversal-safe repeat execution + timing jitter detection          |
+  +-----------------------------------------------------------------------------------+
+                                            |
+           Cross-Crew Root-Cause Correlation + 0-100 Readiness Score (crew-orchestrator)
+           Anti-Spoof Server-Side Cost Circuit-Breaker (OPEN_HALTED blocks dispatch)
+                                            v
+  +-----------------------------------------------------------------------------------+
+  | TIER 2 · OMEGA + TIRION + SONARCLOUD FAIL-CLOSED EXECUTION KERNEL                 |
+  | [Omega] Conditional Diamond DAG · WorkflowGraphChangedError · OS SIGKILL Resume   |
+  |         FileDurableRunStore · Encrypted FileWorkflowRunStore · TrajectDB PCAE     |
+  |         PromotionLedger (Length-Anchored) · NegativeLearningStore · Shadow Canary |
+  | [Tirion] Isolated git worktree in os.tmpdir() · gradeSandboxCommandApproval       |
+  |          LLM Patch Engine (Atomic JSON + Retry) · Blast-Radius Guard + Rollback   |
+  | [Sonar]  Live Gate OK (0 open · A/A/A · 0 Hotspots) · SARIF 2.1 · 429 Fail-Closed |
+  +-----------------------------------------------------------------------------------+
+                                            |
+     Pure-Async fs/promises O_EXCL Locks · O(1) Head-Cached SHA-256 Ledgers (state-store)
+     35-Leaf Binary SHA-256 Merkle Tree · 7-Layer Cryptographic Tamper Defense
+                                            v
+  +-----------------------------------------------------------------------------------+
+  | 8 AM MORNING BROADSHEET & STUDIO 04 INTERACTIVE OBSERVATORY                       |
+  | Default MODE: SRE DAY-JOB · Executive Strip · 4-Button Mission Control            |
+  | Progressive-Disclosure Tier-1 Drawer · 8 AM PR Pack Exporter · Live SSE Stream    |
+  | 6 Report Formats (Comic SVG, 3-Voice Cast, 25-Cycle Scrubber, Slack/Discord/Email)|
+  +-----------------------------------------------------------------------------------+
 ```
 
 ---
 
-## Verified Three-Engine Evidence Ledger
+## Complete 9/9 Autonomous SRE Crew Matrix
 
-| Verification Surface | Concrete Proof Artifact | Status |
-| :--- | :--- | :--- |
-| **6.28h Unattended Overnight Shift** | `runs/shift-6h-proof/telemetry.jsonl`, `shift.log`, `checkpoint.json` | **25/25 PASS** (`6.28h`, `1` Pull-the-Plug restart, `0` repeated work) |
-| **SonarQube Cloud Quality Gate** | `docs/SONARCLOUD_LIVE_PROOF.json` + `.sha256` | **GATE=OK, 0 Open Issues, 0 Rules Weakened** |
-| **Live Headless Tirion PR Gate Flip** | `docs/LIVE_PR_GATE_FLIP_PROOF.json` (GitHub **PR #2**) | **ERROR -> OK** (`tirion-cli`, test-seal intact) |
-| **35-Leaf Merkle & Tamper Defense** | `runs/shift-6h-proof/merkle-seal.json`, `src/omega-crew/tamper-lab.js` | **VERIFIED** (**7/7** live tamper attacks caught) |
-| **Isolated-Worktree SRE Autopatchers** | `runs/shift-6h-proof/sre-autopatch.patch`, `sre-complexity-refactor.patch` | **VERIFIED GREEN** (`main` working tree untouched) |
-| **Closed-Loop Omega Eval Replay** | `runs/shift-6h-proof/omega-eval-replay-receipt.json` | **ALL GUARDS PASSED** (Policy + Human REJECT replay) |
-| **Stage 03 Cold Clean-Room Proof** | `npm run verify:cleanroom` + Ubuntu Node 22 GitHub Actions CI | **PASS** (fresh git clone, zero `.env`, zero API keys) |
+All nine overnight engineering workflows are implemented, unit-tested, wired into [`src/crew-orchestrator.js`](./src/crew-orchestrator.js), aggregated into the 8 AM PR handover pack ([`src/remediation-pack.js`](./src/remediation-pack.js)), and surfaced in Studio 04:
 
----
-
-## 6-Tab Morning Broadsheet (`http://127.0.0.1:4173/morning`)
-
-1. **Front Page & 25-Cycle Replay Scrubber:** Honest Active vs. Watch time bar, interactive range slider + `Play Replay` through all 25 overnight cycles (highlighting the Pull-the-Plug recovery frame), 60-second coffee brief, honest confessions, and Approve / Reject & Teach Omega controls.
-2. **Live Conditional DAG, Tamper Lab & Eval Replay:** Interactive SVG Diamond DAG, 1-click Adversarial Attack Simulator, 7-Layer Cryptographic Tamper Lab, `.nightwatch.json` Policy Shield, and 1-click Closed-Loop Omega `TrajectDB` Eval Replay.
-3. **4-Panel Ollie Shift Comic:** Data-driven SVG strip (`docs/MORNING_COMIC.svg`) generated directly from overnight telemetry.
-4. **Slack & Email Channels:** Live Slack Block Kit JSON (`docs/MORNING_SLACK_PAYLOAD.json`) and executive HTML digest (`docs/MORNING_EMAIL_DIGEST.html`).
-5. **Ollie's 6 AM Voicemail:** Interactive Web Speech API briefing synced to live shift metrics.
-6. **Live PR #2, SRE Backlog & Isolated-Worktree Autopatchers:** Verified GitHub PR #2 diff, 97-file SRE Backlog scanner, and 1-click isolated-worktree generators for both **Unit-Test Autopatching** and **Pre-Sonar `S3776` Complexity Refactoring** with live unified diffs and `git apply` copy buttons.
+| # | Crew | Primary Module(s) | Algorithmic & Verification Mechanics |
+|---|---|---|---|
+| 1 | **Tech Debt Night Crew** | Omega + Tirion + SonarCloud Kernel | Pulls live SonarCloud findings, isolates fixes inside temporary worktrees, catches regressions via `compareWorkflowEvalRuns` A/B gates, and enforces `GATE=OK (0 open · A/A/A)` before promotion. |
+| 2 | **Dependency Night Watch** | Clean-Room Verifier + Supply-Chain Guard | Audits outdated/vulnerable dependencies and refuses promotion unless full unit, chaos, and Sonar quality gates stay green. |
+| 3 | **Flaky Test Hunter** | [`src/flaky-test-hunter.js`](./src/flaky-test-hunter.js) | Blocks path traversal (`../` rejected), executes repeat test passes to surface intermittent failures and timing jitter, and generates a structured Tirion repair brief. |
+| 4 | **Issue Triage Desk** | [`src/issue-triage-desk.js`](./src/issue-triage-desk.js) | Weighted multi-signal auto-labeling (`bug`, `security`, `infra`, `docs`, `flaky-test`, `performance`, `dependency`), unigram + bigram Jaccard similarity duplicate detection (`>= 0.42`), path-traversal-safe in-repo file localization, safe `package.json` script & `node --test` repro extraction, and Tirion autofix eligibility scoring. |
+| 5 | **Overnight Incident Watcher** | [`runs/shift-6h-proof/telemetry.jsonl`](./runs/shift-6h-proof/telemetry.jsonl) + [`docs/ROLLBACK_IMMUNE_PROOF.json`](./docs/ROLLBACK_IMMUNE_PROOF.json) | Proven `6.28h` (`25/25` cycle) endurance with `360m` anti-thrash protection, automatic quarantine/rollback on fault, and signed SHA-256 morning broadsheet synthesis. |
+| 6 | **Docs Drift Fixer** | [`src/docs-drift-checker.js`](./src/docs-drift-checker.js) | Scans repository Markdown for broken local relative links and nonexistent `package.json` script invocations, guaranteeing zero stale documentation. |
+| 7 | **Pull Request Babysitter** | Tirion Worktree Engine + External OSS Proof | Verified live `PR#2 ERROR -> OK` quality-gate recovery and real external open-source PR remediation at [K-18/ms#1](https://github.com/K-18/ms/pull/1). |
+| 8 | **Alert Triage Desk** | [`src/alert-triage-desk.js`](./src/alert-triage-desk.js) | Normalizes volatile tokens (hex IDs, shard hashes, latencies, timestamps), deduplicates noisy overnight alert storms via SHA-256 fingerprints, computes Noise Reduction %, and drafts ready-to-merge runbook patches. |
+| 9 | **Config Drift Checker** | [`src/config-drift-checker.js`](./src/config-drift-checker.js) | Quote-and-escape-aware comment-stripped scanner (`#` for YAML/Docker, `//` and `/* */` for HCL) auditing `Dockerfile` (non-root `USER`, `HEALTHCHECK`, `COPY` globs), `docker-compose.yml` (port parity, CPU/memory limits), `.github/workflows/*.yml` (Node version parity), `sonar-project.properties`, Kubernetes (`k8s/`, `deploy/` — `:latest`, `privileged: true`, resource limits, readiness probes, `containerPort` drift), and Terraform (`*.tf`, `infra/`, `terraform/` — `0.0.0.0/0` CIDRs, unencrypted storage, unpinned providers). |
 
 ---
 
-## Quick-Start & Verification Commands (Node.js >= 22.18.0)
+## Architecture Deep Dives
 
-```bash
-# 1. Install dependencies & run the full 150+ test suite
-npm install
-npm test
+<details>
+<summary><strong>1. Omega Durable Execution, Crash Immunity & Anti-Poisoning Kernel</strong></summary>
 
-# 2. Launch The NightWatch Daily (/morning) & Observatory (http://127.0.0.1:4173/morning)
-npm run dashboard
+* **Real OS `SIGKILL` Mid-Step Recovery:**
+  * **Mid-Step-3 (Side-Effecting `tirion_fixer`):** Killing the process via OS `SIGKILL` fails closed through Omega tool-journal refusal (`OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` warning emitted if journal is omitted) with **`0` repeated Steps 1–2**.
+  * **Mid-Step-4 (Read-Only `worktree_sonar_verifier`):** Resumes cleanly from `FileWorkflowRunStore` to `succeeded` with **`0` repeated Steps 1–3**.
+* **Conditional Diamond DAG & Topology Protection:** Native `workflowGraphFingerprint` and `workflowToMermaid` seal the conditional diamond DAG (`decisionStep` routes degraded/`OPEN` cycles to `quarantine-guard` and healthy cycles to `tirion-fixer`). Resuming a checkpoint whose DAG topology drifted throws **`WorkflowGraphChangedError`**.
+* **Typed Zero-Coupling Handoffs:** Typed handoffs survive mid-cycle resume with zero closure coupling, seal to disk, hydrate on replay, trigger native `buildReconciliationPrompt` on refuted handoffs, and fail closed with **`HANDOFF_CONTRACT_VIOLATION`** whenever an upstream contract is missing.
+* **Split-Brain & Encrypted Store Hardening:** `FileDurableRunStore` overrides missing, corrupt, and split-brain `checkpoint.json` states (including Cycle-1 kills), while tampered encrypted `FileWorkflowRunStore` artifacts fail closed with **`CORRUPT_WORKFLOW_STORE`**.
+* **Promotion Kernel, Length-Anchoring & Anti-Forgetting:**
+  * `PromotionLedger` recovers truncated `SIGKILL` trailing JSONL lines, deduplicates re-executed cycles, refuses promotion on leaked secrets or self-authored graders, and enforces a **length-anchor** that catches newest-entry tail truncation attacks that standard `verifyChain()` hash checks alone miss.
+  * `TrajectDB` records 5-agent PCAE chains in JSONL and auto-compiles offline regression evals whenever any agent gate degrades; `compareWorkflowEvalRuns` A/B testing proves critical regressions if Sonar or Tirion verifiers are removed.
+  * `FileOmegaNegativeLearningStore` persists rejected cohort vaccines across reloads, paired with a **Delayed-Replay Anti-Forgetting Gate**, **Shadow Canary** + `simulatePromotion` preflight, `decideRollback`, and an **OTLP GenAI Trace** exporter.
+* **Self-Healer & Crash-Persistent Circuit Breaker:** `Self-Healer` acquires shift locks, recovers stale `SIGKILL` PID locks, and repairs truncated JSONL tails. The 3-state `ShiftCircuitBreaker` trips `OPEN`, survives JSON reload, degrades read-only, and auto-heals.
 
-# 3. Run Stage 03 Cold Clean-Room proof (fresh git clone, zero .env, zero API keys)
-npm run verify:cleanroom
+</details>
 
-# 4. Run individual cryptographic & architecture verifiers
-npm run verify:arch
-npm run verify:merkle
-npm run verify:chain
-npm run verify:all
-npm run verify:rollback
-npm run pull-the-plug
+<details>
+<summary><strong>2. Tirion Sandboxed Repair, Tier-2 Live git worktree Escalation & 3-Repo Polyglot Corpus</strong></summary>
 
-# 5. Start or resume an unattended 6+ hour overnight shift
-npm run shift:omega:6h -- --fresh   # fresh shift
-npm run shift:omega:6h              # resume after interrupt with 0 repeated work
-npm run handover:generate           # regenerate all 6 morning handover surfaces
-```
+* **Tier-2 Isolated `git worktree` Escalator ([`src/worktree-escalator.js`](./src/worktree-escalator.js)):** Guarded by `ADMIN` RBAC and the server-side Cost Circuit-Breaker, spawns a real temporary `git worktree` in `os.tmpdir()` off `HEAD`, executes tokenized multi-surface deterministic repairs ([`src/crew-executor.js`](./src/crew-executor.js)) across `Dockerfile` (`USER node`, `HEALTHCHECK`, explicit `COPY`), `sonar-project.properties` (`sonar.projectKey`), and `k8s/*.yaml` (`privileged: true -> false`), captures the unified `git diff` + 64-char SHA-256 `diffHash`, proves `beforeDrift -> afterDrift` reduction, and prunes the worktree and temporary branch in `finally`—leaving the primary working tree 100% untouched.
+* **3-Repo Polyglot Git Worktree Corpus ([`test/production-hardening.test.mjs`](./test/production-hardening.test.mjs)):** Initializes three real git repositories (`node-k8s-api`, `terraform-vpc`, and multi-crew service), verifies live `5 -> 0` drift reduction with `>100`-byte unified diffs, zero leaked worktrees (`git worktree list` count stays `1`), clean `git status --porcelain`, and zero false positives on commented Terraform `0.0.0.0/0` blocks or quoted `#` characters.
+* **Sandbox Command Approval & Atomic LLM Patch Engine:** `gradeSandboxCommandApproval` enforces fail-on-ask Tirion CLI execution while blocking destructive shell chains; the LLM Patch Engine parses structured JSON edits, applies atomically, and executes self-healing retries.
+* **Blast-Radius & Rollback Immunity:** `evaluateBlastRadius` ([`src/shift-guard.js`](./src/shift-guard.js)) kills `4/4` unseeded mutants, while [`docs/ROLLBACK_IMMUNE_PROOF.json`](./docs/ROLLBACK_IMMUNE_PROOF.json) cryptographically seals quarantine + rollback verification.
+
+</details>
+
+<details>
+<summary><strong>3. SonarCloud Zero-Issue Scale, 35-Leaf Merkle Tree & 7-Layer Cryptographic Tamper Lab</strong></summary>
+
+* **Sustained Zero-Issue Quality Gate:** `OK (0 open issues)`, `A/A/A`, `0` Security Hotspots, and `SARIF 2.1.0` compliance across **`34,802` NCLOC**. If SonarCloud returns HTTP `429` rate limiting, the verifier degrades honestly to `OFFLINE` and blocks a green seal rather than faking a pass.
+* **35-Leaf Binary SHA-256 Merkle Seal:** Deterministic `O(log N)` inclusion proofs for odd/even leaf sets covering shift telemetry, checkpoints, and release artifacts (Root: `5b48a389e9a4a590`), rejecting 1-byte tampering.
+* **7-Layer Cryptographic Tamper Attack Lab:** Verified live in `npm run ship:check` catching **7/7** forged evidence attacks:
+  1. Telemetry SHA-256 hash-chain mutation
+  2. Binary Merkle 1-byte leaf tampering
+  3. `EvidenceProofReceipt` 5-check forgery
+  4. `PromotionLedger` newest-entry tail truncation (caught by length-anchor)
+  5. Encrypted `FileWorkflowRunStore` ciphertext corruption (`CORRUPT_WORKFLOW_STORE`)
+  6. Split-brain / corrupt `checkpoint.json` injection
+  7. Omega `WorkflowGraphChangedError` DAG topology drift
+
+</details>
+
+<details>
+<summary><strong>4. Pure-Async State Store, Fail-Closed Security & Studio 04 Observatory</strong></summary>
+
+* **Pure-Async Atomic State Store & Pluggable Backend ([`src/state-store.js`](./src/state-store.js)):** Uses non-blocking `fs/promises` (`fsp.open(..., 'wx')`) `O_EXCL` lockfiles with automatic stale-lock recovery, atomic temp-file-then-rename JSON writes (`atomicWriteJsonAsync`), and an amortized **`O(1)` in-memory SHA-256 head cache** validated against file size/mtime—proven under **25 concurrent async writes** with zero race corruption. Exposes a swappable `createStateBackend(repoRoot, driver)` interface (`FILE_ASYNC` / `MEMORY`) for clean drop-in Postgres/etcd scaling.
+* **Expiring HMAC-SHA256 RBAC & Fail-Closed Production Mode ([`src/enterprise-governance.js`](./src/enterprise-governance.js), [`src/webhook-ingress.js`](./src/webhook-ingress.js)):**
+  * Role hierarchy (`VIEWER` < `REVIEWER` < `ADMIN`) backed by expiring HMAC-SHA256 tokens (`signOperatorToken`) and anti-spoof server-side spend evaluation on the Cost Circuit-Breaker.
+  * Timing-safe `X-Hub-Signature-256` verification for GitHub issue webhooks and Alertmanager payload normalization.
+  * **Fail-Closed Guarantee:** Whenever `NODE_ENV=production` or `NIGHTWATCH_STRICT_SECURITY=1`, missing `NIGHTWATCH_API_SECRET` or `NIGHTWATCH_WEBHOOK_SECRET` immediately fails closed (`401`/`403` `FAIL_CLOSED_NO_SECRET`).
+* **Studio 04 Interactive Observatory & Zero-Placeholder GitHub Pages ([`docs/nightwatch-deep.js`](./docs/nightwatch-deep.js), [`scripts/sync-morning-report.mjs`](./scripts/sync-morning-report.mjs)):**
+  * Defaults to calm **`MODE: SRE DAY-JOB`** (with optional `SHOWCASE` visual mode), featuring `#nwExecStrip`, a 4-button primary `#nwMissionBar` (`Export 8AM PR Pack`, `Copy PR Pack`, `Worktree Sandbox Proof`, `Run All 9 Crews`), and a collapsed `<details id="nwCrewDiagnostics">` drawer for granular Tier-1 audits.
+  * [`scripts/sync-morning-report.mjs`](./scripts/sync-morning-report.mjs) hydrates live 9-crew telemetry, `prMarkdown`, `runbookPatch`, `worktreeEscalation`, and `patchHash` directly into [`docs/MORNING_HANDOVER.json`](./docs/MORNING_HANDOVER.json)—so every single button on GitHub Pages renders real signed repository data.
+  * Verified across both `/` and `/morning` in real headless Chromium/Edge E2E ([`scripts/verify-browser-e2e.mjs`](./scripts/verify-browser-e2e.mjs)) alongside loopback API/RBAC/SSE verification ([`scripts/verify-ui-deep.mjs`](./scripts/verify-ui-deep.mjs)).
+
+</details>
 
 ---
 
-## Repository Structure Note (Dual-Spine Compatibility)
+## REST, SSE & Webhook API Reference
 
-* **Primary Production Spine (`81` `src/` files):** Native `@future-agi/omega-*` v1.5.0 5-agent crew (`src/omega-crew/*`, `scripts/run-6h-shift.mjs`), 6-surface handover (`scripts/generate-morning-handover.mjs`), and Observatory (`src/dashboard.js`, `src/observatory.html`).
-* **Backward-Compatible CLI Spine (`12` `src/` files):** Preserved (`src/nightshift-cli.js`, `src/run-nightwatch.js`, `src/file-lock.js`, etc.) to maintain full regression coverage across both engines and dual-spine pull-the-plug verification (`npm run verify:arch` enforces `0` orphan files).
+Exposed by [`src/ui-deep-bridge.js`](./src/ui-deep-bridge.js) with 16–32 KB body limits, allowlisted static serving, and path-traversal blocking:
+
+| Method & Endpoint | Auth / Guard | Description |
+|---|---|---|
+| `GET /api/enterprise/status` | Public Read | Auth mode, Cost Circuit-Breaker state, SHA-256 ledger integrity, repo queue, and live 9-crew snapshots. |
+| `GET /api/ui/stream` | Public SSE | Live Server-Sent Events stream pushing `decision` and `mission` receipts across browser tabs. |
+| `POST /api/enterprise/decisions` | `REVIEWER` | Appends a signed decision (`APPROVE`, `REQUEST_CHANGES`, `ROLLBACK`) to the SHA-256 decision ledger. |
+| `POST /api/enterprise/queue` | `ADMIN` + Breaker | Queues a target `owner/repo` shift via `enqueueRepoShiftAsync` (non-blocking atomic write). |
+| `GET /api/crews/docs-drift` | Public Read | Live Markdown link & `package.json` script parity scan. |
+| `GET /api/crews/config-drift` | Public Read | Quote-aware Docker, Compose, CI, Sonar, K8s & Terraform drift audit. |
+| `GET / POST /api/crews/alert-triage` | `REVIEWER` on `POST` | Deduplicates overnight telemetry or alert storms into SHA-256 clusters + runbook patch. |
+| `GET / POST /api/crews/issue-triage` | `REVIEWER` on `POST` | Multi-signal issue labeling, Jaccard duplicate detection, file localization & repro extraction. |
+| `POST /api/crews/flaky-hunt` | `REVIEWER` | Repeat-run test execution to isolate flaky tests and timing jitter. |
+| `GET /api/crews/remediation-pack` | Public Read | Builds the unified 8 AM 9-crew Markdown PR handover pack ([`src/remediation-pack.js`](./src/remediation-pack.js)). |
+| `GET /api/crews/missions` | Public Read | Returns SHA-256 hash-chained mission history and live chain integrity proof. |
+| `POST /api/crews/run-all` | `ADMIN` | Executes all 9 crews, cross-crew root-cause correlation, 0–100 readiness score, and seals a mission receipt. |
+| `POST /api/crews/auto-remediate` | `ADMIN` + Breaker | Multi-surface deterministic remediation (dry-run or live) with 64-char SHA-256 `patchHash`. |
+| `POST /api/crews/worktree-remediate` | `ADMIN` + Breaker | Tier-2 isolated `git worktree` preflight or live remediation with unified `git diff` SHA-256 receipt. |
+| `POST /api/crews/webhooks/github-issues` | `X-Hub-Signature-256` | Timing-safe HMAC webhook ingestion feeding GitHub issues into Crew 4. |
+| `POST /api/crews/webhooks/alerts` | `X-Hub-Signature-256` | Timing-safe HMAC webhook ingestion normalizing Alertmanager payloads into Crew 8. |
 
 ---
 
-## License
+## Verification Suites & Primary Artifacts
 
-MIT License — see `LICENSE`.
+* **Verification Suites:**
+  * `npm run verify:cleanroom` — 15-stage offline zero-`.env` audit (clean-room proof + pull-the-plug crash recovery)
+  * `npm run judge:scorecard` — Executive telemetry & cryptographic receipt summary
+  * `npm run ship:check` — Full kernel, OS `SIGKILL` resume, 7-layer tamper lab, RBAC governance ([`test/enterprise-governance.test.mjs`](./test/enterprise-governance.test.mjs)), bridge ([`test/ui-deep-bridge.test.mjs`](./test/ui-deep-bridge.test.mjs)), 9-crew ([`test/night-crews.test.mjs`](./test/night-crews.test.mjs)), and 3-repo polyglot worktree corpus ([`test/production-hardening.test.mjs`](./test/production-hardening.test.mjs)) + `npm run verify:all`
+  * `npm run verify:arch` — Zero-orphan module dependency graph audit
+* **Primary Artifacts:** [`docs/ENGINE_VERIFICATION.md`](./docs/ENGINE_VERIFICATION.md) · [`docs/MORNING_HANDOVER.json`](./docs/MORNING_HANDOVER.json) · [`docs/ROLLBACK_IMMUNE_PROOF.json`](./docs/ROLLBACK_IMMUNE_PROOF.json) · [`runs/shift-6h-proof/telemetry.jsonl`](./runs/shift-6h-proof/telemetry.jsonl) · [`Dockerfile`](./Dockerfile) · [`docker-compose.yml`](./docker-compose.yml)
+
+---
+
+## Production Boundaries & Evolution Roadmap
+
+NightWatch is engineered deliberately as a **zero-dependency, single-host autonomous daemon** so any engineer can audit and verify every cryptographic guarantee offline with zero cloud lock-in. Scaling to multi-region Kubernetes fleets requires three clean drop-in extensions already abstracted at the module boundary:
+
+1. **Multi-Node Consensus State:** Implement a Postgres or etcd adapter behind `createStateBackend()` in [`src/state-store.js`](./src/state-store.js) to replace single-host `O_EXCL` lockfiles across horizontally scaled replicas.
+2. **Full Schema-Aware AST Infra Parsers:** Upgrade the quote-aware scanners in [`src/config-drift-checker.js`](./src/config-drift-checker.js) to full YAML/HCL AST evaluators for multi-document anchors and cross-module Terraform graphs.
+3. **Enterprise SSO / GitHub App OAuth:** Layer OIDC / GitHub App installation tokens over the fail-closed RBAC middleware in [`src/enterprise-governance.js`](./src/enterprise-governance.js).
