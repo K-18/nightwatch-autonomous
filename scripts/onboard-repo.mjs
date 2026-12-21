@@ -109,15 +109,9 @@ export function onboardRepository({ target = process.cwd(), dryRun = false } = {
 
   const written = [];
   if (!dryRun) {
-    const policyFile = path.join(repoRoot, '.nightwatch.json');
-    const agentsFile = path.join(repoRoot, 'AGENTS.md');
-    if (!fs.existsSync(policyFile)) {
-      fs.writeFileSync(policyFile, JSON.stringify(policy, null, 2) + '\n', 'utf8');
-      written.push('.nightwatch.json');
-    }
-    if (!fs.existsSync(agentsFile)) {
-      fs.writeFileSync(agentsFile, agentsMd, 'utf8');
-      written.push('AGENTS.md');
+    for (const [rel, content] of [['.nightwatch.json', JSON.stringify(policy, null, 2) + '\n'], ['AGENTS.md', agentsMd]]) {
+      const full = path.join(repoRoot, rel);
+      if (!fs.existsSync(full)) { fs.writeFileSync(full, content, 'utf8'); written.push(rel); }
     }
   }
 
@@ -137,7 +131,8 @@ export function onboardRepository({ target = process.cwd(), dryRun = false } = {
   };
 }
 
-const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const entryArg = process.argv[1];
+const isCli = Boolean(entryArg) && path.resolve(entryArg) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 if (isCli) {
   const opts = parseArgs(process.argv.slice(2));
   const report = onboardRepository(opts);
