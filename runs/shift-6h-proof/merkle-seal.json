@@ -1,8 +1,8 @@
 {
   "schemaVersion": "nightwatch-merkle-v1",
-  "generatedAt": "2026-12-21T03:23:44.813Z",
+  "generatedAt": "2026-12-21T03:37:38.277Z",
   "leafCount": 34,
-  "root": "734ca01561034fc6338997a4f44c88df247a88e728fb37c0282df50c1c716a5a",
+  "root": "6e576c9abfdb7668835729e45bc888809689d5f6c6e29d2bc7408d5feeca5396",
   "leaves": [
     {
       "index": 0,
@@ -157,12 +157,12 @@
     {
       "index": 30,
       "label": "omega-eval-replay-receipt",
-      "hash": "2f221b261056ac7b42d479c82f3cabfa9d54aa64cef2be61fb3d8011256c8fd1"
+      "hash": "9f0484d40e25c725881af198b2b4f9fab9095d5fc753c405d0ee8f05a344f58e"
     },
     {
       "index": 31,
       "label": "sponsor-sonarcloud",
-      "hash": "de780dde8983a76644c715a0d148d462fefcb51cfab2b250b684e562c8f3f595"
+      "hash": "81523c8727be298b2c672870fb9513147e053b56b2d5d3ca9a27823a4ed1477e"
     },
     {
       "index": 32,
@@ -199,7 +199,7 @@
         },
         {
           "position": "right",
-          "hash": "b96172f810b33fcc33275d2976cab7d265c3a5801da59bf029ddd64414c40323"
+          "hash": "44e836f9e4d80835294facd1c22c8ab18fada4a102b181adc6231bf274b97aaf"
         },
         {
           "position": "right",
@@ -226,7 +226,7 @@
         },
         {
           "position": "right",
-          "hash": "3aabb294485547f117ab7d38f89ebcdff7b81f76757477059e400595ddf62a39"
+          "hash": "66657b7f15a3945711c27e89bf94e3e54b18f6887843a562be3032568b13603c"
         },
         {
           "position": "left",
@@ -265,7 +265,7 @@
         },
         {
           "position": "left",
-          "hash": "1471d03ce053fac65de56c778a9e9bd6148f3db08fe53ee21e7c43ef6e6a26be"
+          "hash": "6a1428af19d649eccfcc03913a682d5688f199cc2f6ecb60f3d8c4b6f61c4cf8"
         }
       ]
     }
