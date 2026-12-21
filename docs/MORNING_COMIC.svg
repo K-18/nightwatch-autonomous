@@ -2,7 +2,7 @@
   <rect width="1200" height="700" fill="#faf7f2" rx="14"/>
   <rect x="14" y="14" width="1172" height="672" fill="none" stroke="#1c1917" stroke-width="3" rx="10"/>
   <text x="36" y="50" fill="#1c1917" font-family="Georgia, serif" font-size="26" font-weight="bold">THE NIGHTWATCH DAILY — FUNNY PAGES</text>
-  <text x="1164" y="48" text-anchor="end" fill="#57534e" font-family="monospace" font-size="13">EDITION: 06:00 AM | SONAR: OK (0) | MERKLE: e63271b38f7159</text>
+  <text x="1164" y="48" text-anchor="end" fill="#57534e" font-family="monospace" font-size="13">EDITION: 06:00 AM | SONAR: OK (0) | MERKLE: db7c8e82ce36e1</text>
   <line x1="36" y1="64" x2="1164" y2="64" stroke="#1c1917" stroke-width="2"/>
 <g id="panel-1">
   <rect x="36" y="84" width="552" height="252" rx="8" fill="#fef3c7" stroke="#1c1917" stroke-width="2.5"/>
@@ -47,7 +47,7 @@
   <rect x="612" y="356" width="552" height="30" rx="6" fill="#92400e"/>
   <text x="626" y="376" fill="#fef3c7" font-family="monospace" font-size="13" font-weight="bold">PANEL 4 // 06:15 AM — MERKLE-SEALED COFFEE HANDOVER</text>
   <rect x="628" y="400" width="520" height="72" rx="6" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5"/>
-  <text x="642" y="424" fill="#92400e" font-family="monospace" font-size="13" font-weight="bold">Cycles: 25/25 passed | Window: 6.28h | Merkle: e63271b38f7159</text>
+  <text x="642" y="424" fill="#92400e" font-family="monospace" font-size="13" font-weight="bold">Cycles: 25/25 passed | Window: 6.28h | Merkle: db7c8e82ce36e1</text>
   <text x="642" y="444" fill="#15803d" font-family="monospace" font-size="12.5">SonarCloud: OK (0 open issues) | 6/6 Crypto Proofs Held</text>
   <text x="642" y="463" fill="#57534e" font-family="monospace" font-size="12">Synced: Broadsheet + Comic + Slack + Email + Voicemail + Observatory</text>
 <g class="ollie-comic-coffee">  <ellipse cx="674" cy="560" rx="28" ry="30" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <ellipse cx="674" cy="566" rx="17" ry="19" fill="#e2e8f0"/>  <circle cx="674" cy="538" r="22" fill="#475569" stroke="#1c1917" stroke-width="2.2"/>  <polygon points="656,522 664,512 670,524" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <polygon points="692,522 684,512 678,524" fill="#475569" stroke="#1c1917" stroke-width="1.8"/>  <circle cx="665" cy="537" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="683" cy="537" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.6"/>  <circle cx="666" cy="537" r="3.2" fill="#0f172a"/>  <circle cx="684" cy="537" r="3.2" fill="#0f172a"/>  <polygon points="670,544 678,544 674,551" fill="#f59e0b" stroke="#1c1917" stroke-width="1.2"/><rect x="702" y="556" width="20" height="22" rx="3" fill="#fffbeb" stroke="#1c1917" stroke-width="2"/><path d="M722 561 Q730 567 722 573" fill="none" stroke="#1c1917" stroke-width="2"/><path d="M708 552 Q710 544 707 539" fill="none" stroke="#92400e" stroke-width="1.5"/><path d="M715 552 Q717 544 714 539" fill="none" stroke="#92400e" stroke-width="1.5"/></g>
