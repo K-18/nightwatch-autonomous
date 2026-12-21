@@ -1,0 +1,330 @@
+{
+  "resource": {
+    "attributes": {
+      "service.name": "nightwatch-autonomous",
+      "service.version": "1.5.0",
+      "telemetry.sdk.name": "omega",
+      "otel.semconv_stability.opt_in": "gen_ai_latest_experimental"
+    }
+  },
+  "scope": {
+    "name": "@omega/core",
+    "version": "1.5.0"
+  },
+  "spans": [
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_ea8ce6eb",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.731Z",
+      "endTime": "2026-12-21T05:03:56.731Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_51fd7ab2",
+      "parentSpanId": "span_cef4376a",
+      "name": "execute_tool otlp_sonar_scout",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.732Z",
+      "endTime": "2026-12-21T05:03:56.735Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.provider.name": "omega",
+        "gen_ai.tool.name": "otlp_sonar_scout",
+        "gen_ai.tool.call.id": "tool_call_a14b3430-9103-46e8-991f-3e77e11c4c65",
+        "gen_ai.tool.type": "function",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.tool.call_id": "tool_call_a14b3430-9103-46e8-991f-3e77e11c4c65",
+        "omega.tool.read_only": true
+      },
+      "events": [
+        {
+          "name": "omega.tool.started",
+          "timestamp": "2026-12-21T05:03:56.732Z",
+          "attributes": {}
+        },
+        {
+          "name": "omega.tool.finished",
+          "timestamp": "2026-12-21T05:03:56.735Z",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_e0189239",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.735Z",
+      "endTime": "2026-12-21T05:03:56.735Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_b0c0bf0e",
+      "parentSpanId": "span_cef4376a",
+      "name": "execute_tool otlp_omega_triage",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.735Z",
+      "endTime": "2026-12-21T05:03:56.736Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.provider.name": "omega",
+        "gen_ai.tool.name": "otlp_omega_triage",
+        "gen_ai.tool.call.id": "tool_call_2bd713df-cdb8-46df-b9a7-083264108f70",
+        "gen_ai.tool.type": "function",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.tool.call_id": "tool_call_2bd713df-cdb8-46df-b9a7-083264108f70",
+        "omega.tool.read_only": true
+      },
+      "events": [
+        {
+          "name": "omega.tool.started",
+          "timestamp": "2026-12-21T05:03:56.735Z",
+          "attributes": {}
+        },
+        {
+          "name": "omega.tool.finished",
+          "timestamp": "2026-12-21T05:03:56.736Z",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_930c7211",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.736Z",
+      "endTime": "2026-12-21T05:03:56.736Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_b2122162",
+      "parentSpanId": "span_cef4376a",
+      "name": "execute_tool otlp_tirion_fixer",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.736Z",
+      "endTime": "2026-12-21T05:03:56.736Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.provider.name": "omega",
+        "gen_ai.tool.name": "otlp_tirion_fixer",
+        "gen_ai.tool.call.id": "tool_call_888292cf-fd8c-407b-8a6c-f64604f9b102",
+        "gen_ai.tool.type": "function",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.tool.call_id": "tool_call_888292cf-fd8c-407b-8a6c-f64604f9b102",
+        "omega.tool.read_only": true
+      },
+      "events": [
+        {
+          "name": "omega.tool.started",
+          "timestamp": "2026-12-21T05:03:56.736Z",
+          "attributes": {}
+        },
+        {
+          "name": "omega.tool.finished",
+          "timestamp": "2026-12-21T05:03:56.736Z",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_a554191c",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.737Z",
+      "endTime": "2026-12-21T05:03:56.737Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_46cc330f",
+      "parentSpanId": "span_cef4376a",
+      "name": "execute_tool otlp_worktree_verifier",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.737Z",
+      "endTime": "2026-12-21T05:03:56.737Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.provider.name": "omega",
+        "gen_ai.tool.name": "otlp_worktree_verifier",
+        "gen_ai.tool.call.id": "tool_call_3edb125a-b0ef-4865-a302-57d50dfc0877",
+        "gen_ai.tool.type": "function",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.tool.call_id": "tool_call_3edb125a-b0ef-4865-a302-57d50dfc0877",
+        "omega.tool.read_only": true
+      },
+      "events": [
+        {
+          "name": "omega.tool.started",
+          "timestamp": "2026-12-21T05:03:56.737Z",
+          "attributes": {}
+        },
+        {
+          "name": "omega.tool.finished",
+          "timestamp": "2026-12-21T05:03:56.737Z",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_7ed63da0",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.737Z",
+      "endTime": "2026-12-21T05:03:56.737Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_a3f7bc4f",
+      "parentSpanId": "span_cef4376a",
+      "name": "execute_tool otlp_ollie_seal",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.737Z",
+      "endTime": "2026-12-21T05:03:56.738Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.provider.name": "omega",
+        "gen_ai.tool.name": "otlp_ollie_seal",
+        "gen_ai.tool.call.id": "tool_call_ae290179-c5f8-452a-a218-a3ba4ed34180",
+        "gen_ai.tool.type": "function",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.tool.call_id": "tool_call_ae290179-c5f8-452a-a218-a3ba4ed34180",
+        "omega.tool.read_only": true
+      },
+      "events": [
+        {
+          "name": "omega.tool.started",
+          "timestamp": "2026-12-21T05:03:56.737Z",
+          "attributes": {}
+        },
+        {
+          "name": "omega.tool.finished",
+          "timestamp": "2026-12-21T05:03:56.738Z",
+          "attributes": {}
+        }
+      ]
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_6f4e32b6",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.738Z",
+      "endTime": "2026-12-21T05:03:56.738Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_311392de",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.738Z",
+      "endTime": "2026-12-21T05:03:56.738Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    },
+    {
+      "traceId": "trace_832553b9-22b5-499b-b4a3-fae0436869d3",
+      "spanId": "span_90b931ac",
+      "parentSpanId": "span_cef4376a",
+      "name": "workflow.checkpointed",
+      "kind": "INTERNAL",
+      "startTime": "2026-12-21T05:03:56.739Z",
+      "endTime": "2026-12-21T05:03:56.739Z",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": {
+        "gen_ai.operation.name": "workflow.checkpointed",
+        "gen_ai.provider.name": "omega",
+        "omega.run.id": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+        "omega.event.kind": "workflow.checkpointed"
+      }
+    }
+  ]
+}

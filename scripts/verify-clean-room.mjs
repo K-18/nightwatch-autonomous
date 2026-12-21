@@ -52,6 +52,8 @@ try {
   runStep('verify:tirion', ['scripts/verify-tirion-proof.mjs'], cloneDir, judgeEnv);
   runStep('verify:merkle', ['scripts/verify-evidence-bundle.mjs'], cloneDir, judgeEnv);
   runStep('verify:arch', ['scripts/audit-architecture-graph.mjs'], cloneDir, judgeEnv);
+  runStep('verify:anticheat', ['scripts/verify-sonar-mcp-anticheat.mjs'], cloneDir, judgeEnv);
+  runStep('verify:governor', ['scripts/verify-overkill-governor.mjs'], cloneDir, judgeEnv);
   runStep('tri-sponsor kernel unit suite (zero .env)', [
     '--test',
     'test/tirion-native-gates.test.js',

@@ -356,6 +356,10 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       return json(res, 500, { ok: false, error: 'Failed to parse MORNING_SLACK_PAYLOAD.json' });
     }
   }
+  if (req.method === 'GET' && url.pathname === '/api/omega/overkill-governor') {
+    const report = await runOmegaOverkillGovernorSuite();
+    return json(res, report.allPassed ? 200 : 500, stripOtlpExportForApi(report));
+  }
   if (req.method === 'GET' && url.pathname === '/api/verify/tamper-lab') {
     const report = runSevenLayerTamperLab({ shiftDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof'), repoRoot: REPO_ROOT });
     return json(res, report.allDefensesHeld ? 200 : 500, report);

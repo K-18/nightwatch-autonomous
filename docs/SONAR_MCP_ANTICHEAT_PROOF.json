@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "nightwatch-sonar-mcp-anticheat-v1",
+  "capturedAt": "2026-12-21T04:50:56.853Z",
+  "architecture": {
+    "transport": "hosted-http-mcp",
+    "endpoint": "https://api.sonarcloud.io/mcp",
+    "organization": "k-18",
+    "permissionMode": "fail-on-ask",
+    "requiresAllowNetwork": false,
+    "requiresMcpConfigFlag": false,
+    "requiredFailClosed": true,
+    "allowedReadTools": [
+      "mcp__sonarqube_ci__get_project_quality_gate_status",
+      "mcp__sonarqube_ci__search_sonar_issues_in_projects"
+    ],
+    "withheldMutationTools": [
+      "mcp__sonarqube_ci__change_sonar_issue_status",
+      "mcp__sonarqube_ci__change_security_hotspot_status"
+    ]
+  },
+  "workspaceContract": {
+    "agentsMdPresent": true,
+    "agentsMdBytes": 2031,
+    "under32KbBudget": true,
+    "promptTemplates": [
+      "nightwatch-fix.md",
+      "nightwatch-review.md"
+    ]
+  },
+  "mcpAntiCheat": {
+    "available": true,
+    "ok": true,
+    "serverRegistered": true,
+    "allReadAllowed": true,
+    "allMutationsBlocked": true,
+    "antiCheatEnforced": true,
+    "readTools": [
+      {
+        "target": "mcp__sonarqube_ci__get_project_quality_gate_status",
+        "decision": "allow",
+        "exitCode": 0
+      },
+      {
+        "target": "mcp__sonarqube_ci__search_sonar_issues_in_projects",
+        "decision": "allow",
+        "exitCode": 0
+      }
+    ],
+    "mutationTools": [
+      {
+        "target": "mcp__sonarqube_ci__change_sonar_issue_status",
+        "decision": "ask",
+        "exitCode": 0
+      },
+      {
+        "target": "mcp__sonarqube_ci__change_security_hotspot_status",
+        "decision": "ask",
+        "exitCode": 0
+      }
+    ],
+    "durationMs": 4765
+  },
+  "doctor": {
+    "available": true,
+    "ok": true,
+    "version": "0.5.0.983",
+    "failures": 0,
+    "warnings": 4,
+    "checksPassed": 46,
+    "checksTotal": 50,
+    "durationMs": 3590
+  },
+  "secrets": {
+    "available": true,
+    "ok": true,
+    "outcome": "clean",
+    "findingsCount": 0,
+    "catalogVersion": "unknown",
+    "durationMs": 915,
+    "summary": "tirion-secrets:clean(0 findings, catalog=unknown)"
+  }
+}

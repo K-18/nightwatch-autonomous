@@ -32,7 +32,7 @@ jobs:
         run: npm test
 
       - name: Verify tri-sponsor cryptographic receipts & Merkle bundle
-        run: npm run verify:all && npm run verify:merkle
+        run: npm run verify:all && npm run verify:merkle && npm run verify:anticheat && npm run verify:governor
 
       - name: Run Stage 03 cold clean-room judge proof (zero .env, zero API keys)
         run: npm run verify:cleanroom

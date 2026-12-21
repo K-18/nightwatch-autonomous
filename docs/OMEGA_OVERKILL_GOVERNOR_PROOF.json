@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "nightwatch-omega-overkill-governor-v1",
+  "executedAt": "2026-12-21T05:03:56.703Z",
+  "allPassed": true,
+  "protocolsVerifiedCount": 5,
+  "sandboxApproval": {
+    "ok": true,
+    "safeCommandDecision": "allow",
+    "safeCommandSha256": "72817a49ae6620eb864afb3dd796899ef1b343bac267be6f43cbadd7480c0b97",
+    "hostileCommandDecision": "denied"
+  },
+  "abGate": {
+    "ok": true,
+    "fullCrewScore": 1,
+    "unverifiedScore": 0,
+    "scoreGain": 1,
+    "improvedMetricsCount": 8,
+    "criticalRegressionsWhenGatesRemoved": [
+      "status.passed",
+      "failure.failedCases",
+      "failure.workflowFailures",
+      "judge.failedRequired"
+    ],
+    "comparisonProtocol": "improved"
+  },
+  "negativeLearning": {
+    "ok": true,
+    "entryId": "neg-000000000000-cfa1ecaa",
+    "skipKey": "baseModel=google-2/gemini-3.5-flash-lite cohortFingerprint=dc9e15536f944d8f11ce9cb299a53959f498c4d9a7b501c0c8963ab6200a7f61",
+    "blocksKnownBad": true,
+    "allowsFreshEvidence": true,
+    "archivedRejections": 1
+  },
+  "replayGate": {
+    "ok": true,
+    "fixturesChecked": 4,
+    "cleanCandidateDecision": "promote",
+    "forgettingCandidateDecision": "reject",
+    "regressedCapabilitiesCaught": [
+      "secret-zero-leak"
+    ]
+  },
+  "otlpSummary": {
+    "ok": true,
+    "workflowRunId": "workflow_run_35bc35c7-ecc9-402d-9339-b6c938337813",
+    "traceEventsCaptured": 34,
+    "otlpSpanCount": 13
+  }
+}

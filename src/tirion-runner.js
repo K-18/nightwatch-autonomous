@@ -73,7 +73,8 @@ function buildTirionWaterfallAttempts(taskDescription) {
   const primaryModel = process.env.NIGHTWATCH_TIRION_MODEL || process.env.TIRION_MODEL || 'gemini-3.5-flash-lite';
   const backupProfile = process.env.NIGHTWATCH_TIRION_BACKUP_PROVIDER || 'google';
   const backupModel = process.env.NIGHTWATCH_TIRION_BACKUP_MODEL || 'gemini-3.5-flash';
-  const baseFlags = ['--ephemeral', '--quiet', '--no-subagents', '--no-memory-auto-save', '--timeout', '12'];
+  const permMode = process.env.NIGHTWATCH_TIRION_PERMISSION_MODE || 'fail-on-ask';
+  const baseFlags = ['--ephemeral', '--quiet', '--no-subagents', '--no-memory-auto-save', '--prompt-permission-mode', permMode, '--timeout', '12'];
   const attempts = [
     {
       label: primaryProfile + '/' + primaryModel,
@@ -97,6 +98,45 @@ function buildTirionWaterfallAttempts(taskDescription) {
   return attempts;
 }
 
+export function parseTirionResultJson(rawText) {
+  const text = String(rawText || '').trim();
+  const start = text.indexOf('{');
+  if (start === -1) {
+    return { parsed: false, sessionId: null, outcomeStatus: 'unknown', inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 };
+  }
+  try {
+    const obj = JSON.parse(text.slice(start));
+    const usage = obj?.usage || obj?.data?.usage || {};
+    const inputTokens = Number(usage.input_tokens ?? usage.inputTokens ?? 0);
+    const outputTokens = Number(usage.output_tokens ?? usage.outputTokens ?? 0);
+    return {
+      parsed: true,
+      sessionId: obj?.session_id || obj?.sessionId || obj?.data?.session_id || null,
+      outcomeStatus: String(obj?.outcome?.status || obj?.status || 'unknown'),
+      inputTokens: Number.isFinite(inputTokens) ? inputTokens : 0,
+      outputTokens: Number.isFinite(outputTokens) ? outputTokens : 0,
+      estimatedCostUsd: Number(usage.cost_usd ?? usage.estimatedCostUsd ?? 0) || 0
+    };
+  } catch {
+    return { parsed: false, sessionId: null, outcomeStatus: 'parse_error', inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 };
+  }
+}
+
+function invokeTirionAttemptOnce(attempt, worktreePath, childEnv) {
+  const cmdPreview = 'tirion ' + attempt.args.slice(0, 8).join(' ');
+  const approval = gradeTirionSpawnCommand(cmdPreview);
+  if (!approval.allowed) {
+    throw new Error(`OMEGA_SANDBOX_COMMAND_BLOCKED:${approval.decision}:${approval.commandSha256}`);
+  }
+  const res = runSafeBin('tirion', attempt.args, {
+    cwd: worktreePath,
+    encoding: 'utf8',
+    timeout: attempt.timeout,
+    env: childEnv
+  });
+  return { res, approval, resultMeta: parseTirionResultJson(res) };
+}
+
 function executeTirionWaterfall(taskDescription, worktreePath) {
   const skipInUnitTest = Boolean(process.env.NODE_TEST_CONTEXT) && process.env.NIGHTWATCH_LIVE_LLM_TESTS !== '1';
   if (process.env.NIGHTWATCH_SKIP_TIRION === '1' || skipInUnitTest) {
@@ -106,16 +146,14 @@ function executeTirionWaterfall(taskDescription, worktreePath) {
   const childEnv = sanitizeTirionChildEnv(process.env);
   let lastCliErr = null;
   for (const attempt of attempts) {
-    try {
-      const res = runSafeBin('tirion', attempt.args, {
-        cwd: worktreePath,
-        encoding: 'utf8',
-        timeout: attempt.timeout,
-        env: childEnv
-      });
-      return { ranSuccessfully: true, executionOutput: res, lastCliErr: null };
-    } catch (cliErr) {
-      lastCliErr = cliErr;
+    for (let retry = 0; retry < 2; retry += 1) {
+      try {
+        const out = invokeTirionAttemptOnce(attempt, worktreePath, childEnv);
+        return { ranSuccessfully: true, executionOutput: out.res, lastCliErr: null, sessionLedger: out.resultMeta };
+      } catch (cliErr) {
+        lastCliErr = cliErr;
+        if (cliErr?.status !== 75) break;
+      }
     }
   }
   return { ranSuccessfully: false, executionOutput: '', lastCliErr };

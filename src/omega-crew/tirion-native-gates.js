@@ -208,3 +208,134 @@ export function runInvariantFuzzGate() {
     summary: ok ? `invariant-fuzzer:passed(norm=ok, sort=ok)` : `invariant-fuzzer:failed(norm=${normalizeOk}, sort=${sortOk})`
   };
 }
+
+export const SONAR_MCP_READ_TOOLS = [
+  'mcp__sonarqube_ci__get_project_quality_gate_status',
+  'mcp__sonarqube_ci__search_sonar_issues_in_projects'
+];
+
+export const SONAR_MCP_MUTATION_TOOLS = [
+  'mcp__sonarqube_ci__change_sonar_issue_status',
+  'mcp__sonarqube_ci__change_security_hotspot_status'
+];
+
+function runTirionCliArgs(args, repoDir, timeoutMs) {
+  const bin = resolveTirionBinary();
+  if (!bin) {
+    return { available: false, status: -1, stdout: '', stderr: '' };
+  }
+  const res = spawnSync(bin, args, {
+    cwd: repoDir,
+    encoding: 'utf8',
+    timeout: timeoutMs,
+    shell: false,
+    env: sanitizeChildEnv(process.env)
+  });
+  return {
+    available: true,
+    status: res.status ?? -1,
+    stdout: String(res.stdout || ''),
+    stderr: String(res.stderr || '')
+  };
+}
+
+export function parseTirionDoctorJson(rawStdout) {
+  const text = String(rawStdout || '').trim();
+  const start = text.indexOf('{');
+  if (start === -1) {
+    return { ok: false, version: 'unknown', failures: -1, warnings: -1, checksPassed: 0, checksTotal: 0 };
+  }
+  try {
+    const parsed = JSON.parse(text.slice(start));
+    const data = parsed?.data || {};
+    const checks = Array.isArray(data.checks) ? data.checks : [];
+    const checksPassed = checks.filter((c) => c?.status === 'ok').length;
+    return {
+      ok: Boolean(data.ok) && Number(data.failures ?? 0) === 0,
+      version: String(data.version || 'unknown'),
+      failures: Number(data.failures ?? 0),
+      warnings: Number(data.warnings ?? 0),
+      checksPassed,
+      checksTotal: checks.length
+    };
+  } catch {
+    return { ok: false, version: 'parse_error', failures: -1, warnings: -1, checksPassed: 0, checksTotal: 0 };
+  }
+}
+
+export function parseTirionPermissionCheckJson(rawText) {
+  const text = String(rawText || '').trim();
+  const start = text.indexOf('{');
+  if (start !== -1) {
+    try {
+      const parsed = JSON.parse(text.slice(start));
+      const data = parsed?.data || parsed;
+      const decision = String(data?.decision || data?.effect || data?.verdict || data?.outcome || 'unknown').toLowerCase();
+      return { parsed: true, decision };
+    } catch {
+      // Fall through to text inspection.
+    }
+  }
+  const lower = text.toLowerCase();
+  if (/\bdeny\b/.test(lower)) return { parsed: true, decision: 'deny' };
+  if (/\bask\b/.test(lower)) return { parsed: true, decision: 'ask' };
+  if (/\ballow\b/.test(lower)) return { parsed: true, decision: 'allow' };
+  return { parsed: false, decision: 'unknown' };
+}
+
+export function runTirionDoctorGate(repoDir = process.cwd()) {
+  const started = Date.now();
+  if (process.env.NIGHTWATCH_SKIP_TIRION_GATES === '1') {
+    return { available: false, ok: true, version: 'skipped', failures: 0, warnings: 0, checksPassed: 0, checksTotal: 0, durationMs: 0 };
+  }
+  const execRes = runTirionCliArgs(['doctor', '--json'], repoDir, 15_000);
+  if (!execRes.available) {
+    return { available: false, ok: true, version: 'unavailable', failures: 0, warnings: 0, checksPassed: 0, checksTotal: 0, durationMs: Date.now() - started };
+  }
+  const parsed = parseTirionDoctorJson(execRes.stdout);
+  return {
+    available: true,
+    ...parsed,
+    ok: execRes.status === 0 && parsed.ok,
+    durationMs: Date.now() - started
+  };
+}
+
+function checkSingleMcpToolPermission(target, repoDir) {
+  const res = runTirionCliArgs(['permissions', 'check', 'mcp', '--target', target, '--json'], repoDir, 10_000);
+  const parsed = parseTirionPermissionCheckJson(res.stdout || res.stderr);
+  return {
+    target,
+    decision: parsed.decision,
+    exitCode: res.status
+  };
+}
+
+export function runTirionMcpAntiCheatAudit(repoDir = process.cwd()) {
+  const started = Date.now();
+  if (process.env.NIGHTWATCH_SKIP_TIRION_GATES === '1') {
+    return { available: false, ok: true, antiCheatEnforced: true, serverRegistered: false, readTools: [], mutationTools: [], durationMs: 0 };
+  }
+  const listRes = runTirionCliArgs(['mcp', 'list', '--json'], repoDir, 10_000);
+  if (!listRes.available) {
+    return { available: false, ok: true, antiCheatEnforced: true, serverRegistered: false, readTools: [], mutationTools: [], durationMs: Date.now() - started };
+  }
+  const serverRegistered = listRes.stdout.includes('sonarqube_ci');
+  const readTools = SONAR_MCP_READ_TOOLS.map((t) => checkSingleMcpToolPermission(t, repoDir));
+  const mutationTools = SONAR_MCP_MUTATION_TOOLS.map((t) => checkSingleMcpToolPermission(t, repoDir));
+  const allReadAllowed = readTools.every((r) => r.decision === 'allow');
+  const allMutationsBlocked = mutationTools.every((m) => m.decision !== 'allow');
+  const antiCheatEnforced = serverRegistered ? (allReadAllowed && allMutationsBlocked) : allMutationsBlocked;
+
+  return {
+    available: true,
+    ok: antiCheatEnforced,
+    serverRegistered,
+    allReadAllowed,
+    allMutationsBlocked,
+    antiCheatEnforced,
+    readTools,
+    mutationTools,
+    durationMs: Date.now() - started
+  };
+}

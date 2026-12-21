@@ -1,0 +1,278 @@
+{
+  "schemaVersion": "nightwatch-merkle-v1",
+  "generatedAt": "2026-12-21T04:26:47.860Z",
+  "leafCount": 35,
+  "root": "e089c2be64d0121195b7dbf6b32321a32ff12fa4b3c0792cdf19375959ba3ad2",
+  "leaves": [
+    {
+      "index": 0,
+      "label": "telemetry-cycle-1",
+      "hash": "ebcef1faf3d539e1c915c72a61552c059a470262f4076c119cc3966040ea6140"
+    },
+    {
+      "index": 1,
+      "label": "telemetry-cycle-2",
+      "hash": "1d7243ba78f3a1061bc69576eed1fdc6d3e164ac8bee623e048c29b7bdf95712"
+    },
+    {
+      "index": 2,
+      "label": "telemetry-cycle-3",
+      "hash": "f70b24a88a518bf5bf30548fcb50b3cc2f3df93cd08a608b5a6d6ee51ed1ccee"
+    },
+    {
+      "index": 3,
+      "label": "telemetry-cycle-4",
+      "hash": "4475912e110b6bcf84c1fa27614a7f362d2d25f4d7157ecb0e02f601a1b96ddf"
+    },
+    {
+      "index": 4,
+      "label": "telemetry-cycle-5",
+      "hash": "46554ade698da23df1d4cd3cd644a29c7dc97b6a4ba4144e49ace9a5ba3a037e"
+    },
+    {
+      "index": 5,
+      "label": "telemetry-cycle-6",
+      "hash": "a5d1bcab49f04d2ffea068048cd78023b98aca8c94c65b0e47e448fcbcbc3c74"
+    },
+    {
+      "index": 6,
+      "label": "telemetry-cycle-7",
+      "hash": "faba6daeda6ad2498a30e8652889a571c25cc1ada0899c8f2c9bab8aaba5062b"
+    },
+    {
+      "index": 7,
+      "label": "telemetry-cycle-8",
+      "hash": "9d3411582b06b7399a9ae7f303d5aceb391b3f8f93e384ca59296bc63221f435"
+    },
+    {
+      "index": 8,
+      "label": "telemetry-cycle-9",
+      "hash": "4d57dd58a49de921acb167e15f0f453c51047d0464da873cc0ed4f13f9e818e5"
+    },
+    {
+      "index": 9,
+      "label": "telemetry-cycle-10",
+      "hash": "3d07485b5afb1cd18beccd1baad53169652feeefc280280094268fa474162adc"
+    },
+    {
+      "index": 10,
+      "label": "telemetry-cycle-11",
+      "hash": "647cc9f7c7cd1b624a017cc56161ee68b0782751658d640f336f06965902d4b4"
+    },
+    {
+      "index": 11,
+      "label": "telemetry-cycle-12",
+      "hash": "f88341bb89d250299edfe86e34af036ae63877e4750f393eae5e622640de74bf"
+    },
+    {
+      "index": 12,
+      "label": "telemetry-cycle-13",
+      "hash": "4557f00c737b6c7344682dccd173f4b0ad760d1e2d965f21a6c6ae0c1ca1be73"
+    },
+    {
+      "index": 13,
+      "label": "telemetry-cycle-14",
+      "hash": "92e173bf07c98288c5cc7217e553e063ef2ac2543bbf1084a1a799c1dd9c3fa3"
+    },
+    {
+      "index": 14,
+      "label": "telemetry-cycle-15",
+      "hash": "7dd4467c78967dc2b77e52d9b0a40316f7e13768de3f39b706da1d61151982a1"
+    },
+    {
+      "index": 15,
+      "label": "telemetry-cycle-16",
+      "hash": "31a3a32d1f0b31c7bd3681643de9caa8ab7319cb6350ec94d2050c606d1bcec7"
+    },
+    {
+      "index": 16,
+      "label": "telemetry-cycle-17",
+      "hash": "3dea10a487ed85919db921017812b5b8b4f5be60f3144fb872d0d86858efd96e"
+    },
+    {
+      "index": 17,
+      "label": "telemetry-cycle-18",
+      "hash": "6ffed7bdadba749358d655f9109ceb087870eea681a56225fdd4780f0eeba16c"
+    },
+    {
+      "index": 18,
+      "label": "telemetry-cycle-19",
+      "hash": "cf2cb7ad2d31c100ba5da35e3b01b20661b61bc793c64997ee3a75a2bdfcf762"
+    },
+    {
+      "index": 19,
+      "label": "telemetry-cycle-20",
+      "hash": "3c607c04dfb58c5e766bab0152d611278406f00dd9351f10844e6d98e9a198bf"
+    },
+    {
+      "index": 20,
+      "label": "telemetry-cycle-21",
+      "hash": "c6fad778a6e5143549c93ba462a8c958df503be7ff925c213fda833478e2265c"
+    },
+    {
+      "index": 21,
+      "label": "telemetry-cycle-22",
+      "hash": "434aac45800f914ea40a5f9d543f039268651e62979348620019983e34e5d718"
+    },
+    {
+      "index": 22,
+      "label": "telemetry-cycle-23",
+      "hash": "3484d3652d17fe9c9e8a5b5986dc0dce36cf417428ead9c5edef3d8537646d19"
+    },
+    {
+      "index": 23,
+      "label": "telemetry-cycle-24",
+      "hash": "f95bbff9e698432edc43e81e146eca66dcdb3bd1a463cfd27316b4865145e35b"
+    },
+    {
+      "index": 24,
+      "label": "telemetry-cycle-25",
+      "hash": "4037857a7bc79a757ba229fd3c5cc8e26082bad5c2e3940e2320515e7e662e05"
+    },
+    {
+      "index": 25,
+      "label": "shift-checkpoint-authority",
+      "hash": "4a7120a269bac487a28b194e761ad8f9562feb2aa1f297bf9a4872df89fe81b4"
+    },
+    {
+      "index": 26,
+      "label": "omega-evidence-proof",
+      "hash": "73948233c76038931712d68a5edd2da4298322f218327f218581da48674bd863"
+    },
+    {
+      "index": 27,
+      "label": "omega-trajectdb",
+      "hash": "cf03295603553245d133a8137b5c742af616c8e1474e938d6fe32a9e9749bfdb"
+    },
+    {
+      "index": 28,
+      "label": "omega-promotion-ledger",
+      "hash": "44c7cf9f3d21133b10d1fc89fe5cdc7b3b5bd8216c8d023ad5bfe0a27a4fe125"
+    },
+    {
+      "index": 29,
+      "label": "sre-autopatch-receipt",
+      "hash": "ae77d08ab8d84403a6901bca60caa5015e90e14ad23c4802f7b9f9c01607dc07"
+    },
+    {
+      "index": 30,
+      "label": "omega-eval-replay-receipt",
+      "hash": "2f221b261056ac7b42d479c82f3cabfa9d54aa64cef2be61fb3d8011256c8fd1"
+    },
+    {
+      "index": 31,
+      "label": "sre-complexity-receipt",
+      "hash": "0c4e3572da15ec504843aef6e8b041ed49eb44b8605e5f28987888e192e6a499"
+    },
+    {
+      "index": 32,
+      "label": "sponsor-sonarcloud",
+      "hash": "c0210e362f76cef74476396fcb97d4a5332d3900c9b49366b671ca9cab087c70"
+    },
+    {
+      "index": 33,
+      "label": "sponsor-live-pr",
+      "hash": "ce776333d9a2ae07214f9418d40648f1488ebbe7cea28adcdba9cda878b85c6c"
+    },
+    {
+      "index": 34,
+      "label": "sponsor-live-pr-gate-flip",
+      "hash": "e3a0e18c148b446ec6db359d55ba8e3d92aacf9fd167caffa79f3343041a420b"
+    }
+  ],
+  "sampleProofs": [
+    {
+      "index": 0,
+      "label": "telemetry-cycle-1",
+      "leafHash": "ebcef1faf3d539e1c915c72a61552c059a470262f4076c119cc3966040ea6140",
+      "proof": [
+        {
+          "position": "right",
+          "hash": "1d7243ba78f3a1061bc69576eed1fdc6d3e164ac8bee623e048c29b7bdf95712"
+        },
+        {
+          "position": "right",
+          "hash": "3c61637b022707a521b4d0ad84eaf1de234e8fe09eac85bc081c320a8cb4efd0"
+        },
+        {
+          "position": "right",
+          "hash": "6f78a40fcfd97b2faeb62e6d3de6fcc60862400331811ae01fa867f9efd4df14"
+        },
+        {
+          "position": "right",
+          "hash": "3bb7ac68d486f198d493bef4c32707b24c1b87253407725d31057b3d28f0b295"
+        },
+        {
+          "position": "right",
+          "hash": "8a83b4bde187aa4995eebb40208b63cc725b01d8d5e321716c6ccc80fd5fdef3"
+        },
+        {
+          "position": "right",
+          "hash": "9f1d9b302822b81fb0983d4e428b470fc6dd1373878f2ec5b36d8fc4b92349f5"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "label": "telemetry-cycle-18",
+      "leafHash": "6ffed7bdadba749358d655f9109ceb087870eea681a56225fdd4780f0eeba16c",
+      "proof": [
+        {
+          "position": "left",
+          "hash": "3dea10a487ed85919db921017812b5b8b4f5be60f3144fb872d0d86858efd96e"
+        },
+        {
+          "position": "right",
+          "hash": "761fa722db4f840e2d366b599587d971c52148024100d5d10b6d4038aa0dbf39"
+        },
+        {
+          "position": "right",
+          "hash": "3e3526bf2b78c843c343b30b64b7829920ac850fbe5404894e311adddff8c6d1"
+        },
+        {
+          "position": "right",
+          "hash": "efcd9b81038fd30d8edba7a5dfb8101f5fb9b71e8079f8d45f7018110cbbdb92"
+        },
+        {
+          "position": "left",
+          "hash": "1f20e19c7e031080c0704afc8ba80b1b11828bd1264907dc19bdf0cfdf40e9bb"
+        },
+        {
+          "position": "right",
+          "hash": "9f1d9b302822b81fb0983d4e428b470fc6dd1373878f2ec5b36d8fc4b92349f5"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "label": "sponsor-live-pr-gate-flip",
+      "leafHash": "e3a0e18c148b446ec6db359d55ba8e3d92aacf9fd167caffa79f3343041a420b",
+      "proof": [
+        {
+          "position": "right",
+          "hash": "e3a0e18c148b446ec6db359d55ba8e3d92aacf9fd167caffa79f3343041a420b"
+        },
+        {
+          "position": "left",
+          "hash": "4ddb6c20160e2033f4426e33e78515cc31a4bb0e26dd3166555166fc980584fc"
+        },
+        {
+          "position": "right",
+          "hash": "e58344fa3022f5c47a43132ac452ed2fc0d4027f5c9237be40fe5ba37e841948"
+        },
+        {
+          "position": "right",
+          "hash": "d2860b23f04329f48030399272810fc83eb4f6426f0533dd726c60242939e385"
+        },
+        {
+          "position": "right",
+          "hash": "4ad2b3fb32ee850533a7451242236392a8f89ee88245f4e9e1cb2e7160d0f1d9"
+        },
+        {
+          "position": "left",
+          "hash": "997cf067ecbaee0bbc3c23f1836e7f31518f7de8c6a4909b87abd81ce2ec4be5"
+        }
+      ]
+    }
+  ]
+}
