@@ -36,7 +36,12 @@ function walkJsFiles(dir, rootDir, out = []) {
 
 function estimateComplexityWarnings(filePath) {
   const txt = fs.readFileSync(filePath, 'utf8');
-  const branches = (txt.match(/\b(?:if|else if|for|while|switch|case|catch)\b|\?\s*[^:]+:/g) || []).length;
+  const keywords = txt.match(/\b(?:if|else if|for|while|switch|case|catch)\b/g) || [];
+  let ternaries = 0;
+  for (let i = 0; i < txt.length; i += 1) {
+    if (txt[i] === '?') ternaries += 1;
+  }
+  const branches = keywords.length + ternaries;
   return branches >= 16 ? branches : 0;
 }
 
