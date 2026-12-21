@@ -416,3 +416,21 @@ html body.nw-morning-paper #cycleDetails {
     opacity: 1;
   }
 }
+
+
+/* NW-ZERO-FLASH-V3 */
+html body.nw-editorial-clean #nwOrbitalStage,
+html body.nw-editorial-clean #nwImmersionDeck,
+html body.nw-editorial-clean #nwSynesthesiaDeck,
+html body.nw-editorial-clean #nwQuantumBrainstorm,
+html body.nw-editorial-clean #nwDeepWorkbench {
+  display: none;
+}
+
+html body.nw-editorial-clean #nwLabsDrawerBody #nwOrbitalStage,
+html body.nw-editorial-clean #nwLabsDrawerBody #nwImmersionDeck,
+html body.nw-editorial-clean #nwLabsDrawerBody #nwSynesthesiaDeck,
+html body.nw-editorial-clean #nwLabsDrawerBody #nwQuantumBrainstorm,
+html body.nw-editorial-clean #nwLabsDrawerBody #nwDeepWorkbench {
+  display: block;
+}
