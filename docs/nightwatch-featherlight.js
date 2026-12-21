@@ -312,3 +312,244 @@
     boot();
   }
 })();
+
+/* NW-EDITORIAL-FIRST-V2 */
+(function initEditorialCleanFirstAndScrollAssembly() {
+  if (typeof globalThis === 'undefined' || globalThis.__nwEditorialFirstV2) return;
+  globalThis.__nwEditorialFirstV2 = true;
+
+  function isMorningSurface() {
+    return (globalThis.location?.pathname || '').includes('/morning');
+  }
+
+  function applySurfaceClasses() {
+    document.body.classList.add('nw-editorial-clean');
+    if (isMorningSurface()) {
+      document.body.classList.add('nw-morning-paper');
+    }
+  }
+
+  function ensureLabsDrawer() {
+    let drawer = document.getElementById('nwLabsDrawer');
+    if (drawer) return drawer;
+    drawer = document.createElement('details');
+    drawer.id = 'nwLabsDrawer';
+
+    const sum = document.createElement('summary');
+    sum.textContent = 'Advanced Visual & Cryptographic Labs (3D Merkle Lattice · Flow Ribbon · Autonomy Simulator · Deep Workbench) — Click to Expand';
+
+    const body = document.createElement('div');
+    body.id = 'nwLabsDrawerBody';
+
+    drawer.append(sum, body);
+    document.body.append(drawer);
+    return drawer;
+  }
+
+  function relocateInjectedStudios() {
+    const drawer = ensureLabsDrawer();
+    const body = document.getElementById('nwLabsDrawerBody');
+    if (!body) return;
+
+    const studioIds = [
+      'nwOrbitalStage',
+      'nwImmersionDeck',
+      'nwSynesthesiaDeck',
+      'nwQuantumBrainstorm',
+      'nwDeepWorkbench'
+    ];
+
+    const orbital = document.getElementById('nwOrbitalStage');
+    const maybeSolari = orbital ? orbital.previousElementSibling : null;
+    if (maybeSolari && maybeSolari.parentElement && maybeSolari.id !== 'nwSurfaceRibbon') {
+      const txt = (maybeSolari.textContent || '').toUpperCase();
+      if (txt.includes('CYCLES') && txt.includes('MERKLE LEAVES')) {
+        body.append(maybeSolari);
+      }
+    }
+
+    for (const id of studioIds) {
+      const el = document.getElementById(id);
+      if (el && !drawer.contains(el)) {
+        body.append(el);
+      }
+    }
+
+    drawer.style.display = body.children.length > 0 ? 'block' : 'none';
+  }
+
+  function wireRibbonControls() {
+    const ribbon = document.getElementById('nwSurfaceRibbon');
+    if (!ribbon) return;
+
+    const buttons = Array.from(ribbon.querySelectorAll('button'));
+    const hudBtn = buttons.find((b) => b.textContent.includes('HUD'));
+    if (hudBtn && hudBtn.dataset.nwCleanBound !== '1') {
+      hudBtn.dataset.nwCleanBound = '1';
+      hudBtn.textContent = 'FX & HUD: OFF';
+      hudBtn.addEventListener('click', (ev) => {
+        ev.stopImmediatePropagation();
+        const isClean = document.body.classList.toggle('nw-editorial-clean');
+        hudBtn.textContent = isClean ? 'FX & HUD: OFF' : 'FX & HUD: ON';
+      }, true);
+    }
+
+    const wbBtn = buttons.find((b) => b.textContent.includes('Deep Workbench'));
+    if (wbBtn && wbBtn.dataset.nwDrawerBound !== '1') {
+      wbBtn.dataset.nwDrawerBound = '1';
+      wbBtn.addEventListener('click', (ev) => {
+        ev.stopImmediatePropagation();
+        const drawer = document.getElementById('nwLabsDrawer');
+        if (drawer) drawer.open = true;
+        const target = document.getElementById('nwDeepWorkbench') || drawer;
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, true);
+    }
+  }
+
+  function stripDarkGlassClassesOnMorningPaper() {
+    if (!isMorningSurface()) return;
+    const drawer = document.getElementById('nwLabsDrawer');
+    const glassClasses = ['nw-aurora-card', 'nw-spotlight-card', 'nw-glass-card', 'nw-glass'];
+    for (const cls of glassClasses) {
+      for (const el of document.querySelectorAll('.' + cls)) {
+        if (drawer && drawer.contains(el)) continue;
+        el.classList.remove(cls);
+      }
+    }
+  }
+
+  async function syncMastheadMerkleRoot() {
+    let root = '';
+    const deep = await fetch('/api/ui/deep-state').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (deep?.merkle?.root) {
+      root = String(deep.merkle.root);
+    } else {
+      const seal = await fetch('./SHIFT_6H_MERKLE_SEAL.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (seal?.root) root = String(seal.root);
+    }
+    if (root.length < 12) return;
+    const shortUpper = root.slice(0, 12).toUpperCase();
+    for (const el of document.querySelectorAll('span, div, p, small, code')) {
+      if (el.children.length > 0) continue;
+      const txt = el.textContent.trim();
+      if (/^MERKLE:\s*[0-9A-Fa-f]{8,}$/.test(txt)) {
+        el.textContent = `MERKLE: ${shortUpper}`;
+      }
+    }
+  }
+
+  function wrapHeadingWords(h, hIdx) {
+    const text = (h.textContent || '').trim();
+    if (text.length < 4 || text.length > 160) return null;
+    const words = text.split(/\s+/);
+    if (words.length < 2) return null;
+
+    h.dataset.nwScrollAssembled = '1';
+    h.setAttribute('aria-label', text);
+    h.classList.add('nw-scroll-heading');
+    h.textContent = '';
+
+    const spans = [];
+    words.forEach((w, wIdx) => {
+      const span = document.createElement('span');
+      span.className = 'nw-scroll-word';
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = w;
+      const seed = (hIdx * 13 + wIdx * 29) % 11;
+      spans.push({
+        el: span,
+        dx: (seed - 5) * 18,
+        dy: 14 + (wIdx % 3) * 6,
+        dz: -70 - (seed % 3) * 24,
+        rx: 16 + (seed % 7) * 2,
+        ry: (seed - 5) * 3,
+        stagger: Math.min(wIdx * 0.035, 0.28)
+      });
+      h.append(span);
+      if (wIdx < words.length - 1) h.append(document.createTextNode(' '));
+    });
+    return { heading: h, spans };
+  }
+
+  function collectScrollHeadings() {
+    const drawer = document.getElementById('nwLabsDrawer');
+    const nodes = Array.from(document.querySelectorAll('h1, h2, h3'));
+    const items = [];
+    nodes.forEach((h, hIdx) => {
+      if (drawer?.contains(h) || h.closest('#nwSurfaceRibbon')) return;
+      if (h.dataset.nwScrollAssembled === '1') return;
+      const wrapped = wrapHeadingWords(h, hIdx);
+      if (wrapped) items.push(wrapped);
+    });
+    return items;
+  }
+
+  function updateHeadingSpans(spans, baseP) {
+    for (const s of spans) {
+      const localP = Math.max(0, Math.min(1, (baseP - s.stagger) / (1 - s.stagger)));
+      const eased = 1 - ((1 - localP) ** 3);
+      const rem = 1 - eased;
+      if (rem < 0.01) {
+        s.el.style.transform = 'none';
+        s.el.style.opacity = '1';
+      } else {
+        s.el.style.transform = `translate3d(${(s.dx * rem).toFixed(1)}px, ${(s.dy * rem).toFixed(1)}px, ${(s.dz * rem).toFixed(1)}px) rotateX(${(s.rx * rem).toFixed(1)}deg) rotateY(${(s.ry * rem).toFixed(1)}deg)`;
+        s.el.style.opacity = String((0.2 + 0.8 * eased).toFixed(3));
+      }
+    }
+  }
+
+  function applyScrollProgress(items) {
+    const vh = globalThis.innerHeight || 800;
+    const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    for (const item of items) {
+      const rect = item.heading.getBoundingClientRect();
+      const rawP = reduced ? 1 : (vh * 1.02 - rect.top) / (vh * 0.30);
+      const baseP = Math.max(0, Math.min(1, rawP));
+      updateHeadingSpans(item.spans, baseP);
+    }
+  }
+
+  function startScrollAssembly() {
+    const items = collectScrollHeadings();
+    if (items.length === 0) return;
+
+    let scheduled = false;
+    function schedule() {
+      if (scheduled) return;
+      scheduled = true;
+      globalThis.requestAnimationFrame(() => {
+        scheduled = false;
+        applyScrollProgress(items);
+      });
+    }
+
+    applyScrollProgress(items);
+    globalThis.addEventListener('scroll', schedule, { passive: true });
+    globalThis.addEventListener('resize', schedule, { passive: true });
+  }
+
+  function runCleanupPass() {
+    applySurfaceClasses();
+    relocateInjectedStudios();
+    wireRibbonControls();
+    stripDarkGlassClassesOnMorningPaper();
+  }
+
+  function boot() {
+    runCleanupPass();
+    syncMastheadMerkleRoot().catch(() => null);
+    setTimeout(() => {
+      runCleanupPass();
+      startScrollAssembly();
+    }, 320);
+    setTimeout(runCleanupPass, 1100);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

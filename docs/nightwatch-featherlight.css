@@ -308,3 +308,111 @@ body.nw-godlevel-active #nwMerklePathSvg text {
     display: none;
   }
 }
+
+/* NW-EDITORIAL-FIRST-V2 */
+html body.nw-editorial-clean {
+  padding-top: 42px;
+  padding-bottom: 36px;
+}
+
+html body.nw-editorial-clean #nwDirectorBadge,
+html body.nw-editorial-clean #nwZenRestoreBtn,
+html body.nw-editorial-clean #nwSensoryDock,
+html body.nw-editorial-clean #nwJudgeCommandBar,
+html body.nw-editorial-clean #nwHyperPill,
+html body.nw-editorial-clean #nwMotionHUD,
+html body.nw-editorial-clean #nwStoryRail,
+html body.nw-editorial-clean #nwHyperShaderCanvas,
+html body.nw-editorial-clean #nwAstralCanvas,
+html body.nw-editorial-clean #nwFireflyCanvas,
+html body.nw-editorial-clean #nwWorkerCanvas,
+html body.nw-editorial-clean #nwAuroraCurtain,
+html body.nw-editorial-clean #nwEditorialGrain,
+html body.nw-editorial-clean #nwGravityTetherSvg {
+  display: none;
+}
+
+/* Guarantee crisp WCAG AAA contrast on light-paper /morning editorial cards */
+html body.nw-morning-paper .card,
+html body.nw-morning-paper .panel,
+html body.nw-morning-paper .column,
+html body.nw-morning-paper .col,
+html body.nw-morning-paper .section-card,
+html body.nw-morning-paper .paper-card,
+html body.nw-morning-paper .spark-card,
+html body.nw-morning-paper article,
+html body.nw-morning-paper section:not(#nwLabsDrawer):not(.dark-terminal) {
+  background-color: #fffdf8;
+  background-image: none;
+  color: #1c1917;
+  border-color: rgba(28, 25, 23, 0.16);
+  box-shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+}
+
+html body.nw-morning-paper .card h1,
+html body.nw-morning-paper .card h2,
+html body.nw-morning-paper .card h3,
+html body.nw-morning-paper section:not(#nwLabsDrawer) h2,
+html body.nw-morning-paper section:not(#nwLabsDrawer) h3 {
+  color: #111827;
+}
+
+html body.nw-morning-paper pre,
+html body.nw-morning-paper .terminal,
+html body.nw-morning-paper .cycle-log,
+html body.nw-morning-paper #nwCycleInspector,
+html body.nw-morning-paper #cycleLog,
+html body.nw-morning-paper #cycleDetails {
+  background-color: #111827;
+  color: #e2e8f0;
+}
+
+#nwLabsDrawer {
+  max-width: 1180px;
+  margin: 40px auto 24px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  background: rgba(10, 15, 28, 0.94);
+  color: #e2e8f0;
+  overflow: hidden;
+}
+
+#nwLabsDrawer > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.88));
+}
+
+#nwLabsDrawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+#nwLabsDrawerBody {
+  padding: 16px;
+}
+
+.nw-scroll-heading {
+  perspective: 900px;
+}
+
+.nw-scroll-word {
+  display: inline-block;
+  will-change: transform, opacity;
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-scroll-word {
+    transform: none;
+    opacity: 1;
+  }
+}

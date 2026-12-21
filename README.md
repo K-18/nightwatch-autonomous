@@ -14,6 +14,10 @@ npm run judge:demo
 # 1. Live OS SIGKILL pull-the-plug test (kills mid-shift, resumes with 0 duplicate work)
 npm run pull-the-plug
 
+# 1b. Manual Stage 03 Pull-the-Plug (Ctrl+C mid-shift, then resume with 0 duplicate steps)
+node src/nightshift-cli.js --shift-id judge-ptp --max-cycles 4 --dry-run
+node src/nightshift-cli.js --shift-id judge-ptp --resume --max-cycles 4 --dry-run
+
 # 2. Full cryptographic, anti-cheat MCP, 5-protocol Omega governor & 35-leaf Merkle verification
 npm run verify:master
 
