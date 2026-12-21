@@ -9,9 +9,14 @@ class NightwatchDspProcessor extends AudioWorkletProcessor {
     this.pluckEnv = 0;
     this.droneGain = 0;
     this.targetDroneGain = 0;
+    this.alive = true;
 
     this.port.onmessage = (ev) => {
       const msg = ev.data || {};
+      if (msg.type === 'dispose') {
+        this.alive = false;
+        return;
+      }
       if (msg.type === 'drone') {
         this.targetDroneGain = msg.active ? 0.045 : 0;
       }
@@ -24,7 +29,7 @@ class NightwatchDspProcessor extends AudioWorkletProcessor {
 
   process(_inputs, outputs) {
     const out = outputs[0];
-    if (!out || out.length === 0) return true;
+    if (!this.alive || !out || out.length === 0) return this.alive;
     const left = out[0];
     const right = out[1] || left;
     const sr = sampleRate || 48000;
@@ -45,7 +50,7 @@ class NightwatchDspProcessor extends AudioWorkletProcessor {
       left[i] = sampleL;
       if (right !== left) right[i] = sampleR;
     }
-    return true;
+    return this.alive;
   }
 }
 

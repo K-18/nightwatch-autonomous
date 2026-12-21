@@ -71,6 +71,7 @@ function drawFrame() {
 }
 
 globalThis.addEventListener('message', (ev) => {
+  if (ev.origin && ev.origin !== globalThis.location?.origin) return;
   const msg = ev.data || {};
   if (msg.type === 'init' && msg.canvas) {
     canvas = msg.canvas;
