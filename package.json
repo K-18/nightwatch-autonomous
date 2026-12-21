@@ -43,7 +43,8 @@
     "verify:arch": "node scripts/audit-architecture-graph.mjs",
     "verify:rollback": "node scripts/generate-rollback-proof.mjs",
     "verify:anticheat": "node scripts/verify-sonar-mcp-anticheat.mjs",
-    "verify:governor": "node scripts/verify-overkill-governor.mjs"
+    "verify:governor": "node scripts/verify-overkill-governor.mjs",
+    "onboard": "node scripts/onboard-repo.mjs"
   },
   "engines": {
     "node": ">=22.18.0"
