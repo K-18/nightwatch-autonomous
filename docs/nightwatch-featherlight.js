@@ -829,3 +829,104 @@
     bootV4();
   }
 })();
+
+
+/* NW-POLISH-V5 */
+(function initPagesOmniScrollAndFixesV5() {
+  if (typeof globalThis === 'undefined' || globalThis.__nwPolishV5) return;
+  globalThis.__nwPolishV5 = true;
+
+  function dockJudgeTourOutOfHero() {
+    for (const el of document.querySelectorAll('div, aside, section')) {
+      const txt = (el.textContent || '');
+      if (txt.includes('45-SECOND JUDGE TOUR') && el.getBoundingClientRect().height < 180) {
+        el.dataset.nwTour = '1';
+        el.style.left = 'auto';
+        el.style.right = '16px';
+        el.style.bottom = '16px';
+        el.style.transform = 'none';
+        el.style.maxWidth = '390px';
+      }
+    }
+  }
+
+  function fixStudio04TabStrip() {
+    const wb = document.getElementById('nwDeepWorkbench');
+    if (!wb) return;
+    for (const btn of wb.querySelectorAll('button')) {
+      if ((btn.textContent || '').includes('Merkle Tree & File Drop') && btn.parentElement) {
+        btn.parentElement.style.backgroundColor = '#0b1220';
+        btn.parentElement.style.color = '#cbd5e1';
+      }
+    }
+  }
+
+  function initOmniDirectionalScrollAndPenSweep() {
+    const pathName = globalThis.location?.pathname || '/';
+    if (pathName.includes('/morning')) return;
+
+    const drawer = document.getElementById('nwLabsDrawer');
+    const dirs = ['left', 'right', 'up', 'down'];
+    const targets = Array.from(document.querySelectorAll('main section, main article, main .card, main pre, main table, section > div > div'))
+      .filter((el) => {
+        if (drawer?.contains(el) || el.closest('#nwSurfaceRibbon')) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.height >= 40 && rect.height <= 900 && !el.dataset.nwOmni;
+      })
+      .slice(0, 60);
+
+    const vh = globalThis.innerHeight || 800;
+    targets.forEach((el, idx) => {
+      el.dataset.nwOmni = '1';
+      el.classList.add('nw-omni-item');
+      el.dataset.nwDir = dirs[idx % dirs.length];
+      if (el.getBoundingClientRect().top < vh * 0.88) {
+        el.classList.add('is-revealed');
+      }
+    });
+
+    const headings = Array.from(document.querySelectorAll('h1, h2, h3'))
+      .filter((h) => !drawer?.contains(h) && !h.closest('#nwSurfaceRibbon'));
+    headings.forEach((h) => h.classList.add('nw-pen-heading'));
+
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (entry.target.classList.contains('nw-omni-item')) {
+          entry.target.classList.add('is-revealed');
+        }
+        if (entry.target.classList.contains('nw-pen-heading')) {
+          entry.target.classList.add('is-written');
+        }
+        io.unobserve(entry.target);
+      }
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+
+    for (const el of targets) {
+      if (!el.classList.contains('is-revealed')) io.observe(el);
+    }
+    for (const h of headings) {
+      if (h.getBoundingClientRect().top < vh * 0.9) {
+        requestAnimationFrame(() => h.classList.add('is-written'));
+      } else {
+        io.observe(h);
+      }
+    }
+  }
+
+  function bootV5() {
+    dockJudgeTourOutOfHero();
+    fixStudio04TabStrip();
+    initOmniDirectionalScrollAndPenSweep();
+    setTimeout(() => {
+      dockJudgeTourOutOfHero();
+      fixStudio04TabStrip();
+    }, 700);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootV5);
+  } else {
+    bootV5();
+  }
+})();
