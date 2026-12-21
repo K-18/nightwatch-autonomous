@@ -1,6 +1,6 @@
 {
   "schemaVersion": "nightwatch-handover-v4-dynamic",
-  "generatedAt": "2026-12-21T21:50:33.585Z",
+  "generatedAt": "2026-12-21T22:13:58.142Z",
   "verdict": {
     "rag": "GREEN",
     "label": "GREEN - 6h+ Shift & All Verification Gates Passed",
@@ -109,7 +109,7 @@
     "restarts": 1,
     "patchProvider": "tirion-cli",
     "patchModel": "google-2/gemini-3.5-flash-lite",
-    "lastPatchSha": "a11e4f69c037"
+    "lastPatchSha": "c65fdb80c30f"
   },
   "omega": {
     "handlerReady": true,
@@ -124,7 +124,7 @@
       "headHash": "99634ca919957bec286d523cd01ed2d1429634f9a93e0fea83c4aee17b3915d4",
       "brokenAt": null
     },
-    "merkleRoot": "02f2d77bd6f760b64717dd6db9bb85ca5c3e3c26349a49cc1777298959e754dc",
+    "merkleRoot": "178452787bc9fb2988352321e7277ce36b5181eb32c5fd058cd8937ef1e5e852",
     "merkleLeafCount": 35,
     "circuitBreaker": {
       "schemaVersion": "nightwatch-circuit-breaker-v1",
@@ -167,8 +167,8 @@
   "sonar": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "commitShort": "a11e4f69c037",
-    "analysisId": "fdc1b063-e426-4b97-a2e8-87537d3bcfc7"
+    "commitShort": "c65fdb80c30f",
+    "analysisId": "f1e278fd-5f30-4ebd-b1b4-0dd299e4fae1"
   },
   "triSponsorKernel": {
     "tirionSecrets": {
@@ -287,8 +287,8 @@
       "files": "K-18_nightwatch-autonomous@main",
       "confidence": 99,
       "blastRadius": "Full repository scan",
-      "proof": "OK (0 open issues, a11e4f69c037)",
-      "revertCmd": "git show --stat a11e4f69c037"
+      "proof": "OK (0 open issues, c65fdb80c30f)",
+      "revertCmd": "git show --stat c65fdb80c30f"
     },
     {
       "rule": "Omega v1.5.0 Shift & Episodic Memory",
@@ -317,7 +317,7 @@
   ],
   "coffeeBullets": [
     "Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).",
-    "SonarCloud Quality Gate on main: OK with 0 open issues at commit a11e4f69c037.",
+    "SonarCloud Quality Gate on main: OK with 0 open issues at commit c65fdb80c30f.",
     "Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.",
     "1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).",
     "What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.",
@@ -342,10 +342,10 @@
     {
       "time": "PANEL 4 | COFFEE HANDOVER",
       "tag": "VERDICT: GREEN",
-      "caption": "SonarCloud main: OK (0 open at a11e4f69c037). Engine: tirion-cli."
+      "caption": "SonarCloud main: OK (0 open at c65fdb80c30f). Engine: tirion-cli."
     }
   ],
-  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit a11e4f69c037. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.",
+  "voiceScript": "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit c65fdb80c30f. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue.",
   "confessions": [
     "Survived 1 real mid-shift process kill(s); Omega FileDurableRunStore skipped already-completed cycles with 0 repeated work.",
     "Honest Active vs. Watch Split: because main is already at 0 SonarCloud issues, most of the 6-hour wall clock is intentional 15-minute Watch-Pacing rather than fabricated churn.",
@@ -410,7 +410,7 @@
       "role": "Cryptographic Sign-Off",
       "pitch": 0.95,
       "rate": 1,
-      "line": "All 35 Merkle leaves are sealed under root 02f2d77bd6f7. Flip one byte in your browser to test us — otherwise enjoy your coffee."
+      "line": "All 35 Merkle leaves are sealed under root 178452787bc9. Flip one byte in your browser to test us — otherwise enjoy your coffee."
     }
   ],
   "honestBlotter": [
@@ -440,13 +440,13 @@
     }
   ],
   "nineCrewPlatform": {
-    "syncedAt": "2026-12-21T22:07:50.072Z",
+    "syncedAt": "2026-12-21T22:13:59.545Z",
     "crewsCovered": 9,
     "status": "GREEN_READY_TO_MERGE",
     "readinessScore": 100,
     "twoTierArchitecture": {
       "tier1DeterministicGuardrails": "9/9 crews · $0.00 token cost · <15ms local audit",
-      "tier2IsolatedWorktreeEscalation": "git worktree + Tirion (WORKTREE_PREFLIGHT @ 3fde83b)"
+      "tier2IsolatedWorktreeEscalation": "git worktree + Tirion (WORKTREE_PREFLIGHT @ c65fdb8)"
     },
     "securityPosture": {
       "failClosedStrictMode": true,
@@ -499,7 +499,7 @@
     "worktreeEscalation": {
       "ok": true,
       "mode": "WORKTREE_PREFLIGHT",
-      "baseCommit": "3fde83b",
+      "baseCommit": "c65fdb8",
       "isolatedWorktreeReady": true,
       "primaryTreeUntouched": true,
       "beforeDrift": 0,
@@ -521,6 +521,6 @@
       "pendingFixes": 0,
       "patchHash": "2da4c5285c72ec1d08df1c47b510736778892b52d2e39d275ecd038624d38de2"
     },
-    "prMarkdown": "## NightWatch Autonomous — 8 AM 9-Crew SRE Remediation & Handover Pack\n\n### 9-Crew Telemetry Summary\n- **Overall Verdict:** `GREEN_READY_TO_MERGE` · **Readiness Score:** `100/100`\n- **Docs Drift Crew:** 0 issue(s) across 9 file(s)\n- **Config Drift Crew:** 0 issue(s) across 3 infra file(s) (Docker/Compose/CI/Sonar/K8s/TF)\n- **Alert Triage Desk:** 25 events -> 1 clusters (96% noise reduction)\n- **Issue Triage Desk:** 0 issue(s) · 0 duplicate(s) · 0 Tirion auto-fix candidate(s)\n- **Cross-Crew Correlations:** 0 linked root-cause cluster(s)\n- **Governance & Ledger:** LOCAL_DEV_RBAC · Breaker `CLOSED_HEALTHY` ($0.42/$5) · Ledger SHA-256 head `f44cfaf772c19eb5`\n\n### Recommended Morning Actions & Tirion Dispatch\n- Zero drift or integrity anomalies detected across all 9 crews. Safe to merge via `gh pr merge --squash`.\n\n## Overnight Alert Triage Runbook\n- Status: All overnight telemetry events classified INFO/healthy; no runbook patch required.\n\n```bash\nnpm run verify:cleanroom\n```"
+    "prMarkdown": "## NightWatch Autonomous — 8 AM 9-Crew SRE Remediation & Handover Pack\n\n### 9-Crew Telemetry Summary\n- **Overall Verdict:** `GREEN_READY_TO_MERGE` · **Readiness Score:** `100/100`\n- **Docs Drift Crew:** 0 issue(s) across 9 file(s)\n- **Config Drift Crew:** 0 issue(s) across 3 infra file(s) (Docker/Compose/CI/Sonar/K8s/TF)\n- **Alert Triage Desk:** 25 events -> 1 clusters (96% noise reduction)\n- **Issue Triage Desk:** 0 issue(s) · 0 duplicate(s) · 0 Tirion auto-fix candidate(s)\n- **Cross-Crew Correlations:** 0 linked root-cause cluster(s)\n- **Governance & Ledger:** LOCAL_DEV_RBAC · Breaker `CLOSED_HEALTHY` ($0.42/$5) · Ledger SHA-256 head `849eb7c66f2a47f9`\n\n### Recommended Morning Actions & Tirion Dispatch\n- Zero drift or integrity anomalies detected across all 9 crews. Safe to merge via `gh pr merge --squash`.\n\n## Overnight Alert Triage Runbook\n- Status: All overnight telemetry events classified INFO/healthy; no runbook patch required.\n\n```bash\nnpm run verify:cleanroom\n```"
   }
 }

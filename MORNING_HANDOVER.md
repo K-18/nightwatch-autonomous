@@ -5,7 +5,7 @@
 
 ## Good Morning — What Happened While You Were Asleep
 - Night crew ran 25/25 Omega cycles over 6.28h (19.5m active work, 360m watch polling — zero padded logs).
-- SonarCloud Quality Gate on main: OK with 0 open issues at commit a11e4f69c037.
+- SonarCloud Quality Gate on main: OK with 0 open issues at commit c65fdb80c30f.
 - Tirion CLI (tirion-cli) + Omega BM25 episodic memory (46 cross-cycle hits) verified inside isolated git worktrees.
 - 1 unexpected interrupt(s) survived via Omega checkpoint (resumed cleanly with 0 repeated work).
 - What went wrong / honest caveat: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z) -> Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work.
@@ -20,7 +20,7 @@
 | **Shift Window (UTC)** | `2026-12-20T16:01:02.688Z` -> `2026-12-20T22:17:58.992Z` (**6.28h** total: **19.5m active** / **360m watch**) |
 | **Omega Shift Cycles** | **25/25** passed (`0` failed, `1` checkpoint restarts) |
 | **Omega Native Runtime** | `@future-agi/omega-*` v1.5.0 (`handlerReady=true`, `bm25Ready=true`, `memoryHits=46`, `durableStore=true`) |
-| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `a11e4f69c037` (Analysis `fdc1b063-e426-4b97-a2e8-87537d3bcfc7`) |
+| **SonarCloud Gate (`main`)** | **OK** — **0 open issues** on `c65fdb80c30f` (Analysis `f1e278fd-5f30-4ebd-b1b4-0dd299e4fae1`) |
 | **Latest Patch Engine** | `tirion-cli (google-2/gemini-3.5-flash-lite)` (isolated git worktree, test-seal + diff-budget verified) |
 | **Live Tirion Code-Fix PR** | https://github.com/K-18/nightwatch-autonomous/pull/1 |
 | **Tirion Native Secrets Gate** | `clean` (0 leaked tokens) |
@@ -66,7 +66,7 @@
 
 | Rule / Check | Files / Scope | Confidence | Blast Radius | Proof | Action / Revert |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, a11e4f69c037) | `git show --stat a11e4f69c037` |
+| `SonarCloud Quality Gate` | `K-18_nightwatch-autonomous@main` | 99% | Full repository scan | OK (0 open issues, c65fdb80c30f) | `git show --stat c65fdb80c30f` |
 | `Omega v1.5.0 Shift & Episodic Memory` | `runs/shift-6h-proof/omega-episodic-memory.json` | 98% | 25 cycle(s) audited | handlerReady=true, hits=46/50 | `node scripts/verify-omega-native.mjs` |
 | `Live Tirion Code-Fix PR` | `src/shift-metrics.js` | 98% | Isolated incident branch (nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1) | PR_OPENED_VERIFIED (https://github.com/K-18/nightwatch-autonomous/pull/1) | `git branch -D nightwatch/tirion-codefix-2026-12-19T20-28-47-180Z-t1` |
 | `Isolated Worktree Canary Drill (none)` | `2 synthesized edit(s)` | 90% | Ephemeral git worktree (main untouched) | GATE_PASSED, RECEIPT_SEALED (worktree-ver) | `git worktree prune` |
@@ -75,7 +75,7 @@
 
 ## 5. Ollie Night-Lead Voice Briefing (Synced to Observatory UI)
 
-> "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit a11e4f69c037. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue."
+> "Good morning! Ollie reporting off the night shift. Nightwatch completed 25 of 25 Omega cycles across 6.28 hours — 19.5 minutes of active work and 360 minutes on watch. Shift verdict is GREEN. SonarCloud on main is OK with 0 open issues at commit c65fdb80c30f. Omega episodic memory logged 46 cross-cycle hits and 1 checkpoint restarts, while Tirion ran via tirion-cli. Full honesty from the night log: Shift interrupted and resumed 1 time(s) from cycle 1 (last resumed 2026-12-20T16:14:23.422Z). Omega FileDurableRunStore + FileWorkflowRunStore skipped 1 completed cycle(s) with 0 repeated work. Grab your coffee first, then check Decision 1 in your Observatory queue."
 
 
 ---
