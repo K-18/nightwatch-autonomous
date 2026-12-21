@@ -69,6 +69,8 @@ try {
     assert.ok(stdout.includes('nwRemediationBtn'), `Route ${route} failed to mount #nwRemediationBtn`);
     assert.ok(stdout.includes('nwIssueTriageBtn'), `Route ${route} failed to mount #nwIssueTriageBtn`);
     assert.ok(stdout.includes('nwRunAllCrewsBtn'), `Route ${route} failed to mount #nwRunAllCrewsBtn`);
+    assert.ok(stdout.includes('nwMissionBar'), `Route ${route} failed to mount #nwMissionBar`);
+    assert.ok(stdout.includes('nwAutoRemediateBtn'), `Route ${route} failed to mount #nwAutoRemediateBtn`);
   }
   console.log('[BROWSER E2E GREEN] Headless Chromium/Edge rendered / and /morning with #nwDeepWorkbench & #nwDayJobBtn');
 } finally {

@@ -182,6 +182,21 @@ try {
   const runJson = await runOk.json();
   assert.equal(runJson.crewsExecuted, 9);
   assert.equal(runJson.missionChain.ok, true);
+  const remDeny = await fetch(base + '/api/crews/auto-remediate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'VIEWER' },
+    body: JSON.stringify({ dryRun: true })
+  });
+  assert.equal(remDeny.status, 403, 'VIEWER must be blocked from POST /api/crews/auto-remediate');
+  const remOk = await fetch(base + '/api/crews/auto-remediate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-NightWatch-Role': 'ADMIN' },
+    body: JSON.stringify({ dryRun: true })
+  });
+  assert.equal(remOk.status, 200);
+  const remJson = await remOk.json();
+  assert.equal(remJson.ok, true);
+  assert.ok(typeof remJson.patchHash === 'string' && remJson.patchHash.length === 64);
 
   // Check GET /api/ui/stream real SSE event frame
   const sseFrame = await new Promise((resolve, reject) => {

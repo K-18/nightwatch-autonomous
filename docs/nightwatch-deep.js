@@ -1001,8 +1001,28 @@
       packOut.style.display = "block";
       packOut.textContent = JSON.stringify({ status: d.status, score: d.score, correlations: d.correlations, dispatchJobs: d.dispatchPlan.jobs, receipt: d.receipt }, null, 2);
     });
+    const remBtn = makeCrewBtn("nwAutoRemediateBtn", "Auto-Remediate (Dry-Run)", async () => {
+      if (!state.isLiveBackend) {
+        msg.style.color = "#34d399";
+        msg.textContent = "AUTO-REMEDIATE (DRY-RUN): 0 pending drift fixes · repo clean (static snapshot)";
+        return;
+      }
+      const r = await fetch("/api/crews/auto-remediate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-NightWatch-Role": roleSel.value },
+        body: JSON.stringify({ dryRun: true })
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        msg.style.color = "#fca5a5";
+        msg.textContent = `REMEDIATE BLOCKED (${r.status}): ${d.error}`;
+        return;
+      }
+      msg.style.color = "#34d399";
+      msg.textContent = `AUTO-REMEDIATE (DRY-RUN): ${d.appliedFixes.length} fix(es) staged · patch:${String(d.patchHash).slice(0, 12)}`;
+    });
     runAllBtn.classList.add("is-active");
-    crewRow.append(issueBtn, runAllBtn);
+    crewRow.append(issueBtn, remBtn, runAllBtn);
   }
 
   function mountExtendedCrewSuite(box, crewRow, msg, roleSel) {
