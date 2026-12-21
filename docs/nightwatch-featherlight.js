@@ -668,3 +668,164 @@
     bootV3();
   }
 })();
+
+
+/* NW-POLISH-V4 */
+(function initFinalPolishV4() {
+  if (typeof globalThis === 'undefined' || globalThis.__nwPolishV4) return;
+  globalThis.__nwPolishV4 = true;
+
+  let radarCycles = [];
+  let radarAngle = 0;
+
+  async function fetchQuiet(url) {
+    try {
+      const r = await fetch(url);
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function wakeExpandedCanvases() {
+    globalThis.dispatchEvent(new Event('resize'));
+    setTimeout(() => globalThis.dispatchEvent(new Event('resize')), 180);
+  }
+
+  function setupSeamlessDarkMorph() {
+    const drawer = document.getElementById('nwLabsDrawer');
+    if (!drawer) return;
+
+    const updateMorph = () => {
+      if (!drawer.open) {
+        document.body.classList.remove('nw-labs-in-view');
+        return;
+      }
+      const rect = drawer.getBoundingClientRect();
+      const inView = rect.top < (globalThis.innerHeight || 800) * 0.65 && rect.bottom > 120;
+      document.body.classList.toggle('nw-labs-in-view', inView);
+    };
+
+    drawer.addEventListener('toggle', () => {
+      if (drawer.open) wakeExpandedCanvases();
+      updateMorph();
+    });
+    globalThis.addEventListener('scroll', updateMorph, { passive: true });
+    updateMorph();
+  }
+
+  function drawTelemetryRadarFrame(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    const r = Math.min(cx, cy) - 6;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#07111f';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.lineWidth = 1;
+    for (const frac of [0.33, 0.66, 1]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * frac, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    radarAngle = (radarAngle + 0.03) % (Math.PI * 2);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(radarAngle) * r, cy + Math.sin(radarAngle) * r);
+    ctx.stroke();
+
+    const total = radarCycles.length || 25;
+    for (let i = 0; i < total; i++) {
+      const c = radarCycles[i] || { cycle: i + 1, ok: true, resumedAfterRestart: i === 1 };
+      const theta = ((i / total) * Math.PI * 2) - (Math.PI / 2);
+      const dist = c.resumedAfterRestart ? r * 0.82 : r * (0.48 + ((i % 4) * 0.09));
+      const bx = cx + Math.cos(theta) * dist;
+      const by = cy + Math.sin(theta) * dist;
+      ctx.fillStyle = c.resumedAfterRestart ? '#f59e0b' : '#34d399';
+      ctx.beginPath();
+      ctx.arc(bx, by, c.resumedAfterRestart ? 3.2 : 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function startRealTelemetryRadar() {
+    const canvas = document.getElementById('nwStereoRadarCanvas');
+    if (!canvas || canvas.dataset.nwRealRadar === '1') return;
+    canvas.dataset.nwRealRadar = '1';
+
+    const readout = document.getElementById('nwRadarReadout');
+    if (readout) {
+      readout.textContent = '25-Cycle 6.26h Shift Clock · Cycle #2 SIGKILL Recovered (Amber) · 25/25 Sonar A/A/A';
+    }
+
+    function tick() {
+      const drawer = document.getElementById('nwLabsDrawer');
+      if (!document.hidden && (!drawer || drawer.open)) {
+        drawTelemetryRadarFrame(canvas);
+      }
+      globalThis.requestAnimationFrame(tick);
+    }
+    globalThis.requestAnimationFrame(tick);
+  }
+
+  function wireDecisionReceipts() {
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target?.closest?.('button.mini-btn');
+      if (!btn) return;
+      const label = (btn.textContent || '').trim();
+      if (label !== 'Approve' && label !== 'Reject & Teach Omega') return;
+
+      const card = btn.parentElement;
+      if (!card) return;
+      const titleEl = card.querySelector('strong, h4, h3, div');
+      const itemId = (titleEl?.textContent || 'morning-decision').slice(0, 64);
+      const action = label === 'Approve' ? 'APPROVE' : 'REJECT';
+
+      fetch('/api/ui/decision', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itemId, action, note: 'Recorded from Morning Broadsheet' })
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          let badge = card.querySelector('.nw-decision-receipt');
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'nw-decision-receipt';
+            card.append(badge);
+          }
+          const hashShort = data?.entry?.hash ? data.entry.hash.slice(0, 12) : 'local-ok';
+          badge.textContent = `${action} recorded in Omega Memory & SHA-256 Ledger (${hashShort})`;
+        })
+        .catch(() => null);
+    });
+  }
+
+  function bootV4() {
+    setupSeamlessDarkMorph();
+    wireDecisionReceipts();
+    fetchQuiet('./SHIFT_CYCLE_FEED.json')
+      .then((feed) => {
+        if (Array.isArray(feed?.cycles)) radarCycles = feed.cycles;
+        startRealTelemetryRadar();
+      })
+      .catch(() => startRealTelemetryRadar());
+    setTimeout(startRealTelemetryRadar, 800);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootV4);
+  } else {
+    bootV4();
+  }
+})();

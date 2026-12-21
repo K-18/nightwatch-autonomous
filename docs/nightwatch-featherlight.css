@@ -434,3 +434,51 @@ html body.nw-editorial-clean #nwLabsDrawerBody #nwQuantumBrainstorm,
 html body.nw-editorial-clean #nwLabsDrawerBody #nwDeepWorkbench {
   display: block;
 }
+
+
+/* NW-POLISH-V4 */
+#nwToastStack {
+  top: 92px;
+  right: 16px;
+  z-index: 12500;
+}
+
+/* Smooth 700ms editorial paper -> dark mission-control ambient morph */
+html body.nw-morning-paper {
+  transition: background-color 700ms cubic-bezier(0.22, 1, 0.36, 1), color 500ms ease;
+}
+
+html body.nw-morning-paper.nw-labs-in-view {
+  background-color: #060a14;
+  background-image: radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.10), transparent 60%);
+}
+
+/* Protect dark studios inside #nwLabsDrawer from /morning light-paper card rules */
+html body.nw-morning-paper #nwLabsDrawer section,
+html body.nw-morning-paper #nwLabsDrawer article,
+html body.nw-morning-paper #nwLabsDrawer .card,
+html body.nw-morning-paper #nwLabsDrawer .panel,
+html body.nw-morning-paper #nwLabsDrawer #nwQbStage,
+html body.nw-morning-paper #nwLabsDrawer .nw-qb-stage,
+html body.nw-morning-paper #nwLabsDrawer .nw-deep-tabs {
+  background-color: #0b1220;
+  color: #e2e8f0;
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+html body.nw-morning-paper #nwLabsDrawer h1,
+html body.nw-morning-paper #nwLabsDrawer h2,
+html body.nw-morning-paper #nwLabsDrawer h3 {
+  color: #f8fafc;
+}
+
+.nw-decision-receipt {
+  margin-top: 8px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
