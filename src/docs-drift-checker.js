@@ -25,14 +25,21 @@ function collectMarkdownFiles(repoRoot) {
 
 function checkRelativeLinks(repoRoot, filePath, text, findings) {
   const relFile = path.relative(repoRoot, filePath).replaceAll('\\', '/');
-  const linkRe = /\[[^\]]+\]\((\.\/[^)#\s]+)\)/g;
-  let match = linkRe.exec(text);
-  while (match !== null) {
-    const target = path.resolve(path.dirname(filePath), match[1]);
-    if (!fs.existsSync(target)) {
-      findings.push({ kind: 'BROKEN_LINK', file: relFile, target: match[1] });
+  let pos = text.indexOf('](./');
+  while (pos !== -1) {
+    const start = pos + 2;
+    let end = start;
+    while (end < text.length && text[end] !== ')' && text[end] !== '#' && text[end] > ' ') {
+      end += 1;
     }
-    match = linkRe.exec(text);
+    const relTarget = text.slice(start, end);
+    if (relTarget.length > 2) {
+      const target = path.resolve(path.dirname(filePath), relTarget);
+      if (!fs.existsSync(target)) {
+        findings.push({ kind: 'BROKEN_LINK', file: relFile, target: relTarget });
+      }
+    }
+    pos = text.indexOf('](./', end);
   }
 }
 
