@@ -1,8 +1,8 @@
 {
   "schemaVersion": "nightwatch-merkle-v1",
-  "generatedAt": "2026-12-21T13:23:23.868Z",
+  "generatedAt": "2026-12-21T14:32:42.488Z",
   "leafCount": 35,
-  "root": "4fb18a76adc4b3a3891b7462a6e2650418e3820ec66fe651993ee5d6b74afc46",
+  "root": "3a75467160aa8836504ec5be1df2963797d40738fcd3b0de43d7eed7ebee98e1",
   "leaves": [
     {
       "index": 0,
@@ -167,7 +167,7 @@
     {
       "index": 32,
       "label": "sponsor-sonarcloud",
-      "hash": "3ed0ce3898bcbf5303fc112b06f7493a5055a38392a0a08e83d22eae360de212"
+      "hash": "40530af1899ba8a68c0ddc39c5ea5b49921a14e0f209975ff457fd59fff13b04"
     },
     {
       "index": 33,
@@ -208,7 +208,7 @@
         },
         {
           "position": "right",
-          "hash": "67777fa504cf4692995e08bf865e1df2335d53981b9ce3cb70fe1c4616ba730c"
+          "hash": "bd504a4ac87a3d5220c764567c837dfebd78b4f907deb5be1f3b4cbe225e122f"
         }
       ]
     },
@@ -239,7 +239,7 @@
         },
         {
           "position": "right",
-          "hash": "67777fa504cf4692995e08bf865e1df2335d53981b9ce3cb70fe1c4616ba730c"
+          "hash": "bd504a4ac87a3d5220c764567c837dfebd78b4f907deb5be1f3b4cbe225e122f"
         }
       ]
     },
@@ -254,19 +254,19 @@
         },
         {
           "position": "left",
-          "hash": "2257a60e1d6b19ed05c7bf6305a1846cd9952a4c362e21d70b66754bf7ad5cbd"
+          "hash": "8de5b4d78aa9529cbc6ff6593b73677e18f125982aba4bd844b58e0a62b48889"
         },
         {
           "position": "right",
-          "hash": "f33e13e9d9e66f3f9828dc807ce42cc5d0d1623cc957d4254657acda2aef4ab6"
+          "hash": "c47739c9d325d287d42afad3645c737e494d0fec6588f098db196931819c5e72"
         },
         {
           "position": "right",
-          "hash": "2f757e7d4a46ed62b6bd6fe9d6e36baf73e18790ecc3693495d1ae4f2bec60b4"
+          "hash": "3260edae60db5087e5e4bbf60a66dd72b5bb7cb2239c315a967e518ff1fca55e"
         },
         {
           "position": "right",
-          "hash": "5227943e887351109b3f92c3c449b9662a00a189d43ebef46c0f7f97c7e7c802"
+          "hash": "56c9d82ddaa2dd84d246adaf1535d9a8516baac19b4de2cc88cf076abb29eb1d"
         },
         {
           "position": "left",
