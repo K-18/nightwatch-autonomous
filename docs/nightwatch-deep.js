@@ -1165,7 +1165,7 @@
     sponsorStrip.className = "nw-tt-bar";
     const sponsorReadout = document.createElement("span");
     sponsorReadout.style.cssText = "font-size:10px;color:#cbd5e1;flex:1;min-width:220px;";
-    sponsorReadout.textContent = "TRI-SPONSOR PROOF: Click Omega, Sonar, or Tirion to inspect live protocol receipts.";
+    sponsorReadout.textContent = "ENGINE VERIFICATION: Inspect live Omega, SonarCloud, or Tirion protocol receipts.";
     const sponsorDefs = [
       { label: "OMEGA KERNEL", tab: "dag", cycle: 2, msg: "OMEGA: omega-durable-task-journal-record/v0 · Cycle #2 SIGKILL refused & auto-rolled back · simulatePromotion=promote" },
       { label: "SONAR A/A/A", tab: "merkle", cycle: 25, msg: "SONAR: Live GATE=OK · 0 open issues · A/A/A · 0 hotspots · SARIF 2.1.0 sealed in 35-leaf Merkle proof" },

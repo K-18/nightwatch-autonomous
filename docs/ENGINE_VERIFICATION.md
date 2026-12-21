@@ -1,0 +1,23 @@
+# NightWatch Autonomous — Core Engine Verification
+
+Every runtime claim below is cryptographically bound into the 35-leaf SHA-256 Merkle seal (`docs/SHIFT_6H_MERKLE_SEAL.json`) and verifiable offline with zero API keys via `npm run verify:cleanroom`.
+
+---
+
+## 1. Omega — Durable Execution Kernel
+* **Protocols:** `omega-durable-task-journal-record/v0`, `omega-workflow-tool-node-journal-step/v1`, `omega-handoff-receipt/v0`
+* **Crash-Resume Invariant:** Cycle #2 injected `SIGKILL` is caught via tool-journal idempotency refusal and rolled back automatically without duplicate side effects.
+* **Memory & Promotion:** `omega-inmemory-with-atomic-snapshot` triage + `omega-simulatePromotion` preflight + circuit-breaker (`CLOSED`).
+* **Verify:** `npm run verify:tri-engine` and `npm run verify:chaos`
+
+## 2. SonarCloud — Automated Quality Gate
+* **Live Gate:** `GATE=OK` | `0` Open Issues | `A/A/A` (Reliability, Security, Maintainability) | `0` Security Hotspots across `32,732` NCLOC.
+* **Gate-Flip Receipt:** Verified `ERROR -> OK` PR gate transition with `SARIF 2.1.0` export and live API receipt (`docs/SONARCLOUD_LIVE_PROOF.json`).
+* **Enforced Rules:** `S3516`, `S2819`, `docker:S6470`, and `< 1.5%` new-code duplication enforced before freeze.
+* **Verify:** `npm run verify:sonar-deep`
+
+## 3. Tirion — Isolated Worktree Execution & Secret Hygiene
+* **Sandboxed Repair:** Autonomous patches execute exclusively inside isolated git worktrees (`src/tirion-runner.js`) guarded by `evaluateBlastRadius` (4/4 unseeded attack vectors blocked).
+* **Repair Proof:** `tirion-cli` executed multi-file fixes in an isolated worktree and flipped `PR#2` (`ERROR -> OK`) with `testSealIntact=true`.
+* **Secret Scanning:** `tirion-secrets` scans every cycle (`0` findings) alongside `tirionRepoProfile` caching.
+* **Verify:** `npm run verify:tirion-deep`
