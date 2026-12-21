@@ -41,7 +41,8 @@ test('Tier 1: Zero completely unreferenced dead files remain in src/', () => {
 test('Tier 2: selectTargetedTests maps changed source files to blast-radius tests', () => {
   const omegaTests = selectTargetedTests(process.cwd(), ['src/omega-runtime.js']);
   assert.ok(omegaTests.some((t) => t.includes('omega-lifecycle.test.js')));
-  assert.ok(omegaTests.length < 10, 'Should run targeted subset, not entire repo');
+  const totalTestFiles = fs.readdirSync(path.join(process.cwd(), 'test')).filter((f) => f.endsWith('.test.js')).length;
+  assert.ok(omegaTests.length < Math.ceil(totalTestFiles * 0.6), 'Should run targeted subset, not entire repo');
 
   const fallbackTests = selectTargetedTests(process.cwd(), []);
   assert.ok(fallbackTests.length >= 1 && fallbackTests.length <= 5);

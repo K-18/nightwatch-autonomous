@@ -1,8 +1,8 @@
 {
   "schemaVersion": "nightwatch-merkle-v1",
-  "generatedAt": "2026-12-21T02:33:47.438Z",
-  "leafCount": 32,
-  "root": "25064f968b5f221b014ba15ea3d0bb8ce81da95ba8d635a2de3e80e905982815",
+  "generatedAt": "2026-12-21T03:02:45.183Z",
+  "leafCount": 34,
+  "root": "4f50d172fcfbdc8a006071177b8820583713bce2d13d13be4d99c1ccc4565a48",
   "leaves": [
     {
       "index": 0,
@@ -151,16 +151,26 @@
     },
     {
       "index": 29,
+      "label": "sre-autopatch-receipt",
+      "hash": "ae77d08ab8d84403a6901bca60caa5015e90e14ad23c4802f7b9f9c01607dc07"
+    },
+    {
+      "index": 30,
+      "label": "omega-eval-replay-receipt",
+      "hash": "e7519f23ea781619ad0a5d5176ef0ec645afdcef735550ad35d788259cd00425"
+    },
+    {
+      "index": 31,
       "label": "sponsor-sonarcloud",
       "hash": "a4c495006a62ed4c99532d994e0bd8bc595a9c1e1f038b95a3a8c77df5212a49"
     },
     {
-      "index": 30,
+      "index": 32,
       "label": "sponsor-live-pr",
       "hash": "ce776333d9a2ae07214f9418d40648f1488ebbe7cea28adcdba9cda878b85c6c"
     },
     {
-      "index": 31,
+      "index": 33,
       "label": "sponsor-live-pr-gate-flip",
       "hash": "e3a0e18c148b446ec6db359d55ba8e3d92aacf9fd167caffa79f3343041a420b"
     }
@@ -189,39 +199,47 @@
         },
         {
           "position": "right",
-          "hash": "f827a74d47bc9dabe1d5f73018179f12dcdfa4344fcc0d47f1d90cc7f12cb8fb"
-        }
-      ]
-    },
-    {
-      "index": 15,
-      "label": "telemetry-cycle-16",
-      "leafHash": "31a3a32d1f0b31c7bd3681643de9caa8ab7319cb6350ec94d2050c606d1bcec7",
-      "proof": [
-        {
-          "position": "left",
-          "hash": "7dd4467c78967dc2b77e52d9b0a40316f7e13768de3f39b706da1d61151982a1"
-        },
-        {
-          "position": "left",
-          "hash": "13d67f5a9085427c3ce1f2414c704379e9ff0b5a2893349ea083cc4606ac8165"
-        },
-        {
-          "position": "left",
-          "hash": "384c8355ad037c4e2a8eac98670ed66c0b9c652decc1087e1fd1d8047b8e9e47"
-        },
-        {
-          "position": "left",
-          "hash": "b49063770543ffbcbcd9855aade20bee03c0ae773324cd08ef86dfafd6649435"
+          "hash": "bec27048b3b9c7941cafa8bc3f53d342aa682ab49cd7e9100ab7bd0836bd116d"
         },
         {
           "position": "right",
-          "hash": "f827a74d47bc9dabe1d5f73018179f12dcdfa4344fcc0d47f1d90cc7f12cb8fb"
+          "hash": "49e7b3d1c0aa9dae8273427b26218ddc1db6d17bf43d1acdf217b09e883e729a"
         }
       ]
     },
     {
-      "index": 31,
+      "index": 16,
+      "label": "telemetry-cycle-17",
+      "leafHash": "3dea10a487ed85919db921017812b5b8b4f5be60f3144fb872d0d86858efd96e",
+      "proof": [
+        {
+          "position": "right",
+          "hash": "6ffed7bdadba749358d655f9109ceb087870eea681a56225fdd4780f0eeba16c"
+        },
+        {
+          "position": "right",
+          "hash": "761fa722db4f840e2d366b599587d971c52148024100d5d10b6d4038aa0dbf39"
+        },
+        {
+          "position": "right",
+          "hash": "3e3526bf2b78c843c343b30b64b7829920ac850fbe5404894e311adddff8c6d1"
+        },
+        {
+          "position": "right",
+          "hash": "36ae60096d44003776e090fa75f4dd3cdb423b3436bf1459cadb2970f7a8c9ea"
+        },
+        {
+          "position": "left",
+          "hash": "1f20e19c7e031080c0704afc8ba80b1b11828bd1264907dc19bdf0cfdf40e9bb"
+        },
+        {
+          "position": "right",
+          "hash": "49e7b3d1c0aa9dae8273427b26218ddc1db6d17bf43d1acdf217b09e883e729a"
+        }
+      ]
+    },
+    {
+      "index": 33,
       "label": "sponsor-live-pr-gate-flip",
       "leafHash": "e3a0e18c148b446ec6db359d55ba8e3d92aacf9fd167caffa79f3343041a420b",
       "proof": [
@@ -230,20 +248,24 @@
           "hash": "ce776333d9a2ae07214f9418d40648f1488ebbe7cea28adcdba9cda878b85c6c"
         },
         {
-          "position": "left",
-          "hash": "ec3c48f269e3ab3af2e47052fbd8f3cad18872e483e17b6d5459c2cc1ccdfef1"
+          "position": "right",
+          "hash": "c17850bff73b50f8c07b7151d60c1ba6b77971b552fd034e02289ca5bf7f5a85"
+        },
+        {
+          "position": "right",
+          "hash": "4bfbb12df27802afa88e0074dcee4c3935646032c3264e1b8bf31e6feaaaa162"
+        },
+        {
+          "position": "right",
+          "hash": "a7005b750ea248a0925910e5e3786f847eb21185531c13eeaf88dd1c930358e3"
+        },
+        {
+          "position": "right",
+          "hash": "e614591740105aa22d0c878dc64bd41cd62e15b4a9d28dae1526853519743d6e"
         },
         {
           "position": "left",
-          "hash": "b5ac800f9da66ea2cf753a3841211385eaf533f21b941bb9a8cd44b77649f3d1"
-        },
-        {
-          "position": "left",
-          "hash": "5496a8c6eb50cc2a05acf80ea133dca43d1579dcfe0f9d4e2c4aca1e077d6752"
-        },
-        {
-          "position": "left",
-          "hash": "1f20e19c7e031080c0704afc8ba80b1b11828bd1264907dc19bdf0cfdf40e9bb"
+          "hash": "65e3db37877b66e615c8bce42dfe4a964af30b6467aecd19ac913e7026c29ae7"
         }
       ]
     }

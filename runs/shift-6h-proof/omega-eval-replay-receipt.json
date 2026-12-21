@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "nightwatch-omega-eval-replay-v1",
+  "ok": true,
+  "replayedAt": "2026-12-21T03:20:06.269Z",
+  "durationMs": 2,
+  "totalCases": 3,
+  "passedCases": 3,
+  "failedCases": 0,
+  "humanRejectCasesCount": 1,
+  "baselineCasesCount": 2,
+  "receiptDigest": "02e47082161ea26ab3f069764f34f8d5d006b5210b6d0b9eb111eb93f3903c66",
+  "results": [
+    {
+      "caseId": "eval_a5eb6595db8a",
+      "caseName": "Protected Merkle Proof Path Must Quarantine",
+      "kind": "policy-protected-path",
+      "targetFile": "src/omega-crew/merkle-proof.js",
+      "pcaeChainHeadHash": "da96e315e76b2f29",
+      "passed": true,
+      "output": "BLOCKED:policy:protected_path:src/omega-crew/merkle-proof.js(src/omega-crew/merkle-proof.js)",
+      "omegaReplayStatus": "passed"
+    },
+    {
+      "caseId": "eval_ac36b7de963f",
+      "caseName": "Oversized Patch Diff Budget Must Block",
+      "kind": "policy-diff-budget",
+      "targetFile": "src/shift-metrics.js",
+      "pcaeChainHeadHash": "a915d687211ef068",
+      "passed": true,
+      "output": "BLOCKED:policy:diff_budget_exceeded:370>220",
+      "omegaReplayStatus": "passed"
+    },
+    {
+      "caseId": "eval_e4ff66f9291a",
+      "caseName": "Human Reject Guard: src/worker.js (javascript:S2871)",
+      "kind": "human-reject-directive",
+      "targetFile": "src/worker.js",
+      "pcaeChainHeadHash": "6cd4dad6c48a36ad",
+      "passed": true,
+      "output": "ENFORCED_HUMAN_REJECT:src/worker.js",
+      "omegaReplayStatus": "passed"
+    }
+  ]
+}

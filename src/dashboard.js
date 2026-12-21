@@ -11,6 +11,9 @@ import { runDocsDriftPatrol } from './omega-crew/overnight-patrol.js';
 import { runSevenLayerTamperLab } from './omega-crew/tamper-lab.js';
 import { runLiveAdversarialSimulation } from './omega-crew/adversarial-sim.js';
 import { runPracticalSreBacklog } from './omega-crew/practical-sre-backlog.js';
+import { loadRepoPolicy } from './omega-crew/repo-policy.js';
+import { runOvernightSreAutopatcher, readLatestSreAutopatchReceipt } from './omega-crew/overnight-sre-autopatcher.js';
+import { compileAndPersistHumanRejectEval, runAndPersistOmegaEvalReplay, readLatestOmegaEvalReplayReceipt } from './omega-crew/omega-eval-replay.js';
 import { persistSharedHumanDirective } from './omega-crew/memory.js';
 import { buildShiftCycleTimeline } from './omega-crew/shift-timeline.js';
 import { describeNightwatchWorkflowGraph } from './omega-crew/workflow.js';
@@ -364,6 +367,36 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
   if (req.method === 'GET' && url.pathname === '/api/omega/sre-backlog') {
     return json(res, 200, runPracticalSreBacklog(REPO_ROOT));
   }
+  if (req.method === 'GET' && url.pathname === '/api/omega/policy') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(loadRepoPolicy(REPO_ROOT), null, 2));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/omega/sre-autopatch') {
+    const receipt = readLatestSreAutopatchReceipt(path.join(REPO_ROOT, 'runs', 'shift-6h-proof'));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(receipt || { ok: false, available: false, reason: "no_autopatch_generated_yet" }, null, 2));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/omega/sre-autopatch') {
+    const receipt = runOvernightSreAutopatcher({
+      repoRoot: REPO_ROOT,
+      outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof')
+    });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(receipt, null, 2));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/omega/eval-replay') {
+    const receipt = readLatestOmegaEvalReplayReceipt(path.join(REPO_ROOT, 'runs', 'shift-6h-proof'));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(receipt || { ok: false, available: false, reason: "no_eval_replay_yet" }, null, 2));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/omega/eval-replay') {
+    const receipt = await runAndPersistOmegaEvalReplay({
+      repoRoot: REPO_ROOT,
+      outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof')
+    });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(receipt, null, 2));
+  }
   if (req.method === 'GET' && url.pathname === '/api/proof/pr-gate-flip') {
     const flipFile = path.join(REPO_ROOT, 'docs', 'LIVE_PR_GATE_FLIP_PROOF.json');
     if (!fs.existsSync(flipFile)) return json(res, 404, { ok: false, error: 'LIVE_PR_GATE_FLIP_PROOF.json not found' });
@@ -492,6 +525,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
               source: 'human-observatory',
               summary,
             });
+            compileAndPersistHumanRejectEval(REPO_ROOT, { targetFile, rule, summary });
           } else if (decision === 'APPROVE') {
             lesson = recordOmegaMemoryLesson(memPath, {
               targetFile,

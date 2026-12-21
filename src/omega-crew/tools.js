@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { loadRepoPolicy, evaluatePolicyGuardrails, summarizeRepoPolicy } from './repo-policy.js';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tool } from '@future-agi/omega-core';
 import { runTirionSecretsGate, runTirionRepoProfile, runHotspotRadarScan, runInvariantFuzzGate } from './tirion-native-gates.js';
@@ -194,6 +195,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         hotspotRadar,
         tirionRepoProfile,
         sreBacklog,
+        repoPolicy: summarizeRepoPolicy(prev.targetRepo),
         handoffReceipts: appendHandoffReceipt(prev, receipt)
       };
     }
@@ -220,10 +222,14 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
       const humanRejectDirectives = typeof crewMemory?.getHumanDirectivesForTarget === 'function'
         ? crewMemory.getHumanDirectivesForTarget(topHotspot, prev.targetRepo)
         : [];
-      const routeMode = resolveTriageRouteMode({ breakerState, promotionPreflight, sonarLive: prev.sonarLive });
+      const loadedPolicy = loadRepoPolicy(prev.targetRepo);
+      const policyEval = evaluatePolicyGuardrails({ policy: loadedPolicy, targetFile: topHotspot, chore: 'sonar-remediation' });
+      const baseRouteMode = resolveTriageRouteMode({ breakerState, promotionPreflight, sonarLive: prev.sonarLive });
+      const routeMode = policyEval.allowed ? baseRouteMode : 'quarantine';
       const nextAgent = routeMode === 'quarantine' ? 'quarantine_guard' : 'tirion_fixer';
       const humanLessons = humanRejectDirectives.map((d) => 'HUMAN_REJECT:' + d.targetFile + ':' + (d.summary || d.rule));
       const priorLessonsList = [
+        ...policyEval.blockers,
         ...humanLessons,
         ...priorFailureLessons.map((l) => l.targetFile + ':' + l.reason)
       ].slice(0, 6);
@@ -253,6 +259,7 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
         priorFailureLessons: priorLessonsList,
         reconciliationPrompt,
         memStats,
+        policyEval,
         promotionPreflight,
         handoffReceipts: appendHandoffReceipt(prev, receipt)
       };
@@ -302,8 +309,11 @@ export function createNightwatchCrewTools({ crewMemory, targetRepo, cycle, runLi
     execute: async (rawInput) => {
       const prev = unwrapStepHandoff(rawInput, baseCtx);
       assertUpstreamHandoff(prev, ['sonarLive', 'targetAudit', 'memStats'], 'quarantine_guard');
-      const blockers = Array.isArray(prev.promotionPreflight?.blockingReasons) && prev.promotionPreflight.blockingReasons.length > 0
-        ? prev.promotionPreflight.blockingReasons
+      const policyBlockers = Array.isArray(prev.policyEval?.blockers) ? prev.policyEval.blockers : [];
+      const preflightBlockers = Array.isArray(prev.promotionPreflight?.blockingReasons) ? prev.promotionPreflight.blockingReasons : [];
+      const mergedBlockers = [...policyBlockers, ...preflightBlockers];
+      const blockers = mergedBlockers.length > 0
+        ? mergedBlockers
         : ['breaker=' + (prev.breakerState || 'UNKNOWN'), 'sonarGate=' + (prev.sonarLive?.gate || 'UNKNOWN')];
       const liveRepair = {
         ok: true,

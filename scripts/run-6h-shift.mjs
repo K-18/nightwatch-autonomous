@@ -6,6 +6,8 @@ import { OmegaCrewMemory } from '../src/omega-crew/memory.js';
 import { runOrResumeCycleWorkflow } from '../src/omega-crew/workflow.js';
 import { ShiftCircuitBreaker } from '../src/omega-crew/circuit-breaker.js';
 import { buildShiftEvidenceBundle } from '../src/omega-crew/merkle-proof.js';
+import { runOvernightSreAutopatcher } from '../src/omega-crew/overnight-sre-autopatcher.js';
+import { compileAndPersistAnomalyEval, runAndPersistOmegaEvalReplay } from '../src/omega-crew/omega-eval-replay.js';
 import { collectRuntimeHealth } from '../src/omega-crew/worktree-hygiene.js';
 import { acquireShiftLock, releaseShiftLock, runBootSelfHeal, runCycleFailureHeal } from '../src/omega-crew/self-healer.js';
 import { runDocsDriftPatrol } from '../src/omega-crew/overnight-patrol.js';
@@ -317,6 +319,7 @@ for (let i = 1; i <= TOTAL_CYCLES; i += 1) {
       reason: anomalies.join(','),
       anomalies
     });
+    compileAndPersistAnomalyEval(state.targetRepo, { cycle: i, targetFile: wfRes.handoff?.hotspotRadar?.topFile || 'repo', anomalies });
     selfHealAction = runCycleFailureHeal({
       ledgerPath: PROMOTION_LEDGER_FILE,
       cycle: i,
@@ -489,6 +492,22 @@ state.telemetryChain = {
 };
 writeJsonAtomic(CKPT_FILE, state);
 
+if (process.env.NIGHTWATCH_SKIP_SRE_AUTOPATCH !== '1') {
+  try {
+    const ap = runOvernightSreAutopatcher({ repoRoot: targetRepo, outputDir: RUN_DIR, maxCandidates: 4 });
+    if (ap.ok && !ap.skipped) {
+      log('[SRE_AUTOPATCH] Verified isolated worktree test ' + ap.generatedTest.path + ' for ' + ap.target.sourceFile + '::' + ap.target.symbol + ' (sha256=' + ap.generatedTest.patchSha256.slice(0, 12) + ')');
+    }
+  } catch (err) {
+    log('[SRE_AUTOPATCH] Skipped due to error: ' + err.message);
+  }
+}
+try {
+  const evalReplay = await runAndPersistOmegaEvalReplay({ repoRoot: targetRepo, outputDir: RUN_DIR });
+  log('[OMEGA_EVAL_REPLAY] Offline TrajectDB causal suite: ' + evalReplay.passedCases + '/' + evalReplay.totalCases + ' passed (humanReject=' + evalReplay.humanRejectCasesCount + ', digest=' + evalReplay.receiptDigest.slice(0, 12) + ')');
+} catch (err) {
+  log('[OMEGA_EVAL_REPLAY] Skipped due to error: ' + err.message);
+}
 const merkleBundle = buildShiftEvidenceBundle({ shiftDir: OUT_DIR, repoRoot: process.cwd(), includeSponsorReceipts: true });
 writeJsonAtomic(MERKLE_SEAL_FILE, merkleBundle);
 state.merkleSeal = {

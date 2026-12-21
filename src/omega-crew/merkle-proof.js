@@ -148,7 +148,9 @@ export function buildShiftEvidenceBundle({
   const shiftCryptoArtifacts = [
     ['omega-evidence-proof', path.join(resolvedShiftDir, 'omega-evidence-proof.json')],
     ['omega-trajectdb', path.join(resolvedShiftDir, 'omega-trajectdb.jsonl')],
-    ['omega-promotion-ledger', path.join(resolvedShiftDir, 'omega-promotion-ledger.jsonl')]
+    ['omega-promotion-ledger', path.join(resolvedShiftDir, 'omega-promotion-ledger.jsonl')],
+    ['sre-autopatch-receipt', path.join(resolvedShiftDir, 'sre-autopatch-receipt.json')],
+    ['omega-eval-replay-receipt', path.join(resolvedShiftDir, 'omega-eval-replay-receipt.json')]
   ];
   for (const [label, artifactPath] of shiftCryptoArtifacts) {
     const raw = readExistingUtf8(artifactPath);

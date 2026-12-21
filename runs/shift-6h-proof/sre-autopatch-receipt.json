@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "nightwatch-sre-autopatch-v1",
+  "ok": true,
+  "skipped": false,
+  "generatedAt": "2026-12-21T03:02:41.561Z",
+  "durationMs": 2817,
+  "isolation": "ephemeral-git-worktree-cleaned",
+  "mainWorkingTreeMutated": false,
+  "target": {
+    "sourceFile": "src/briefing.js",
+    "symbol": "buildMorningMarkdown",
+    "line": 14,
+    "pureHelper": true
+  },
+  "generatedTest": {
+    "path": "test/autopatch-briefing-buildmorningmarkdown.test.js",
+    "diffLines": 21,
+    "testFileSha256": "969c839dd9d13446bab8e450ba884915970ed754b2bb114d099ad46b54fe661d",
+    "patchSha256": "499cfe708e9cd900fb202471daaf3219d0e8b8c206bb88a80cdb3ce56818943d",
+    "patchRelPath": "runs/shift-6h-proof/sre-autopatch.patch",
+    "applyCommand": "git apply runs/shift-6h-proof/sre-autopatch.patch"
+  },
+  "verification": {
+    "nodeTestPassed": true,
+    "existingTestsIntact": true,
+    "existingTestsSeal": "04284730540576ef",
+    "secretsClean": true,
+    "policyCompliant": true,
+    "stdoutPreview": "✔ SRE autopatch contract: buildMorningMarkdown exported from src/briefing.js (0.6049ms)\n✔ SRE autopatch resilience: buildMorningMarkdown handles empty boundary input cleanly (0.2702ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1112.0057"
+  },
+  "backlogBefore": {
+    "filesScanned": 100,
+    "exportCoveragePct": 67,
+    "untestedExportsCount": 96
+  },
+  "attempts": [
+    {
+      "file": "src/briefing.js",
+      "symbol": "buildMorningMarkdown",
+      "ok": true,
+      "reason": "verified_green"
+    }
+  ],
+  "patchPreview": "diff --git a/test/autopatch-briefing-buildmorningmarkdown.test.js b/test/autopatch-briefing-buildmorningmarkdown.test.js\nnew file mode 100644\n--- /dev/null\n+++ b/test/autopatch-briefing-buildmorningmarkdown.test.js\n@@ -0,0 +1,20 @@\n+import test from 'node:test';\n+import assert from 'node:assert/strict';\n+import * as targetModule from '../src/briefing.js';\n+\n+test('SRE autopatch contract: buildMorningMarkdown exported from src/briefing.js', () => {\n+  assert.equal(typeof targetModule['buildMorningMarkdown'], 'function');\n+  assert.equal(targetModule['buildMorningMarkdown'].name, 'buildMorningMarkdown');\n+  assert.ok(Number.isInteger(targetModule['buildMorningMarkdown'].length));\n+});\n+\n+test('SRE autopatch resilience: buildMorningMarkdown handles empty boundary input cleanly', async () => {\n+  const fn = targetModule['buildMorningMarkdown'];\n+  try {\n+    const first = await fn();\n+    const second = await fn();\n+    assert.equal(typeof first, typeof second);\n+  } catch (err) {\n+    assert.ok(err instanceof Error, \"Expected structured Error on boundary call\");\n+  }\n+});\n"
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "nightwatch-policy-v1",
+  "team": "NightWatch Autonomous Engineering",
+  "protectedPaths": [
+    "src/omega-crew/merkle-proof.js",
+    "src/omega-crew/state-authority.js",
+    "package.json",
+    "package-lock.json",
+    ".github/workflows/**"
+  ],
+  "allowedChores": [
+    "sonar-remediation",
+    "unit-test-generation",
+    "security-secrets-gate",
+    "invariant-fuzzing"
+  ],
+  "guardrails": {
+    "maxDiffLines": 220,
+    "maxFilesPerPatch": 4,
+    "requireTestSeal": true,
+    "requireCleanSecrets": true,
+    "autoTestGeneration": true
+  },
+  "quietHoursUtc": {
+    "enabled": false,
+    "startHour": 0,
+    "endHour": 6
+  }
+}
