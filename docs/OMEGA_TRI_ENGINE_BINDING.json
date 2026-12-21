@@ -1,8 +1,8 @@
 {
   "schemaVersion": "nightwatch-omega-tri-engine-binding-v1",
-  "capturedAt": "2026-12-21T17:38:09.639Z",
+  "capturedAt": "2026-12-21T18:08:29.283Z",
   "ok": true,
-  "triEngineBindingSha256": "ef97c0ea7be009d6075d9d5d9b31474b0ddc7447fbf55de81d3894a4dd720ea3",
+  "triEngineBindingSha256": "39a9fa0f4192fd841eb52671f21fa3f8d17f8a4badee2d6c72fd5b76c7745eb6",
   "omega": {
     "durableRunId": "durable_run_cd4f2e89-f234-4cb7-8d17-d431d3f17803",
     "workflowId": "nightwatch-6h-autonomous-shift",
@@ -11,7 +11,7 @@
     "dagEdges": 7,
     "governorProtocolsPassed": 5,
     "merkleLeafCount": 35,
-    "merkleRoot": "3a75467160aa8836504ec5be1df2963797d40738fcd3b0de43d7eed7ebee98e1"
+    "merkleRoot": "642e0f62f9a627e7d4a996833d5132c9c67454bdb34576939c4aeb90aabafa0e"
   },
   "tirion": {
     "promptTemplatesCount": 4,
@@ -22,7 +22,7 @@
   "sonarCloud": {
     "gateStatus": "OK",
     "openIssues": 0,
-    "analysisId": "603b5037-8b31-46c6-af90-4278c248b082",
+    "analysisId": "df243d5b-a133-4da9-a534-67663595a42e",
     "ratings": {
       "reliability": "A",
       "security": "A",
