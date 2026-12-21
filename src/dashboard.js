@@ -14,6 +14,7 @@ import { runPracticalSreBacklog } from './omega-crew/practical-sre-backlog.js';
 import { loadRepoPolicy } from './omega-crew/repo-policy.js';
 import { runOvernightSreAutopatcher, readLatestSreAutopatchReceipt } from './omega-crew/overnight-sre-autopatcher.js';
 import { runOvernightComplexityAutopatcher, readLatestSreComplexityReceipt } from './omega-crew/sre-complexity-autopatcher.js';
+import { appendLiveActionLog, readRealProgramLogs, runLiveSixChainVerification } from './omega-crew/observatory-actions.js';
 import { compileAndPersistHumanRejectEval, runAndPersistOmegaEvalReplay, readLatestOmegaEvalReplayReceipt } from './omega-crew/omega-eval-replay.js';
 import { persistSharedHumanDirective } from './omega-crew/memory.js';
 import { buildShiftCycleTimeline } from './omega-crew/shift-timeline.js';
@@ -359,6 +360,18 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     const report = runSevenLayerTamperLab({ shiftDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof'), repoRoot: REPO_ROOT });
     return json(res, report.allDefensesHeld ? 200 : 500, report);
   }
+  if (req.method === 'GET' && url.pathname === '/api/logs/tail') {
+    const limit = Number(url.searchParams.get('limit') || 160);
+    const filter = url.searchParams.get('filter') || 'ALL';
+    const query = url.searchParams.get('q') || '';
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(readRealProgramLogs(REPO_ROOT, { limit, filter, query }), null, 2));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/verify/live-chains') {
+    const report = await runLiveSixChainVerification(REPO_ROOT);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify(report, null, 2));
+  }
   if (req.method === 'POST' && url.pathname === '/api/omega/simulate-adversarial') {
     runLiveAdversarialSimulation({ repoRoot: REPO_ROOT })
       .then((sim) => json(res, 200, sim))
@@ -382,6 +395,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       repoRoot: REPO_ROOT,
       outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof', 'live-interactive')
     });
+    appendLiveActionLog('SRE', 'Unit-Test Autopatcher verified ' + (receipt.generatedTest?.path || 'none') + ' in isolated worktree (main untouched)');
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify(receipt, null, 2));
   }
@@ -395,6 +409,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       repoRoot: REPO_ROOT,
       outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof', 'live-interactive')
     });
+    appendLiveActionLog('OMEGA', 'Closed-Loop TrajectDB Eval Replay: ' + receipt.passedCases + '/' + receipt.totalCases + ' guards passed');
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify(receipt, null, 2));
   }
@@ -408,6 +423,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       repoRoot: REPO_ROOT,
       outputDir: path.join(REPO_ROOT, 'runs', 'shift-6h-proof', 'live-interactive')
     });
+    appendLiveActionLog('SRE', 'S3776 Complexity Refactor verified ' + (receipt.target?.sourceFile || 'none') + ' (' + (receipt.refactor?.beforeComplexity ?? '?') + '->' + (receipt.refactor?.afterComplexity ?? '?') + ')');
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify(receipt, null, 2));
   }
@@ -468,7 +484,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
       return;
     }
 
-    if (req.method === 'GET' && url.pathname === '/api/telemetry/tri-sponsor') {
+    if (req.method === 'GET' && (url.pathname === '/api/telemetry/tri-sponsor' || url.pathname === '/api/telemetry/verified')) {
       const readProof = (jsonRel, sumRel) => {
         const jPath = path.join(process.cwd(), jsonRel);
         const sPath = path.join(process.cwd(), sumRel);
@@ -540,6 +556,7 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
               summary,
             });
             compileAndPersistHumanRejectEval(REPO_ROOT, { targetFile, rule, summary });
+            appendLiveActionLog('OMEGA', 'Human REJECT compiled TrajectDB regression eval for ' + targetFile + ' (' + rule + ')', 'WARN');
           } else if (decision === 'APPROVE') {
             lesson = recordOmegaMemoryLesson(memPath, {
               targetFile,
