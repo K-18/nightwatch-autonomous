@@ -31,6 +31,7 @@ const jsTargets = [
   'src/crew-orchestrator.js',
   'src/state-store.js',
   'src/crew-executor.js',
+  'src/webhook-ingress.js',
   'src/dashboard.js',
   'docs/nightwatch-render-worker.js',
   'docs/nightwatch-audio-worklet.js',
@@ -197,6 +198,14 @@ try {
   const remJson = await remOk.json();
   assert.equal(remJson.ok, true);
   assert.ok(typeof remJson.patchHash === 'string' && remJson.patchHash.length === 64);
+  const whRes = await fetch(base + '/api/crews/webhooks/github-issues', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ issue: { number: 99, title: 'Docs drift in README.md', body: 'Check src/docs-drift-checker.js' } })
+  });
+  assert.equal(whRes.status, 200);
+  const whJson = await whRes.json();
+  assert.equal(whJson.ingested, 1);
 
   // Check GET /api/ui/stream real SSE event frame
   const sseFrame = await new Promise((resolve, reject) => {

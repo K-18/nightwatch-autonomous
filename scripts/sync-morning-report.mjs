@@ -20,7 +20,9 @@ if (fs.existsSync(handoverPath)) {
     alertNoiseReductionPct: pack.triage.noiseReductionPct,
     issueCount: pack.issues.issueCount,
     correlationCount: pack.correlations.length,
-    atomicStateStore: 'O_EXCL_LOCK_ATOMIC_RENAME',
+    atomicStateStore: 'O_EXCL_LOCK_O1_HEAD_CACHE',
+    commentStrippedScanner: true,
+    webhookIngress: ['github-issues', 'alerts'],
     autoRemediateDryRun: {
       beforeDrift: dryRemediate.beforeDrift,
       pendingFixes: dryRemediate.appliedFixes.length,

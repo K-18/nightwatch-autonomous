@@ -61,3 +61,31 @@ test('unfamiliar polyglot monorepo benchmark: 9-crew mission + closed-loop auto-
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+import crypto from 'node:crypto';
+import { withAsyncStateLock } from '../src/state-store.js';
+import { scanConfigDrift } from '../src/config-drift-checker.js';
+import { verifyGitHubWebhookSignature, ingestAlertsWebhook } from '../src/webhook-ingress.js';
+
+test('async lock, comment-stripped config scanner, and HMAC webhook verification work end-to-end', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-final-gap-'));
+  try {
+    const locked = await withAsyncStateLock(tmpDir, 'async-smoke', async () => 'ASYNC_OK');
+    assert.equal(locked, 'ASYNC_OK');
+
+    fs.writeFileSync(tmpDir + '/Dockerfile', 'FROM node:22-alpine\nCOPY package.json ./\nUSER node\nHEALTHCHECK CMD node -e "process.exit(0)"\nEXPOSE 3333\n', 'utf8');
+    fs.writeFileSync(tmpDir + '/main.tf', '// comment with 0.0.0.0/0 should not trigger drift\n', 'utf8');
+    const drift = scanConfigDrift(tmpDir);
+    assert.equal(drift.ok, true);
+
+    const secret = 'wh-secret';
+    const raw = JSON.stringify({ alerts: [{ labels: { alertname: 'HighCPU', severity: 'critical' }, annotations: { summary: 'CPU 98%' } }] });
+    const sig = 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex');
+    assert.equal(verifyGitHubWebhookSignature(raw, sig, secret).ok, true);
+    assert.equal(verifyGitHubWebhookSignature(raw, 'sha256=deadbeef', secret).ok, false);
+
+    const ingested = ingestAlertsWebhook(tmpDir, JSON.parse(raw));
+    assert.equal(ingested.ingested, 1);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

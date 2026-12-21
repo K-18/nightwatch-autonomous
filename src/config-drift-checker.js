@@ -9,6 +9,44 @@ function readTextSafe(filePath) {
   }
 }
 
+function stripHashComments(text) {
+  return String(text || '')
+    .split('\n')
+    .map((line) => {
+      const idx = line.indexOf('#');
+      return idx === -1 ? line : line.slice(0, idx);
+    })
+    .join('\n');
+}
+
+function stripHclComments(text) {
+  let out = '';
+  let i = 0;
+  const s = String(text || '');
+  while (i < s.length) {
+    if (s[i] === '/' && s[i + 1] === '*') {
+      const end = s.indexOf('*/', i + 2);
+      i = end === -1 ? s.length : end + 2;
+      continue;
+    }
+    if (s[i] === '/' && s[i + 1] === '/') {
+      const nl = s.indexOf('\n', i + 2);
+      out += '\n';
+      i = nl === -1 ? s.length : nl + 1;
+      continue;
+    }
+    if (s[i] === '#') {
+      const nl = s.indexOf('\n', i + 1);
+      out += '\n';
+      i = nl === -1 ? s.length : nl + 1;
+      continue;
+    }
+    out += s[i];
+    i += 1;
+  }
+  return out;
+}
+
 function extractLeadingDigits(raw) {
   let out = '';
   for (const ch of String(raw || '').trim()) {
@@ -19,10 +57,11 @@ function extractLeadingDigits(raw) {
 }
 
 function parseDockerConfig(text) {
+  const clean = stripHashComments(text);
   const info = { nodeMajor: null, exposedPort: null, hasUser: false, hasHealthcheck: false, hasCopyGlob: false };
-  for (const rawLine of text.split('\n')) {
+  for (const rawLine of clean.split('\n')) {
     const line = rawLine.trim();
-    if (!line || line.startsWith('#')) continue;
+    if (!line) continue;
     if (line.startsWith('FROM node:')) info.nodeMajor = extractLeadingDigits(line.slice(10));
     if (line.startsWith('EXPOSE ')) info.exposedPort = extractLeadingDigits(line.slice(7));
     if (line.startsWith('USER ') && !line.startsWith('USER root')) info.hasUser = true;
@@ -33,8 +72,9 @@ function parseDockerConfig(text) {
 }
 
 function parseComposeConfig(text) {
+  const clean = stripHashComments(text);
   const info = { ports: [], envPort: null, hasCpu: false, hasMem: false, hasRestart: false };
-  for (const rawLine of text.split('\n')) {
+  for (const rawLine of clean.split('\n')) {
     const line = rawLine.trim();
     if (line.startsWith('cpus:')) info.hasCpu = true;
     if (line.startsWith('mem_limit:')) info.hasMem = true;
@@ -55,7 +95,7 @@ function parseWorkflowNodeVersions(repoRoot) {
   if (!fs.existsSync(wfDir)) return versions;
   for (const name of fs.readdirSync(wfDir)) {
     if (!name.endsWith('.yml') && !name.endsWith('.yaml')) continue;
-    const text = readTextSafe(path.join(wfDir, name)) || '';
+    const text = stripHashComments(readTextSafe(path.join(wfDir, name)) || '');
     for (const rawLine of text.split('\n')) {
       const idx = rawLine.indexOf('node-version:');
       if (idx === -1) continue;
@@ -83,7 +123,7 @@ function collectFilesInDirs(repoRoot, subdirs, extensions) {
 function auditK8sManifests(repoRoot, docker, findings, filesChecked) {
   const manifests = collectFilesInDirs(repoRoot, ['k8s', 'deploy'], ['.yml', '.yaml']);
   for (const item of manifests) {
-    const text = readTextSafe(item.full) || '';
+    const text = stripHashComments(readTextSafe(item.full) || '');
     filesChecked.push(item.rel);
     if (text.includes(':latest')) {
       findings.push({ severity: 'HIGH', kind: 'K8S_FLOATING_TAG', detail: `${item.rel} uses mutable :latest image tag` });
@@ -114,7 +154,7 @@ function auditTerraformConfigs(repoRoot, findings, filesChecked) {
     if (name.endsWith('.tf')) tfFiles.push({ rel: name, full: path.join(repoRoot, name) });
   }
   for (const item of tfFiles) {
-    const text = readTextSafe(item.full) || '';
+    const text = stripHclComments(readTextSafe(item.full) || '');
     filesChecked.push(item.rel);
     if (text.includes('0.0.0.0/0')) {
       findings.push({ severity: 'HIGH', kind: 'TF_OPEN_CIDR', detail: `${item.rel} exposes 0.0.0.0/0 ingress/egress CIDR` });
@@ -180,7 +220,7 @@ export function scanConfigDrift(repoRoot) {
   }
   if (sonarText !== null) {
     filesChecked.push('sonar-project.properties');
-    if (!sonarText.includes('sonar.projectKey=')) {
+    if (!stripHashComments(sonarText).includes('sonar.projectKey=')) {
       findings.push({ severity: 'MEDIUM', kind: 'SONAR_KEY_MISSING', detail: 'sonar-project.properties missing sonar.projectKey' });
     }
   }
@@ -201,7 +241,7 @@ export function scanConfigDrift(repoRoot) {
       tfChecked
     },
     tirionBrief: findings.length === 0
-      ? `Zero config drift across ${filesChecked.length} infrastructure file(s) (Docker/Compose/CI/Sonar/K8s/TF).`
+      ? `Zero config drift across ${filesChecked.length} infrastructure file(s) (comment-stripped Docker/Compose/CI/Sonar/K8s/TF).`
       : `Resolve ${findings.length} config drift finding(s) across ${filesChecked.join(', ')} in isolated worktree.`
   };
 }

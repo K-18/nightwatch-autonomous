@@ -11,6 +11,7 @@ import { buildRemediationPack } from './remediation-pack.js';
 import { triageGitHubIssues } from './issue-triage-desk.js';
 import { runAutonomousCrewMission, readMissionHistory, verifyMissionChain } from './crew-orchestrator.js';
 import { executeAutonomousRemediation } from './crew-executor.js';
+import { verifyGitHubWebhookSignature, ingestGitHubIssuesWebhook, ingestAlertsWebhook } from './webhook-ingress.js';
 
 const ASSET_ALLOWLIST = new Map([
   ['/assets/nightwatch-sensory.css', { file: 'nightwatch-sensory.css', mime: 'text/css; charset=utf-8' }],
@@ -425,12 +426,32 @@ const CREW_ROUTE_TABLE = new Map([
   ["GET /api/crews/missions", (_req, res, root) => sendJson(res, 200, { ok: true, chain: verifyMissionChain(root), missions: readMissionHistory(root) })],
   ["POST /api/crews/flaky-hunt", (req, res, root) => handleFlakyHuntPost(req, res, root)],
   ["POST /api/crews/run-all", (req, res, root) => handleRunAllCrewsPost(req, res, root)],
+  ["POST /api/crews/webhooks/github-issues", (req, res, root) => handleWebhookRoute(req, res, new URL(req.url || "/", "http://127.0.0.1"), root)],
+  ["POST /api/crews/webhooks/alerts", (req, res, root) => handleWebhookRoute(req, res, new URL(req.url || "/", "http://127.0.0.1"), root)],
   ["POST /api/crews/auto-remediate", (req, res, root) => readJsonPayload(req, res, 4096, (parsed) => {
     const auth = authenticateRequest(req, "ADMIN");
     if (!auth.ok) return sendJson(res, 403, { ok: false, error: auth.reason });
     return sendJson(res, 200, executeAutonomousRemediation(root, { dryRun: parsed.dryRun !== false }));
   })]
 ]);
+
+function handleWebhookRoute(req, res, url, repoRoot) {
+  let raw = "";
+  let aborted = false;
+  req.on("data", (c) => { raw += String(c); if (raw.length > 32768 && !aborted) { aborted = true; sendJson(res, 413, { ok: false, error: "Payload too large" }); } });
+  req.on("end", () => {
+    if (aborted) return;
+    const sigCheck = verifyGitHubWebhookSignature(raw, req.headers["x-hub-signature-256"], process.env.NIGHTWATCH_WEBHOOK_SECRET || "");
+    if (!sigCheck.ok) return sendJson(res, 401, { ok: false, error: sigCheck.reason });
+    try {
+      const parsed = raw.trim() ? JSON.parse(raw) : {};
+      if (url.pathname === "/api/crews/webhooks/github-issues") return sendJson(res, 200, ingestGitHubIssuesWebhook(repoRoot, parsed));
+      return sendJson(res, 200, ingestAlertsWebhook(repoRoot, parsed));
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Invalid webhook JSON" });
+    }
+  });
+}
 
 function handleCrewRoutes(req, res, url, repoRoot) {
   const handler = CREW_ROUTE_TABLE.get(`${req.method} ${url.pathname}`);

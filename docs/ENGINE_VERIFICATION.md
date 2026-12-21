@@ -31,3 +31,5 @@ Every runtime claim below is cryptographically bound into the 35-leaf SHA-256 Me
 * **9-Crew Mission Orchestrator (`src/crew-orchestrator.js`):** Correlates cross-crew root causes, computes a 0–100 Readiness Score, builds cost-gated Tirion worktree dispatch plans, and seals mission receipts into a SHA-256 chain.
 * **Concurrency-Safe Atomic State Store (`src/state-store.js`):** Enforces `O_EXCL` (`wx`) lockfile mutexes with automatic stale-lock recovery, atomic temp-file-then-rename JSON writes, and unified SHA-256 chained JSONL ledgers.
 * **Closed-Loop Auto-Remediator (`src/crew-executor.js`):** Cost-breaker & `ADMIN`-RBAC gated remediation executor supporting dry-run and live verified drift reduction with SHA-256 patch receipts (`POST /api/crews/auto-remediate`).
+* **Webhook Ingestion & HMAC Verification (`src/webhook-ingress.js`):** Timing-safe `sha256=` signature verification for GitHub issue webhooks and Alertmanager payload normalization.
+* **Hardened State & Config Guarantees:** Async lock wrapper (`withAsyncStateLock`), amortized `O(1)` ledger head caching, comment-stripped YAML/Dockerfile/HCL scanning, and multi-surface remediation guardrails.

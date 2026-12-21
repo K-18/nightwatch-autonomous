@@ -21,6 +21,17 @@ function patchDockerfileContent(text, applied) {
   return next;
 }
 
+function patchSonarProperties(repoRoot, applied) {
+  const spPath = path.join(repoRoot, 'sonar-project.properties');
+  if (!fs.existsSync(spPath)) return;
+  const original = fs.readFileSync(spPath, 'utf8');
+  if (original.includes('sonar.projectKey=')) return;
+  const slug = path.basename(path.resolve(repoRoot)).toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+  const next = `${original.trimEnd()}\nsonar.projectKey=${slug}\n`;
+  fs.writeFileSync(spPath, next, 'utf8');
+  applied.push({ kind: 'SONAR_KEY_MISSING', file: 'sonar-project.properties', action: `Added sonar.projectKey=${slug}` });
+}
+
 export function executeAutonomousRemediation(repoRoot, options = {}) {
   const dryRun = options.dryRun !== false;
   const enterprise = buildEnterpriseStatus(repoRoot);
@@ -40,8 +51,16 @@ export function executeAutonomousRemediation(repoRoot, options = {}) {
     }
   }
 
+  if (!dryRun) {
+    patchSonarProperties(repoRoot, applied);
+  }
+
+  const manualGuardrails = before.findings
+    .filter((f) => f.kind.startsWith('K8S_') || f.kind.startsWith('TF_'))
+    .map((f) => ({ kind: f.kind, detail: f.detail, requiresApproval: true }));
+
   const after = dryRun ? before : scanConfigDrift(repoRoot);
-  const patchHash = crypto.createHash('sha256').update(JSON.stringify({ dryRun, applied })).digest('hex');
+  const patchHash = crypto.createHash('sha256').update(JSON.stringify({ dryRun, applied, manualGuardrails })).digest('hex');
 
   return {
     ok: true,
@@ -50,6 +69,7 @@ export function executeAutonomousRemediation(repoRoot, options = {}) {
     afterDrift: after.driftCount,
     verifiedReduction: dryRun ? applied.length : Math.max(0, before.driftCount - after.driftCount),
     appliedFixes: applied,
+    manualGuardrails,
     patchHash
   };
 }

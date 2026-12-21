@@ -3,9 +3,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const SLEEP_BUF = new Int32Array(new SharedArrayBuffer(4));
+const LEDGER_HEAD_CACHE = new Map();
 
 function sleepSync(ms) {
   Atomics.wait(SLEEP_BUF, 0, 0, ms);
+}
+
+function sleepAsync(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export function ensureStateDir(repoRoot) {
@@ -23,28 +28,55 @@ function isLockStale(lockPath, staleMs) {
   }
 }
 
+function acquireLockFd(lockPath, staleMs) {
+  try {
+    const fd = fs.openSync(lockPath, 'wx');
+    fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, ts: Date.now() }), 'utf8');
+    return fd;
+  } catch (err) {
+    if (err?.code !== 'EEXIST') throw err;
+    if (isLockStale(lockPath, staleMs)) {
+      fs.rmSync(lockPath, { force: true });
+      return acquireLockFd(lockPath, staleMs);
+    }
+    return null;
+  }
+}
+
 export function withStateLock(repoRoot, lockName, fn, staleMs = 5000) {
   const lockPath = path.join(ensureStateDir(repoRoot), `${lockName}.lock`);
   const deadline = Date.now() + 3000;
   let fd = null;
 
   while (fd === null) {
-    try {
-      fd = fs.openSync(lockPath, 'wx');
-      fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, ts: Date.now() }), 'utf8');
-    } catch (err) {
-      if (err?.code !== 'EEXIST') throw err;
-      if (isLockStale(lockPath, staleMs)) {
-        fs.rmSync(lockPath, { force: true });
-        continue;
-      }
-      if (Date.now() > deadline) throw new Error(`State lock timeout: ${lockName}`);
-      sleepSync(12);
-    }
+    fd = acquireLockFd(lockPath, staleMs);
+    if (fd !== null) break;
+    if (Date.now() > deadline) throw new Error(`State lock timeout: ${lockName}`);
+    sleepSync(12);
   }
 
   try {
     return fn();
+  } finally {
+    try { fs.closeSync(fd); } catch { /* ignore */ }
+    fs.rmSync(lockPath, { force: true });
+  }
+}
+
+export async function withAsyncStateLock(repoRoot, lockName, fn, staleMs = 5000) {
+  const lockPath = path.join(ensureStateDir(repoRoot), `${lockName}.lock`);
+  const deadline = Date.now() + 3000;
+  let fd = null;
+
+  while (fd === null) {
+    fd = acquireLockFd(lockPath, staleMs);
+    if (fd !== null) break;
+    if (Date.now() > deadline) throw new Error(`Async state lock timeout: ${lockName}`);
+    await sleepAsync(10);
+  }
+
+  try {
+    return await fn();
   } finally {
     try { fs.closeSync(fd); } catch { /* ignore */ }
     fs.rmSync(lockPath, { force: true });
@@ -72,14 +104,37 @@ export function readChainedJsonl(repoRoot, filename) {
   }
 }
 
+function getCachedLedgerHead(repoRoot, filename, fp) {
+  const cacheKey = `${path.resolve(repoRoot)}::${filename}`;
+  const cached = LEDGER_HEAD_CACHE.get(cacheKey);
+  if (!fs.existsSync(fp)) {
+    LEDGER_HEAD_CACHE.delete(cacheKey);
+    return { count: 0, headHash: '0'.repeat(64) };
+  }
+  const stat = fs.statSync(fp);
+  if (cached && cached.size === stat.size && cached.mtimeMs === stat.mtimeMs) {
+    return { count: cached.count, headHash: cached.headHash };
+  }
+  const entries = readChainedJsonl(repoRoot, filename);
+  const headHash = entries.length > 0 ? entries[entries.length - 1].hash : '0'.repeat(64);
+  LEDGER_HEAD_CACHE.set(cacheKey, { size: stat.size, mtimeMs: stat.mtimeMs, count: entries.length, headHash });
+  return { count: entries.length, headHash };
+}
+
 export function appendChainedJsonl(repoRoot, filename, buildUnsignedEntry) {
   return withStateLock(repoRoot, filename, () => {
     const fp = path.join(ensureStateDir(repoRoot), filename);
-    const existing = readChainedJsonl(repoRoot, filename);
-    const prevHash = existing.length > 0 ? existing[existing.length - 1].hash : '0'.repeat(64);
-    const entry = buildUnsignedEntry(existing.length + 1, prevHash);
+    const head = getCachedLedgerHead(repoRoot, filename, fp);
+    const entry = buildUnsignedEntry(head.count + 1, head.headHash);
     entry.hash = crypto.createHash('sha256').update(JSON.stringify(entry)).digest('hex');
     fs.appendFileSync(fp, JSON.stringify(entry) + '\n', 'utf8');
+    const stat = fs.statSync(fp);
+    LEDGER_HEAD_CACHE.set(`${path.resolve(repoRoot)}::${filename}`, {
+      size: stat.size,
+      mtimeMs: stat.mtimeMs,
+      count: head.count + 1,
+      headHash: entry.hash
+    });
     return entry;
   });
 }
