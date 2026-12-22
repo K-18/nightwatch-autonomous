@@ -267,7 +267,63 @@ export function createDashboardServer({ runsDir = path.resolve('runs'), port = 4
     res.end(JSON.stringify(data));
   };
 
+
+const NW_DOC_ROUTES = {
+  "/MORNING_BRIEFING.html": [
+    "docs/MORNING_BRIEFING.html",
+    "text/html; charset=utf-8"
+  ],
+  "/MORNING_EMAIL_DIGEST.html": [
+    "docs/MORNING_EMAIL_DIGEST.html",
+    "text/html; charset=utf-8"
+  ],
+  "/MORNING_HANDOVER.json": [
+    "docs/MORNING_HANDOVER.json",
+    "application/json; charset=utf-8"
+  ],
+  "/SHIFT_CYCLE_FEED.json": [
+    "docs/SHIFT_CYCLE_FEED.json",
+    "application/json; charset=utf-8"
+  ],
+  "/SHIFT_6H_MERKLE_SEAL.json": [
+    "docs/SHIFT_6H_MERKLE_SEAL.json",
+    "application/json; charset=utf-8"
+  ],
+  "/SONARCLOUD_LIVE_PROOF.json": [
+    "docs/SONARCLOUD_LIVE_PROOF.json",
+    "application/json; charset=utf-8"
+  ]
+};
+
+function handleNwStaticExtras(req, res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  if (req.method !== 'GET') return false;
+  const reqPath = new URL(req.url || '/', 'http://127.0.0.1').pathname;
+  if (reqPath === '/favicon.ico') {
+    res.writeHead(204, { 'Cache-Control': 'public, max-age=86400' });
+    res.end();
+    return true;
+  }
+  if (reqPath === '/api/cycle-feed') {
+    const feedPath = path.join(REPO_ROOT, 'docs', 'SHIFT_CYCLE_FEED.json');
+    const body = fs.existsSync(feedPath) ? fs.readFileSync(feedPath, 'utf8') : '{"cycles":[]}';
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(body);
+    return true;
+  }
+  if (!Object.hasOwn(NW_DOC_ROUTES, reqPath)) return false;
+  const [relPath, mime] = NW_DOC_ROUTES[reqPath];
+  const docFull = path.join(REPO_ROOT, ...relPath.split('/'));
+  if (!fs.existsSync(docFull)) return false;
+  res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-store' });
+  res.end(fs.readFileSync(docFull, 'utf8'));
+  return true;
+}
   const server = http.createServer(async (req, res) => {
+  if (handleNwStaticExtras(req, res)) return;
+
     const url = new URL(req.url || '/', `http://localhost:${port}`);
 
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {

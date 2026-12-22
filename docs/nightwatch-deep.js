@@ -960,19 +960,78 @@
     return cachedNineCrew;
   }
 
+  function revealAncestors(el, stopAt) {
+    let cur = el;
+    while (cur && cur !== document.body && cur !== stopAt) {
+      if (cur.tagName === "DETAILS") cur.open = true;
+      if (cur.hidden) cur.hidden = false;
+      if (getComputedStyle(cur).display === "none") cur.style.display = "block";
+      if (getComputedStyle(cur).visibility === "hidden") cur.style.visibility = "visible";
+      cur = cur.parentElement;
+    }
+  }
+
+  function ensureWorkbenchVisible(panelsWrap) {
+    if (!panelsWrap) return;
+    const rect = panelsWrap.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
+      const wbBtn = Array.from(document.querySelectorAll("button, a")).find((el) => /deep workbench/i.test((el.textContent || "").trim()));
+      if (wbBtn) wbBtn.click();
+    }
+    revealAncestors(panelsWrap, document.body);
+  }
+
+  function activateMissionTab(tabBar, panelsWrap, missionBar) {
+    const panels = panelsWrap ? Array.from(panelsWrap.children) : [];
+    const tabBtns = tabBar ? Array.from(tabBar.querySelectorAll("button")) : [];
+    let panelIdx = panels.findIndex((p) => missionBar && p.contains(missionBar));
+    if (panelIdx < 0) panelIdx = tabBtns.findIndex((b) => /enterprise|govern|mission|crew/i.test(b.textContent || ""));
+    if (panelIdx >= 0) {
+      if (tabBtns[panelIdx]) tabBtns[panelIdx].click();
+      const targetPanel = panels[panelIdx];
+      if (targetPanel && getComputedStyle(targetPanel).display === "none") {
+        panels.forEach((p, idx) => { p.style.display = idx === panelIdx ? "block" : "none"; });
+      }
+    }
+    return panelIdx >= 0 ? panels[panelIdx] : panelsWrap;
+  }
+
   function focusMissionControl(tabBar, panelsWrap, triggerId) {
-    const missionBar = document.getElementById("nwMissionBar");
-    if (missionBar && tabBar && panelsWrap) {
-      let node = missionBar;
-      while (node && node.parentElement !== panelsWrap) node = node.parentElement;
-      const idx = node ? Array.from(panelsWrap.children).indexOf(node) : -1;
-      if (idx >= 0 && tabBar.children[idx]) tabBar.children[idx].click();
-      missionBar.scrollIntoView({ behavior: "smooth", block: "center" });
+    ensureWorkbenchVisible(panelsWrap);
+    const missionBar = document.getElementById("nwMissionBar") || document.getElementById("nwEntStatusBox");
+    const activePanel = activateMissionTab(tabBar, panelsWrap, missionBar);
+    if (missionBar) revealAncestors(missionBar, document.body);
+    const scrollTarget = missionBar || activePanel;
+    if (scrollTarget) {
+      scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+      const prevOutline = scrollTarget.style.outline;
+      scrollTarget.style.outline = "2px solid #34d399";
+      setTimeout(() => { scrollTarget.style.outline = prevOutline; }, 1600);
     }
     if (triggerId) {
-      const btn = document.getElementById(triggerId);
-      if (btn) setTimeout(() => btn.click(), 180);
+      setTimeout(() => {
+        const btn = document.getElementById(triggerId);
+        if (btn) btn.click();
+      }, 150);
     }
+  }
+
+  async function hydrateTopBarStatus(statusEl) {
+    let nc = await getSyncedNineCrew();
+    if (!nc) {
+      try {
+        const res = await fetch("./MORNING_HANDOVER.json", { cache: "no-store" });
+        if (res.ok) {
+          const payload = await res.json();
+          nc = payload && payload.nineCrewPlatform ? payload.nineCrewPlatform : null;
+        }
+      } catch {
+        nc = null;
+      }
+    }
+    if (!nc) return;
+    const wt = nc.worktreeEscalation || {};
+    statusEl.textContent = `9/9 CREWS · READINESS ${nc.readinessScore}/100 · DRIFT ${nc.docsDrift.driftCount}/${nc.configDrift.driftCount} · WORKTREE @ ${wt.baseCommit || "HEAD"} · NOISE -${nc.alertTriage.noiseReductionPct}%`;
   }
 
   function mountTopExecRibbon(tabBar, panelsWrap) {
@@ -1001,17 +1060,13 @@
     const wtJumpBtn = mkBtn("nwTopWorktree", "Worktree Sandbox Proof", false, () => focusMissionControl(tabBar, panelsWrap, "nwWorktreeBtn"));
     const briefLink = document.createElement("a");
     briefLink.id = "nwTopBriefLink";
-    briefLink.href = state.isLiveBackend ? "/morning" : "./MORNING_BRIEFING.html";
+    briefLink.href = "./MORNING_BRIEFING.html";
     briefLink.textContent = "8 AM Morning Briefing";
     briefLink.style.cssText = "padding:5px 10px;border-radius:6px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.16);color:#bae6fd;font-size:11px;font-weight:600;text-decoration:none;";
     actions.append(openMcBtn, wtJumpBtn, briefLink);
     bar.append(status, actions);
     document.body.insertBefore(bar, document.body.firstChild);
-    getSyncedNineCrew().then((nc) => {
-      if (!nc) return;
-      const wt = nc.worktreeEscalation || {};
-      status.textContent = `9/9 CREWS · READINESS ${nc.readinessScore}/100 · DRIFT ${nc.docsDrift.driftCount}/${nc.configDrift.driftCount} · WORKTREE @ ${wt.baseCommit || "HEAD"} · NOISE -${nc.alertTriage.noiseReductionPct}%`;
-    });
+    hydrateTopBarStatus(status);
   }
 
   function buildExecStrip() {
@@ -1110,6 +1165,9 @@
         const wt = nc && nc.worktreeEscalation;
         msg.style.color = "#34d399";
         msg.textContent = wt ? `WORKTREE PREFLIGHT (SYNCED @ ${wt.baseCommit}): ${wt.pendingFixes} pending · primary tree untouched` : "WORKTREE PREFLIGHT: Ready";
+        if (!msg.id) msg.id = "nwMissionMsg";
+        const outEl = document.getElementById("nwRemediationOut");
+        if (outEl && wt) { outEl.style.display = "block"; outEl.textContent = JSON.stringify(wt, null, 2); }
         return;
       }
       const r = await fetch("/api/crews/worktree-remediate", {
@@ -1120,6 +1178,13 @@
       const d = await r.json();
       msg.style.color = r.ok ? "#34d399" : "#fca5a5";
       msg.textContent = r.ok ? `WORKTREE (${d.mode} @ ${d.baseCommit}): ${d.pendingFixes} pending · primaryTreeUntouched=${d.primaryTreeUntouched}` : `WORKTREE BLOCKED (${r.status}): ${d.error}`;
+      if (!msg.id) msg.id = "nwMissionMsg";
+      const outEl = document.getElementById("nwRemediationOut");
+      if (outEl) {
+        outEl.style.display = "block";
+        outEl.textContent = JSON.stringify(d, null, 2);
+        outEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     });
     runAllBtn.classList.add("is-active");
     crewRow.append(wtBtn, runAllBtn);

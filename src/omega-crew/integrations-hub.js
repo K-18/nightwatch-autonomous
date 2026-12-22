@@ -134,3 +134,39 @@ export async function dispatchIntegrationDryRun(connectorId, repoRoot = process.
     dispatchedAt: new Date().toISOString()
   };
 }
+
+function resolveWebhookTarget(channel, explicitUrl) {
+  if (explicitUrl) return String(explicitUrl).trim();
+  if (channel === 'discord') return String(process.env.DISCORD_WEBHOOK_URL || '').trim();
+  if (channel === 'slack') return String(process.env.SLACK_WEBHOOK_URL || '').trim();
+  return '';
+}
+
+export async function dispatchWebhookLive({ channel = "discord", payload, webhookUrl, fetchImpl = fetch } = {}) {
+  const targetUrl = resolveWebhookTarget(channel, webhookUrl);
+  if (!targetUrl) {
+    return { ok: true, channel, mode: "DRY_RUN_NO_WEBHOOK_URL", delivered: false, statusCode: 0 };
+  }
+  let parsed;
+  try {
+    parsed = new URL(targetUrl);
+  } catch {
+    return { ok: false, channel, mode: "INVALID_WEBHOOK_URL", delivered: false, statusCode: 0 };
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return { ok: false, channel, mode: "UNSUPPORTED_PROTOCOL", delivered: false, statusCode: 0 };
+  }
+  const body = JSON.stringify(payload || { text: "NightWatch Autonomous notification" });
+  const response = await fetchImpl(targetUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body
+  });
+  return {
+    ok: Boolean(response && response.ok),
+    channel,
+    mode: 'LIVE_WEBHOOK_POST',
+    delivered: Boolean(response && response.ok),
+    statusCode: response ? response.status : 0
+  };
+}

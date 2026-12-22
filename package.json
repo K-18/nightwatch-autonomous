@@ -52,7 +52,8 @@
     "verify:tirion-deep": "node scripts/verify-tirion-deep.mjs",
     "verify:tri-engine": "node scripts/verify-tri-engine-binding.mjs",
     "verify:integrations": "node scripts/verify-integrations.mjs",
-    "judge:demo": "node scripts/judge-demo.mjs"
+    "judge:demo": "node scripts/judge-demo.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-concurrency=2 \"test/*.test.js\" \"test/*.test.mjs\""
   },
   "engines": {
     "node": ">=22.18.0"

@@ -2,7 +2,7 @@
 
 | Engine / Gate | Status | Proof |
 | :--- | :--- | :--- |
-| **Omega v1.5.0 Control Plane** | 25/25 cycles (6.28h) | 35-leaf Merkle `178452787bc9fb29` |
+| **Omega v1.5.0 Control Plane** | 25/25 cycles (6.28h) | 35-leaf Merkle `59371fdff8f862ac` |
 | **SonarQube Cloud** | OK (0 open) | Ratings **A/A/A** · 0 rules weakened |
 | **Tirion CLI** | Least-Privilege `fail-on-ask` | Hosted Sonar MCP mutations blocked · Vortex `cloud_eu-k-18` |
 | **Unseeded Security Vaccine** | 4/4 Mutants Killed | `src/shift-guard.js::evaluateBlastRadius` |
