@@ -1,9 +1,9 @@
 {
   "schemaVersion": "nightwatch-sonar-deep-v1",
-  "capturedAt": "2026-12-22T08:24:41.142Z",
+  "capturedAt": "2026-12-22T11:52:23.251Z",
   "source": "live-sonarcloud-api",
   "projectKey": "K-18_nightwatch-autonomous",
-  "commitSha": "08f26147139a5144e958b9b59d643507d4537fc2",
+  "commitSha": "268fae7d4b64b6cd28745955ae3c92a8c650af9c",
   "gateStatus": "OK",
   "openIssues": 0,
   "ratings": {
@@ -16,8 +16,8 @@
     "vulnerabilities": 0,
     "codeSmells": 0,
     "securityHotspots": 0,
-    "ncloc": 34921,
-    "cognitiveComplexity": 4407,
+    "ncloc": 35303,
+    "cognitiveComplexity": 4441,
     "duplicationPct": 1.3
   },
   "qualityProfiles": [],
