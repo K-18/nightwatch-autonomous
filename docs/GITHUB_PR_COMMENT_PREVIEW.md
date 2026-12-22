@@ -2,10 +2,10 @@
 
 | Engine / Gate | Status | Proof |
 | :--- | :--- | :--- |
-| **Omega v1.5.0 Control Plane** | 25/25 cycles (6.28h) | 35-leaf Merkle `02f2d77bd6f760b6` |
+| **Omega v1.5.0 Control Plane** | 25/25 cycles (6.28h) | 35-leaf Merkle `178452787bc9fb29` |
 | **SonarQube Cloud** | OK (0 open) | Ratings **A/A/A** · 0 rules weakened |
 | **Tirion CLI** | Least-Privilege `fail-on-ask` | Hosted Sonar MCP mutations blocked · Vortex `cloud_eu-k-18` |
 | **Unseeded Security Vaccine** | 4/4 Mutants Killed | `src/shift-guard.js::evaluateBlastRadius` |
 | **External OSS Proof** | Open PR | [K-18/ms#1](https://github.com/K-18/ms/pull/1) |
 
-Tri-Engine Cryptographic Binding: `169737d1b1ce970d8d1274d6` · [Verify Live in Browser](https://k-18.github.io/nightwatch-autonomous/#browserCryptoLab)
+Tri-Engine Cryptographic Binding: `16c008563bfb8b7069480fb4` · [Verify Live in Browser](https://k-18.github.io/nightwatch-autonomous/#browserCryptoLab)
