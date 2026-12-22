@@ -440,13 +440,13 @@
     }
   ],
   "nineCrewPlatform": {
-    "syncedAt": "2026-12-21T22:13:59.545Z",
+    "syncedAt": "2026-12-22T08:18:16.615Z",
     "crewsCovered": 9,
     "status": "GREEN_READY_TO_MERGE",
     "readinessScore": 100,
     "twoTierArchitecture": {
       "tier1DeterministicGuardrails": "9/9 crews · $0.00 token cost · <15ms local audit",
-      "tier2IsolatedWorktreeEscalation": "git worktree + Tirion (WORKTREE_PREFLIGHT @ c65fdb8)"
+      "tier2IsolatedWorktreeEscalation": "git worktree + Tirion (WORKTREE_PREFLIGHT @ b56afb1)"
     },
     "securityPosture": {
       "failClosedStrictMode": true,
@@ -499,7 +499,7 @@
     "worktreeEscalation": {
       "ok": true,
       "mode": "WORKTREE_PREFLIGHT",
-      "baseCommit": "c65fdb8",
+      "baseCommit": "b56afb1",
       "isolatedWorktreeReady": true,
       "primaryTreeUntouched": true,
       "beforeDrift": 0,
