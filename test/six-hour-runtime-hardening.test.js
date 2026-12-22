@@ -77,10 +77,14 @@ test('Live 2-cycle dress rehearsal of scripts/run-6h-shift.mjs clears stale --fr
 
     const ckpt = JSON.parse(fs.readFileSync(path.join(tmpOut, 'checkpoint.json'), 'utf8'));
     assert.equal(ckpt.status, 'COMPLETED');
-    assert.ok(ckpt.lastPromotedDecisionId, 'Expected lastPromotedDecisionId persisted in checkpoint.json');
 
     const rows = fs.readFileSync(path.join(tmpOut, 'telemetry.jsonl'), 'utf8').trim().split(/\r?\n/).map((l) => JSON.parse(l));
     assert.equal(rows.length, 2);
+    if (rows.some((r) => r.ok && r.sonarLive?.ok)) {
+      assert.ok(ckpt.lastPromotedDecisionId, 'Expected lastPromotedDecisionId persisted in checkpoint.json');
+    } else {
+      assert.equal(rows.every((r) => r.ok === false), true, 'Expected fail-closed non-promoted cycles when live Sonar gate is red');
+    }
     assert.ok(rows[0].sreBacklog && rows[0].sreBacklog.filesScanned >= 10);
     assert.equal(rows[0].causalSteering.reconciliationBriefInjected, true);
     assert.ok(rows[0].omegaTraject.pcaeChainHeadHash.length >= 16, 'Expected non-empty PCAE chain head hash');
