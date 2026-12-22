@@ -53,7 +53,8 @@
     "verify:tri-engine": "node scripts/verify-tri-engine-binding.mjs",
     "verify:integrations": "node scripts/verify-integrations.mjs",
     "judge:demo": "node scripts/judge-demo.mjs",
-    "test:coverage": "node --test --experimental-test-coverage --test-concurrency=2 \"test/*.test.js\" \"test/*.test.mjs\""
+    "test:coverage": "node --test --experimental-test-coverage --test-concurrency=2 \"test/*.test.js\" \"test/*.test.mjs\"",
+    "demo:pull-the-plug": "node scripts/demo-pull-the-plug.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

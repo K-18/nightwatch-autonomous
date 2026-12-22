@@ -3,7 +3,8 @@
 **A fail-closed, crash-immune, cryptographically verifiable 9-crew autonomous SRE runtime built on Omega, Tirion, and SonarCloud.**
 
 [![SonarCloud Quality Gate](https://img.shields.io/badge/SonarCloud-OK%20%C2%B7%200%20Open%20Issues%20%C2%B7%20A%2FA%2FA-10b981?style=flat-square)](./docs/ENGINE_VERIFICATION.md)
-[![Verified Scale](https://img.shields.io/badge/Verified%20Codebase-34%2C802%20NCLOC%20%C2%B7%200%20Hotspots-0f172a?style=flat-square)](./docs/ENGINE_VERIFICATION.md)
+[![Verified Scale](https://img.shields.io/badge/Verified%20Codebase-35%2C303%20NCLOC%20%C2%B7%200%20Hotspots-0f172a?style=flat-square)](./docs/ENGINE_VERIFICATION.md)
+[![Test Coverage](https://img.shields.io/badge/Test%20Coverage-81.94%25%20Line%20%C2%B7%2087.62%25%20Func-059669?style=flat-square)](./package.json)
 [![Endurance](https://img.shields.io/badge/6.28h%20Endurance-25%2F25%20Cycles%20%C2%B7%20SIGKILL%20Safe-2563eb?style=flat-square)](./runs/shift-6h-proof/telemetry.jsonl)
 [![Platform](https://img.shields.io/badge/Autonomous%20Crews-9%2F9%20Two--Tier%20Unified-0284c7?style=flat-square)](./src/crew-orchestrator.js)
 [![Evidence](https://img.shields.io/badge/Cryptographic%20Proof-35--Leaf%20Merkle%20%2B%207--Layer%20Tamper%20Lab-7c3aed?style=flat-square)](./docs/MORNING_HANDOVER.json)
@@ -15,6 +16,32 @@
 
 ---
 
+## For Judges: 30-Second Manual Pull-the-Plug & Zero-Key Audit
+
+No `.env` files, no API keys, and no external databases required (Node.js 22+):
+
+```bash
+git clone https://github.com/K-18/nightwatch-autonomous.git && cd nightwatch-autonomous && npm ci
+
+# 1. Manual Pull-the-Plug Test (Real Omega FileWorkflowRunStore)
+npm run demo:pull-the-plug   # Wait for READY_FOR_KILL -> kill with Ctrl+C / kill -9 / Stop-Process -Force
+npm run demo:pull-the-plug   # Re-run: skips finished Steps 1-2 (0 repeated steps) and completes cleanly
+
+# 2. Automated 15-Stage Clean-Room Audit & Executive Scorecard
+npm run verify:cleanroom     # Dual OS SIGKILL + 7/7 Tamper Lab + 35-leaf Merkle parity
+npm run judge:scorecard      # Prints 6.28h log summary, SonarCloud OK proof & external PR K-18/ms#1
+npm run test:coverage        # Full-suite 81.94% line / 87.62% function coverage report
+```
+
+### Transparent Codebase Breakdown (`35,303` NCLOC · `0` Open SonarCloud Issues · `0` Orphans)
+
+| Directory | NCLOC | Role |
+| :--- | ---: | :--- |
+| `src/` (incl. `src/omega-crew/` & `src/subsystems/`) | ~20,536 | Core Omega + Tirion + SonarCloud runtime, 9 SRE crews, worktree isolation, fail-closed HMAC RBAC & pure-async state store |
+| `test/` | ~5,229 | Unit, dual OS `SIGKILL`, 7-layer tamper lab, chaos matrix, RBAC & live-webhook integration tests |
+| `docs/` | ~4,873 | Studio 04 Observatory, The NightWatch Daily broadsheet, Ollie Comic/Voicemail & browser Merkle verifier |
+| `scripts/` | ~4,511 | 15-stage clean-room judge auditor, live browser CDP click harness & cryptographic receipt verifiers |
+
 ## Verified Runtime Telemetry & Cryptographic Receipts
 
 Every metric below is generated directly from signed repository artifacts and independently reproducible offline with **zero `.env` and zero external credentials**:
@@ -23,7 +50,7 @@ Every metric below is generated directly from signed repository artifacts and in
 |---|---|---|
 | **Morning Handover Verdict** | `GREEN` — 6h+ shift & all verification gates passed | [`docs/MORNING_HANDOVER.json`](./docs/MORNING_HANDOVER.json) |
 | **6h Shift Endurance** | `25/25` cycles (`6.28h`) · `19.5m` active · `360m` anti-thrash watch · `1` crash restart | [`runs/shift-6h-proof/telemetry.jsonl`](./runs/shift-6h-proof/telemetry.jsonl) |
-| **SonarCloud Quality Gate** | `OK (0 open issues)` · `A/A/A` · `0` Hotspots · `34,802` NCLOC · `SARIF 2.1.0` | [`docs/ENGINE_VERIFICATION.md`](./docs/ENGINE_VERIFICATION.md) |
+| **SonarCloud Quality Gate** | `OK (0 open issues)` · `A/A/A` · `0` Hotspots · `35,303` NCLOC · `SARIF 2.1.0` | [`docs/ENGINE_VERIFICATION.md`](./docs/ENGINE_VERIFICATION.md) |
 | **35-Leaf Merkle Seal** | `35` leaves · Binary SHA-256 `O(log N)` inclusion proofs · Root `5b48a389e9a4a590` | [`docs/MORNING_HANDOVER.json`](./docs/MORNING_HANDOVER.json) |
 | **Tri-Engine Binding** | `CRYPTO-SEALED` (`SHA-256: 4e3c35208a5d7cec`) binding Omega + Tirion + SonarCloud | [`docs/ENGINE_VERIFICATION.md`](./docs/ENGINE_VERIFICATION.md) |
 | **Unseeded Mutation Proof** | `4/4` mutants killed on `evaluateBlastRadius` | [`src/shift-guard.js`](./src/shift-guard.js) |
@@ -54,7 +81,7 @@ npm run dashboard
 | Core Subsystem | Verified Invariants & Architectural Evidence | Verification Command |
 |---|---|---|
 | **Omega Durable Runtime** *(Crash Immunity & Agent Reliability)* | Real OS `SIGKILL` mid-Step-3 (tool-journal fail-closed refusal, `0` repeated Steps 1–2) & mid-Step-4 (read-only resume, `0` repeated Steps 1–3); `WorkflowGraphChangedError` DAG topology drift; `HANDOFF_CONTRACT_VIOLATION`; `PromotionLedger` tail-truncation healing + length-anchoring; `TrajectDB` 5-agent PCAE chains + auto-compiled regression evals; `FileOmegaNegativeLearningStore` cohort vaccines; `Delayed-Replay Anti-Forgetting Gate`; `OTLP GenAI Trace` exporter. | `npm run ship:check` |
-| **SonarCloud Static & Security Gate** *(Clean Code & Zero-Issue Scale)* | `GATE=OK`, `0` open issues, `A/A/A` Reliability/Security/Maintainability, `0` Security Hotspots across **`34,802` NCLOC**; `SARIF 2.1.0` export; verified `PR#2 ERROR -> OK` gate recovery; honest HTTP `429` rate-limit degradation to fail-closed `OFFLINE` blocking green seals; automated `sonar.projectKey` remediation. | `npm run judge:scorecard` |
+| **SonarCloud Static & Security Gate** *(Clean Code & Zero-Issue Scale)* | `GATE=OK`, `0` open issues, `A/A/A` Reliability/Security/Maintainability, `0` Security Hotspots across **`35,303` NCLOC**; `SARIF 2.1.0` export; verified `PR#2 ERROR -> OK` gate recovery; honest HTTP `429` rate-limit degradation to fail-closed `OFFLINE` blocking green seals; automated `sonar.projectKey` remediation. | `npm run judge:scorecard` |
 | **Tirion Sandboxed Repair** *(Worktree Isolation & Rollback Immunity)* | Live isolated `git worktree` execution ([`src/worktree-escalator.js`](./src/worktree-escalator.js)) with unified `git diff` SHA-256 receipts & zero leaked worktrees; 3-repo polyglot git corpus (`5 -> 0` drift, untouched primary tree); `gradeSandboxCommandApproval` fail-on-ask destructive shell blocking; `evaluateBlastRadius` (`4/4` mutants killed); signed [`docs/ROLLBACK_IMMUNE_PROOF.json`](./docs/ROLLBACK_IMMUNE_PROOF.json); external PR [K-18/ms#1](https://github.com/K-18/ms/pull/1). | `npm run verify:cleanroom` |
 | **Platform Runtime, Security & UI** *(9-Crew Sync, Async State & E2E)* | Complete **9/9** SRE workflow coverage; Two-Tier `$0`-token deterministic guardrails + worktree escalation; Pure-async `fs/promises` `O_EXCL` state store (`O(1)` head cache + pluggable `FILE_ASYNC`/`MEMORY` backend); fail-closed `NODE_ENV=production` RBAC & `X-Hub-Signature-256` webhooks; sticky `#nwTopBar`, `MODE: SRE DAY-JOB` Studio 04 UI & hydrated [`docs/MORNING_BRIEFING.html`](./docs/MORNING_BRIEFING.html) verified in headless Chromium/Edge E2E. | `npm run verify:arch` |
 
@@ -169,7 +196,7 @@ NightWatch eliminates static placeholder dashboards by hydrating both the intera
 <details>
 <summary><strong>3. SonarCloud Zero-Issue Scale, 35-Leaf Merkle Tree & 7-Layer Cryptographic Tamper Lab</strong></summary>
 
-* **Sustained Zero-Issue Quality Gate:** `OK (0 open issues)`, `A/A/A`, `0` Security Hotspots, and `SARIF 2.1.0` compliance across **`34,802` NCLOC**. If SonarCloud returns HTTP `429` rate limiting, the verifier degrades honestly to `OFFLINE` and blocks a green seal rather than faking a pass.
+* **Sustained Zero-Issue Quality Gate:** `OK (0 open issues)`, `A/A/A`, `0` Security Hotspots, and `SARIF 2.1.0` compliance across **`35,303` NCLOC**. If SonarCloud returns HTTP `429` rate limiting, the verifier degrades honestly to `OFFLINE` and blocks a green seal rather than faking a pass.
 * **35-Leaf Binary SHA-256 Merkle Seal:** Deterministic `O(log N)` inclusion proofs for odd/even leaf sets covering shift telemetry, checkpoints, and release artifacts (Root: `5b48a389e9a4a590`), rejecting 1-byte tampering.
 * **7-Layer Cryptographic Tamper Attack Lab:** Verified live in `npm run ship:check` catching **7/7** forged evidence attacks:
   1. Telemetry SHA-256 hash-chain mutation

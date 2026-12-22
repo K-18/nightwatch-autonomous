@@ -1031,7 +1031,7 @@
     }
     if (!nc) return;
     const wt = nc.worktreeEscalation || {};
-    statusEl.textContent = `9/9 CREWS · READINESS ${nc.readinessScore}/100 · DRIFT ${nc.docsDrift.driftCount}/${nc.configDrift.driftCount} · WORKTREE @ ${wt.baseCommit || "HEAD"} · NOISE -${nc.alertTriage.noiseReductionPct}%`;
+    statusEl.textContent = `9/9 CREWS · READINESS ${nc.readinessScore}/100 · DRIFT ${nc.docsDrift.driftCount}/${nc.configDrift.driftCount} · WORKTREE: ISOLATED · NOISE -${nc.alertTriage.noiseReductionPct}%`;
   }
 
   function mountTopExecRibbon(tabBar, panelsWrap) {

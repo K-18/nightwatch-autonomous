@@ -716,7 +716,15 @@
     right.append(spec);
 
     strip.append(left, right);
-    target.parentElement.insertBefore(strip, target);
+    const drawer = document.createElement("details");
+    drawer.id = "nwAcousticDrawer";
+    drawer.style.cssText = "margin:6px 18px 0;padding:5px 12px;border-radius:8px;background:rgba(15,23,42,0.06);border:1px solid rgba(100,116,139,0.22);font-family:var(--font-mono,monospace);font-size:11px;";
+    const summary = document.createElement("summary");
+    summary.style.cssText = "cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:#10b981;font-weight:700;letter-spacing:0.05em;list-style:none;";
+    summary.textContent = "ACOUSTIC TELEMETRY STUDIO · 25-Cycle Shift Audio (Click to expand)";
+    strip.style.marginTop = "8px";
+    drawer.append(summary, strip);
+    target.parentElement.insertBefore(drawer, target);
     startSpectrumVisualizer(spec);
   }
 
