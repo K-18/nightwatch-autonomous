@@ -235,3 +235,12 @@ Every capability in this repository is backed by an executable script in [`packa
 ## License
 
 Released under the **MIT License**. See [`LICENSE`](./LICENSE) for details.
+
+---
+
+## AI Tools Used (Besides Tirion)
+
+Per the Night Shift Hackathon disclosure rules, all autonomous code remediation, workflow orchestration, and quality gating in NightWatch Autonomous are powered by **Sonar Tirion v0.5.0**, **Future AGI Omega v1.5.0**, and **SonarQube Cloud**. Additional AI tools used solely for media, audio, and submission polish:
+
+- **ElevenLabs** — Voice synthesis and audio generation for the 6 AM morning handover voicemail and demo narration.
+- **Google Gemini** — Technical review of the demo video cut, programmatic thumbnail generation scripts (PowerShell/HTML), documentation refinement, and launch copy for YouTube, LinkedIn, and X.
