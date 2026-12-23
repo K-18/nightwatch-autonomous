@@ -297,7 +297,7 @@ const NW_DOC_ROUTES = {
 
 function handleNwStaticExtras(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'no-referrer');
   if (req.method !== 'GET') return false;
   const reqPath = new URL(req.url || '/', 'http://127.0.0.1').pathname;
