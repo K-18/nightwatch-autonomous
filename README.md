@@ -138,6 +138,20 @@ Instead of forcing engineers to parse raw JSON logs at 6:00 AM, NightWatch produ
 4. **Slack & Email Handover Payloads:** Pre-formatted team notifications with direct links to every change.
 5. **Public Web Observatory:** Live at [k-18.github.io/nightwatch-autonomous](https://k-18.github.io/nightwatch-autonomous), including an interactive crash-to-clean simulator and a **zero-trust 35-leaf browser SHA-256 Merkle verifier** (flip 1 byte -> instant SHA-256 mismatch -> restore -> `35/35` leaves verified).
 
+### Morning Handover Gallery
+
+<div align="center">
+  <img src="./docs/screenshots/02-omega-diamond-dag.png" alt="Native Omega v1.5.0 Conditional Diamond DAG" width="100%" />
+  <p><em>Native Omega v1.5.0 Conditional Diamond DAG routing between TirionFixer and QuarantineGuard.</em></p>
+</div>
+
+| The NightWatch Daily (6:00 AM Broadsheet) | Honest Failure Confessions |
+| :---: | :---: |
+| <img src="./docs/screenshots/01-morning-sparkline.png" alt="Shift Cycle Sparkline and Pull-the-Plug Map" width="100%" /> | <img src="./docs/screenshots/04-honest-confessions.png" alt="Honest Failure Confessions" width="100%" /> |
+| **4-Panel Dynamic SVG Ollie Comic** | **Ollie's 6:00 AM Audio Voicemail Brief** |
+| <img src="./docs/screenshots/03-ollie-4panel-comic.png" alt="4-Panel Ollie Comic Recap" width="100%" /> | <img src="./docs/screenshots/05-ollie-voicemail.png" alt="Ollie 6 AM Voicemail" width="100%" /> |
+
+
 ---
 
 ## Deep-Dive Telemetry, Security & Enterprise Controls
